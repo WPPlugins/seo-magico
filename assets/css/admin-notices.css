@@ -1,0 +1,78 @@
+/* /assets/css/admin-notices.css */
+
+.seom-review-notice {
+    padding: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    border-left-width: 4px;
+}
+
+.seom-review-notice .notice-dismiss {
+    top: 5px;
+    right: 5px;
+    padding: 5px;
+}
+
+.seom-review-notice-icon {
+    flex-shrink: 0;
+    width: 60px;
+    height: 60px;
+    background-color: #eef5ff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.seom-review-notice .seom-review-notice-icon img {
+    width: 40px !important;
+    height: 40px !important;
+}
+
+.seom-review-notice-content h3 {
+    margin-top: 0;
+    margin-bottom: 8px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.seom-review-notice-content p {
+    margin-top: 0;
+    margin-bottom: 15px;
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 800px;
+}
+
+.seom-review-notice-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.seom-review-notice-actions .button.button-primary.seom-review-button {
+    font-weight: bold;
+    background-color: #72A4F2;
+    border-color: #72A4F2;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    transition: all 0.2s ease;
+}
+
+.seom-review-notice-actions .button.button-primary.seom-review-button:hover {
+    background-color: #6398ea;
+    border-color: #6398ea;
+    transform: translateY(-1px);
+}
+
+.seom-review-notice-actions .button.button-secondary {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    color: #50575e;
+    text-decoration: underline;
+}
+
+.seom-review-notice-actions .button.button-secondary:hover {
+    color: #72A4F2;
+}

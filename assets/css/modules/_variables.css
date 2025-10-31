@@ -1,0 +1,37 @@
+/* === MÓDULO: VARIABLES === */
+
+:root {
+    /* Paleta de Colores */
+    --seom-dark-bg: #191E2D;
+    --seom-blue: #38B6FF;
+    --seom-accent-fuchsia: #F7345E;
+    --seom-accent-dark-blue: #191E2D;
+    --seom-accent-blue: #72A4F2; /* <-- NUEVA VARIABLE */
+
+    /* Sombras y Bordes */
+    --seom-border-radius: 8px;
+    --seom-box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    --seom-accent-shadow: 0 5px 20px -3px rgba(247, 52, 94, 0.5);
+
+    /* Variables para el Tema Claro (Light Mode) */
+    --seom-bg-primary: #f6f7f7;
+    --seom-bg-secondary: #ffffff;
+    --seom-text-primary: #1d2327;
+    --seom-text-secondary: #50575e;
+    --seom-border-color: #e2e2e2; /* <-- LIGERO AJUSTE */
+    --seom-header-bg: #ffffff;
+    --seom-success-color: #4caf50;
+    --seom-warning-color: #ff9800;
+    --seom-error-color: #f44336;
+}
+
+.seom-dark-theme {
+    /* Variables para el Tema Oscuro (Dark Mode) */
+    --seom-bg-primary: #10141F;
+    --seom-bg-secondary: var(--seom-dark-bg);
+    --seom-text-primary: #e2e8f0;
+    --seom-text-secondary: #94a3b8;
+    --seom-border-color: #2D3748;
+    --seom-header-bg: var(--seom-dark-bg);
+    --seom-top-banner-bg: #1A202C;
+}

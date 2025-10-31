@@ -1,0 +1,160 @@
+/* === MÓDULO: ESTILOS DEL DASHBOARD === */
+
+.seom-dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 25px;
+}
+
+/* --- Tarjetas de Resumen (Contenido/Imágenes) --- */
+.seom-summary-card-link {
+    text-decoration: none;
+    display: block;
+}
+.seom-summary-card {
+    padding: 40px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+.seom-summary-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    border-color: var(--seom-accent-fuchsia);
+}
+.summary-card-percentage {
+    font-size: 60px;
+    font-weight: bold;
+    line-height: 1;
+    margin-bottom: 10px;
+    color: var(--seom-accent-fuchsia);
+}
+.summary-card-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 10px 0;
+    color: var(--seom-text-primary);
+}
+.summary-card-description {
+    font-size: 14px;
+    color: var(--seom-text-secondary);
+    margin: 0 0 25px 0;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.summary-card-stats {
+    font-size: 14px;
+    color: var(--seom-accent-dark-blue);
+    font-weight: bold;
+}
+
+/* --- Medidores de Cuota --- */
+.seom-gauge-card h4 {
+    margin-bottom: 15px;
+    font-size: 14px;
+    color: var(--seom-text-secondary);
+}
+.seom-gauge {
+    width: 200px;
+    height: 100px;
+    margin: 0 auto;
+}
+.seom-gauge__body {
+    width: 100%;
+    height: 100%;
+    background: var(--seom-border-color);
+    border-radius: 100px 100px 0 0;
+    position: relative;
+    overflow: hidden;
+}
+.seom-gauge__fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--seom-accent-fuchsia);
+    transform-origin: center bottom;
+    transition: transform 0.5s ease-out;
+    transform: rotate(0deg);
+}
+.seom-gauge.is-over-limit .seom-gauge__fill {
+    background: var(--seom-warning-color);
+}
+.seom-gauge__cover {
+    width: 150px;
+    height: 75px;
+    background: var(--seom-bg-secondary);
+    border-radius: 150px 150px 0 0;
+    position: absolute;
+    top: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding-bottom: 15px;
+}
+.seom-gauge-percentage {
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--seom-text-primary);
+}
+.seom-gauge-counts {
+    font-size: 13px;
+    color: var(--seom-text-secondary);
+}
+
+/* --- Tarjeta de Piloto Automático --- */
+.seom-autopilot-card {
+    text-align: center;
+    padding: 40px 25px;
+}
+.seom-autopilot-icon-wrapper {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 20px auto;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: transparent !important;
+    background-image: none !important;
+    border: none;
+    transition: all 0.4s ease;
+}
+.seom-autopilot-icon {
+    width: 110px;
+    height: 110px;
+    transition: all 0.4s ease;
+}
+.seom-autopilot-icon-wrapper.inactive .seom-autopilot-icon {
+    filter: grayscale(100%);
+    opacity: 0.6;
+}
+.seom-autopilot-icon-wrapper.active .seom-autopilot-icon {
+    filter: grayscale(0%);
+    opacity: 1;
+    transform: scale(1.05);
+}
+.seom-autopilot-status {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: var(--seom-text-primary);
+}
+.seom-autopilot-status.on { color: var(--seom-accent-fuchsia); }
+.seom-autopilot-description {
+    color: var(--seom-text-secondary);
+    max-width: 400px;
+    margin: 0 auto 25px auto;
+}
+
+/* --- INICIO DE LA MODIFICACIÓN --- */
+/* --- Sobreescrituras para Modo Oscuro --- */
+.seom-dark-theme .summary-card-stats {
+    color: var(--seom-text-secondary); /* Soluciona Punto 5 */
+}
+/* --- FIN DE LA MODIFICACIÓN --- */

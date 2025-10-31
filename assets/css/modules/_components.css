@@ -1,0 +1,276 @@
+/* === MÓDULO: COMPONENTES REUTILIZABLES === */
+
+/* --- Tarjetas --- */
+.seom-card {
+    background-color: var(--seom-bg-secondary);
+    border: 1px solid var(--seom-border-color);
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+.seom-card h1, .seom-card h2, .seom-card h3, .seom-card h4 { color: var(--seom-text-primary); }
+.seom-card p, .seom-card .description, .seom-card .form-table th, .seom-card .form-table label { color: var(--seom-text-secondary); }
+.seom-card .form-table td, .seom-card .form-table strong { color: var(--seom-text-primary); }
+
+/* --- Barra de Progreso --- */
+.seom-progress-bar-container {
+    background-color: var(--seom-bg-primary);
+    border-radius: 4px;
+    overflow: hidden;
+    width: 100%;
+    height: 22px;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+    border: 1px solid var(--seom-border-color);
+}
+.seom-progress-bar {
+    background-color: var(--seom-accent-fuchsia);
+    background-image: none;
+    height: 100%;
+    line-height: 22px;
+    color: white;
+    text-align: center;
+    font-size: 12px;
+    font-weight: bold;
+    transition: width 0.6s ease;
+    white-space: nowrap;
+    overflow: hidden;
+}
+.seom-progress-bar span {
+    padding: 0 5px;
+    background-color: rgba(0,0,0,0.2);
+    border-radius: 3px;
+}
+
+/* --- Botones --- */
+.seom-button-gradient,
+.seom-action-button-gradient {
+    background-image: none;
+    background-color: var(--seom-accent-fuchsia);
+    box-shadow: var(--seom-accent-shadow);
+    transition: all 0.3s ease;
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: var(--seom-border-radius);
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.seom-button-gradient:hover,
+.seom-action-button-gradient:hover {
+    background-color: #ff4d75;
+    box-shadow: 0 8px 25px -3px rgba(247, 52, 94, 0.55);
+    transform: translateY(-2px);
+}
+.seom-filter-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+.seom-filter-button {
+    background-color: var(--seom-bg-secondary);
+    border: 1px solid var(--seom-border-color);
+    color: var(--seom-text-secondary);
+    padding: 8px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    border-radius: 6px;
+}
+.seom-filter-button:hover {
+    border-color: var(--seom-accent-fuchsia);
+    color: var(--seom-text-primary);
+}
+.seom-filter-button.active {
+    background-image: none;
+    background-color: var(--seom-accent-fuchsia);
+    border-color: transparent;
+    color: white;
+    box-shadow: var(--seom-accent-shadow);
+}
+.seom-action-button-gradient {
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.seom-action-button-gradient .dashicons {
+    font-size: 16px;
+    margin: 0;
+    line-height: 1;
+    height: 16px;
+}
+.seom-action-button-neutral, #seom-test-api-key, #seom-add-rule-button, .seom-card a.button, .seom-regenerate-button, .seom-regenerate-image-button {
+    background: transparent !important;
+    border: 2px solid var(--seom-accent-dark-blue) !important;
+    color: var(--seom-accent-dark-blue) !important;
+    font-weight: bold !important;
+    box-shadow: none !important;
+    transition: all 0.3s ease;
+    padding: 6px 16px;
+    height: auto;
+    line-height: normal;
+}
+.seom-action-button-neutral:hover, #seom-test-api-key:hover, #seom-add-rule-button:hover, .seom-card a.button:hover, .seom-regenerate-button:hover, .seom-regenerate-image-button:hover {
+    background: var(--seom-accent-dark-blue) !important;
+    color: white !important;
+}
+.seom-action-button-neutral {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+#seom-doaction, .seom-autopilot-card .button-primary, form[method="post"] button[name="seom-import_submit"] {
+    background-color: var(--seom-accent-fuchsia) !important;
+    background-image: none !important;
+    box-shadow: var(--seom-accent-shadow) !important;
+    border: none !important;
+    color: white !important;
+    font-weight: bold !important;
+    transition: all 0.3s ease;
+    padding: 8px 18px;
+    height: auto;
+}
+#seom-doaction {
+    padding: 8px 16px !important;
+}
+#seom-doaction:hover, .seom-autopilot-card .button-primary:hover, form[method="post"] button[name="seom-import_submit"]:hover {
+    background-color: #ff4d75 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px -3px rgba(247, 52, 94, 0.55) !important;
+}
+
+/* --- Tablas --- */
+.wp-list-table {
+    background-color: var(--seom-bg-secondary);
+    border: 1px solid var(--seom-border-color);
+}
+.wp-list-table, .wp-list-table th, .wp-list-table td { color: var(--seom-text-primary); }
+.wp-list-table thead th, .wp-list-table tfoot th { border-bottom-color: var(--seom-border-color); background-color: var(--seom-bg-primary); }
+.wp-list-table tbody tr:not(.no-items) { background-color: var(--seom-bg-secondary); }
+.wp-list-table tbody tr.alternate { background-color: var(--seom-bg-primary); }
+.wp-list-table tbody td { border-bottom-color: var(--seom-border-color); }
+#seom-posts-table-body td a { color: var(--seom-accent-dark-blue); font-weight: bold; }
+.check-column { border-left-color: var(--seom-border-color) !important; }
+.seom-actions-cell { text-align: right !important; white-space: nowrap; }
+.seom-actions-cell button { margin-left: 4px; }
+.seom-wrap .wp-list-table .dashicons { line-height: inherit; }
+th.sortable a { display: block; padding: 0; text-decoration: none; color: inherit; }
+th.sortable a:focus { box-shadow: none; }
+th.sortable .sorting-indicator {
+    display: inline-block; visibility: visible; width: 1em; height: 1em;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23787c82'%3E%3Cpath fill-rule='evenodd' d='M10 3a.75.75 0 01.75.75v10.5a.75.75 0 01-1.5 0V3.75A.75.75 0 0110 3z' clip-rule='evenodd' /%3E%3Cpath d='M6.22 8.22a.75.75 0 010 1.06l-3 3a.75.75 0 01-1.06-1.06l3-3a.75.75 0 011.06 0zM15.28 9.28a.75.75 0 01-1.06 0l-3-3a.75.75 0 011.06-1.06l3 3a.75.75 0 010 1.06z' /%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: center center; background-size: 14px 14px;
+    vertical-align: middle; opacity: 0.5;
+}
+th.sortable:hover .sorting-indicator { opacity: 1; }
+th.sortable.sorted .sorting-indicator { opacity: 1; }
+th.sortable.asc .sorting-indicator { transform: rotate(180deg); }
+
+/* --- Paginación --- */
+.tablenav.bottom { border-top-color: var(--seom-border-color); }
+.tablenav-pages .displaying-num { color: var(--seom-text-secondary); }
+.tablenav-pages .pagination-links { display: inline-flex; gap: 5px; }
+.tablenav-pages .page-numbers {
+    text-decoration: none;
+    border: 1px solid var(--seom-border-color);
+    background: var(--seom-bg-secondary);
+    color: var(--seom-accent-blue);
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.tablenav-pages a.page-numbers:hover {
+    border-color: var(--seom-accent-blue);
+    background: var(--seom-bg-primary);
+    color: var(--seom-accent-blue);
+}
+.tablenav-pages .page-numbers.current {
+    background: var(--seom-accent-blue);
+    border-color: var(--seom-accent-blue);
+    color: white;
+    cursor: default;
+}
+
+/* ========================================================================= */
+/* SOBREESCRITURAS PARA MODO OSCURO
+/* ========================================================================= */
+.seom-dark-theme .seom-card,
+.seom-dark-theme .wp-list-table,
+.seom-dark-theme .form-table {
+    color: var(--seom-text-secondary);
+}
+
+.seom-dark-theme .seom-card h1,
+.seom-dark-theme .seom-card h2,
+.seom-dark-theme .seom-card h3,
+.seom-dark-theme .wp-list-table th,
+.seom-dark-theme .form-table th,
+.seom-dark-theme .form-table strong,
+.seom-dark-theme #seom-posts-table-body td a {
+    color: var(--seom-text-primary);
+}
+
+.seom-dark-theme .seom-action-button-neutral,
+.seom-dark-theme #seom-test-api-key,
+.seom-dark-theme #seom-add-rule-button,
+.seom-dark-theme .seom-card a.button,
+.seom-dark-theme .wp-core-ui .button-secondary {
+    border-color: var(--seom-text-secondary) !important;
+    color: var(--seom-text-secondary) !important;
+    background: transparent !important;
+}
+
+.seom-dark-theme .seom-action-button-neutral:hover,
+.seom-dark-theme #seom-test-api-key:hover,
+.seom-dark-theme #seom-add-rule-button:hover,
+.seom-dark-theme .seom-card a.button:hover,
+.seom-dark-theme .wp-core-ui .button-secondary:hover {
+    border-color: var(--seom-text-primary) !important;
+    color: var(--seom-text-primary) !important;
+    background: #2D3748 !important;
+}
+
+.seom-dark-theme .tablenav-pages .page-numbers {
+    border-color: #4A5568;
+}
+.seom-dark-theme .tablenav-pages a.page-numbers:hover {
+    border-color: var(--seom-accent-blue);
+}
+
+/* --- ESTILOS CORREGIDOS PARA EL BANNER DE RESEÑAS DEL FOOTER --- */
+.seom-footer-banner {
+    margin-top: 30px;
+    padding: 20px;
+    text-align: center; /* Centra todo el contenido (texto y estrellas) */
+    background-color: var(--seom-bg-secondary);
+    border: 1px solid var(--seom-border-color);
+    border-radius: var(--seom-border-radius);
+    font-size: 14px;
+    color: var(--seom-text-secondary);
+}
+.seom-footer-banner a.seom-footer-stars {
+    text-decoration: none !important; /* Elimina el subrayado */
+    color: #ffb900; /* Pone las estrellas de color amarillo */
+    transition: transform 0.2s ease;
+    display: inline-block;
+    margin: 0 5px; /* Añade un pequeño espacio alrededor de las estrellas */
+}
+.seom-footer-banner a.seom-footer-stars:hover {
+    transform: scale(1.1);
+}
+.seom-footer-banner .dashicons {
+    font-size: 18px;
+    height: 18px;
+    width: 18px;
+    vertical-align: middle; /* Mejora la alineación vertical con el texto */
+}

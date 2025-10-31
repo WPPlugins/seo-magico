@@ -1,0 +1,140 @@
+/* === MÓDULO: ESTILOS DEL MODAL === */
+
+.seom-modal {
+    display: none;
+    position: fixed;
+    z-index: 100000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(16, 20, 31, 0.7);
+    padding: 50px 20px;
+    align-items: center;
+    justify-content: center;
+}
+.seom-modal-content {
+    background-color: var(--seom-bg-secondary);
+    margin: auto;
+    border: 1px solid var(--seom-border-color);
+    width: 100%;
+    max-width: 800px;
+    border-radius: var(--seom-border-radius);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
+}
+.seom-modal-header {
+    padding: 15px 25px;
+    border-bottom: 1px solid var(--seom-border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.seom-modal-header h2 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--seom-text-primary);
+}
+.seom-modal-close {
+    border: none;
+    background: transparent;
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--seom-text-secondary);
+    cursor: pointer;
+    padding: 0 5px;
+    line-height: 1;
+}
+.seom-modal-close:hover { color: var(--seom-text-primary); }
+.seom-modal-body {
+    padding: 25px;
+    overflow-y: auto;
+}
+.seom-modal-footer {
+    padding: 15px 25px;
+    border-top: 1px solid var(--seom-border-color);
+    background-color: var(--seom-bg-primary);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-bottom-left-radius: var(--seom-border-radius);
+    border-bottom-right-radius: var(--seom-border-radius);
+}
+.seom-modal-generate-all {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid var(--seom-border-color);
+    margin-bottom: 25px;
+}
+.seom-regenerate-button .dashicons,
+.seom-regenerate-image-button .dashicons {
+    vertical-align: middle;
+    margin-top: -2px;
+}
+.seom-modal-content .seom-regenerate-button,
+.seom-modal-content .seom-regenerate-image-button {
+    border-color: var(--seom-accent-dark-blue) !important;
+}
+.seom-modal-content .seom-regenerate-button:hover,
+.seom-modal-content .seom-regenerate-image-button:hover {
+    background: var(--seom-accent-dark-blue) !important;
+    color: white !important;
+}
+
+.seom-field-group { margin-bottom: 20px; }
+.seom-field-group label { display: block; font-weight: 600; margin-bottom: 8px; color: var(--seom-text-primary); }
+.seom-input-wrapper { display: flex; align-items: center; }
+.seom-input-wrapper .large-text { flex-grow: 1; }
+.seom-input-wrapper .button.icon {
+    margin-left: 8px;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    background-color: var(--seom-accent-fuchsia);
+    border-color: transparent;
+    color: white;
+    box-shadow: var(--seom-accent-shadow);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.seom-input-wrapper .button.icon:hover {
+    background-color: #ff4d75;
+    border-color: transparent;
+}
+.seom-input-wrapper .dashicons { font-size: 16px; line-height: 1; }
+.char-counter { font-size: 12px; margin-top: 6px; font-weight: 500; }
+.char-counter.neutral { color: var(--seom-text-secondary); }
+.char-counter.good { color: var(--seom-success-color); font-weight: bold; }
+.char-counter.warn { color: var(--seom-warning-color); font-weight: bold; }
+.seom-modal-footer .button,
+.seom-modal-footer .button-primary { padding: 8px 20px; font-size: 14px; font-weight: bold; border-radius: var(--seom-border-radius); cursor: pointer; }
+.seom-modal-footer .seom-modal-save {
+    background-color: var(--seom-accent-fuchsia) !important;
+    border: none;
+    box-shadow: var(--seom-accent-shadow);
+}
+.seom-modal-footer .seom-modal-save:hover {
+    background-color: #ff4d75 !important;
+    transform: translateY(-2px);
+}
+.seom-modal-footer .seom-modal-cancel {
+    background: transparent;
+    border: 2px solid var(--seom-accent-dark-blue);
+    color: var(--seom-accent-dark-blue);
+}
+.seom-modal-footer .seom-modal-cancel:hover { background: var(--seom-accent-dark-blue); color: white; }
+.seom-image-modal-layout { display: flex; gap: 20px; }
+.seom-image-modal-thumbnail { flex-shrink: 0; width: 150px; }
+.seom-image-modal-thumbnail img {
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    border: 1px solid var(--seom-border-color);
+}
+.seom-image-modal-fields { flex-grow: 1; }

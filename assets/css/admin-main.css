@@ -1,0 +1,12 @@
+/*
+ * SEO Magic - Main Stylesheet
+ * This file imports all CSS modules in the correct order.
+ * Do not add styles directly here. Use the partials in the /modules folder.
+ */
+
+@import url('modules/_variables.css');
+@import url('modules/_base.css');
+@import url('modules/_components.css');
+@import url('modules/_dashboard.css');
+@import url('modules/_modal.css');
+@import url('modules/_notices.css'); /* <-- ADD THIS LINE */

@@ -1,0 +1,151 @@
+/* === MÓDULO: BASE Y LAYOUT === */
+
+body {
+    background-color: var(--seom-bg-primary);
+}
+
+.seom-modern-wrap {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    margin: 0 0 0 -20px;
+    padding: 20px;
+    background-color: var(--seom-bg-primary);
+    transition: background-color 0.3s ease;
+    min-height: calc(100vh - 32px);
+}
+
+.seom-spin {
+    animation: seom-spin-anim 1s infinite linear;
+}
+
+@keyframes seom-spin-anim {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* --- Top Banner --- */
+.seom-top-banner {
+    background: var(--seom-dark-bg) !important; /* Solid dark blue color */
+    border: none !important;
+    box-shadow: 0 5px 20px -5px rgba(0, 0, 0, 0.2) !important;
+    border-radius: var(--seom-border-radius);
+    padding: 15px 25px;
+    margin-bottom: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.seom-top-banner-logo { display: flex; align-items: center; gap: 10px; }
+.seom-top-banner-logo img { height: 55px; width: auto; }
+.seom-top-banner .seom-top-banner-logo span { color: #FFFFFF !important; font-weight: 600; font-size: 18px; vertical-align: middle; }
+
+/* This rule ensures all navigation items are vertically centered and spaced out */
+.seom-top-banner-nav {
+    display: flex;
+    align-items: center;
+    gap: 20px; /* Ensures consistent spacing */
+}
+
+.seom-top-banner-nav a { text-decoration: none; color: #cbd5e1 !important; font-weight: 500; transition: color 0.2s ease; }
+.seom-top-banner-nav a:hover { color: #FFFFFF !important; }
+
+.seom-top-banner-nav a.seom-kofi-button {
+    background-color: #72A4F2 !important; 
+    color: #ffffff !important; 
+    padding: 6px 16px 6px 12px !important;
+    border-radius: 50px !important;
+    font-weight: bold !important;
+    border: none;
+    box-shadow: 0 4px 15px -2px rgba(114, 164, 242, 0.4);
+    transition: all 0.3s ease;
+    display: inline-flex; 
+    align-items: center;
+    white-space: nowrap; /* Prevents the button text from wrapping */
+}
+.seom-top-banner-nav a.seom-kofi-button:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 6px 20px -2px rgba(114, 164, 242, 0.6);
+    filter: brightness(1.1);
+}
+.seom-top-banner-nav a.seom-kofi-button svg {
+    height: 20px !important; /* Reduced logo size */
+    width: auto !important;
+    margin-right: 8px;
+}
+
+.seom-logo-link-wrapper { display: inline-flex; align-items: center; gap: 15px; text-decoration: none; }
+.seom-logo-link-wrapper:focus { box-shadow: none; }
+
+
+/* --- Main Page Header --- */
+.seom-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    background-color: var(--seom-header-bg);
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid var(--seom-border-color);
+}
+.seom-header h1 {
+    font-size: 24px;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: var(--seom-text-primary);
+}
+.seom-header-controls { display: flex; align-items: center; gap: 15px; }
+.seom-header-transparent {
+    background-color: transparent !important;
+    border: none !important;
+    padding-top: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-bottom: 20px !important;
+}
+.seom-header-transparent h1 { font-size: 28px; }
+
+/* --- Theme Switcher (Sun/Moon) --- */
+.seom-theme-switcher {
+    background: transparent;
+    border: 1px solid var(--seom-border-color);
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: all 0.2s ease;
+}
+.seom-theme-switcher:hover {
+    border-color: var(--seom-accent-fuchsia);
+    background-color: var(--seom-bg-secondary);
+}
+.seom-theme-switcher img {
+    width: 20px;
+    height: 20px;
+    transition: filter 0.3s ease;
+}
+.seom-dark-theme .seom-theme-switcher img {
+    filter: invert(90%) brightness(150%);
+}
+
+/* --- Toolbar (Bulk actions and filters) --- */
+.seom-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--seom-border-color);
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+#seom-cancel-bulk-action {
+    margin-left: 10px;
+}
