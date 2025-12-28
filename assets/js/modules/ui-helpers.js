@@ -5,17 +5,28 @@
  */
 (function($) {
     'use strict';
-
-    /**
+/**
      * Shows a floating toast notification in the corner of the screen.
      * @param {string} message - The message to display.
      * @param {string} [type='info'] - The notification type ('info', 'success', 'warn', 'error').
      */
     window.smgShowNotification = function(message, type = 'info') {
-        var $container = $('#seom-notification-container');
-        if (!$container.length) return;
+        var $container = $('#smg-notification-container');
+        
+        // --- INICIO DE LA MODIFICACIÓN ---
+        // Si el contenedor de avisos no existe (ej. en la página de Woo),
+        // no falles silenciosamente. Muestra el error en la consola.
+        if (!$container.length) {
+            if (type === 'error' || type === 'warn') {
+                console.error('SMG Notification Error (Container not found):', message);
+            } else {
+                console.log('SMG Notification (Container not found):', message);
+            }
+            return; // Detener la función aquí
+        }
+        // --- FIN DE LA MODIFICACIÓN ---
 
-        var $notification = $('<div class="seom-notification"></div>');
+        var $notification = $('<div class="smg-notification"></div>');
         
         var allowedTypes = ['success', 'warn', 'error', 'info'];
         if (allowedTypes.includes(type)) {
@@ -68,28 +79,28 @@
 
     $(document).ready(function() {
         // Handler for the theme switcher (light/dark).
-        $('body').on('click', '#seom-theme-toggle', function() {
-            var $mainWrapper = $('#seom-main-wrapper');
+        $('body').on('click', '#smg-theme-toggle', function() {
+            var $mainWrapper = $('#smg-main-wrapper');
             var $icon = $(this).find('img');
             var newTheme;
         
-            if ($mainWrapper.hasClass('seom-dark-theme')) {
-                $mainWrapper.removeClass('seom-dark-theme').addClass('seom-light-theme');
-                $icon.attr('src', seom_main_ajax.icon_urls.moon);
+            if ($mainWrapper.hasClass('smg-dark-theme')) {
+                $mainWrapper.removeClass('smg-dark-theme').addClass('smg-light-theme');
+                $icon.attr('src', smg_main_ajax.icon_urls.moon);
                 newTheme = 'light';
             } else {
-                $mainWrapper.removeClass('seom-light-theme').addClass('seom-dark-theme');
-                $icon.attr('src', seom_main_ajax.icon_urls.sun);
+                $mainWrapper.removeClass('smg-light-theme').addClass('smg-dark-theme');
+                $icon.attr('src', smg_main_ajax.icon_urls.sun);
                 newTheme = 'dark';
             }
             
             // Save the theme preference via AJAX.
             $.ajax({
-                url: seom_main_ajax.ajax_url,
+                url: smg_main_ajax.ajax_url,
                 type: 'POST',
                 data: {
-                    action: 'seom_save_theme',
-                    nonce: seom_main_ajax.nonce,
+                    action: 'smg_save_theme',
+                    nonce: smg_main_ajax.nonce,
                     theme: newTheme
                 }
             });

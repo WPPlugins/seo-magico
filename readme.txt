@@ -1,110 +1,378 @@
-=== SEO Magic ===
+=== SEO Magic – AI SEO Assistant ===
 Contributors: mairaforesto
-Tags: seo, meta, open-graph, images, alt-text
-Requires at least: 6.0
-Tested up to: 6.8
+Tags: seo, ai, content, metadata, images, schema, woocommerce, links, backlinks, page-speed
+Requires at least: 6.3
+Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Lightweight, practical SEO helpers for WordPress: edit meta tags, Open Graph/Twitter Cards, and generate image SEO fields.
-Clean UI and safe defaults.
+SEO Magic is an AI-powered SEO assistant that helps you write high-quality metadata, optimize content, improve image SEO and analyze your site’s technical health directly from the WordPress dashboard.
+The plugin uses the Google Gemini API to generate titles, meta descriptions, social metadata, schema and more.
+You bring your API key; SEO Magic connects it with WordPress in a safe, transparent way.
 
 == Description ==
 
-**SEO Magic** adds a simple workflow to keep your on-page metadata tidy:
+SEO Magic turns your WordPress dashboard into an AI-assisted SEO control center.
+Instead of jumping between tools, you can:
 
-- Edit **title**, **meta description**, and **keywords** per post.
-- Manage **Open Graph / Twitter Cards** fields.
-- Review and improve **media library** fields (title, caption, description, alt text).
-- Optional AI-assisted generation (see “External Services” below).
-- Compact admin UI focused on day-to-day SEO tasks.
-No invasive front-end code. No lock-in. Admin-only tools that store values in standard WordPress/meta fields.
+* Generate SEO titles, meta descriptions and Open Graph tags in bulk.
+* Ask the Content Assistant to improve your articles, add FAQs, or suggest schema.
+* Fix missing alt text and improve image SEO automatically.
+* Optimize WooCommerce products with consistent, on-brand SEO fields (PRO).
+* Run a technical SEO audit and get actionable recommendations (PRO).
+* Analyze backlinks, detect potentially harmful links and discover link opportunities (PRO).
+* Discover internal and external link ideas with the Auto-Linking Assistant (PRO).
 
-### External Services
+Everything is integrated into the WordPress admin UI so you keep full control of your content.
 
-This plugin can optionally use **Gemini** (Google AI Studio) to help draft metadata.
-When you enable it by adding an API key in **Settings → SEO Magic**, the plugin may send the following **content-derived** data to the API **only when you click a generate button**:
+> **Note:** SEO Magic requires a Google Gemini API key to generate AI-based content.
+The plugin includes a guided setup to help you connect your key and start using the free or paid Gemini tiers.
 
-- Post/page: title, excerpt, selected content or summary, and the fields you ask to generate (e.g., meta description).
-- Image: current title/caption/alt text (if any) and surrounding post title (for context).
-**It never sends WordPress usernames/passwords, email addresses, or other credentials.** Usage is opt-in and can be disabled at any time by removing the API key.
-Please see:
-- Gemini / Google AI Studio Terms: https://ai.google.dev/terms
-- Google Privacy Policy: https://policies.google.com/privacy
+SEO Magic lets you choose between multiple Gemini models (such as **gemini-2.5-flash**, **gemini-2.5-flash-lite**, **gemini-2.5-pro** and optional Gemini 3.x models like **gemini-3-pro-preview**).  
+By default, the plugin uses **Gemini 2.5 Flash**, which is optimized for the current free tier in Google AI Studio for most accounts.  
+Gemini **3.x** models (for example `gemini-3-pro-preview`) **always require billing to be enabled** in your Google Cloud project.
 
-If you do not enable the API key, **no external requests are made** by this plugin.
+**Plugin website:** https://seomagic.click/  
+**Documentation:** https://seomagic.click/documentation/  
+**PRO license & pricing:** https://seomagic.click/pricing/
 
-### Accessibility
 
-Image fields encourage proper **alt text**. The plugin does not force HTML output;
-it only stores metadata so themes/plugins can output it safely.
+= Main Features (Free) =
+
+**1. Metadata SEO – bulk editor for titles & descriptions**
+
+Manage all your post, page and custom post type metadata from a single screen:
+
+* See SEO coverage bars for each content type.
+* Edit SEO title and meta description in a clean modal.
+* Generate suggestions for:
+  * SEO title and meta description.
+  * Facebook / Open Graph title and description.
+  * Twitter title and description.
+* Check length indicators so you stay within common search and social limits.
+* Generate metadata in **batches of up to 20 items at a time** to avoid overloading your server.
+
+You can accept, edit or ignore AI suggestions at any time — nothing is changed automatically without your confirmation from this screen.
+
+---
+
+**2. Multimedia SEO – image titles, alt text, captions and descriptions**
+
+Fix image SEO in bulk from the Media Library:
+
+* List attachments with their current title, alt text, caption and description.
+* Quickly see which images are missing important fields.
+* Open a modal to:
+  * Edit text fields manually, or
+  * Generate all fields (Title, Alt Text, Caption, Description) with one click.
+* Use the AI to create descriptive alt attributes based on file names and basic context.
+
+This helps improve accessibility and image search visibility without manually editing each attachment.
+
+---
+
+**3. Content Assistant – Google-optimized rewriting workflow**
+
+The Content Assistant is a dedicated interface to **rewrite and optimize posts** following Google-friendly best practices (E-E-A-T, readability, heading structure, etc.):
+
+* Load an existing post using the built-in search and filters.
+* Review the current content and featured image.
+* Click **Optimize Content** to:
+  * Improve headings and paragraphs for clarity and flow.
+  * Generate a stronger, more emotional introduction.
+  * Suggest FAQs you can add to the post.
+  * Suggest schema types you may want to implement.
+* See mobile and desktop previews of how your titles and snippets may look in search.
+* Adjust metadata (SEO title, description, social tags) and featured image alt text from the same screen.
+
+The assistant works on top of your content; it preserves protected blocks and layout shortcodes, and you decide what to keep before updating the post.
+
+---
+
+**4. Autopilot – background metadata & image completion**
+
+Autopilot is an optional background task that fills in missing fields for you:
+
+* Runs on a schedule using WordPress cron.
+* Scans only the content types you selected in **Settings → Scan Content Types**.
+* Can generate:
+  * Content fields: SEO title, meta description, Facebook / Twitter titles and descriptions.
+  * Image fields: Title, Alt Text, Caption, Description.
+* Focuses on **missing** fields; existing values are generally preserved.
+
+You stay in control of the schedule and which fields Autopilot is allowed to touch.
+You can turn Autopilot off at any time if you prefer a fully manual workflow.
+
+
+= PRO Features (optional upgrade) =
+
+The PRO license unlocks advanced automation and analysis features inside the same plugin (no separate download):
+
+**1. WooCommerce Assistant – inline AI for product copy**
+
+If you use WooCommerce, SEO Magic adds pink AI buttons directly inside the product editor:
+
+* **Product title** – generate or refine a clear, keyword-rich product name.
+* **Long description** – generate or rewrite a structured, benefit-oriented description.
+* **Short description** – create a concise summary focused on key features.
+* **Product tags** – suggest relevant tags for internal navigation and search.
+
+The AI reads existing product information (title, price, attributes, descriptions, categories, etc.) and writes directly into the field you chose.
+You can edit the result, undo the change, or generate a new suggestion in seconds.
+SEO titles and meta descriptions for products are managed from the **Metadata SEO** tools, together with your posts and pages.
+
+---
+
+**2. Auto-Linking Assistant (Internal & External links)**
+
+* Analyze a post to see how many internal and external links it already has.
+* Get suggestions for:
+  * **Internal links** to other relevant posts from your own site.
+  * **External links** from your Google Programmable Search Engine.
+* Insert links manually into your content or paste a custom URL.
+
+All suggestions are manual – the plugin never injects links into your content without your explicit action.
+
+---
+
+**3. Backlink Audit & Toxicity Analysis**
+
+* Connect to Google Search Console (via OAuth) and fetch linking domains, or upload a CSV export.
+* Group backlinks by referring domain so you can see where most links come from.
+* Use AI-assisted labels (high-authority, suspicious, etc.) to understand quality at a glance.
+* Optionally check domains against **Google Safe Browsing** to detect potentially risky sources.
+* Export a disavow file or use the data to update your own disavow list.
+
+---
+
+**4. Site Health & Technical SEO Audit**
+
+Run a one-click audit that combines:
+
+* An **Overall Site SEO Score (0–100)** based on internal content scores and mobile performance.
+* **PageSpeed Insights (Mobile)** data:
+  * Performance score.
+  * Core Web Vitals when available (LCP, FID, CLS).
+  * Lighthouse category scores (SEO, Accessibility, Best Practices).
+* **Basic technical SEO checks**:
+  * robots.txt presence.
+  * Indexability settings.
+  * HTTPS status.
+  * PHP version, memory and basic cache information.
+* A list of **Content Requiring Attention**, sorted from lowest to highest internal score, with quick links to edit each post.
+
+Use this report as a practical roadmap for improving your site over time.
+
+---
+
+**5. Advanced Settings: Google APIs, ACF & AI Model Rules**
+
+PRO also unlocks advanced configuration options:
+
+* **Google API Settings** – centralize your:
+  * Google Search API key (Custom Search, Safe Browsing, PageSpeed).
+  * Programmable Search Engine ID for external links.
+  * Google OAuth credentials for Search Console.
+* **ACF Integration** – choose which text-based ACF fields should be included as context when generating metadata or content.
+* **AI Model Rules** – define conditions to use different Gemini models for specific post types or categories.
+
+These tools give more control to power users managing large or complex sites.
+
 
 == Installation ==
 
-1. Upload the plugin folder to `/wp-content/plugins/` or install via **Plugins → Add New**.
-2. Activate **SEO Magic**.
-3. Go to **SEO Magic** in the admin menu to review content and media coverage.
-4. (Optional) Add your **Gemini API key** under **Settings → SEO Magic** to enable AI-assisted suggestions.
+1. Upload the `seo-magico` folder to the `/wp-content/plugins/` directory, or install the plugin via the WordPress Plugins screen.
+2. Activate the plugin through the **Plugins** menu in WordPress.
+3. Click **Settings** in the plugin row on the **Plugins** screen, or go to **SEO Magic → Settings** in the admin menu.
+4. Paste your Google Gemini API key and save.
+5. (Optional) Purchase and activate a **PRO license** from https://seomagic.click/pricing/ to unlock Autolinking, Backlink Audit, Site Health Audit and advanced settings.
+6. Open a post, page, product or media item and start using the Metadata, Content, WooCommerce and Multimedia tools.
+
+You can deactivate the plugin at any time. Data stored in your posts (titles, descriptions, alt text, etc.) remains in WordPress.
+
 
 == Frequently Asked Questions ==
 
-= Does the plugin add meta tags automatically on the front-end? =
+= Do I need a Google Gemini API key to use this plugin? =
 
-SEO Magic focuses on **admin workflows** and metadata management. Output depends on your theme or other SEO plugins.
-You can read the saved values from post meta (e.g., `_seom_…` keys) and render them as you prefer.
+Yes. SEO Magic uses the Google Gemini API to generate AI-powered suggestions.
+You must create a key in your own Google Cloud / AI Studio account and paste it into the plugin settings.
+The plugin does not provide or resell API keys.
 
-= Do I have to use the AI features? =
+= Is the Gemini API free to use? =
 
-No. They’re **completely optional**.
-Without an API key, the plugin does not contact external services.
+Google currently offers a free tier for the Gemini API with a limited number of requests per day, plus paid tiers for heavier usage.
+SEO Magic is configured by default to use **Gemini 2.5 Flash**, which is compatible with the current free tier for most Google AI Studio accounts.
+However, exact limits, eligible models and prices are managed by Google and may change over time;
+please check your Google account and the official documentation for up-to-date details.
+Gemini **3.x** models (such as `gemini-3-pro-preview`) are only available when billing is enabled in your Google Cloud project.
 
-= What does the “coverage” score mean? =
+= What data does the plugin send to Google Gemini? =
 
-A lightweight indicator (0–100) used inside the admin to show how many recommended fields are completed for a post or image.
-It’s a guide, not a ranking factor.
+When you request AI suggestions, the plugin sends:
 
-= Where are the values stored? =
+* Text from your post (title, content, excerpt and some relevant metadata).
+* Optional context such as focus keywords, language and content type (post, product, etc.).
+* Descriptions or names of media items for alt text generation (not the image files themselves).
 
-Standard WordPress post meta and attachment fields (e.g., `_seom_title`, `_seom_description`, `_wp_attachment_image_alt` for alt text).
+The plugin does **not** send your WordPress admin credentials or database credentials to Gemini.
+You decide when to trigger AI calls by clicking the generation buttons or enabling Autopilot.
 
-= Can I export my settings? =
+= Does SEO Magic store my content on external servers? =
 
-Yes. There’s an **Export** action that downloads a JSON with plugin settings only (no post content).
+No. SEO Magic runs fully inside your WordPress site.
+The plugin sends prompts to external APIs (Gemini, PageSpeed, Safe Browsing, etc.) only when you trigger a feature that needs them, and it stores the results in your own WordPress database.
+It does not implement its own remote storage for your content.
+Each external service may retain request and response data according to its own terms and privacy policy.
+
+= How does the PRO license work? =
+
+The free features work without a license key.
+When you purchase a PRO license at https://seomagic.click/pricing/, you receive a license key that you can activate inside **SEO Magic → License Activation**.
+The plugin sends your domain and license key to our license server to validate and manage activations.
+You can deactivate your license from inside WordPress or by contacting support.
+The same plugin file is used for Free and PRO; activating the license simply unlocks the additional features.
+
+= Can I use SEO Magic together with other SEO plugins? =
+
+Yes. SEO Magic is designed to complement your existing SEO setup.
+You can use it as:
+
+* An AI assistant to write better titles, descriptions and content.
+* A helper to fix image alt text and metadata quickly.
+* A technical companion to your existing SEO plugin.
+
+We recommend testing on a staging site if you have heavy customizations or multiple SEO plugins editing the same fields. 
+
 
 == Screenshots ==
 
-1. Posts dashboard with coverage indicator and quick actions.
-2. Media library SEO panel for alt text/title/caption/description.
-3. Optional AI generation modal for suggested metadata.
+1. SEO Magic dashboard with coverage bars and quick access to metadata, content and media tools.
+2. Metadata SEO screen showing the list of posts with coverage indicators and the modal editor for titles and descriptions.
+3. Content Assistant interface with the optimized post preview, mobile / desktop snippet preview and metadata controls.
+4. Multimedia SEO panel listing images and the modal to generate titles, alt text, captions and descriptions.
+5. WooCommerce product editor (PRO) with pink AI buttons next to the title, long description, short description and tags.
+6. Auto-Linking Assistant (PRO) with suggested internal and external links based on your content.
+7. Backlink Audit (PRO) with risk labels, AI analysis and recommendations for each referring domain.
+8. Site Health Audit (PRO) showing the overall site SEO score, PageSpeed Insights data and technical SEO checks.
+
 
 == Changelog ==
 
+= 1.0.4 =
+
+* Updated default Gemini model to **gemini-2.5-flash** and added new model options (**gemini-2.5-flash-lite**, **gemini-2.5-pro**) aligned with Google AI Studio’s current free tier.
+* Updated the Content Assistant and other tools to use the selected model instead of forcing **gemini-2.5-pro**.
+* Added a **Settings** link in the WordPress Plugins screen for quicker access to the main configuration panel.
+* Updated documentation to clarify that Gemini **3.x** models (for example `gemini-3-pro-preview`) require billing to be enabled in your Google Cloud project.
+
+= 1.0.3 =
+
+* Fixed review button error.
+* Updated translations for Spanish, French, Italian, Arabic, and Chinese.
+* Fixed error when creating a draft: "Cannot update post. Invalid post ID received."
+
+= 1.0.2 =
+
+* Major refactor to follow WordPress.org coding standards and security best practices.
+* Improved sanitization, validation and escaping of user input and output.
+* Added nonces and capability checks to AJAX handlers and admin forms.
+* Implemented a secure license proxy on our server to avoid exposing API keys in the plugin code.
+* Switched all remote requests to use SSL verification.
+* Introduced new admin UI for Metadata SEO, Multimedia SEO and Content Assistant.
+* Added WooCommerce inline assistant for product titles, descriptions and tags.
+* Added Autopilot for background metadata and image completion.
+* Added Auto-Linking Assistant, Backlink Audit and Site Health Audit as PRO-only tools.
+* Updated readme with detailed information about features, external services and privacy.
+
 = 1.0.1 =
-* Fixed: review link now points to the **general reviews page** (no 5-star filter).
-* Fixed: sanitized/validated AJAX inputs (order, orderBy, IDs, metadata arrays).
-* Fixed: unified text domain to `seo-magico` and load on `init`.
-* UX: removed logos/SVG from admin notices to avoid layout issues.
-* Dev: minor hardening and defensive checks.
+
+* Added Content Assistant for posts and pages.
+* Introduced Media SEO tools for bulk alt text optimization.
+* Initial support for WooCommerce product SEO.
+* UI improvements in the admin pages.
 
 = 1.0.0 =
-* Initial release.
 
-== Upgrade Notice ==
+* Initial release of SEO Magic – AI-powered metadata assistant for WordPress.
 
-= 1.0.1 =
-Security/compatibility updates: input sanitization, text domain fix, and review link compliance.
-Please update.
 
-== Privacy ==
+== External Services & Privacy ==
 
-This plugin does not collect personal data by default.
-If you enable Gemini integration, metadata **you explicitly request to generate** is sent to the Gemini API.
-See “External Services” for details and policies.
+SEO Magic integrates with several external services to provide its functionality.
+Below is an overview of each service, when it is used, and what data is sent.
 
-== Developer Notes ==
+=== Google Gemini API ===
 
-- Text domain: **seo-magico** (matches the plugin slug).
-- Use standard WordPress filters/fields; no custom tables.
-- Admin assets are enqueued via `admin_enqueue_scripts`.
+SEO Magic uses the Google Gemini API to generate:
+
+* SEO titles and meta descriptions.
+* Open Graph and social metadata suggestions.
+* Content improvements, FAQs and schema ideas.
+* Image alt text suggestions based on file names and context.
+
+When you click a generation button, run the Content Assistant or enable Autopilot, the plugin sends:
+
+* Text from your posts, pages, products or media descriptions.
+* Optional context (post type, focus keywords, language and desired tone).
+
+The plugin does not send your WordPress login credentials, database credentials or full site backups.
+Google may store prompts and responses according to its own Gemini API Terms and applicable privacy policies.
+For more information, please refer to Google’s official documentation and terms for the Gemini API.
+
+=== Google PageSpeed Insights API (PRO) ===
+
+The Site Health & Technical SEO Audit feature (PRO) can use the PageSpeed Insights API to:
+
+* Analyze performance for your site on mobile.
+* Retrieve Core Web Vitals and optimization suggestions.
+
+When you run the audit, the plugin sends URLs that belong to your own site.
+Results are stored in your WordPress database so you can review them later.
+
+=== Google Custom Search / Programmable Search Engine (Auto-Linking Assistant – PRO) ===
+
+The Auto-Linking Assistant (PRO) can use a Google Programmable Search Engine to:
+
+* Discover potential external resources related to your content.
+* Suggest authoritative links based on your own CSE configuration.
+
+When you request suggestions, the plugin sends search queries derived from your content and the link phrase you are analyzing.
+Results are only shown inside your WordPress dashboard; you choose which links to insert, if any.
+
+=== Google Search Console (Backlink Audit – PRO) ===
+
+The Backlink Audit feature (PRO) can import backlink data from Google Search Console, either via API or from CSV exports.
+* Data imported typically includes referring domains, URLs and link counts.
+* The plugin stores this data locally in your WordPress database for analysis and reporting.
+* OAuth tokens are handled via Google’s standard flow; the plugin does not store your Google account password.
+
+=== Google Safe Browsing API (Backlink Toxicity – PRO) ===
+
+The Backlink Audit module (PRO) can optionally check referring domains or URLs against the Google Safe Browsing API to help you detect potentially harmful sources.
+When you enable this check, the plugin sends the domains or URLs you selected for analysis.
+Safe Browsing responses are used only to flag potentially risky links inside your WordPress dashboard.
+
+=== SEO Magic License Server (PRO) ===
+
+If you activate a PRO license, the plugin communicates with our license server to:
+
+* Validate your license key.
+* Register or deactivate site activations.
+* Check license status (active, expired, etc.).
+
+Data sent to our license server typically includes:
+
+* Your license key.
+* Your site URL and WordPress environment information (plugin version, WordPress version, PHP version).
+
+We use this data solely to manage licensing and updates.
+Details about data handling and retention are documented in the Privacy Policy on our website.
+
+
+== Privacy Notice ==
+
+By using SEO Magic and enabling integrations with external services (Google Gemini, PageSpeed Insights, Safe Browsing, etc.), you agree to respect the terms of those services and to configure your site in compliance with applicable laws (including data protection and privacy regulations).
+You are responsible for informing your visitors and users about any processing of personal data on your site and for updating your own privacy policy accordingly.

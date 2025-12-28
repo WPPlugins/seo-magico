@@ -1,92 +1,102 @@
 /**
  * @file modal.js
  * @description Manages all functionality of the editing modal for posts and images.
- * Includes opening, loading data via AJAX, saving changes, and generating metadata within the modal.
  */
 (function($) {
     'use strict';
 
     $(document).ready(function() {
-        var $modal = $('#seom-modal-editor');
+        var $modal = $('#smg-modal-editor');
         if (!$modal.length) return;
 
         var currentPostId = 0;
         var currentAttachmentId = 0;
+        // --- INICIO DE LA MODIFICACIÓN (E-commerce) ---
+        var currentProductId = 0;
+        // --- FIN DE LA MODIFICACIÓN ---
 
-        // =========================================================================
-        // BASIC MODAL EVENTS (CLOSE, CANCEL, SAVE)
-        // =========================================================================
-        $modal.on('click', '.seom-modal-close, .seom-modal-cancel', function(e) {
+        $modal.on('click', '.smg-modal-close, .smg-modal-cancel', function(e) {
             e.preventDefault();
             $modal.hide();
         });
 
-        $modal.on('click', '.seom-modal-save', function() {
+        $modal.on('click', '.smg-modal-save', function() {
             var $saveButton = $(this);
-            $saveButton.text(seom_main_ajax.i18n.saving).prop('disabled', true);
+            $saveButton.text(smg_main_ajax.i18n.saving).prop('disabled', true);
             var context = $modal.data('context');
             var data;
+            var fields = {
+                'meta_title': $('#smg-meta-title').val(),
+                'meta_description': $('#smg-meta-description').val(),
+                'og_title': $('#smg-og-title').val(),
+                'og_description': $('#smg-og-description').val(),
+                'twitter_title': $('#smg-twitter-title').val(),
+                'twitter_description': $('#smg-twitter-description').val()
+            };
 
             if (context === 'post') {
                 data = {
-                    action: 'seom_save_post_meta', nonce: seom_main_ajax.nonce, post_id: currentPostId,
-                    metadata: { 'meta_title': $('#seom-meta-title').val(), 'meta_description': $('#seom-meta-description').val(), 'og_title': $('#seom-og-title').val(), 'og_description': $('#seom-og-description').val(), 'twitter_title': $('#seom-twitter-title').val(), 'twitter_description': $('#seom-twitter-description').val() }
+                    action: 'smg_save_post_meta', nonce: smg_main_ajax.nonce, post_id: currentPostId,
+                    metadata: fields
                 };
+            // --- INICIO DE LA MODIFICACIÓN (E-commerce) ---
+            } else if (context === 'product') {
+                 data = {
+                    action: 'smg_save_product_meta', nonce: smg_main_ajax.nonce, post_id: currentProductId,
+                    metadata: fields
+                };
+            // --- FIN DE LA MODIFICACIÓN ---
             } else if (context === 'image') {
                 data = {
-                    action: 'seom_save_image_meta', nonce: seom_main_ajax.nonce, attachment_id: currentAttachmentId,
-                    metadata: { 'title': $('#seom-image-title').val(), 'alt_text': $('#seom-image-alt-text').val(), 'caption': $('#seom-image-caption').val(), 'description': $('#seom-image-description').val() }
+                    action: 'smg_save_image_meta', nonce: smg_main_ajax.nonce, attachment_id: currentAttachmentId,
+                    metadata: { 'title': $('#smg-image-title').val(), 'alt_text': $('#smg-image-alt-text').val(), 'caption': $('#smg-image-caption').val(), 'description': $('#smg-image-description').val() }
                 };
             } else { 
-                $saveButton.text(seom_main_ajax.i18n.saveChanges).prop('disabled', false); 
+                $saveButton.text(smg_main_ajax.i18n.saveChanges).prop('disabled', false); 
                 return; 
             }
 
             $.ajax({
-                url: seom_main_ajax.ajax_url, type: 'POST', data: data,
+                url: smg_main_ajax.ajax_url, type: 'POST', data: data,
                 success: function(response) {
                     if (response.success) {
                         $modal.hide();
-                        if (window.smgShowNotification) window.smgShowNotification(seom_main_ajax.i18n.dataSavedSuccess, 'success');
+                        if (window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.dataSavedSuccess, 'success');
+                        
+                        // Recargar la tabla correspondiente
                         if (context === 'post' && window.smgLoadPosts) { 
                             window.smgLoadPosts(); 
                         } else if (context === 'image' && window.smgLoadMedia) {
                             window.smgLoadMedia();
+                        // --- INICIO DE LA MODIFICACIÓN (E-commerce) ---
+                        } else if (context === 'product' && window.smgLoadWooProducts) {
+                            window.smgLoadWooProducts();
+                        // --- FIN DE LA MODIFICACIÓN ---
                         }
+                        
                     } else { 
-                        if (window.smgShowNotification) window.smgShowNotification(seom_main_ajax.i18n.errorSavingData.replace('{message}', response.data.message), 'error'); 
+                        if (window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.errorSavingData.replace('{message}', response.data.message), 'error'); 
                     }
                 },
                 error: function() { 
-                    if (window.smgShowNotification) window.smgShowNotification(seom_main_ajax.i18n.communicationError, 'error'); 
+                    if (window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.communicationError, 'error'); 
                 },
                 complete: function() { 
-                    $saveButton.text(seom_main_ajax.i18n.saveChanges).prop('disabled', false); 
+                    $saveButton.text(smg_main_ajax.i18n.saveChanges).prop('disabled', false); 
                 }
             });
         });
 
-
-        // =========================================================================
-        // CHARACTER COUNTER LOGIC
-        // =========================================================================
-        /**
-         * Updates the character counter for a text field, showing a status (good, warn, neutral).
-         * @param {jQuery} $field - The input or textarea field.
-         * @param {object} rules - The validation rules.
-         * @param {number} rules.min - The minimum number of characters.
-         * @param {number} rules.max - The maximum number of characters.
-         */
         function updateCharCounter($field, rules) {
+            // ... (Esta función no cambia) ...
             if (!$field.length || !rules) return;
-            var $counter = $field.closest('.seom-field-group').find('.char-counter');
+            var $counter = $field.closest('.smg-field-group').find('.char-counter');
             if (!$counter.length) return;
             var length = $field.val().length;
             var message = '';
             var status = 'neutral';
             var min = parseInt(rules.min, 10);
             var max = parseInt(rules.max, 10);
-            // This logic can be translated if needed, but for now, it's dev-facing.
             if (length === 0) { message = 'Empty'; status = 'neutral'; } 
             else if (length > max) { message = 'Too long (' + length + '/' + max + ')'; status = 'warn'; } 
             else if (length < min) { message = 'Too short (' + length + '/' + min + ')'; status = 'warn'; } 
@@ -94,114 +104,188 @@
             $counter.removeClass('warn good neutral').addClass(status).text(message);
         }
 
-        $('body').on('keyup', '#seom-modal-body input.large-text, #seom-modal-body textarea.large-text', function() {
-            if ($modal.data('context') === 'post') {
+        $('body').on('keyup', '#smg-modal-body input.large-text, #smg-modal-body textarea.large-text', function() {
+            var context = $modal.data('context');
+            if (context === 'post' || context === 'product') { // <-- MODIFICADO
                 var rules = { min: $(this).data('min'), max: $(this).data('max') };
                 updateCharCounter($(this), rules);
             }
         });
 
-
-        // =========================================================================
-        // MODAL LOGIC FOR CONTENT (POSTS)
-        // =========================================================================
-        /**
-         * Opens and populates the modal for editing a post's metadata.
-         * @param {number} postId - The ID of the post to edit.
-         * @param {string} postTitle - The title of the post.
-         */
+        // --- Función reutilizable para el formulario de metadatos (para Posts y Products) ---
+        function getPostFieldsHtml(meta) {
+            Object.keys(meta).forEach(function(key) { meta[key] = $('<div/>').text(meta[key]).html(); });
+            var formHtml = '<div class="smg-modal-generate-all">' +
+                '<button class="smg-button-gradient smg-generate-all-button" data-field="all">' + smg_main_ajax.i18n.generateAll + '</button>' +
+                '<button class="button smg-regenerate-button" data-field="all"><span class="dashicons dashicons-update"></span> ' + smg_main_ajax.i18n.regenerate + '</button>' +
+                '</div>' +
+                '<div class="smg-modal-form-fields">' +
+                
+                
+             '<div class="smg-field-group"><label for="smg-meta-title">Meta Title</label><div class="smg-input-wrapper"><input type="text" id="smg-meta-title" value="' + meta.meta_title + '" class="large-text" data-min="50" data-max="60"><button class="button icon smg-generate-in-modal-button" title="Generate" data-field="meta_title"><img src="' + smg_main_ajax.icon_urls.icon_white + '" style="width:16px; height:16px; vertical-align:middle;"></button></div><div class="char-counter"></div></div>' +
+                '<div class="smg-field-group"><label for="smg-meta-description">Meta Description</label><div class="smg-input-wrapper"><textarea id="smg-meta-description" rows="3" class="large-text" data-min="120" data-max="160">' + meta.meta_description + '</textarea><button class="button icon smg-generate-in-modal-button" title="Generate" data-field="meta_description"><img src="' + smg_main_ajax.icon_urls.icon_white + '" style="width:16px; height:16px; vertical-align:middle;"></button></div><div class="char-counter"></div></div>' +
+                '<div class="smg-field-group"><label for="smg-og-title">Facebook Title</label><div class="smg-input-wrapper"><input type="text" id="smg-og-title" value="' + meta.og_title + '" class="large-text" data-min="60" data-max="70"><button class="button icon smg-generate-in-modal-button" title="Generate" data-field="og_title"><img src="' + smg_main_ajax.icon_urls.icon_white + '" style="width:16px; height:16px; vertical-align:middle;"></button></div><div class="char-counter"></div></div>' +
+                '<div class="smg-field-group"><label for="smg-og-description">Facebook Description</label><div class="smg-input-wrapper"><textarea id="smg-og-description" rows="3" class="large-text" data-min="110" data-max="140">' + meta.og_description + '</textarea><button class="button icon smg-generate-in-modal-button" title="Generate" data-field="og_description"><img src="' + smg_main_ajax.icon_urls.icon_white + '" style="width:16px; height:16px; vertical-align:middle;"></button></div><div class="char-counter"></div></div>' +
+                '<div class="smg-field-group"><label for="smg-twitter-title">Twitter Title</label><div class="smg-input-wrapper"><input type="text" id="smg-twitter-title" value="' + meta.twitter_title + '" class="large-text" data-min="1" data-max="70"><button class="button icon smg-generate-in-modal-button" title="Generate" data-field="twitter_title"><img src="' + smg_main_ajax.icon_urls.icon_white + '" style="width:16px; height:16px; vertical-align:middle;"></button></div><div class="char-counter"></div></div>' +
+                '<div class="smg-field-group"><label for="smg-twitter-description">Twitter Description</label><div class="smg-input-wrapper"><textarea id="smg-twitter-description" rows="3" class="large-text" data-min="110" data-max="120">' + meta.twitter_description + '</textarea><button class="button icon smg-generate-in-modal-button" title="Generate" data-field="twitter_description"><img src="' + smg_main_ajax.icon_urls.icon_white + '" style="width:16px; height:16px; vertical-align:middle;"></button></div><div class="char-counter"></div></div>' +
+                
+                
+                '</div>';
+            return formHtml;
+        }
+        
+        // --- Función para abrir el modal de POSTS ---
         function openAndPopulatePostModal(postId, postTitle) {
             currentPostId = postId;
             $modal.data('context', 'post');
-            $('#seom-modal-title').text(seom_main_ajax.i18n.editing.replace('{title}', postTitle));
+            $('#smg-modal-title').text(smg_main_ajax.i18n.editing.replace('{title}', postTitle));
             $modal.show();
-            $('#seom-modal-body').html('<p class="seom-loading-indicator">' + seom_main_ajax.i18n.loadingData + '</p>');
+            $('#smg-modal-body').html('<p class="smg-loading-indicator">' + smg_main_ajax.i18n.loadingData + '</p>');
             $.ajax({
-                url: seom_main_ajax.ajax_url, type: 'POST', data: { action: 'seom_get_post_meta', nonce: seom_main_ajax.nonce, post_id: currentPostId },
+                url: smg_main_ajax.ajax_url, type: 'POST', data: { action: 'smg_get_post_meta', nonce: smg_main_ajax.nonce, post_id: currentPostId },
                 success: function(response) {
                     if(response.success) {
-                        var meta = response.data;
-                        Object.keys(meta).forEach(function(key) { meta[key] = $('<div/>').text(meta[key]).html(); });
-                        // Using i18n variables for button texts
-                        var formHtml = '<div class="seom-modal-generate-all">' +
-                            '<button class="seom-button-gradient seom-generate-all-button" data-field="all">' + seom_main_ajax.i18n.generateAll + '</button>' +
-                            '<button class="button seom-regenerate-button" data-field="all"><span class="dashicons dashicons-update"></span> ' + seom_main_ajax.i18n.regenerate + '</button>' +
-                            '</div>' +
-                            // Field labels are set in PHP, so they are already translated. This is just an example if they were in JS.
-                            '<div class="seom-modal-form-fields">' +
-                            '<div class="seom-field-group"><label for="seom-meta-title">Meta Title</label><div class="seom-input-wrapper"><input type="text" id="seom-meta-title" value="' + meta.meta_title + '" class="large-text" data-min="50" data-max="60"><button class="button icon seom-generate-in-modal-button" title="Generate" data-field="meta_title"><span class="dashicons dashicons-superhero-alt"></span></button></div><div class="char-counter"></div></div>' +
-                            '<div class="seom-field-group"><label for="seom-meta-description">Meta Description</label><div class="seom-input-wrapper"><textarea id="seom-meta-description" rows="3" class="large-text" data-min="120" data-max="160">' + meta.meta_description + '</textarea><button class="button icon seom-generate-in-modal-button" title="Generate" data-field="meta_description"><span class="dashicons dashicons-superhero-alt"></span></button></div><div class="char-counter"></div></div>' +
-                            '<div class="seom-field-group"><label for="seom-og-title">Facebook Title</label><div class="seom-input-wrapper"><input type="text" id="seom-og-title" value="' + meta.og_title + '" class="large-text" data-min="60" data-max="70"><button class="button icon seom-generate-in-modal-button" title="Generate" data-field="og_title"><span class="dashicons dashicons-superhero-alt"></span></button></div><div class="char-counter"></div></div>' +
-                            '<div class="seom-field-group"><label for="seom-og-description">Facebook Description</label><div class="seom-input-wrapper"><textarea id="seom-og-description" rows="3" class="large-text" data-min="110" data-max="140">' + meta.og_description + '</textarea><button class="button icon seom-generate-in-modal-button" title="Generate" data-field="og_description"><span class="dashicons dashicons-superhero-alt"></span></button></div><div class="char-counter"></div></div>' +
-                            '<div class="seom-field-group"><label for="seom-twitter-title">Twitter Title</label><div class="seom-input-wrapper"><input type="text" id="seom-twitter-title" value="' + meta.twitter_title + '" class="large-text" data-min="1" data-max="70"><button class="button icon seom-generate-in-modal-button" title="Generate" data-field="twitter_title"><span class="dashicons dashicons-superhero-alt"></span></button></div><div class="char-counter"></div></div>' +
-                            '<div class="seom-field-group"><label for="seom-twitter-description">Twitter Description</label><div class="seom-input-wrapper"><textarea id="seom-twitter-description" rows="3" class="large-text" data-min="110" data-max="120">' + meta.twitter_description + '</textarea><button class="button icon seom-generate-in-modal-button" title="Generate" data-field="twitter_description"><span class="dashicons dashicons-superhero-alt"></span></button></div><div class="char-counter"></div></div>' +
-                            '</div>';
-                        $('#seom-modal-body').html(formHtml);
-                        $('#seom-modal-body').find('input.large-text, textarea.large-text').each(function() {
+                        var formHtml = getPostFieldsHtml(response.data); // Usar la función reutilizable
+                        $('#smg-modal-body').html(formHtml);
+                        $('#smg-modal-body').find('input.large-text, textarea.large-text').each(function() {
                             var rules = { min: $(this).data('min'), max: $(this).data('max') };
                             updateCharCounter($(this), rules);
                         });
-                    } else { $('#seom-modal-body').html('<p style="color:red;">' + seom_main_ajax.i18n.errorLoadingMetadata + '</p>'); }
+                    } else { 
+                        // FIX: Removed inline style, added class
+                        $('#smg-modal-body').html('<p class="smg-error-text">' + smg_main_ajax.i18n.errorLoadingMetadata + '</p>'); 
+                    }
                 },
-                error: function() { $('#seom-modal-body').html('<p style="color:red;">' + seom_main_ajax.i18n.communicationError + '</p>'); }
+                error: function() { 
+                    // FIX: Removed inline style, added class
+                    $('#smg-modal-body').html('<p class="smg-error-text">' + smg_main_ajax.i18n.communicationError + '</p>'); 
+                }
             });
         }
-        $('body').on('click', '.seom-edit-button', function(e) { e.preventDefault(); openAndPopulatePostModal($(this).data('id'), $(this).data('title')); });
+        $('body').on('click', '.smg-edit-button', function(e) { e.preventDefault(); openAndPopulatePostModal($(this).data('id'), $(this).data('title')); });
         
-        $modal.on('click', '.seom-generate-in-modal-button, .seom-generate-all-button, .seom-regenerate-button', function() {
-            if ($modal.data('context') !== 'post') return; 
+        // --- INICIO DE LA MODIFICACIÓN (E-commerce) ---
+        // --- Función para abrir el modal de PRODUCTOS ---
+        function openAndPopulateProductModal(productId, productTitle) {
+            currentProductId = productId;
+            $modal.data('context', 'product');
+            $('#smg-modal-title').text(smg_main_ajax.i18n.editing.replace('{title}', productTitle));
+            $modal.show();
+            $('#smg-modal-body').html('<p class="smg-loading-indicator">' + smg_main_ajax.i18n.loadingData + '</p>');
+            
+            $.ajax({
+                url: smg_main_ajax.ajax_url, 
+                type: 'POST', 
+                data: { action: 'smg_get_product_meta', nonce: smg_main_ajax.nonce, post_id: currentProductId },
+                success: function(response) {
+                    if(response.success) {
+                        var formHtml = getPostFieldsHtml(response.data); // Reutilizar el mismo formulario
+                        $('#smg-modal-body').html(formHtml);
+                        $('#smg-modal-body').find('input.large-text, textarea.large-text').each(function() {
+                            var rules = { min: $(this).data('min'), max: $(this).data('max') };
+                            updateCharCounter($(this), rules);
+                        });
+                    } else { 
+                        // FIX: Removed inline style, added class
+                        $('#smg-modal-body').html('<p class="smg-error-text">' + smg_main_ajax.i18n.errorLoadingMetadata + '</p>'); 
+                    }
+                },
+                error: function() { 
+                    // FIX: Removed inline style, added class
+                    $('#smg-modal-body').html('<p class="smg-error-text">' + smg_main_ajax.i18n.communicationError + '</p>'); 
+                }
+            });
+        }
+        // Registrar el clic para el botón de editar de Woo
+        $('body').on('click', '.smg-woo-edit-button', function(e) { 
+            e.preventDefault(); 
+            openAndPopulateProductModal($(this).data('id'), $(this).data('title')); 
+        });
+        // --- FIN DE LA MODIFICACIÓN ---
+
+        $modal.on('click', '.smg-generate-in-modal-button, .smg-generate-all-button, .smg-regenerate-button', function() {
+            // --- INICIO DE LA MODIFICACIÓN (E-commerce) ---
+            var context = $modal.data('context');
+            if (context !== 'post' && context !== 'product') return; // Salir si no es post o producto
+            var id_to_send = (context === 'product') ? currentProductId : currentPostId;
+            var ajax_action = (context === 'product') ? 'smg_generate_from_ui' : 'smg_generate_in_modal'; // WIP: Reutilizar 'generate_from_ui' por ahora
+            // --- FIN DE LA MODIFICACIÓN ---
+            
             var $btn = $(this),
                 fieldId = $btn.data('field'),
                 originalHtml = $btn.html(),
-                $allBtns = $modal.find('.seom-generate-in-modal-button, .seom-modal-save, .seom-generate-all-button, .seom-regenerate-button');
+                $allBtns = $modal.find('.smg-generate-in-modal-button, .smg-modal-save, .smg-generate-all-button, .smg-regenerate-button');
+            
             $allBtns.prop('disabled', true);
             if (fieldId === 'all') {
-                $btn.text(seom_main_ajax.i18n.generating);
+                $btn.text(smg_main_ajax.i18n.generating);
             } else {
-                $btn.find('.dashicons').removeClass('dashicons-superhero-alt').addClass('dashicons-update seom-spin');
+                $btn.find('.dashicons').removeClass('dashicons-superhero-alt').addClass('dashicons-update smg-spin');
             }
+            
             $.ajax({
-                url: seom_main_ajax.ajax_url, type: 'POST', data: { action: 'seom_generate_in_modal', nonce: seom_main_ajax.nonce, post_id: currentPostId, field_id: fieldId },
-                success: function(response) {
-                    if (response.success) {
-                        var meta = response.data.metadata;
-                        $('#seom-meta-title').val(meta.meta_title).trigger('keyup');
-                        $('#seom-meta-description').val(meta.meta_description).trigger('keyup');
-                        $('#seom-og-title').val(meta.og_title).trigger('keyup');
-                        $('#seom-og-description').val(meta.og_description).trigger('keyup');
-                        $('#seom-twitter-title').val(meta.twitter_title).trigger('keyup');
-                        $('#seom-twitter-description').val(meta.twitter_description).trigger('keyup');
-                        if (window.smgLoadPosts) window.smgLoadPosts();
-                    } else { if (window.smgShowNotification) window.smgShowNotification(seom_main_ajax.i18n.errorGenerating.replace('{message}', response.data.message), 'error'); }
+                url: smg_main_ajax.ajax_url, 
+                type: 'POST', 
+                data: { 
+                    action: ajax_action, // <-- MODIFICADO
+                    nonce: smg_main_ajax.nonce, 
+                    post_id: id_to_send, // <-- MODIFICADO
+                    field_id: fieldId 
                 },
-                error: function() { if (window.smgShowNotification) window.smgShowNotification(seom_main_ajax.i18n.communicationErrorGenerating, 'error'); },
+               success: function(response) {
+                    if (response.success) {
+                        
+                        if (fieldId === 'all') {
+                            // CASO A: GENERAR TODO (Actualiza todo por IDs)
+                            var meta = response.data.metadata;
+                            if (meta) {
+                                if(meta.meta_title) $('#smg-meta-title').val(meta.meta_title).trigger('keyup');
+                                if(meta.meta_description) $('#smg-meta-description').val(meta.meta_description).trigger('keyup');
+                                if(meta.og_title) $('#smg-og-title').val(meta.og_title).trigger('keyup');
+                                if(meta.og_description) $('#smg-og-description').val(meta.og_description).trigger('keyup');
+                                if(meta.twitter_title) $('#smg-twitter-title').val(meta.twitter_title).trigger('keyup');
+                                if(meta.twitter_description) $('#smg-twitter-description').val(meta.twitter_description).trigger('keyup');
+                            }
+                        } else {
+                            // CASO B: GENERAR UNO SOLO (Lógica Multimedia)
+                            // Buscamos el input que está en el mismo contenedor que el botón clickeado ($btn)
+                            var $targetInput = $btn.closest('.smg-input-wrapper').find('input, textarea');
+                            
+                            if (response.data.new_value !== undefined) {
+                                $targetInput.val(response.data.new_value).trigger('keyup');
+                            }
+                        }
+
+                        // Recargar tablas de fondo (sin molestar)
+                        if (context === 'post' && window.smgLoadPosts) window.smgLoadPosts(); 
+                        else if (context === 'product' && window.smgLoadWooProducts) window.smgLoadWooProducts();
+                        
+                    } else { 
+                        if (window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.errorGenerating.replace('{message}', response.data.message), 'error'); 
+                    }
+                },
+                error: function() { 
+                    if (window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.communicationErrorGenerating, 'error'); 
+                },
                 complete: function() {
                     $allBtns.prop('disabled', false);
                     if (fieldId === 'all') {
                         $btn.html(originalHtml);
                     } else {
-                        $btn.find('.dashicons').removeClass('dashicons-update seom-spin').addClass('dashicons-superhero-alt');
+                        $btn.find('.dashicons').removeClass('dashicons-update smg-spin').addClass('dashicons-superhero-alt');
                     }
                 }
             });
         });
 
-        // =========================================================================
-        // MODAL LOGIC FOR MEDIA (IMAGES)
-        // =========================================================================
-        /**
-         * Opens and populates the modal for editing an image's metadata.
-         * @param {number} attachmentId - The ID of the attachment (image) to edit.
-         * @param {string} attachmentTitle - The title of the attachment.
-         */
+        // --- (Todo el código para IMÁGENES sigue igual) ---
         function openAndPopulateImageModal(attachmentId, attachmentTitle) {
             currentAttachmentId = attachmentId;
             $modal.data('context', 'image');
-            $('#seom-modal-title').text(seom_main_ajax.i18n.editingImage.replace('{title}', attachmentTitle));
-            $modal.show();
-            $('#seom-modal-body').html('<p class="seom-loading-indicator">' + seom_main_ajax.i18n.loadingData + '</p>');
+            $('#smg-modal-title').text(smg_main_ajax.i18n.editingImage.replace('{title}', attachmentTitle));            $modal.show();
+            $('#smg-modal-body').html('<p class="smg-loading-indicator">' + smg_main_ajax.i18n.loadingData + '</p>');
             $.ajax({
-                url: seom_main_ajax.ajax_url, type: 'POST', data: { action: 'seom_get_image_meta', nonce: seom_main_ajax.nonce, attachment_id: currentAttachmentId },
+                url: smg_main_ajax.ajax_url, type: 'POST', data: { action: 'smg_get_image_meta', nonce: smg_main_ajax.nonce, attachment_id: currentAttachmentId },
                 success: function(response) {
                     if(response.success) {
                         var meta = response.data;
@@ -211,82 +295,92 @@
                             }
                         });
                         var formHtml = 
-                        '<div class="seom-image-modal-layout">' +
-                            '<div class="seom-image-modal-thumbnail">' +
+                        '<div class="smg-image-modal-layout">' +
+                            '<div class="smg-image-modal-thumbnail">' +
                                 '<img src="' + meta.thumbnail_url + '" alt="Thumbnail of the image being edited">' +
                             '</div>' +
-                            '<div class="seom-image-modal-fields">' +
-                                '<div class="seom-modal-generate-all">' +
-                                    '<button class="seom-button-gradient seom-generate-image-in-modal-button">' + seom_main_ajax.i18n.generateAll + '</button>' +
-                                    '<button class="button seom-regenerate-image-button"><span class="dashicons dashicons-update"></span> ' + seom_main_ajax.i18n.regenerate + '</button>' +
+                            '<div class="smg-image-modal-fields">' +
+                                '<div class="smg-modal-generate-all">' +
+                                    '<button class="smg-button-gradient smg-generate-image-in-modal-button">' + smg_main_ajax.i18n.generateAll + '</button>' +
+                                    '<button class="button smg-regenerate-image-button"><span class="dashicons dashicons-update"></span> ' + smg_main_ajax.i18n.regenerate + '</button>' +
                                 '</div>' +
-                                '<div class="seom-modal-form-fields">' +
-                                    '<div class="seom-field-group"><label for="seom-image-title">Title</label><div class="seom-input-wrapper"><input type="text" id="seom-image-title" value="' + meta.title + '" class="large-text"><button class="button icon seom-generate-image-field-button" title="Generate Title" data-field="title"><span class="dashicons dashicons-superhero-alt"></span></button></div></div>' +
-                                    '<div class="seom-field-group"><label for="seom-image-alt-text">Alt Text</label><div class="seom-input-wrapper"><input type="text" id="seom-image-alt-text" value="' + meta.alt_text + '" class="large-text"><button class="button icon seom-generate-image-field-button" title="Generate Alt Text" data-field="alt_text"><span class="dashicons dashicons-superhero-alt"></span></button></div></div>' +
-                                    '<div class="seom-field-group"><label for="seom-image-caption">Caption</label><div class="seom-input-wrapper"><textarea id="seom-image-caption" rows="2" class="large-text">' + meta.caption + '</textarea><button class="button icon seom-generate-image-field-button" title="Generate Caption" data-field="caption"><span class="dashicons dashicons-superhero-alt"></span></button></div></div>' +
-                                    '<div class="seom-field-group"><label for="seom-image-description">Description</label><div class="seom-input-wrapper"><textarea id="seom-image-description" rows="4" class="large-text">' + meta.description + '</textarea><button class="button icon seom-generate-image-field-button" title="Generate Description" data-field="description"><span class="dashicons dashicons-superhero-alt"></span></button></div></div>' +
+                                '<div class="smg-modal-form-fields">' +
+                                
+                                 '<div class="smg-field-group"><label for="smg-image-title">Title</label><div class="smg-input-wrapper"><input type="text" id="smg-image-title" value="' + meta.title + '" class="large-text"><button class="button icon smg-generate-image-field-button" title="Generate Title" data-field="title"><img src="' + smg_main_ajax.icon_urls.icon_white + '" style="width:16px; height:16px; vertical-align:middle;"></button></div></div>' +
+                                    '<div class="smg-field-group"><label for="smg-image-alt-text">Alt Text</label><div class="smg-input-wrapper"><input type="text" id="smg-image-alt-text" value="' + meta.alt_text + '" class="large-text"><button class="button icon smg-generate-image-field-button" title="Generate Alt Text" data-field="alt_text"><img src="' + smg_main_ajax.icon_urls.icon_white + '" style="width:16px; height:16px; vertical-align:middle;"></button></div></div>' +
+                                    '<div class="smg-field-group"><label for="smg-image-caption">Caption</label><div class="smg-input-wrapper"><textarea id="smg-image-caption" rows="2" class="large-text">' + meta.caption + '</textarea><button class="button icon smg-generate-image-field-button" title="Generate Caption" data-field="caption"><img src="' + smg_main_ajax.icon_urls.icon_white + '" style="width:16px; height:16px; vertical-align:middle;"></button></div></div>' +
+                                    '<div class="smg-field-group"><label for="smg-image-description">Description</label><div class="smg-input-wrapper"><textarea id="smg-image-description" rows="4" class="large-text">' + meta.description + '</textarea><button class="button icon smg-generate-image-field-button" title="Generate Description" data-field="description"><img src="' + smg_main_ajax.icon_urls.icon_white + '" style="width:16px; height:16px; vertical-align:middle;"></button></div></div>' +
+                                    
                                 '</div>' +
                             '</div>' +
                         '</div>';
-                        $('#seom-modal-body').html(formHtml);
-                    } else { $('#seom-modal-body').html('<p style="color:red;">' + seom_main_ajax.i18n.errorLoadingMetadata + '</p>'); }
-                },
-                error: function() { $('#seom-modal-body').html('<p style="color:red;">' + seom_main_ajax.i18n.communicationError + '</p>'); }
-            });
-        }
-        $('body').on('click', '.seom-edit-button-media', function(e) { e.preventDefault(); openAndPopulateImageModal($(this).data('id'), $(this).data('title')); });
-        
-        $modal.on('click', '.seom-generate-image-in-modal-button, .seom-regenerate-image-button', function() {
-            if ($modal.data('context') !== 'image') return;
-            var $generateBtn = $modal.find('.seom-generate-image-in-modal-button');
-            var $regenerateBtn = $modal.find('.seom-regenerate-image-button');
-            var $allBtns = $modal.find('.seom-generate-image-in-modal-button, .seom-regenerate-image-button, .seom-modal-save');
-            $allBtns.prop('disabled', true);
-            $generateBtn.text(seom_main_ajax.i18n.generating);
-            $regenerateBtn.find('.dashicons').addClass('seom-spin');
-            
-            $.ajax({
-                url: seom_main_ajax.ajax_url, type: 'POST',
-                data: { action: 'seom_generate_image_fields_for_modal', nonce: seom_main_ajax.nonce, attachment_id: currentAttachmentId },
-                success: function(response) {
-                    if (response.success) {
-                        $('#seom-image-title').val(response.data.title);
-                        $('#seom-image-alt-text').val(response.data.alt_text);
-                        $('#seom-image-caption').val(response.data.caption);
-                        $('#seom-image-description').val(response.data.description);
-                    } else {
-                        if (window.smgShowNotification) window.smgShowNotification(seom_main_ajax.i18n.errorGenerating.replace('{message}', (response.data.message || seom_main_ajax.i18n.unknownError)), 'error');
+                        $('#smg-modal-body').html(formHtml);
+                    } else { 
+                        // FIX: Removed inline style, added class
+                        $('#smg-modal-body').html('<p class="smg-error-text">' + smg_main_ajax.i18n.errorLoadingMetadata + '</p>'); 
                     }
                 },
-                error: function() { if (window.smgShowNotification) window.smgShowNotification(seom_main_ajax.i18n.communicationErrorGenerating, 'error'); },
+                error: function() { 
+                    // FIX: Removed inline style, added class
+                    $('#smg-modal-body').html('<p class="smg-error-text">' + smg_main_ajax.i18n.communicationError + '</p>'); 
+                }
+            });
+        }
+        $('body').on('click', '.smg-edit-button-media', function(e) { e.preventDefault(); openAndPopulateImageModal($(this).data('id'), $(this).data('title')); });
+        
+        $modal.on('click', '.smg-generate-image-in-modal-button, .smg-regenerate-image-button', function() {
+            // ... (código del generador de imágenes no cambia) ...
+            if ($modal.data('context') !== 'image') return;
+            var $generateBtn = $modal.find('.smg-generate-image-in-modal-button');
+            var $regenerateBtn = $modal.find('.smg-regenerate-image-button');
+            var $allBtns = $modal.find('.smg-generate-image-in-modal-button, .smg-regenerate-image-button, .smg-modal-save');
+            $allBtns.prop('disabled', true);
+            $generateBtn.text(smg_main_ajax.i18n.generating);
+            $regenerateBtn.find('.dashicons').addClass('smg-spin');
+            
+            $.ajax({
+                url: smg_main_ajax.ajax_url, type: 'POST',
+                data: { action: 'smg_generate_image_fields_for_modal', nonce: smg_main_ajax.nonce, attachment_id: currentAttachmentId },
+                success: function(response) {
+                    if (response.success) {
+                        $('#smg-image-title').val(response.data.title);
+                        $('#smg-image-alt-text').val(response.data.alt_text);
+                        $('#smg-image-caption').val(response.data.caption);
+                        $('#smg-image-description').val(response.data.description);
+                    } else {
+                        if (window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.errorGenerating.replace('{message}', (response.data.message || smg_main_ajax.i18n.unknownError)), 'error');
+                    }
+                },
+                error: function() { if (window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.communicationErrorGenerating, 'error'); },
                 complete: function() {
                     $allBtns.prop('disabled', false);
-                    $generateBtn.text(seom_main_ajax.i18n.generateAll);
-                    $regenerateBtn.find('.dashicons').removeClass('seom-spin');
+                    $generateBtn.text(smg_main_ajax.i18n.generateAll);
+                    $regenerateBtn.find('.dashicons').removeClass('smg-spin');
                 }
             });
         });
 
-        $modal.on('click', '.seom-generate-image-field-button', function() {
+        $modal.on('click', '.smg-generate-image-field-button', function() {
+            // ... (código del generador de campos de imagen no cambia) ...
             if ($modal.data('context') !== 'image') return;
             var $btn = $(this);
             var fieldId = $btn.data('field');
-            var $input = $btn.closest('.seom-input-wrapper').find('input, textarea');
-            $btn.find('.dashicons').removeClass('dashicons-superhero-alt').addClass('dashicons-update seom-spin');
+            var $input = $btn.closest('.smg-input-wrapper').find('input, textarea');
+            $btn.find('.dashicons').removeClass('dashicons-superhero-alt').addClass('dashicons-update smg-spin');
             $btn.prop('disabled', true);
             $.ajax({
-                url: seom_main_ajax.ajax_url, type: 'POST',
-                data: { action: 'seom_generate_single_image_field', nonce: seom_main_ajax.nonce, attachment_id: currentAttachmentId, field_id: fieldId },
+                url: smg_main_ajax.ajax_url, type: 'POST',
+                data: { action: 'smg_generate_single_image_field', nonce: smg_main_ajax.nonce, attachment_id: currentAttachmentId, field_id: fieldId },
                 success: function(response) {
                     if (response.success) {
                         $input.val(response.data.new_value);
                     } else {
-                        if (window.smgShowNotification) window.smgShowNotification(seom_main_ajax.i18n.errorGenerating.replace('{message}', (response.data.message || seom_main_ajax.i18n.unknownError)), 'error');
+                        if (window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.errorGenerating.replace('{message}', (response.data.message || smg_main_ajax.i18n.unknownError)), 'error');
                     }
                 },
-                error: function() { if (window.smgShowNotification) window.smgShowNotification(seom_main_ajax.i18n.communicationErrorGenerating, 'error'); },
+                error: function() { if (window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.communicationErrorGenerating, 'error'); },
                 complete: function() {
-                    $btn.find('.dashicons').removeClass('dashicons-update seom-spin').addClass('dashicons-superhero-alt');
+                    $btn.find('.dashicons').removeClass('dashicons-update smg-spin').addClass('dashicons-superhero-alt');
                     $btn.prop('disabled', false);
                 }
             });

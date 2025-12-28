@@ -1,6 +1,6 @@
 /* === MÓDULO: NOTIFICACIONES === */
 
-#seom-notification-container {
+#smg-notification-container {
     position: fixed;
     top: 50px; /* Justo debajo de la barra de admin de WordPress */
     right: 20px;
@@ -11,11 +11,11 @@
     gap: 10px;
 }
 
-.seom-notification {
-    background-color: var(--seom-accent-dark-blue); /* Estilo por defecto (info) */
+.smg-notification {
+    background-color: var(--smg-accent-dark-blue); /* Estilo por defecto (info) */
     color: white;
     padding: 15px 20px;
-    border-radius: var(--seom-border-radius);
+    border-radius: var(--smg-border-radius);
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
     font-weight: 500;
     position: relative;
@@ -26,20 +26,20 @@
     transition: all 0.4s ease-in-out;
 }
 
-.seom-notification.show {
+.smg-notification.show {
     opacity: 1;
     transform: translateX(0);
 }
 
 /* Tipos de notificación */
-.seom-notification.success {
-    background-color: var(--seom-success-color);
+.smg-notification.success {
+    background-color: var(--smg-success-color);
 }
 
-.seom-notification.error {
-    background-color: var(--seom-error-color);
+.smg-notification.error {
+    background-color: var(--smg-error-color);
 }
 
-.seom-notification.warn {
-    background-color: var(--seom-warning-color);
+.smg-notification.warn {
+    background-color: var(--smg-warning-color);
 }

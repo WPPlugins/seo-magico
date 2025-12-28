@@ -8,9 +8,9 @@
 
     /**
      * Global object for managing the request queue.
-     * @namespace SEOM_Queue
+     * @namespace SMG_Queue
      */
-    window.SEOM_Queue = {
+    window.SMG_Queue = {
         /** @property {Array} queue - Stores pending items to be processed. Each item is an object {id, type}. */
         queue: [],
         /** @property {boolean} isProcessing - Indicates if an AJAX request is currently in progress. */
@@ -47,7 +47,7 @@
 
             if (this.isProcessing || this.queue.length === 0 || this.isPaused) {
                 if (!this.isProcessing && this.isBulkMode && !this.isPaused && this.queue.length === 0) {
-                    $('.seom-bulk-status').text(seom_main_ajax.i18n.processCompleted);
+                    $('.smg-bulk-status').text(smg_main_ajax.i18n.processCompleted);
                     setTimeout(() => {
                         this.disableBulkUI(false);
                         if (window.smgLoadPosts) window.smgLoadPosts();
@@ -63,7 +63,7 @@
             this.updateBulkStatus();
 
             if (!currentItem || !currentItem.id || isNaN(currentItem.id)) {
-                if (window.smgShowNotification) window.smgShowNotification(seom_main_ajax.i18n.invalidItemSkipped, 'warn');
+                if (window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.invalidItemSkipped, 'warn');
                 this.queue.shift();
                 this.isProcessing = false;
                 this.processNext();
@@ -73,6 +73,7 @@
             this.generateSeo(currentItem);
         },
 
+        
         /**
          * Makes the AJAX call to generate SEO for a specific item.
          */
@@ -80,15 +81,16 @@
             const itemId = currentItem.id;
             const itemType = currentItem.type;
             const $row = $('tr[data-id="' + itemId + '"]');
-            const $progressBar = $row.find('.seom-progress-bar');
+            const $progressBar = $row.find('.smg-progress-bar');
             const $buttons = $row.find('button');
             
             $buttons.prop('disabled', true);
-            $row.addClass('seom-processing').removeClass('seom-in-queue');
-            $progressBar.css({ 'background-image': 'none', 'background-color': '#5b92e5', 'width': '100%' }).find('span').text(seom_main_ajax.i18n.generating);
+            $row.addClass('smg-processing').removeClass('smg-in-queue');
+            // FIX: Removed inline styles, added class
+            $progressBar.removeClass('is-on-hold is-error').addClass('is-generating').css('width', '100%').find('span').text(smg_main_ajax.i18n.generating);
 
-            const ajaxAction = (itemType === 'image') ? 'seom_generate_image_seo' : 'seom_generate_from_ui';
-            const ajaxData = { action: ajaxAction, nonce: seom_main_ajax.nonce };
+            const ajaxAction = (itemType === 'image') ? 'smg_generate_image_seo' : 'smg_generate_from_ui';
+            const ajaxData = { action: ajaxAction, nonce: smg_main_ajax.nonce };
             if (itemType === 'image') {
                 ajaxData.attachment_id = itemId;
             } else {
@@ -96,9 +98,12 @@
             }
 
             let wasRateLimited = false;
+            // --- INICIO MODIFICACIÓN: Añadir flag de error ---
+            let isError = false;
+            // --- FIN MODIFICACIÓN ---
 
             $.ajax({
-                url: seom_main_ajax.ajax_url,
+                url: smg_main_ajax.ajax_url,
                 type: 'POST',
                 data: ajaxData,
                 success: (response) => {
@@ -108,33 +113,43 @@
                         if (response.data.status === 'rate_limited') {
                             wasRateLimited = true;
                             this.isPaused = true;
-                            if(window.smgShowNotification) window.smgShowNotification(seom_main_ajax.i18n.rateLimitReached, 'warn');
-                            $progressBar.css({'background-color': '#ffb900', 'width': '100%'}).find('span').text(seom_main_ajax.i18n.onHold);
+                            if(window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.rateLimitReached, 'warn');
+                            // FIX: Removed inline styles, added class
+                            $progressBar.removeClass('is-generating is-error').addClass('is-on-hold').css('width', '100%').find('span').text(smg_main_ajax.i18n.onHold);
                         
                         } else if (response.data.status === 'ok') {
                             if (itemType === 'image') {
-                                $row.find('.seom-title-cell strong').text(response.data.title);
+                                $row.find('.smg-title-cell strong').text(response.data.title);
                             }
                             const newCoverage = response.data.new_coverage;
-                            $progressBar.css({ 'background-image': '', 'background-color': '' }).css('width', newCoverage + '%').find('span').text(newCoverage + '%');
+                            // FIX: Removed inline styles, added class
+                            $progressBar.removeClass('is-generating is-on-hold is-error').css('width', newCoverage + '%').find('span').text(newCoverage + '%');
                         }
                     } else {
-                        $progressBar.css('background-color', '#f44336').find('span').text(seom_main_ajax.i18n.error);
-                        if(window.smgShowNotification) window.smgShowNotification(seom_main_ajax.i18n.error + ': ' + (response.data ? response.data.message : seom_main_ajax.i18n.unknownError), 'error');
+                        // --- INICIO MODIFICACIÓN: Marcar error ---
+                        isError = true;
+                        // --- FIN MODIFICACIÓN ---
+                        // FIX: Removed inline styles, added class
+                        $progressBar.removeClass('is-generating is-on-hold').addClass('is-error').find('span').text(smg_main_ajax.i18n.error);
+                        if(window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.error + ': ' + (response.data ? response.data.message : smg_main_ajax.i18n.unknownError), 'error');
                     }
                 },
                 error: () => {
                      if (this.isCancelled) return;
-                    $progressBar.css('background-color', '#f44336').find('span').text(seom_main_ajax.i18n.error);
-                    if(window.smgShowNotification) window.smgShowNotification(seom_main_ajax.i18n.communicationErrorGenerating, 'error');
+                    // --- INICIO MODIFICACIÓN: Marcar error ---
+                    isError = true;
+                    // --- FIN MODIFICACIÓN ---
+                    // FIX: Removed inline styles, added class
+                    $progressBar.removeClass('is-generating is-on-hold').addClass('is-error').find('span').text(smg_main_ajax.i18n.error);
+                    if(window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.communicationErrorGenerating, 'error');
                 },
                 complete: () => {
                     this.isProcessing = false;
-                    $row.removeClass('seom-processing');
+                    $row.removeClass('smg-processing');
 
                     if (wasRateLimited) {
                         setTimeout(() => {
-                            if(window.smgShowNotification) window.smgShowNotification(seom_main_ajax.i18n.resumingProcess, 'info');
+                            if(window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.resumingProcess, 'info');
                             this.isPaused = false;
                             this.processNext();
                         }, 65000);
@@ -142,9 +157,19 @@
                         this.queue.shift(); 
                         $buttons.prop('disabled', false).find('.dashicons').removeClass('dashicons-clock').addClass('dashicons-superhero-alt');
                         
-                        const rpm = seom_main_ajax.rpm_limits[seom_main_ajax.current_model] || 15;
-                        const delay = (60 / rpm) * 1000 + 300;
+                        // --- INICIO MODIFICACIÓN: Delay dinámico y "castigo" por error ---
+                        // El valor RPM ahora vendrá correctamente (12) desde smg_main_ajax gracias al Fix 1
+                        const rpm = smg_main_ajax.rpm_limits[smg_main_ajax.current_model] || 12; // Fallback a 12
+                        let delay = (60 / rpm) * 1000 + 300; // Delay base (aprox 5300ms)
+
+                        if (isError) {
+                            // Si la llamada falló (ej. 429), añadir un "castigo" de 5 segundos
+                            // para darle tiempo a la API a recuperarse antes del siguiente intento.
+                            delay += 5000; // 5.3s + 5s = 10.3s de espera después de un error
+                        }
+                        
                         setTimeout(() => this.processNext(), delay);
+                        // --- FIN MODIFICACIÓN ---
                     }
                 }
             });
@@ -153,7 +178,7 @@
         cancel: function() {
             if (!this.isBulkMode) return;
             
-            if(window.smgShowNotification) window.smgShowNotification(seom_main_ajax.i18n.bulkProcessCancelled, 'warn');
+            if(window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.bulkProcessCancelled, 'warn');
             
             this.isCancelled = true;
             this.queue = [];
@@ -166,9 +191,9 @@
         resetCancelledUI: function() {
             this.disableBulkUI(false);
 
-            $('.seom-in-queue').each(function() {
+            $('.smg-in-queue').each(function() {
                 var $row = $(this);
-                $row.removeClass('seom-in-queue');
+                $row.removeClass('smg-in-queue');
                 $row.find('button').prop('disabled', false);
                 $row.find('.dashicons').removeClass('dashicons-clock').addClass('dashicons-superhero-alt');
             });
@@ -178,25 +203,26 @@
 
         updateBulkStatus: function() {
             if (!this.isBulkMode) return;
-            const $status = $('.seom-bulk-status');
+            const $status = $('.smg-bulk-status');
             const queueLength = this.queue.length;
 
             if (this.bulkTotal > 0) {
                 let currentNumber = this.bulkTotal - queueLength + (this.isProcessing ? 1 : 0);
                 if (currentNumber > this.bulkTotal) currentNumber = this.bulkTotal;
-                $status.text(seom_main_ajax.i18n.processingOf.replace('{current}', currentNumber).replace('{total}', this.bulkTotal));
+                $status.text(smg_main_ajax.i18n.processingOf.replace('{current}', currentNumber).replace('{total}', this.bulkTotal));
             }
         },
 
         disableBulkUI: function(disabled) {
-            $('#seom-doaction, #seom-bulk-action-selector').prop('disabled', disabled);
+            $('#smg-doaction, #smg-bulk-action-selector').prop('disabled', disabled);
             if (disabled) {
-                var bulkControls = '<span class="spinner is-active" style="float:none; vertical-align: middle;"></span>';
-                bulkControls += '<span class="seom-bulk-status"></span>';
-                bulkControls += '<button type="button" id="seom-cancel-bulk-action" class="button button-secondary">' + seom_main_ajax.i18n.cancel + '</button>';
-                $('#seom-doaction').after(bulkControls);
+                // FIX: Removed inline style, added class
+                var bulkControls = '<span class="spinner is-active smg-spinner-inline"></span>';
+                bulkControls += '<span class="smg-bulk-status"></span>';
+                bulkControls += '<button type="button" id="smg-cancel-bulk-action" class="button button-secondary">' + smg_main_ajax.i18n.cancel + '</button>';
+                $('#smg-doaction').after(bulkControls);
             } else {
-                $('.spinner, .seom-bulk-status, #seom-cancel-bulk-action').remove();
+                $('.spinner, .smg-bulk-status, #smg-cancel-bulk-action').remove();
                 this.isBulkMode = false;
                 this.bulkTotal = 0;
             }
@@ -204,67 +230,67 @@
     };
 
     $(document).ready(function() {
-        $('body').on('click', '.seom-generate-button, .seom-generate-image-seo-button', function() {
+        $('body').on('click', '.smg-generate-button, .smg-generate-image-seo-button', function() {
             var $btn = $(this);
             var $row = $btn.closest('tr');
             var itemId = $row.data('id');
-            var itemType = $btn.hasClass('seom-generate-image-seo-button') ? 'image' : 'post';
+            var itemType = $btn.hasClass('smg-generate-image-seo-button') ? 'image' : 'post';
 
             $btn.find('.dashicons').removeClass('dashicons-superhero-alt').addClass('dashicons-clock');
             $btn.prop('disabled', true);
             
-            window.SEOM_Queue.add({ id: itemId, type: itemType });
+            window.SMG_Queue.add({ id: itemId, type: itemType });
         });
 
-        $('#seom-doaction').on('click', function(e) {
+        $('#smg-doaction').on('click', function(e) {
             e.preventDefault();
-            if (window.SEOM_Queue.isBulkMode) return;
+            if (window.SMG_Queue.isBulkMode) return;
             
-            window.SEOM_Queue.isCancelled = false;
+            window.SMG_Queue.isCancelled = false;
 
-            var action = $('#seom-bulk-action-selector').val();
+            var action = $('#smg-bulk-action-selector').val();
             if (action !== 'generate_seo') {
-                if(window.smgShowNotification) window.smgShowNotification(seom_main_ajax.i18n.selectBulkAction, 'error');
+                if(window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.selectBulkAction, 'error');
                 return;
             }
 
             var $checkedBoxes;
             var itemType = '';
             
-            if ($('#seom-posts-table').is(':visible')) {
-                $checkedBoxes = $('#seom-posts-table').find('tbody .check-column input[type="checkbox"]:checked');
+            if ($('#smg-posts-table').is(':visible')) {
+                $checkedBoxes = $('#smg-posts-table').find('tbody .check-column input[type="checkbox"]:checked');
                 itemType = 'post';
-            } else if ($('#seom-media-table').is(':visible')) {
-                $checkedBoxes = $('#seom-media-table').find('tbody .check-column input[type="checkbox"]:checked');
+            } else if ($('#smg-media-table').is(':visible')) {
+                $checkedBoxes = $('#smg-media-table').find('tbody .check-column input[type="checkbox"]:checked');
                 itemType = 'image';
             }
 
             if (!$checkedBoxes || $checkedBoxes.length === 0) {
-                if(window.smgShowNotification) window.smgShowNotification(seom_main_ajax.i18n.selectOneItem, 'error');
+                if(window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.selectOneItem, 'error');
                 return;
             }
 
-            window.SEOM_Queue.isBulkMode = true;
-            window.SEOM_Queue.bulkTotal = $checkedBoxes.length;
-            window.SEOM_Queue.disableBulkUI(true);
-            window.SEOM_Queue.updateBulkStatus(); 
+            window.SMG_Queue.isBulkMode = true;
+            window.SMG_Queue.bulkTotal = $checkedBoxes.length;
+            window.SMG_Queue.disableBulkUI(true);
+            window.SMG_Queue.updateBulkStatus(); 
 
             $checkedBoxes.each(function() {
                 var itemId = $(this).val();
                 var $row = $(this).closest('tr');
-                var $btn = $row.find('.seom-generate-button, .seom-generate-image-seo-button');
+                var $btn = $row.find('.smg-generate-button, .smg-generate-image-seo-button');
                 
-                $row.addClass('seom-in-queue');
+                $row.addClass('smg-in-queue');
 
                 $btn.find('.dashicons').removeClass('dashicons-superhero-alt').addClass('dashicons-clock');
                 $btn.prop('disabled', true);
-                window.SEOM_Queue.add({ id: itemId, type: itemType });
+                window.SMG_Queue.add({ id: itemId, type: itemType });
             });
         });
 
-        $('body').on('click', '#seom-cancel-bulk-action', function(e) {
+        $('body').on('click', '#smg-cancel-bulk-action', function(e) {
             e.preventDefault();
-            window.SEOM_Queue.cancel();
+            window.SMG_Queue.cancel();
         });
     });
 

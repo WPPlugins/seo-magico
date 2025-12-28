@@ -1,12 +1,167 @@
-/*
- * SEO Magic - Main Stylesheet
- * This file imports all CSS modules in the correct order.
- * Do not add styles directly here. Use the partials in the /modules folder.
- */
+/* ==========================================================
+   ARCHIVO MAESTRO DE ESTILOS
+   Este archivo solo debe contener imports
+   ========================================================== */
 
+/* 1. Variables Globales (Debe ir primero) */
 @import url('modules/_variables.css');
+
+/* 2. Estilos Base y Layout General */
 @import url('modules/_base.css');
+
+/* 3. Componentes Reutilizables */
 @import url('modules/_components.css');
-@import url('modules/_dashboard.css');
 @import url('modules/_modal.css');
-@import url('modules/_notices.css'); /* <-- ADD THIS LINE */
+@import url('modules/_notifications.css'); /* Notificaciones flotantes */
+@import url('modules/_notices.css'); /* Avisos de admin (review) */
+
+/* 4. Módulos Específicos por Página */
+@import url('modules/_dashboard.css');
+@import url('modules/_assistant.css');
+@import url('modules/_auto-linking.css');
+@import url('modules/_backlink-audit.css');
+@import url('modules/_site-health-audit.css');
+@import url('modules/_widgets.css'); /* Widgets del escritorio WP */
+
+/* 5. Módulo de WooCommerce (¡Nuevo!) */
+@import url('modules/_woo.css');
+
+/* --- SEO Mágico: estilos del SVG --- */
+.fil0 { fill: black; }
+.fil1 { fill: #FDFDFD; }
+.fil2 { fill: #FF5B17; }
+
+/* (opcional, recomendado) scope a tus pantallas */
+#smg-admin .fil0 { fill: black; }
+#smg-admin .fil1 { fill: #FDFDFD; }
+#smg-admin .fil2 { fill: #FF5B17; }
+
+
+/* === Ajustes de columnas: Metadatos (posts) === */
+#smg-posts-table tr .smg-col-id{
+    padding-right:5px;
+    width:85px;
+}
+#smg-posts-table tr .smg-col-actions{
+    text-align:right;
+    padding-left:9px;
+    margin-left:0;
+    width:134px !important;
+}
+#smg-posts-table tr .smg-col-coverage{
+    padding-left:8px;
+    margin-left:0;
+    width:265px !important;
+}
+
+/* === Ajustes de columnas: Multimedia (media) === */
+#smg-media-table tr .smg-col-thumb{
+    width:85px;
+}
+#smg-media-table tr .smg-col-actions{
+    text-align:right;
+    padding-left:9px;
+    margin-left:0;
+    width:134px !important;
+}
+#smg-media-table tr .smg-col-coverage{
+    padding-left:8px;
+    margin-left:0;
+    width:265px !important;
+}
+
+#smg-gsc-site-selector-container .smg-gsc-selector-wrapper{
+	margin-bottom:34px;
+	
+}
+/* Button */
+#smg-export-disavow-button {
+  margin-bottom: 11px;
+  margin-top: 12px;
+}
+
+/* Link */
+.bulkactions .smg-disavow-help a {
+  color: #2271B1;
+  font-weight: 500;
+}
+/* Ajustar el tamaño del logo personalizado en el botón de optimizar */
+.smg-button-gradient .smg-button-icon-logo {
+    width: 20px;
+    height: 20px;
+    margin-right: 6px;
+    vertical-align: middle;
+
+}
+
+/* --- Estilos movidos desde page-renderer.php (Fix para Repo WP) --- */
+
+/* Lista deshabilitada en Asistente FREE */
+.smg-card.disabled #smg-seo-checklist li { 
+    color: #a0a5aa !important; 
+}
+.smg-card.disabled #smg-seo-checklist li::before { 
+    content: "\2022" !important; /* Bullet point */
+    color: #a0a5aa !important; 
+    font-family: sans-serif !important;
+    font-weight: bold !important;
+}
+.smg-card.disabled #smg-seo-checklist li .dashicons {
+    display: none !important;
+}
+
+/* Botón Rosa PRO */
+.smg-pro-pink-btn {
+    background: linear-gradient(90deg, #ff2f66 0%, #f7345e 100%) !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(247, 52, 94, 0.3) !important;
+    text-shadow: none !important;
+    color: #fff !important;
+    transition: transform 0.1s ease, box-shadow 0.1s ease !important;
+    font-weight: 600 !important;
+}
+.smg-pro-pink-btn:hover {
+    background: linear-gradient(90deg, #e62a5c 0%, #de2f55 100%) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(247, 52, 94, 0.4) !important;
+    color: #fff !important;
+}
+.smg-pro-pink-btn .dashicons {
+    color: #fff !important;
+}
+
+/* --- Estilos movidos desde page-renderer.php (Fix para Repo WP) --- */
+
+/* Lista deshabilitada en Asistente FREE */
+.smg-card.disabled #smg-seo-checklist li { 
+    color: #a0a5aa !important; 
+}
+.smg-card.disabled #smg-seo-checklist li::before { 
+    content: "\2022" !important; /* Bullet point */
+    color: #a0a5aa !important; 
+    font-family: sans-serif !important;
+    font-weight: bold !important;
+}
+.smg-card.disabled #smg-seo-checklist li .dashicons {
+    display: none !important;
+}
+
+/* Botón Rosa PRO */
+.smg-pro-pink-btn {
+    background: linear-gradient(90deg, #ff2f66 0%, #f7345e 100%) !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(247, 52, 94, 0.3) !important;
+    text-shadow: none !important;
+    color: #fff !important;
+    transition: transform 0.1s ease, box-shadow 0.1s ease !important;
+    font-weight: 600 !important;
+}
+.smg-pro-pink-btn:hover {
+    background: linear-gradient(90deg, #e62a5c 0%, #de2f55 100%) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(247, 52, 94, 0.4) !important;
+    color: #fff !important;
+}
+.smg-pro-pink-btn .dashicons {
+    color: #fff !important;
+}

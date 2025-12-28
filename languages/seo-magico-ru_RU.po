@@ -1,0 +1,2100 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: SEO Magic\n"
+"POT-Creation-Date: 2025-11-20 01:51-0300\n"
+"PO-Revision-Date: 2025-11-20 14:08-0300\n"
+"Last-Translator: \n"
+"Language-Team: Russian\n"
+"Language: ru_RU\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+"X-Generator: Poedit 3.5\n"
+
+#: includes/admin-notices.php:39
+msgid "You are doing great with SEO Magic!"
+msgstr "У вас отлично получается с SEO Magic!"
+
+#. translators: %d: The number of AI generations.
+#: includes/admin-notices.php:44
+#, php-format
+msgid "You have successfully generated SEO metadata over %d times. That is amazing!"
+msgstr "Вы успешно сгенерировали SEO-метаданные более %d раз. Это потрясающе!"
+
+#: includes/admin-notices.php:49
+msgid "If you are enjoying the plugin, could you please take a moment to leave a review? It would mean a lot to us and be very motivating!"
+msgstr "Если вам нравится плагин, не могли бы вы уделить минутку и оставить отзыв? Для нас это очень важно и мотивирует!"
+
+#: includes/admin-notices.php:52
+msgid "Yes, let me give a nice review"
+msgstr "Да, оставлю хороший отзыв"
+
+#: includes/admin-notices.php:53
+msgid "Ask me later"
+msgstr "Спросить позже"
+
+#: includes/admin-notices.php:54
+msgid "I already did :)"
+msgstr "Уже сделано :)"
+
+#: includes/admin/admin-granular-controls-ui.php:16
+msgid "Define rules to use a specific AI model based on content type or category. Rules are applied in order of priority (the first one that matches will be used). If no rule matches, the default model will be used."
+msgstr "Определите правила использования конкретной модели ИИ в зависимости от типа контента или рубрики. Правила применяются в порядке приоритета (будет использовано первое совпадение). Если ни одно правило не подходит, будет использована модель по умолчанию."
+
+#: includes/admin/admin-granular-controls-ui.php:23
+msgid "Condition"
+msgstr "Условие"
+
+#: includes/admin/admin-granular-controls-ui.php:24
+msgid "Value"
+msgstr "Значение"
+
+#: includes/admin/admin-granular-controls-ui.php:25
+msgid "AI Model"
+msgstr "Модель ИИ"
+
+#: includes/admin/admin-granular-controls-ui.php:32 includes/enqueue.php:401
+msgid "No rules defined."
+msgstr "Правила не определены."
+
+#: includes/admin/admin-granular-controls-ui.php:45 includes/enqueue.php:396
+msgid "Content Type"
+msgstr "Тип контента"
+
+#: includes/admin/admin-granular-controls-ui.php:46 includes/enqueue.php:397
+msgid "Category"
+msgstr "Рубрика"
+
+#: includes/admin/admin-granular-controls-ui.php:47 includes/enqueue.php:398
+msgid "Tag"
+msgstr "Метка"
+
+#: includes/admin/admin-granular-controls-ui.php:55
+msgid "Gemini 2.0 Flash"
+msgstr "Gemini 2.0 Flash"
+
+#: includes/admin/admin-granular-controls-ui.php:56
+msgid "Gemini 2.5 Pro"
+msgstr "Gemini 2.5 Pro"
+
+#: includes/admin/admin-granular-controls-ui.php:72
+msgid "Add Rule"
+msgstr "Добавить правило"
+
+#. Plugin Name of the plugin/theme
+#: includes/admin/menu.php:24 includes/admin/menu.php:25
+msgid "SEO Magic"
+msgstr "SEO Magic"
+
+#: includes/admin/menu.php:36 includes/admin/page-renderer.php:43
+msgid "Dashboard"
+msgstr "Консоль"
+
+#: includes/admin/menu.php:39
+msgid "Content Assistant"
+msgstr "Помощник по контенту"
+
+#: includes/admin/menu.php:42 includes/admin/page-renderer.php:263
+msgid "Metadata SEO"
+msgstr "SEO метаданные"
+
+#: includes/admin/menu.php:45 includes/admin/page-renderer.php:344
+msgid "Multimedia SEO"
+msgstr "Мультимедиа SEO"
+
+#: includes/admin/menu.php:48
+msgid "Auto-Linking"
+msgstr "Авто-перелинковка"
+
+#: includes/admin/menu.php:51 includes/admin/page-renderer.php:916
+#: includes/admin/page-renderer.php:931
+msgid "Backlink Audit"
+msgstr "Аудит обратных ссылок"
+
+#: includes/admin/menu.php:54 includes/admin/page-renderer.php:1074
+#: includes/admin/page-renderer.php:1089
+msgid "Site Health Audit"
+msgstr "Аудит здоровья сайта"
+
+#: includes/admin/menu.php:57 includes/admin/page-renderer.php:785
+msgid "Settings"
+msgstr "Настройки"
+
+#: includes/admin/menu.php:86 includes/admin/page-renderer.php:1144
+msgid "Activate PRO License"
+msgstr "Активировать PRO"
+
+#: includes/admin/menu.php:110
+msgid "If you like our plugin, a"
+msgstr "Если вам нравится наш плагин, "
+
+#: includes/admin/menu.php:114
+msgid "will help us a lot, thanks in advance!"
+msgstr "очень нам поможет, заранее спасибо!"
+
+#: includes/admin/meta-boxes.php:28 includes/admin/page-renderer.php:507
+msgid "Link Assistant"
+msgstr "Помощник по ссылкам"
+
+#: includes/admin/meta-boxes.php:45
+msgid "Error: Could not retrieve post information."
+msgstr "Ошибка: Не удалось получить информацию о записи."
+
+#: includes/admin/meta-boxes.php:58
+msgid "Find and insert internal/external links without leaving the editor."
+msgstr "Находите и вставляйте внутренние/внешние ссылки, не покидая редактор."
+
+#: includes/admin/meta-boxes.php:61 includes/admin/page-renderer.php:515
+msgid "Analyze Links"
+msgstr "Анализировать ссылки"
+
+#: includes/admin/meta-boxes.php:66 includes/admin/page-renderer.php:517
+msgid "Analyzing…"
+msgstr "Анализ..."
+
+#: includes/admin/meta-boxes.php:73 includes/admin/page-renderer.php:521
+msgid "Note: Uses the same suggestions engine as Auto-Linking."
+msgstr "Примечание: Использует тот же движок предложений, что и Авто-перелинковка."
+
+#: includes/admin/page-renderer.php:46
+msgid "Analyze and Recalculate"
+msgstr "Анализировать и пересчитать"
+
+#: includes/admin/page-renderer.php:48
+msgid "Force Reset"
+msgstr "Принудительный сброс"
+
+#: includes/admin/page-renderer.php:54 includes/admin/page-renderer.php:55
+#: includes/admin/page-renderer.php:270 includes/admin/page-renderer.php:271
+#: includes/admin/page-renderer.php:351 includes/admin/page-renderer.php:352
+#: includes/admin/page-renderer.php:464 includes/admin/page-renderer.php:465
+#: includes/admin/page-renderer.php:708 includes/admin/page-renderer.php:709
+#: includes/admin/page-renderer.php:795 includes/admin/page-renderer.php:796
+#: includes/admin/page-renderer.php:944 includes/admin/page-renderer.php:945
+#: includes/admin/page-renderer.php:1099 includes/admin/page-renderer.php:1100
+msgid "Toggle Theme"
+msgstr "Переключить тему"
+
+#: includes/admin/page-renderer.php:61
+msgid "The background process has been successfully reset."
+msgstr "Фоновый процесс был успешно сброшен."
+
+#: includes/admin/page-renderer.php:65
+msgid "Recalculating Coverage Scores"
+msgstr "Пересчет показателей покрытия"
+
+#: includes/admin/page-renderer.php:66
+msgid "This process runs in the background. You can close this window and the job will continue."
+msgstr "Этот процесс выполняется в фоновом режиме. Вы можете закрыть это окно, и работа продолжится."
+
+#: includes/admin/page-renderer.php:69
+msgid "Initializing..."
+msgstr "Инициализация..."
+
+#: includes/admin/page-renderer.php:79
+msgid "Content Fields Coverage"
+msgstr "Покрытие полей контента"
+
+#: includes/admin/page-renderer.php:80
+msgid "Percentage of completed SEO fields in your posts and pages."
+msgstr "Процент заполненных SEO-полей в ваших записях и на страницах."
+
+#: includes/admin/page-renderer.php:82
+msgid "content items require attention."
+msgstr "элементов контента требуют внимания."
+
+#: includes/admin/page-renderer.php:89
+msgid "Image SEO Coverage"
+msgstr "Покрытие SEO изображений"
+
+#: includes/admin/page-renderer.php:90
+msgid "Percentage of images that have their Alt text and other fields filled."
+msgstr "Процент изображений, у которых заполнены текст Alt и другие поля."
+
+#: includes/admin/page-renderer.php:92
+msgid "images require attention."
+msgstr "изображений требуют внимания."
+
+#: includes/admin/page-renderer.php:101 includes/admin/page-renderer.php:118
+msgid "Site SEO Score"
+msgstr "Общий SEO рейтинг сайта"
+
+#: includes/admin/page-renderer.php:102
+msgid "Based on the scores calculated by your active SEO plugin (Yoast, Rank Math, or AIOSEO)."
+msgstr "На основе оценок, рассчитанных вашим активным SEO-плагином (Yoast, Rank Math или AIOSEO)."
+
+#: includes/admin/page-renderer.php:109 includes/admin/page-renderer.php:123
+msgid "Auto-Linking Health"
+msgstr "Состояние перелинковки"
+
+#: includes/admin/page-renderer.php:110
+msgid "Find posts with few or no internal links and get smart suggestions."
+msgstr "Найдите записи с малым количеством внутренних ссылок и получите умные предложения."
+
+#: includes/admin/page-renderer.php:119
+msgid "Analyzes scores from your SEO plugin."
+msgstr "Анализирует оценки из вашего SEO-плагина."
+
+#: includes/admin/page-renderer.php:120 includes/admin/page-renderer.php:125
+#: includes/admin/page-renderer.php:446
+msgid "Activate license to unlock."
+msgstr "Активируйте лицензию для разблокировки."
+
+#: includes/admin/page-renderer.php:124
+msgid "Get smart suggestions for internal links."
+msgstr "Получите умные предложения для внутренних ссылок."
+
+#: includes/admin/page-renderer.php:131
+msgid "Daily Quota Status (Free Tier API)"
+msgstr "Статус дневной квоты (Бесплатный API)"
+
+#: includes/admin/page-renderer.php:134 includes/enqueue.php:399
+msgid "Gemini Flash"
+msgstr "Gemini Flash"
+
+#: includes/admin/page-renderer.php:143 includes/enqueue.php:400
+msgid "Gemini Pro"
+msgstr "Gemini Pro"
+
+#: includes/admin/page-renderer.php:152
+msgid "The counter resets daily at midnight (Pacific Time - PDT)."
+msgstr "Счетчик сбрасывается ежедневно в полночь (Тихоокеанское время - PDT)."
+
+#: includes/admin/page-renderer.php:156
+msgid "Autopilot (Automatic Generation)"
+msgstr "Автопилот (Автоматическая генерация)"
+
+#: includes/admin/page-renderer.php:163
+msgid "Autopilot Icon"
+msgstr "Иконка автопилота"
+
+#: includes/admin/page-renderer.php:166 includes/admin/settings-api.php:388
+msgid "Enabled"
+msgstr "Включено"
+
+#: includes/admin/page-renderer.php:167
+msgid "Autopilot is configured to manage specific fields automatically."
+msgstr "Автопилот настроен на автоматическое управление определенными полями."
+
+#: includes/admin/page-renderer.php:168
+msgid "Manage Settings"
+msgstr "Управление настройками"
+
+#: includes/admin/page-renderer.php:170
+msgid "Disabled"
+msgstr "Отключено"
+
+#: includes/admin/page-renderer.php:171
+msgid "Autopilot has not been configured yet. Enable it in the settings to start optimizing content automatically."
+msgstr "Автопилот еще не настроен. Включите его в настройках, чтобы начать автоматическую оптимизацию контента."
+
+#: includes/admin/page-renderer.php:172
+msgid "Configure Autopilot"
+msgstr "Настроить автопилот"
+
+#: includes/admin/page-renderer.php:181
+msgid "Latest AI Generations"
+msgstr "Последние генерации ИИ"
+
+#. translators: %d: Number of log entries shown (e.g., 10).
+#: includes/admin/page-renderer.php:185
+#, php-format
+msgid "Showing the last %d generations performed by the AI."
+msgstr "Показаны последние %d генераций, выполненных ИИ."
+
+#: includes/admin/page-renderer.php:191
+msgid "Item"
+msgstr "Элемент"
+
+#: includes/admin/page-renderer.php:192
+msgid "Type"
+msgstr "Тип"
+
+#: includes/admin/page-renderer.php:193
+msgid "Generation Date"
+msgstr "Дата генерации"
+
+#: includes/admin/page-renderer.php:200
+msgid "Unknown Item"
+msgstr "Неизвестный элемент"
+
+#: includes/admin/page-renderer.php:211 includes/api-calls.php:414
+msgid "Image"
+msgstr "Изображение"
+
+#: includes/admin/page-renderer.php:211
+msgid "Content"
+msgstr "Контент"
+
+#: includes/admin/page-renderer.php:225
+msgid "Recent AI Error Log"
+msgstr "Журнал ошибок ИИ"
+
+#: includes/admin/page-renderer.php:226
+msgid "Recent communication errors with the Gemini API are shown here."
+msgstr "Здесь отображаются последние ошибки связи с API Gemini."
+
+#: includes/admin/page-renderer.php:231 includes/enqueue.php:329
+msgid "Unknown error"
+msgstr "Неизвестная ошибка"
+
+#: includes/admin/page-renderer.php:278 includes/admin/page-renderer.php:360
+msgid "Select bulk action"
+msgstr "Выбрать действие"
+
+#: includes/admin/page-renderer.php:280 includes/admin/page-renderer.php:362
+msgid "Bulk actions"
+msgstr "Массовые действия"
+
+#: includes/admin/page-renderer.php:281 includes/admin/page-renderer.php:363
+msgid "Generate SEO with AI"
+msgstr "Сгенерировать SEO с помощью ИИ"
+
+#: includes/admin/page-renderer.php:283 includes/admin/page-renderer.php:365
+msgid "Apply"
+msgstr "Применить"
+
+#: includes/admin/page-renderer.php:287 includes/admin/page-renderer.php:624
+#: includes/admin/page-renderer.php:717
+msgid "Search Posts:"
+msgstr "Поиск записей:"
+
+#: includes/admin/page-renderer.php:288 includes/admin/page-renderer.php:625
+#: includes/admin/page-renderer.php:718
+msgid "Search by title..."
+msgstr "Поиск по заголовку..."
+
+#: includes/admin/page-renderer.php:292 includes/admin/page-renderer.php:628
+#: includes/admin/page-renderer.php:721
+msgid "All"
+msgstr "Все"
+
+#: includes/admin/page-renderer.php:313 includes/admin/page-renderer.php:654
+#: includes/admin/page-renderer.php:744 includes/admin/settings-api.php:452
+msgid "Title"
+msgstr "Заголовок"
+
+#: includes/admin/page-renderer.php:314 includes/admin/page-renderer.php:383
+msgid "SEO Coverage"
+msgstr "SEO покрытие"
+
+#: includes/admin/page-renderer.php:315 includes/admin/page-renderer.php:384
+#: includes/admin/page-renderer.php:656 includes/admin/page-renderer.php:748
+msgid "Actions"
+msgstr "Действия"
+
+#: includes/admin/page-renderer.php:370
+msgid "Search Media:"
+msgstr "Поиск медиа:"
+
+#: includes/admin/page-renderer.php:371
+msgid "Search..."
+msgstr "Поиск..."
+
+#: includes/admin/page-renderer.php:381
+msgid "Thumbnail"
+msgstr "Миниатюра"
+
+#: includes/admin/page-renderer.php:382
+msgid "File Title"
+msgstr "Имя файла"
+
+#: includes/admin/page-renderer.php:409
+msgid "Editing Metadata"
+msgstr "Редактирование метаданных"
+
+#: includes/admin/page-renderer.php:413 includes/enqueue.php:304
+msgid "Loading..."
+msgstr "Загрузка..."
+
+#: includes/admin/page-renderer.php:416 includes/enqueue.php:302
+msgid "Cancel"
+msgstr "Отмена"
+
+#: includes/admin/page-renderer.php:417 includes/admin/page-renderer.php:788
+#: includes/enqueue.php:306
+msgid "Save Changes"
+msgstr "Сохранить изменения"
+
+#: includes/admin/page-renderer.php:458
+msgid "AI Content Assistant"
+msgstr "ИИ Помощник по контенту"
+
+#: includes/admin/page-renderer.php:476
+msgid "Optimizing with AI..."
+msgstr "Оптимизация с помощью ИИ..."
+
+#: includes/admin/page-renderer.php:477
+msgid "Please wait a moment, the AI is working."
+msgstr "Пожалуйста, подождите, ИИ работает."
+
+#: includes/admin/page-renderer.php:481
+msgid "Content Editor & Optimizer"
+msgstr "Редактор и оптимизатор контента"
+
+#: includes/admin/page-renderer.php:482
+msgid "Write new content or load an existing post. Use the panel on the right to analyze and optimize it in real-time."
+msgstr "Напишите новый контент или загрузите существующую запись. Используйте панель справа для анализа и оптимизации в реальном времени."
+
+#: includes/admin/page-renderer.php:489
+msgid "Post Title"
+msgstr "Заголовок записи"
+
+#: includes/admin/page-renderer.php:495
+msgid "Post Content"
+msgstr "Содержимое записи"
+
+#: includes/admin/page-renderer.php:508
+msgid "Find and insert internal/external links without leaving the assistant."
+msgstr "Находите и вставляйте внутренние/внешние ссылки, не покидая помощника."
+
+#: includes/admin/page-renderer.php:529
+msgid "Featured Image"
+msgstr "Изображение записи"
+
+#: includes/admin/page-renderer.php:532
+msgid "Select or Upload Image"
+msgstr "Выбрать или загрузить изображение"
+
+#: includes/admin/page-renderer.php:533
+msgid "Remove Image"
+msgstr "Удалить изображение"
+
+#: includes/admin/page-renderer.php:536
+msgid "Image size > 1200px"
+msgstr "Размер изображения > 1200px"
+
+#: includes/admin/page-renderer.php:543
+msgid "SEO Analysis"
+msgstr "SEO анализ"
+
+#: includes/admin/page-renderer.php:546
+msgid "Extra Prompt Context (Optional)"
+msgstr "Дополнительный контекст промпта (опционально)"
+
+#: includes/admin/page-renderer.php:547
+msgid "e.g., Mention this article is for beginners."
+msgstr "например: Упомяни, что эта статья для новичков."
+
+#: includes/admin/page-renderer.php:551
+msgid "Focus Keyword"
+msgstr "Фокусное ключевое слово"
+
+#: includes/admin/page-renderer.php:553
+msgid "Write or generate a keyword..."
+msgstr "Напишите или сгенерируйте ключевое слово..."
+
+#: includes/admin/page-renderer.php:554
+msgid "Suggest Keyword with AI"
+msgstr "Предложить ключевое слово (ИИ)"
+
+#: includes/admin/page-renderer.php:558
+msgid "Related Keywords:"
+msgstr "Похожие ключевые слова:"
+
+#: includes/admin/page-renderer.php:565
+msgid "Keyword in Title"
+msgstr "Ключ в заголовке"
+
+#: includes/admin/page-renderer.php:566
+msgid "Title words in content"
+msgstr "Слова из заголовка в тексте"
+
+#: includes/admin/page-renderer.php:567
+msgid "Keyword at beginning of content"
+msgstr "Ключ в начале контента"
+
+#: includes/admin/page-renderer.php:568
+msgid "Keyword in subheadings"
+msgstr "Ключ в подзаголовках"
+
+#: includes/admin/page-renderer.php:569
+msgid "Content length"
+msgstr "Длина контента"
+
+#: includes/admin/page-renderer.php:570
+msgid "Internal links"
+msgstr "Внутренние ссылки"
+
+#: includes/admin/page-renderer.php:571
+msgid "External links"
+msgstr "Внешние ссылки"
+
+#: includes/admin/page-renderer.php:572
+msgid "Subheading distribution"
+msgstr "Распределение подзаголовков"
+
+#: includes/admin/page-renderer.php:578
+msgid "AI Content Tools"
+msgstr "ИИ инструменты контента"
+
+#: includes/admin/page-renderer.php:579
+msgid "Generate structured data without modifying your content."
+msgstr "Генерация структурированных данных без изменения контента."
+
+#: includes/admin/page-renderer.php:582
+msgid "Schema Type"
+msgstr "Тип Schema"
+
+#: includes/admin/page-renderer.php:584
+msgid "Auto-Detect Type"
+msgstr "Авто-определение типа"
+
+#: includes/admin/page-renderer.php:585
+msgid "Article"
+msgstr "Статья (Article)"
+
+#: includes/admin/page-renderer.php:586
+msgid "Recipe"
+msgstr "Рецепт (Recipe)"
+
+#: includes/admin/page-renderer.php:587
+msgid "Person (Biography)"
+msgstr "Персона (Биография)"
+
+#: includes/admin/page-renderer.php:588
+msgid "FAQ"
+msgstr "FAQ (Вопросы и ответы)"
+
+#: includes/admin/page-renderer.php:594
+msgid "Generate Smart Schema"
+msgstr "Сгенерировать умную Schema"
+
+#: includes/admin/page-renderer.php:597 includes/enqueue.php:359
+msgid "Generate FAQs"
+msgstr "Сгенерировать FAQ"
+
+#: includes/admin/page-renderer.php:608
+msgid "Update Post & Continue"
+msgstr "Обновить запись и продолжить"
+
+#: includes/admin/page-renderer.php:608
+msgid "Save as Draft & Continue"
+msgstr "Сохранить черновик и продолжить"
+
+#: includes/admin/page-renderer.php:613
+msgid "Optimize Content & Review Metadata"
+msgstr "Оптимизировать контент и проверить метаданные"
+
+#: includes/admin/page-renderer.php:621
+msgid "Load an Existing Post to Edit"
+msgstr "Загрузить существующую запись для редактирования"
+
+#: includes/admin/page-renderer.php:655 includes/admin/page-renderer.php:745
+msgid "Words"
+msgstr "Слов"
+
+#: includes/admin/page-renderer.php:688 includes/admin/page-renderer.php:701
+msgid "Auto-Linking Assistant"
+msgstr "Помощник авто-перелинковки"
+
+#: includes/admin/page-renderer.php:746 includes/enqueue.php:423
+msgid "Internal"
+msgstr "Внутренняя"
+
+#: includes/admin/page-renderer.php:747 includes/enqueue.php:424
+msgid "External"
+msgstr "Внешняя"
+
+#: includes/admin/page-renderer.php:807
+msgid "Settings saved."
+msgstr "Настройки сохранены."
+
+#: includes/admin/page-renderer.php:816
+msgid "Settings imported successfully."
+msgstr "Настройки успешно импортированы."
+
+#: includes/admin/page-renderer.php:818
+msgid "Error importing settings. Please make sure you are uploading a valid JSON file from this plugin."
+msgstr "Ошибка импорта настроек. Убедитесь, что вы загружаете валидный JSON-файл от этого плагина."
+
+#: includes/admin/page-renderer.php:822
+msgid "General Settings"
+msgstr "Общие настройки"
+
+#: includes/admin/page-renderer.php:823
+msgid "Configure the main behavior of the plugin, integrations, and content types."
+msgstr "Настройте основное поведение плагина, интеграции и типы контента."
+
+#: includes/admin/page-renderer.php:830
+msgid "Google API Settings"
+msgstr "Настройки Google API"
+
+#: includes/admin/page-renderer.php:831
+msgid "Centralize Google API keys for advanced features like high-authority external linking."
+msgstr "Централизованное управление ключами Google API для продвинутых функций, таких как авторитетные внешние ссылки."
+
+#: includes/admin/page-renderer.php:837
+msgid "Activate license to unlock Google API settings."
+msgstr "Активируйте лицензию для разблокировки настроек Google API."
+
+#: includes/admin/page-renderer.php:844
+msgid "ACF Integration"
+msgstr "Интеграция с ACF"
+
+#: includes/admin/page-renderer.php:850
+msgid "Activate license to unlock ACF Integration."
+msgstr "Активируйте лицензию для разблокировки интеграции с ACF."
+
+#: includes/admin/page-renderer.php:858
+msgid "Autopilot"
+msgstr "Автопилот"
+
+#: includes/admin/page-renderer.php:859
+msgid "Use the main switch to enable or disable the feature. When active, select which specific fields you want the AI to generate automatically."
+msgstr "Используйте главный переключатель для включения или отключения функции. Когда она активна, выберите конкретные поля, которые ИИ должен генерировать автоматически."
+
+#: includes/admin/page-renderer.php:869
+msgid "AI Model Rules (Advanced)"
+msgstr "Правила моделей ИИ (Расширенные)"
+
+#: includes/admin/page-renderer.php:878
+msgid "Import / Export Settings"
+msgstr "Импорт / Экспорт настроек"
+
+#: includes/admin/page-renderer.php:879
+msgid "Export your settings to a file for backup or to migrate them to another site."
+msgstr "Экспортируйте настройки в файл для резервного копирования или переноса на другой сайт."
+
+#: includes/admin/page-renderer.php:880
+msgid "Export"
+msgstr "Экспорт"
+
+#: includes/admin/page-renderer.php:882
+msgid "Download Settings File"
+msgstr "Скачать файл настроек"
+
+#: includes/admin/page-renderer.php:884
+msgid "Import"
+msgstr "Импорт"
+
+#: includes/admin/page-renderer.php:885
+msgid "Import settings from a .json file. Current settings will be overwritten."
+msgstr "Импорт настроек из .json файла. Текущие настройки будут перезаписаны."
+
+#: includes/admin/page-renderer.php:889
+msgid "Import Settings"
+msgstr "Импортировать настройки"
+
+#: includes/admin/page-renderer.php:936
+msgid "Disconnect Google Account"
+msgstr "Отключить аккаунт Google"
+
+#: includes/admin/page-renderer.php:950
+msgid "Important:"
+msgstr "Важно:"
+
+#: includes/admin/page-renderer.php:951
+msgid "For this tool to function correctly, please ensure the following APIs are enabled in your Google Cloud Project:"
+msgstr "Для корректной работы этого инструмента убедитесь, что в вашем проекте Google Cloud включены следующие API:"
+
+#: includes/admin/page-renderer.php:954
+msgid "To connect your account and fetch data."
+msgstr "Для подключения аккаунта и получения данных."
+
+#: includes/admin/page-renderer.php:955
+msgid "To check domain security (uses Google Search API Key)."
+msgstr "Для проверки безопасности домена (использует Google Search API Key)."
+
+#: includes/admin/page-renderer.php:957
+msgid "Note: Fetching linking sites via API might not return the exact same comprehensive list as the GSC web interface export due to API limitations."
+msgstr "Примечание: Получение ссылающихся сайтов через API может не возвращать тот же полный список, что и экспорт через веб-интерфейс GSC из-за ограничений API."
+
+#: includes/admin/page-renderer.php:966
+msgid "Connect to Google Search Console"
+msgstr "Подключить Google Search Console"
+
+#: includes/admin/page-renderer.php:967
+msgid "To audit your backlinks automatically, you need to grant permission to read data from your Google Search Console account."
+msgstr "Для автоматического аудита обратных ссылок необходимо предоставить разрешение на чтение данных из вашего аккаунта Google Search Console."
+
+#: includes/admin/page-renderer.php:970
+msgid "Connect with Google"
+msgstr "Войти через Google"
+
+#: includes/admin/page-renderer.php:980
+msgid "Fetch Linking Domains via API"
+msgstr "Получить ссылающиеся домены через API"
+
+#: includes/admin/page-renderer.php:981
+msgid "Select your verified property from Google Search Console to attempt fetching linking domains automatically."
+msgstr "Выберите подтвержденный ресурс из Google Search Console, чтобы попытаться автоматически получить ссылающиеся домены."
+
+#: includes/admin/page-renderer.php:983
+msgid "Select Site:"
+msgstr "Выберите сайт:"
+
+#: includes/admin/page-renderer.php:985
+msgid "Fetch & Analyze Domains"
+msgstr "Получить и проанализировать домены"
+
+#: includes/admin/page-renderer.php:992
+msgid "Or Upload CSV File (Fallback)"
+msgstr "Или загрузите CSV файл (Альтернатива)"
+
+#: includes/admin/page-renderer.php:993
+msgid "If the API method fails or returns incomplete data, you can download the \"Top linking sites\" report from GSC as CSV and upload it here."
+msgstr "Если метод API не работает или возвращает неполные данные, вы можете скачать отчет «Самые ссылающиеся сайты» из GSC в формате CSV и загрузить его здесь."
+
+#: includes/admin/page-renderer.php:995
+msgid "Go to Google Search Console"
+msgstr "Перейти в Google Search Console"
+
+#: includes/admin/page-renderer.php:998
+msgid "Analyze CSV File"
+msgstr "Анализировать CSV файл"
+
+#: includes/admin/page-renderer.php:1008
+msgid "Export Disavow File"
+msgstr "Экспорт файла отклонения (Disavow)"
+
+#: includes/admin/page-renderer.php:1013
+msgid "How to upload your disavow file (Search Console Help)"
+msgstr "Как загрузить файл отклонения ссылок (Справка Search Console)"
+
+#: includes/admin/page-renderer.php:1018
+msgid "Open the Disavow Tool"
+msgstr "Открыть инструмент отклонения ссылок"
+
+#: includes/admin/page-renderer.php:1026
+msgid "Filter Domains:"
+msgstr "Фильтр доменов:"
+
+#: includes/admin/page-renderer.php:1027
+msgid "Filter domains..."
+msgstr "Фильтровать домены..."
+
+#: includes/admin/page-renderer.php:1035
+msgid "Linking Domain"
+msgstr "Ссылающийся домен"
+
+#: includes/admin/page-renderer.php:1036
+msgid "Links/Clicks"
+msgstr "Ссылки/Клики"
+
+#: includes/admin/page-renderer.php:1037
+msgid "Risk"
+msgstr "Риск"
+
+#: includes/admin/page-renderer.php:1038
+msgid "AI Analysis"
+msgstr "ИИ Анализ"
+
+#: includes/admin/page-renderer.php:1039
+msgid "Recommendation"
+msgstr "Рекомендация"
+
+#: includes/admin/page-renderer.php:1043
+msgid "Select a site and fetch domains via API or upload a CSV file to begin."
+msgstr "Выберите сайт и получите домены через API или загрузите CSV файл, чтобы начать."
+
+#: includes/admin/page-renderer.php:1092
+msgid "Analyze Site Health"
+msgstr "Анализ здоровья сайта"
+
+#: includes/admin/page-renderer.php:1106
+msgid "API Key Required:"
+msgstr "Требуется API ключ:"
+
+#: includes/admin/page-renderer.php:1106
+msgid "This tool uses the Google PageSpeed Insights API, which requires the \"Google Search API Key\" configured in the plugin settings."
+msgstr "Этот инструмент использует API Google PageSpeed Insights, для которого требуется настроить «Google Search API Key» в настройках плагина."
+
+#: includes/admin/page-renderer.php:1106
+msgid "Go to Settings"
+msgstr "Перейти в настройки"
+
+#: includes/admin/page-renderer.php:1107
+msgid "Ensure the PageSpeed Insights API is enabled in your Google Cloud Project."
+msgstr "Убедитесь, что PageSpeed Insights API включен в вашем проекте Google Cloud."
+
+#: includes/admin/page-renderer.php:1112
+msgid "Click \"Analyze Site Health\" to start the audit."
+msgstr "Нажмите «Анализ здоровья сайта», чтобы начать аудит."
+
+#: includes/admin/page-renderer.php:1137
+msgid "SEO Magic Logo"
+msgstr "Логотип SEO Magic"
+
+#. translators: %s: El nombre de la característica
+#: includes/admin/page-renderer.php:1191
+#, php-format
+msgid "%s is a PRO Feature"
+msgstr "%s — это PRO функция"
+
+#: includes/admin/page-renderer.php:1193
+msgid "This is a PRO Feature"
+msgstr "Это функция PRO версии"
+
+#: includes/admin/page-renderer.php:1198
+msgid "You need an active license to use this powerful feature. Please activate your license or get one from our site."
+msgstr "Вам нужна активная лицензия для использования этой мощной функции. Пожалуйста, активируйте лицензию или приобретите её на нашем сайте."
+
+#: includes/admin/page-renderer.php:1203 includes/license-handler.php:254
+msgid "Activate License"
+msgstr "Активировать лицензию"
+
+#: includes/admin/page-renderer.php:1207
+msgid "Get SEO Magic PRO"
+msgstr "Получить SEO Magic PRO"
+
+#: includes/admin/settings-api.php:16
+msgid "Google Gemini API Key"
+msgstr "Ключ Google Gemini API"
+
+#: includes/admin/settings-api.php:17
+msgid "Main Site Topic"
+msgstr "Основная тема сайта"
+
+#: includes/admin/settings-api.php:18
+msgid "Default AI Model"
+msgstr "ИИ модель по умолчанию"
+
+#: includes/admin/settings-api.php:19
+msgid "Generation Language"
+msgstr "Язык генерации"
+
+#: includes/admin/settings-api.php:20
+msgid "SEO Plugin Integration"
+msgstr "Интеграция с SEO плагином"
+
+#: includes/admin/settings-api.php:21
+msgid "Scan Content Types"
+msgstr "Сканировать типы контента"
+
+#: includes/admin/settings-api.php:22
+msgid "Data Cleanup"
+msgstr "Очистка данных"
+
+#: includes/admin/settings-api.php:26
+msgid "Google Search API Key"
+msgstr "Ключ Google Search API"
+
+#: includes/admin/settings-api.php:27
+msgid "Programmable Search Engine ID"
+msgstr "ID программируемой поисковой системы"
+
+#: includes/admin/settings-api.php:28
+msgid "Google OAuth Client ID"
+msgstr "Google OAuth Client ID"
+
+#: includes/admin/settings-api.php:29
+msgid "Google OAuth Client Secret"
+msgstr "Google OAuth Client Secret"
+
+#: includes/admin/settings-api.php:34
+msgid "Select ACF Fields to Read"
+msgstr "Выберите поля ACF для чтения"
+
+#: includes/admin/settings-api.php:38
+msgid "Enable Autopilot"
+msgstr "Включить автопилот"
+
+#: includes/admin/settings-api.php:39
+msgid "Scan Frequency"
+msgstr "Частота сканирования"
+
+#: includes/admin/settings-api.php:41
+msgid "On Image Upload"
+msgstr "При загрузке изображения"
+
+#: includes/admin/settings-api.php:43
+msgid "Content Fields"
+msgstr "Поля контента"
+
+#: includes/admin/settings-api.php:44
+msgid "Image Fields"
+msgstr "Поля изображения"
+
+#: includes/admin/settings-api.php:54
+msgid "Enter your Google Gemini API Key"
+msgstr "Введите ваш ключ Google Gemini API"
+
+#: includes/admin/settings-api.php:55
+msgid "Test Connection"
+msgstr "Проверить соединение"
+
+#. translators: %s: Link to Google AI Studio.
+#: includes/admin/settings-api.php:62
+#, php-format
+msgid "This is the main key for all AI generations. You can get one for free from <a href=\"%s\" target=\"_blank\">Google AI Studio</a>."
+msgstr "Это основной ключ для всех генераций ИИ. Вы можете получить его бесплатно в <a href=\"%s\" target=\"_blank\">Google AI Studio</a>."
+
+#: includes/admin/settings-api.php:72 includes/admin/settings-api.php:96
+#: includes/admin/settings-api.php:121 includes/admin/settings-api.php:152
+msgid "(Activate PRO License)"
+msgstr "(Активируйте PRO лицензию)"
+
+#: includes/admin/settings-api.php:77
+msgid "Enter your Google API Key"
+msgstr "Введите ваш Google API Key"
+
+#. translators: %s: Link to Google Cloud Console.
+#: includes/admin/settings-api.php:82
+#, php-format
+msgid "Required for Auto-Linking, Backlink Audit (Safe Browsing), and Site Health Audit (PageSpeed). Get one from the <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> and ensure you have enabled the <strong>Custom Search API</strong>, <strong>Safe Browsing API</strong>, and <strong>PageSpeed Insights API</strong>."
+msgstr "Требуется для авто-перелинковки, аудита обратных ссылок (Safe Browsing) и аудита здоровья сайта (PageSpeed). Получите его в <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> и убедитесь, что вы включили <strong>Custom Search API</strong>, <strong>Safe Browsing API</strong> и <strong>PageSpeed Insights API</strong>."
+
+#: includes/admin/settings-api.php:101
+msgid "Enter your Programmable Search Engine ID"
+msgstr "Введите ID вашей программируемой поисковой системы"
+
+#. translators: %s: Link to Programmable Search Engine.
+#: includes/admin/settings-api.php:106
+#, php-format
+msgid "Required for the Auto-Linking Assistant to find external links. Create one at <a href=\"%s\" target=\"_blank\">Programmable Search Engine</a>."
+msgstr "Требуется для помощника авто-перелинковки для поиска внешних ссылок. Создайте его в <a href=\"%s\" target=\"_blank\">Programmable Search Engine</a>."
+
+#: includes/admin/settings-api.php:126
+msgid "Enter your OAuth Client ID"
+msgstr "Введите ваш OAuth Client ID"
+
+#. translators: %s: Link to Google Cloud Console Credentials.
+#: includes/admin/settings-api.php:131
+#, php-format
+msgid "Required for the Backlink Audit tool. Create credentials in the <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> and ensure you have enabled the <strong>Google Search Console API</strong>."
+msgstr "Требуется для инструмента аудита обратных ссылок. Создайте учетные данные в <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> и убедитесь, что включили <strong>Google Search Console API</strong>."
+
+#: includes/admin/settings-api.php:142
+msgid "You MUST add the following URL as an \"Authorized redirect URI\" in your Google Cloud credentials:"
+msgstr "Вы ДОЛЖНЫ добавить следующий URL в качестве «Разрешенного URI перенаправления» в ваших учетных данных Google Cloud:"
+
+#: includes/admin/settings-api.php:157
+msgid "Enter your OAuth Client Secret"
+msgstr "Введите ваш OAuth Client Secret"
+
+#: includes/admin/settings-api.php:160
+msgid "The Client Secret for your OAuth 2.0 credentials."
+msgstr "Секрет клиента (Client Secret) для ваших учетных данных OAuth 2.0."
+
+#: includes/admin/settings-api.php:173
+msgid "e.g., breaking news about technology, medical research summaries, or beginner crochet patterns."
+msgstr "например: последние новости технологий, обзоры медицинских исследований или узоры вязания для начинающих."
+
+#: includes/admin/settings-api.php:175
+msgid "Briefly describe your site's main topic. This will provide crucial context to the AI for generating more relevant and specialized metadata."
+msgstr "Кратко опишите основную тему вашего сайта. Это предоставит ИИ важный контекст для генерации более релевантных и специализированных метаданных."
+
+#: includes/admin/settings-api.php:185
+msgid "Gemini 2.0 Flash (Recommended)"
+msgstr "Gemini 2.0 Flash (Рекомендуется)"
+
+#: includes/admin/settings-api.php:186
+msgid "Gemini 2.5 Pro (Highest quality)"
+msgstr "Gemini 2.5 Pro (Высшее качество)"
+
+#: includes/admin/settings-api.php:188
+msgid "This model will be used if none of the advanced rules match the content."
+msgstr "Эта модель будет использоваться, если ни одно из расширенных правил не соответствует контенту."
+
+#: includes/admin/settings-api.php:198
+msgid "Delete all plugin data upon deactivation."
+msgstr "Удалить все данные плагина при деактивации."
+
+#: includes/admin/settings-api.php:200
+msgid "Warning: This action is irreversible and will remove all settings, logs, and scores."
+msgstr "Внимание: Это действие необратимо и удалит все настройки, журналы и оценки."
+
+#: includes/admin/settings-api.php:222
+msgid "Select the content types you want the plugin to manage."
+msgstr "Выберите типы контента, которыми должен управлять плагин."
+
+#: includes/admin/settings-api.php:227
+msgid "Activate PRO License to use this feature."
+msgstr "Активируйте PRO лицензию, чтобы использовать эту функцию."
+
+#: includes/admin/settings-api.php:235
+msgid "No content types selected for scanning. Please select content types in the \"Scan Content Types\" setting above."
+msgstr "Не выбраны типы контента для сканирования. Пожалуйста, выберите типы контента в настройке «Сканировать типы контента» выше."
+
+#: includes/admin/settings-api.php:239
+msgid "Select which ACF fields should be read by the AI for each content type. Only simple text-based fields are shown."
+msgstr "Выберите, какие поля ACF должен читать ИИ для каждого типа контента. Показываются только простые текстовые поля."
+
+#: includes/admin/settings-api.php:290
+msgid "No compatible ACF fields (text, textarea, etc.) were found for the selected content types."
+msgstr "Для выбранных типов контента не найдено совместимых полей ACF (текст, текстовая область и т.д.)."
+
+#: includes/admin/settings-api.php:318
+msgid "No compatible SEO plugin detected (Yoast, Rank Math, or AIOSEO)."
+msgstr "Совместимый SEO-плагин не обнаружен (Yoast, Rank Math или AIOSEO)."
+
+#: includes/admin/settings-api.php:319
+msgid "Please install and activate a compatible plugin for SEO Magic to save the generated metadata."
+msgstr "Пожалуйста, установите и активируйте совместимый плагин, чтобы SEO Magic мог сохранять сгенерированные метаданные."
+
+#: includes/admin/settings-api.php:320
+msgid "No plugin detected"
+msgstr "Плагин не обнаружен"
+
+#: includes/admin/settings-api.php:325
+msgid "We have detected and auto-selected the active SEO plugin."
+msgstr "Мы обнаружили и автоматически выбрали активный SEO-плагин."
+
+#: includes/admin/settings-api.php:330
+msgid "Yoast SEO"
+msgstr "Yoast SEO"
+
+#: includes/admin/settings-api.php:332 includes/admin/settings-api.php:338
+#: includes/admin/settings-api.php:344
+msgid "(Inactive)"
+msgstr "(Неактивен)"
+
+#: includes/admin/settings-api.php:336
+msgid "Rank Math"
+msgstr "Rank Math"
+
+#: includes/admin/settings-api.php:342
+msgid "All in One SEO (AIOSEO)"
+msgstr "All in One SEO (AIOSEO)"
+
+#: includes/admin/settings-api.php:348
+msgid "Choose the SEO plugin where the data will be saved. Only active plugins are selectable."
+msgstr "Выберите SEO-плагин, в который будут сохраняться данные. Доступны для выбора только активные плагины."
+
+#: includes/admin/settings-api.php:351
+msgid "Warning: More than one active SEO plugin detected. It is recommended to use only one to avoid conflicts."
+msgstr "Внимание: Обнаружено более одного активного SEO-плагина. Рекомендуется использовать только один во избежание конфликтов."
+
+#: includes/admin/settings-api.php:360
+msgid "Spanish"
+msgstr "Испанский"
+
+#: includes/admin/settings-api.php:361
+msgid "English"
+msgstr "Английский"
+
+#: includes/admin/settings-api.php:362
+msgid "French"
+msgstr "Французский"
+
+#: includes/admin/settings-api.php:363
+msgid "German"
+msgstr "Немецкий"
+
+#: includes/admin/settings-api.php:364
+msgid "Italian"
+msgstr "Итальянский"
+
+#: includes/admin/settings-api.php:365
+msgid "Portuguese"
+msgstr "Португальский"
+
+#: includes/admin/settings-api.php:366
+msgid "Chinese (Mandarin)"
+msgstr "Китайский (Мандарин)"
+
+#: includes/admin/settings-api.php:367
+msgid "Japanese"
+msgstr "Японский"
+
+#: includes/admin/settings-api.php:368
+msgid "Russian"
+msgstr "Русский"
+
+#: includes/admin/settings-api.php:369
+msgid "Hindi"
+msgstr "Хинди"
+
+#: includes/admin/settings-api.php:370
+msgid "Arabic"
+msgstr "Арабский"
+
+#: includes/admin/settings-api.php:378
+msgid "Choose the default language for AI generations."
+msgstr "Выберите язык по умолчанию для генераций ИИ."
+
+#: includes/admin/settings-api.php:390
+msgid "Master switch for all Autopilot functionality."
+msgstr "Главный переключатель для всех функций Автопилота."
+
+#: includes/admin/settings-api.php:399
+msgid "Hourly"
+msgstr "Ежечасно"
+
+#: includes/admin/settings-api.php:400
+msgid "Every 12 hours"
+msgstr "Каждые 12 часов"
+
+#: includes/admin/settings-api.php:401
+msgid "Once a day"
+msgstr "Раз в день"
+
+#: includes/admin/settings-api.php:403
+msgid "How often Autopilot will scan for new content to optimize."
+msgstr "Как часто Автопилот будет сканировать новый контент для оптимизации."
+
+#: includes/admin/settings-api.php:415
+msgid "Generate metadata (Alt Text, Title, etc.) automatically when a new image is uploaded."
+msgstr "Генерировать метаданные (Alt текст, Заголовок и т.д.) автоматически при загрузке нового изображения."
+
+#: includes/admin/settings-api.php:418
+msgid "This feature will process any new image added to the Media Library."
+msgstr "Эта функция обработает любое новое изображение, добавленное в Медиабиблиотеку."
+
+#: includes/admin/settings-api.php:428
+msgid "Meta Title"
+msgstr "Meta Title"
+
+#: includes/admin/settings-api.php:429 includes/enqueue.php:353
+msgid "Meta Description"
+msgstr "Meta Description"
+
+#: includes/admin/settings-api.php:430
+msgid "Facebook Title"
+msgstr "Заголовок для Facebook"
+
+#: includes/admin/settings-api.php:431
+msgid "Facebook Description"
+msgstr "Описание для Facebook"
+
+#: includes/admin/settings-api.php:432
+msgid "Twitter Title"
+msgstr "Заголовок для Twitter"
+
+#: includes/admin/settings-api.php:433
+msgid "Twitter Description"
+msgstr "Описание для Twitter"
+
+#: includes/admin/settings-api.php:453 includes/enqueue.php:356
+msgid "Alt Text"
+msgstr "Альтернативный текст (Alt)"
+
+#: includes/admin/settings-api.php:454
+msgid "Caption"
+msgstr "Подпись"
+
+#: includes/admin/settings-api.php:455
+msgid "Description"
+msgstr "Описание"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:31
+#: includes/ajax/class-smg-ajax-posts-handler.php:102
+#: includes/ajax/class-smg-ajax-posts-handler.php:111
+#: includes/ajax/class-smg-ajax-posts-handler.php:123
+#: includes/ajax/class-smg-ajax-posts-handler.php:154
+msgid "Permission denied or invalid ID."
+msgstr "Доступ запрещен или неверный ID."
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:36
+#: includes/ajax/class-smg-ajax-linking-handler.php:94
+msgid "Post not found."
+msgstr "Запись не найдена."
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:68
+#: includes/ajax/class-smg-ajax-assistant-handler.php:467
+#: includes/ajax/class-smg-ajax-dashboard-handler.php:21
+#: includes/ajax/class-smg-ajax-dashboard-handler.php:83
+#: includes/ajax/class-smg-ajax-dashboard-handler.php:174
+#: includes/ajax/class-smg-ajax-media-handler.php:25
+#: includes/ajax/class-smg-ajax-settings-handler.php:29
+msgid "You do not have permission to perform this action."
+msgstr "У вас нет прав на выполнение этого действия."
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:79
+msgid "Title and content are required."
+msgstr "Заголовок и контент обязательны."
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:161
+msgid "The AI response was not valid or was incomplete."
+msgstr "Ответ ИИ был некорректным или неполным."
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:225
+#: includes/ajax/class-smg-ajax-assistant-handler.php:366
+msgid "You do not have permission to save posts."
+msgstr "У вас нет прав на сохранение записей."
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:243
+#: includes/ajax/class-smg-ajax-assistant-handler.php:376
+msgid "Title cannot be empty."
+msgstr "Заголовок не может быть пустым."
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:246
+msgid "Cannot update post. Invalid Post ID received."
+msgstr "Невозможно обновить запись. Получен неверный ID записи."
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:472
+msgid "Content is required to generate FAQs."
+msgstr "Для генерации FAQ требуется контент."
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:505
+msgid "The AI response was not in the expected FAQ format (missing title or faqs)."
+msgstr "Ответ ИИ не соответствовал ожидаемому формату FAQ (отсутствует заголовок или вопросы)."
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:521
+msgid "Could not generate valid FAQs from the response."
+msgstr "Не удалось сгенерировать валидный FAQ из ответа."
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:559
+#: includes/ajax/class-smg-ajax-assistant-handler.php:612
+msgid "You do not have permission for this action."
+msgstr "У вас нет прав на это действие."
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:566
+msgid "Content cannot be empty to generate a schema."
+msgstr "Контент не может быть пустым для генерации схемы."
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:617
+msgid "Content cannot be empty."
+msgstr "Контент не может быть пустым."
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:652
+msgid "The AI could not determine a keyword set."
+msgstr "ИИ не смог определить набор ключевых слов."
+
+#: includes/ajax/class-smg-ajax-dashboard-handler.php:72
+msgid "Recalculation process started."
+msgstr "Процесс пересчета запущен."
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:67
+msgid "Invalid or missing nonce."
+msgstr "Неверный или отсутствующий nonce."
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:72
+#: includes/ajax/class-smg-ajax-linking-handler.php:219
+#: includes/ajax/class-smg-ajax-site-health-handler.php:27
+#: includes/ajax/class-smg-ajax-site-health-handler.php:101
+#: includes/ajax/class-smg-google-auth-handler.php:340
+#: includes/ajax/class-smg-google-auth-handler.php:396
+#: includes/ajax/class-smg-google-auth-handler.php:595
+#: includes/ajax/class-smg-google-auth-handler.php:668
+msgid "Permission denied."
+msgstr "Доступ запрещен."
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:87
+#: includes/ajax/class-smg-ajax-linking-handler.php:102
+msgid "Content is required to analyze links."
+msgstr "Для анализа ссылок требуется контент."
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:229
+msgid "Insufficient data to create the link."
+msgstr "Недостаточно данных для создания ссылки."
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:234
+msgid "The source post was not found."
+msgstr "Исходная запись не найдена."
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:246
+msgid "The target post does not have a valid link."
+msgstr "Целевая запись не имеет валидной ссылки."
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:263
+msgid "Could not insert the link. The phrase might already be linked or was not found in the content."
+msgstr "Не удалось вставить ссылку. Фраза, возможно, уже является ссылкой или не найдена в контенте."
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:286
+#: includes/enqueue.php:394
+msgid "Link inserted successfully!"
+msgstr "Ссылка успешно вставлена!"
+
+#: includes/ajax/class-smg-ajax-media-handler.php:98
+#: includes/ajax/class-smg-ajax-media-handler.php:135
+#: includes/ajax/class-smg-ajax-media-handler.php:156
+#: includes/ajax/class-smg-ajax-media-handler.php:176
+msgid "Permission denied or invalid attachment ID."
+msgstr "Доступ запрещен или неверный ID вложения."
+
+#: includes/ajax/class-smg-ajax-media-handler.php:120
+msgid "Image metadata generated successfully."
+msgstr "Метаданные изображения успешно сгенерированы."
+
+#: includes/ajax/class-smg-ajax-media-handler.php:195
+msgid "Insufficient data or permissions denied."
+msgstr "Недостаточно данных или отказано в доступе."
+
+#: includes/ajax/class-smg-ajax-media-handler.php:205
+msgid "The requested field is invalid."
+msgstr "Запрошенное поле недействительно."
+
+#: includes/ajax/class-smg-ajax-posts-handler.php:20
+msgid "You do not have permission."
+msgstr "У вас нет прав."
+
+#: includes/ajax/class-smg-ajax-posts-handler.php:180
+msgid "AI did not return the requested field."
+msgstr "ИИ не вернул запрошенное поле."
+
+#: includes/ajax/class-smg-ajax-settings-handler.php:72
+msgid "Security check failed."
+msgstr "Проверка безопасности не пройдена."
+
+#: includes/ajax/class-smg-ajax-settings-handler.php:75
+msgid "You do not have permission to export settings."
+msgstr "У вас нет прав на экспорт настроек."
+
+#: includes/ajax/class-smg-ajax-site-health-handler.php:30
+msgid "PRO version required to run Site Health Audit."
+msgstr "Для запуска аудита здоровья сайта требуется PRO версия."
+
+#: includes/ajax/class-smg-ajax-site-health-handler.php:108
+msgid "Invalid or finished job."
+msgstr "Неверная или завершенная задача."
+
+#: includes/ajax/class-smg-google-auth-handler.php:345
+msgid "No domains provided for analysis."
+msgstr "Домены для анализа не предоставлены."
+
+#: includes/ajax/class-smg-google-auth-handler.php:359
+msgid "No valid domains provided for analysis."
+msgstr "Валидные домены для анализа не предоставлены."
+
+#: includes/ajax/class-smg-google-auth-handler.php:403
+msgid "No file was uploaded or an upload error occurred."
+msgstr "Файл не был загружен или произошла ошибка загрузки."
+
+#: includes/ajax/class-smg-google-auth-handler.php:410
+msgid "Unsupported file type."
+msgstr "Неподдерживаемый тип файла."
+
+#: includes/ajax/class-smg-google-auth-handler.php:417
+msgid "Could not read the uploaded file."
+msgstr "Не удалось прочитать загруженный файл."
+
+#. translators: %s: The URL to activate the Google API.
+#: includes/ajax/class-smg-google-auth-handler.php:550
+#, php-format
+msgid "The <strong>Google Search Console API</strong> is not enabled. Please <a href=\"%s\" target=\"_blank\">click here to enable it</a>, wait a few minutes, and then refresh this page."
+msgstr "<strong>Google Search Console API</strong> не включен. Пожалуйста, <a href=\"%s\" target=\"_blank\">нажмите здесь, чтобы включить его</a>, подождите несколько минут и обновите страницу."
+
+#: includes/ajax/class-smg-google-auth-handler.php:558
+msgid "No sites found in your Google Search Console account. Make sure the connected account has access to at least one property."
+msgstr "В вашем аккаунте Google Search Console не найдено сайтов. Убедитесь, что подключенный аккаунт имеет доступ хотя бы к одному ресурсу."
+
+#: includes/ajax/class-smg-google-auth-handler.php:575
+msgid "Google OAuth Client ID is not configured in the settings."
+msgstr "Google OAuth Client ID не настроен в параметрах."
+
+#: includes/ajax/class-smg-google-auth-handler.php:628
+msgid "Google OAuth credentials are not configured."
+msgstr "Учетные данные Google OAuth не настроены."
+
+#: includes/ajax/class-smg-google-auth-handler.php:671
+msgid "Account disconnected successfully."
+msgstr "Аккаунт успешно отключен."
+
+#: includes/api-calls.php:13
+msgid "An API key was not provided for the test."
+msgstr "Ключ API не был предоставлен для теста."
+
+#: includes/api-calls.php:31
+msgid "Unexpected API response."
+msgstr "Неожиданный ответ API."
+
+#: includes/api-calls.php:37
+msgid "Connection with the Gemini API was successful."
+msgstr "Соединение с API Gemini установлено успешно."
+
+#. translators: 1: The RPM limit.
+#. 2: The AI model name.
+#: includes/api-calls.php:66
+#, php-format
+msgid "Requests per minute limit (%1$d RPM) reached for model %2$s. Waiting to retry..."
+msgstr "Достигнут лимит запросов в минуту (%1$d RPM) для модели %2$s. Ожидание повторной попытки..."
+
+#. translators: %s: The AI model name.
+#: includes/api-calls.php:85
+#, php-format
+msgid "Could not obtain a lock for %s model to check the rate limit. The system may be busy."
+msgstr "Не удалось получить блокировку для модели %s для проверки лимита частоты. Система может быть занята."
+
+#: includes/api-calls.php:110
+msgid "The Gemini API key is not configured."
+msgstr "Ключ Gemini API не настроен."
+
+#. translators: %s: The reason provided by the API.
+#: includes/api-calls.php:144
+#, php-format
+msgid "The AI returned an empty or blocked response. (Reason: %s)"
+msgstr "ИИ вернул пустой или заблокированный ответ. (Причина: %s)"
+
+#. translators: %d: The HTTP status code.
+#: includes/api-calls.php:174
+#, php-format
+msgid "Client error (%d)."
+msgstr "Ошибка клиента (%d)."
+
+#: includes/api-calls.php:301
+msgid "Image file not found."
+msgstr "Файл изображения не найден."
+
+#: includes/api-calls.php:306
+msgid "Could not read image data."
+msgstr "Не удалось прочитать данные изображения."
+
+#: includes/api-calls.php:397
+msgid "The AI returned an empty response."
+msgstr "ИИ вернул пустой ответ."
+
+#: includes/api-calls.php:402
+msgid "The AI response was not valid JSON."
+msgstr "Ответ ИИ не был валидным JSON."
+
+#: includes/api-calls.php:437 includes/api-calls.php:490
+#: includes/api-calls.php:532 includes/api-calls.php:710
+msgid "This feature requires the PRO version."
+msgstr "Эта функция требует PRO версию."
+
+#: includes/api-calls.php:444
+msgid "No content provided to generate FAQs."
+msgstr "Контент для генерации FAQ не предоставлен."
+
+#: includes/api-calls.php:458
+msgid "The AI returned an empty response for FAQs."
+msgstr "ИИ вернул пустой ответ для FAQ."
+
+#: includes/api-calls.php:462
+msgid "The AI response for FAQs was not valid JSON."
+msgstr "Ответ ИИ для FAQ не был валидным JSON."
+
+#: includes/api-calls.php:518
+msgid "The AI returned an empty response for link opportunities."
+msgstr "ИИ вернул пустой ответ для возможностей ссылок."
+
+#: includes/api-calls.php:523
+msgid "The AI response for link opportunities was not valid JSON."
+msgstr "Ответ ИИ для возможностей ссылок не был валидным JSON."
+
+#: includes/api-calls.php:584
+msgid "The AI could not extract valid terms with the new structure."
+msgstr "ИИ не смог извлечь валидные термины с новой структурой."
+
+#: includes/api-calls.php:718
+msgid "No content provided to generate a schema."
+msgstr "Контент для генерации схемы не предоставлен."
+
+#: includes/api-calls.php:775
+msgid "The AI returned an empty response for the schema."
+msgstr "ИИ вернул пустой ответ для схемы."
+
+#: includes/api-calls.php:780
+msgid "The AI response for the schema was not valid JSON or was incomplete."
+msgstr "Ответ ИИ для схемы не был валидным JSON или был неполным."
+
+#: includes/cli-commands.php:24
+msgid "Starting SEO coverage score and word count recalculation..."
+msgstr "Запуск пересчета оценки покрытия SEO и количества слов..."
+
+#: includes/cli-commands.php:48
+msgid "No items found to recalculate."
+msgstr "Элементы для пересчета не найдены."
+
+#. translators: %d: total number of items.
+#: includes/cli-commands.php:53
+#, php-format
+msgid "Recalculating %d item"
+msgid_plural "Recalculating %d items"
+msgstr[0] "Пересчет %d элемента"
+msgstr[1] "Пересчет %d элементов"
+msgstr[2] "Пересчет %d элементов"
+
+#: includes/cli-commands.php:85
+msgid "Recalculation completed successfully."
+msgstr "Пересчет успешно завершен."
+
+#: includes/cli-commands.php:104
+msgid "Please provide a valid post or image ID."
+msgstr "Пожалуйста, укажите верный ID записи или изображения."
+
+#. translators: %d: The ID of the item that was not found.
+#: includes/cli-commands.php:111
+#, php-format
+msgid "No item found with ID %d."
+msgstr "Элемент с ID %d не найден."
+
+#. translators: %d: The ID of the image being processed.
+#: includes/cli-commands.php:119
+#, php-format
+msgid "Generating metadata for image ID %d..."
+msgstr "Генерация метаданных для ID изображения %d..."
+
+#. translators: %d: The ID of the content item being processed.
+#: includes/cli-commands.php:129
+#, php-format
+msgid "Generating metadata for content ID %d..."
+msgstr "Генерация метаданных для ID контента %d..."
+
+#. translators: %d: The ID of the item that was successfully processed.
+#: includes/cli-commands.php:138
+#, php-format
+msgid "Metadata generated and saved successfully for item ID %d."
+msgstr "Метаданные успешно сгенерированы и сохранены для элемента ID %d."
+
+#: includes/dashboard-widgets.php:17
+msgid "SEO Magic: Site SEO Score"
+msgstr "SEO Magic: Общий рейтинг сайта"
+
+#: includes/dashboard-widgets.php:22
+msgid "SEO Magic: Auto-Linking Assistant"
+msgstr "SEO Magic: Помощник авто-перелинковки"
+
+#: includes/dashboard-widgets.php:43
+msgid "Analyze your content and get smart suggestions for internal and external links."
+msgstr "Анализируйте ваш контент и получайте умные предложения для внутренних и внешних ссылок."
+
+#: includes/dashboard-widgets.php:45 includes/dashboard-widgets.php:140
+msgid "Go to Auto-Linking Assistant"
+msgstr "Перейти к Помощнику авто-перелинковки"
+
+#: includes/dashboard-widgets.php:84
+msgid "Needs work"
+msgstr "Требует доработки"
+
+#: includes/dashboard-widgets.php:87 includes/dashboard-widgets.php:103
+#: includes/site-health-helpers.php:287
+msgid "Good"
+msgstr "Хорошо"
+
+#: includes/dashboard-widgets.php:90 includes/dashboard-widgets.php:104
+msgid "Acceptable"
+msgstr "Приемлемо"
+
+#: includes/dashboard-widgets.php:105
+msgid "Needs Improvement"
+msgstr "Нужны улучшения"
+
+#: includes/dashboard-widgets.php:111
+msgid "Go to Site Health Audit"
+msgstr "Перейти к Аудиту здоровья сайта"
+
+#: includes/dashboard-widgets.php:131
+msgid "Need Links"
+msgstr "Нужны ссылки"
+
+#: includes/dashboard-widgets.php:135
+msgid "Linked Posts"
+msgstr "Связанные записи"
+
+#: includes/dashboard-widgets.php:136
+msgid "Posts Needing Links"
+msgstr "Записи, требующие ссылок"
+
+#: includes/enqueue.php:74
+msgid "AI Title"
+msgstr "ИИ Заголовок"
+
+#: includes/enqueue.php:75
+msgid "AI Description"
+msgstr "ИИ Описание"
+
+#: includes/enqueue.php:76
+msgid "AI Short Description"
+msgstr "ИИ Краткое описание"
+
+#: includes/enqueue.php:77
+msgid "AI Tags"
+msgstr "ИИ Метки"
+
+#: includes/enqueue.php:78
+msgid "Applied"
+msgstr "Применено"
+
+#: includes/enqueue.php:79
+msgid "No title returned"
+msgstr "Заголовок не возвращен"
+
+#: includes/enqueue.php:80
+msgid "No tags were generated"
+msgstr "Метки не были сгенерированы"
+
+#: includes/enqueue.php:81
+msgid "API Error (from server)"
+msgstr "Ошибка API (от сервера)"
+
+#: includes/enqueue.php:82
+msgid "AJAX Communication Error"
+msgstr "Ошибка связи AJAX"
+
+#: includes/enqueue.php:301
+msgid "Error"
+msgstr "Ошибка"
+
+#: includes/enqueue.php:303
+msgid "Communication error."
+msgstr "Ошибка связи."
+
+#: includes/enqueue.php:305
+msgid "Saving..."
+msgstr "Сохранение..."
+
+#: includes/enqueue.php:307
+msgid "Process completed!"
+msgstr "Процесс завершен!"
+
+#: includes/enqueue.php:308
+msgid "Generating..."
+msgstr "Генерация..."
+
+#: includes/enqueue.php:309
+msgid "On Hold..."
+msgstr "В ожидании..."
+
+#: includes/enqueue.php:310
+msgid "Processing {current} of {total}..."
+msgstr "Обработка {current} из {total}..."
+
+#: includes/enqueue.php:311
+msgid "Communication error while generating."
+msgstr "Ошибка связи при генерации."
+
+#: includes/enqueue.php:312
+msgid "An invalid item in the queue was skipped."
+msgstr "Недопустимый элемент в очереди был пропущен."
+
+#: includes/enqueue.php:313
+msgid "Request limit reached. Pausing for 65 seconds..."
+msgstr "Достигнут лимит запросов. Пауза на 65 секунд..."
+
+#: includes/enqueue.php:314
+msgid "Resuming automatic process..."
+msgstr "Возобновление автоматического процесса..."
+
+#: includes/enqueue.php:315
+msgid "Bulk process cancelled by user."
+msgstr "Массовый процесс отменен пользователем."
+
+#: includes/enqueue.php:316
+msgid "Please select a bulk action."
+msgstr "Пожалуйста, выберите массовое действие."
+
+#: includes/enqueue.php:317
+msgid "Please select at least one item."
+msgstr "Пожалуйста, выберите хотя бы один элемент."
+
+#: includes/enqueue.php:318
+msgid "Loading images..."
+msgstr "Загрузка изображений..."
+
+#: includes/enqueue.php:319
+msgid "No images found."
+msgstr "Изображения не найдены."
+
+#: includes/enqueue.php:320
+msgid "Error loading images."
+msgstr "Ошибка загрузки изображений."
+
+#: includes/enqueue.php:321
+msgid "Loading content..."
+msgstr "Загрузка контента..."
+
+#: includes/enqueue.php:322
+msgid "No content of this type found."
+msgstr "Контент этого типа не найден."
+
+#: includes/enqueue.php:323
+msgid "Error loading content."
+msgstr "Ошибка загрузки контента."
+
+#: includes/enqueue.php:324
+msgid "Loading data..."
+msgstr "Загрузка данных..."
+
+#: includes/enqueue.php:325
+msgid "Error loading metadata: {message}"
+msgstr "Ошибка загрузки метаданных: {message}"
+
+#: includes/enqueue.php:326
+msgid "Data saved successfully."
+msgstr "Данные успешно сохранены."
+
+#: includes/enqueue.php:327
+msgid "Error saving data: {message}"
+msgstr "Ошибка сохранения данных: {message}"
+
+#: includes/enqueue.php:328
+msgid "Error generating: {message}"
+msgstr "Ошибка генерации: {message}"
+
+#: includes/enqueue.php:330
+msgid "Editing: {title}"
+msgstr "Редактирование: {title}"
+
+#: includes/enqueue.php:331
+msgid "Editing Image: {title}"
+msgstr "Редактирование изображения: {title}"
+
+#: includes/enqueue.php:332
+msgid "Generate All with AI"
+msgstr "Сгенерировать все с ИИ"
+
+#: includes/enqueue.php:333
+msgid "Regenerate"
+msgstr "Перегенерировать"
+
+#: includes/enqueue.php:334
+msgid "Process completed successfully!"
+msgstr "Процесс успешно завершен!"
+
+#: includes/enqueue.php:335
+msgid "All scores have been recalculated."
+msgstr "Все оценки были пересчитаны."
+
+#: includes/enqueue.php:336
+msgid "An error occurred during recalculation."
+msgstr "Во время пересчета произошла ошибка."
+
+#: includes/enqueue.php:337
+msgid "Communication error. The process has stopped."
+msgstr "Ошибка связи. Процесс остановлен."
+
+#: includes/enqueue.php:338
+msgid "Analysis has begun."
+msgstr "Анализ начался."
+
+#: includes/enqueue.php:339
+msgid "Error starting the recalculation process."
+msgstr "Ошибка запуска процесса пересчета."
+
+#: includes/enqueue.php:340
+msgid "Error communicating when starting the process."
+msgstr "Ошибка связи при запуске процесса."
+
+#: includes/enqueue.php:341
+msgid "Testing..."
+msgstr "Тестирование..."
+
+#: includes/enqueue.php:342
+msgid "Connection Error:"
+msgstr "Ошибка соединения:"
+
+#: includes/enqueue.php:343
+msgid "Processing content... ({processed} of {total})"
+msgstr "Обработка контента... ({processed} из {total})"
+
+#: includes/enqueue.php:344
+msgid "Processing images... ({processed} of {total})"
+msgstr "Обработка изображений... ({processed} из {total})"
+
+#: includes/enqueue.php:345
+msgid "Load for Editing"
+msgstr "Загрузить для редактирования"
+
+#: includes/enqueue.php:346
+msgid "✅ Excellent quality: The image is over 1200px wide."
+msgstr "✅ Отличное качество: ширина изображения более 1200px."
+
+#: includes/enqueue.php:347
+msgid "⚠️ Recommendation: For high quality, use images at least 1200px wide. This one is {width}px."
+msgstr "⚠️ Рекомендация: Для высокого качества используйте изображения шириной не менее 1200px. Ширина этого: {width}px."
+
+#: includes/enqueue.php:348
+msgid "No posts found."
+msgstr "Записи не найдены."
+
+#: includes/enqueue.php:349
+msgid "Review Optimizations"
+msgstr "Проверить оптимизации"
+
+#: includes/enqueue.php:350
+msgid "You can edit if necessary, and then create the draft."
+msgstr "Вы можете отредактировать при необходимости, а затем создать черновик."
+
+#: includes/enqueue.php:351
+msgid "SEO Title"
+msgstr "SEO Заголовок"
+
+#: includes/enqueue.php:352
+msgid "URL Slug"
+msgstr "URL Ярлык (Slug)"
+
+#: includes/enqueue.php:354
+msgid "Social Media Title"
+msgstr "Заголовок для соцсетей"
+
+#: includes/enqueue.php:355
+msgid "Social Media Description"
+msgstr "Описание для соцсетей"
+
+#: includes/enqueue.php:357
+msgid "Suggested Tags"
+msgstr "Предложенные метки"
+
+#: includes/enqueue.php:358
+msgid "FAQ Schema Generator"
+msgstr "Генератор FAQ Schema"
+
+#: includes/enqueue.php:360
+msgid "← Back to Edit"
+msgstr "← Вернуться к редактированию"
+
+#: includes/enqueue.php:361
+msgid "Save as New Draft"
+msgstr "Сохранить как новый черновик"
+
+#: includes/enqueue.php:362
+msgid "Creating draft..."
+msgstr "Создание черновика..."
+
+#: includes/enqueue.php:363
+msgid "✨ Analyzing and optimizing..."
+msgstr "✨ Анализ и оптимизация..."
+
+#: includes/enqueue.php:364
+msgid "Draft created! Redirecting..."
+msgstr "Черновик создан! Перенаправление..."
+
+#: includes/enqueue.php:365
+msgid "Error creating draft: {message}"
+msgstr "Ошибка создания черновика: {message}"
+
+#: includes/enqueue.php:366
+msgid "Generating questions and answers..."
+msgstr "Генерация вопросов и ответов..."
+
+#: includes/enqueue.php:367
+msgid "Suggested Questions and Answers:"
+msgstr "Предложенные вопросы и ответы:"
+
+#: includes/enqueue.php:368
+msgid "Schema JSON-LD Code:"
+msgstr "Код Schema JSON-LD:"
+
+#: includes/enqueue.php:369
+msgid "Copy Schema Code"
+msgstr "Копировать код Schema"
+
+#: includes/enqueue.php:370
+msgid "Schema code copied!"
+msgstr "Код Schema скопирован!"
+
+#: includes/enqueue.php:371
+msgid "Error copying code."
+msgstr "Ошибка копирования кода."
+
+#: includes/enqueue.php:372
+msgid "PRO"
+msgstr "PRO"
+
+#: includes/enqueue.php:373
+msgid "Please complete the title and content."
+msgstr "Пожалуйста, заполните заголовок и контент."
+
+#: includes/enqueue.php:374
+msgid "Please write at least 50 characters to get a keyword suggestion."
+msgstr "Напишите не менее 50 символов, чтобы получить предложение ключевого слова."
+
+#: includes/enqueue.php:375
+msgid "Keyword suggested!"
+msgstr "Ключевое слово предложено!"
+
+#: includes/enqueue.php:376
+msgid "Frequently Asked Questions"
+msgstr "Часто задаваемые вопросы"
+
+#: includes/enqueue.php:377
+msgid "✅ Ideal length!"
+msgstr "✅ Идеальная длина!"
+
+#: includes/enqueue.php:378
+msgid "Desktop"
+msgstr "Десктоп"
+
+#: includes/enqueue.php:379
+msgid "Mobile"
+msgstr "Мобильный"
+
+#: includes/enqueue.php:380
+msgid "Add to Post"
+msgstr "Добавить в запись"
+
+#: includes/enqueue.php:381
+msgid "Added"
+msgstr "Добавлено"
+
+#: includes/enqueue.php:382
+msgid "No FAQ data to add."
+msgstr "Нет данных FAQ для добавления."
+
+#: includes/enqueue.php:383
+msgid "FAQs added to post content."
+msgstr "FAQ добавлены в контент записи."
+
+#: includes/enqueue.php:384
+msgid "Error processing FAQ data."
+msgstr "Ошибка обработки данных FAQ."
+
+#: includes/enqueue.php:385
+msgid "Analyze"
+msgstr "Анализировать"
+
+#: includes/enqueue.php:386
+msgid "Analyzing..."
+msgstr "Анализ..."
+
+#: includes/enqueue.php:387
+msgid "Link phrase:"
+msgstr "Фраза для ссылки:"
+
+#: includes/enqueue.php:388
+msgid "Suggestions:"
+msgstr "Предложения:"
+
+#: includes/enqueue.php:389 includes/enqueue.php:425
+msgid "Insert"
+msgstr "Вставить"
+
+#: includes/enqueue.php:390
+msgid "Inserting..."
+msgstr "Вставка..."
+
+#: includes/enqueue.php:391
+msgid "Inserted"
+msgstr "Вставлено"
+
+#: includes/enqueue.php:392
+msgid "Retry"
+msgstr "Повторить"
+
+#: includes/enqueue.php:393
+msgid "No clear linking opportunities were found. The content may already be well optimized!"
+msgstr "Явных возможностей для перелинковки не найдено. Контент может быть уже хорошо оптимизирован!"
+
+#: includes/enqueue.php:395
+msgid "Could not insert the link. The phrase might already be linked or was not found."
+msgstr "Не удалось вставить ссылку. Фраза, возможно, уже является ссылкой или не была найдена."
+
+#: includes/enqueue.php:426
+msgid "No link suggestions for this content."
+msgstr "Нет предложений ссылок для этого контента."
+
+#: includes/enqueue.php:427
+msgid "Unexpected error, please try again."
+msgstr "Неожиданная ошибка, пожалуйста, попробуйте снова."
+
+#: includes/license-handler.php:41 includes/license-handler.php:42
+msgid "License"
+msgstr "Лицензия"
+
+#: includes/license-handler.php:97
+msgid "Please enter a license key."
+msgstr "Пожалуйста, введите лицензионный ключ."
+
+#: includes/license-handler.php:127
+msgid "License is valid but belongs to a different product."
+msgstr "Лицензия действительна, но принадлежит другому продукту."
+
+#: includes/license-handler.php:131
+msgid "Invalid license or server error."
+msgstr "Неверная лицензия или ошибка сервера."
+
+#: includes/license-handler.php:196
+msgid "License Activation"
+msgstr "Активация лицензии"
+
+#: includes/license-handler.php:204
+msgid "Error:"
+msgstr "Ошибка:"
+
+#: includes/license-handler.php:211
+msgid "License activated successfully!"
+msgstr "Лицензия успешно активирована!"
+
+#: includes/license-handler.php:218
+msgid "SEO Magic PRO"
+msgstr "SEO Magic PRO"
+
+#: includes/license-handler.php:219
+msgid "Enter your license key to unlock PRO features."
+msgstr "Введите ваш лицензионный ключ для разблокировки PRO функций."
+
+#: includes/license-handler.php:223
+msgid "ACTIVE"
+msgstr "АКТИВНА"
+
+#: includes/license-handler.php:225
+msgid "INACTIVE"
+msgstr "НЕАКТИВНА"
+
+#: includes/license-handler.php:234
+msgid "License Key"
+msgstr "Лицензионный ключ"
+
+#. translators: %s: Product ID associated with the license.
+#: includes/license-handler.php:242
+#, php-format
+msgid "Active for Product ID: %s"
+msgstr "Активна для ID продукта: %s"
+
+#: includes/license-handler.php:246
+msgid "Enter license key..."
+msgstr "Введите ключ лицензии..."
+
+#: includes/license-handler.php:252
+msgid "Deactivate License"
+msgstr "Деактивировать лицензию"
+
+#: includes/license-handler.php:252
+msgid "Are you sure? PRO features will be locked."
+msgstr "Вы уверены? Функции PRO будут заблокированы."
+
+#: includes/license-handler.php:257
+msgid "Get a License Key"
+msgstr "Получить лицензионный ключ"
+
+#: includes/site-health-helpers.php:241
+msgid "Unknown"
+msgstr "Неизвестно"
+
+#: includes/site-health-helpers.php:283
+msgid "Needs attention"
+msgstr "Требует внимания"
+
+#: includes/site-health-helpers.php:285
+msgid "Improvements recommended"
+msgstr "Рекомендуются улучшения"
+
+#: includes/site-health-helpers.php:290
+msgid "WP_Site_Health class not found"
+msgstr "Класс WP_Site_Health не найден"
+
+#: includes/site-health-helpers.php:293
+msgid "Error while reading Site Health"
+msgstr "Ошибка при чтении здоровья сайта"
+
+#: includes/woo/woo-metabox-ui.php:26
+msgid "Optimizing Product..."
+msgstr "Оптимизация товара..."
+
+#: includes/woo/woo-metabox-ui.php:27
+msgid "The AI is working its magic."
+msgstr "ИИ творит свою магию."
+
+#: includes/woo/woo-metabox-ui.php:33
+msgid "AI Generators"
+msgstr "ИИ Генераторы"
+
+#: includes/woo/woo-metabox-ui.php:34
+msgid "Generate persuasive copy and optimized metadata based on product data."
+msgstr "Генерация убедительного текста и оптимизированных метаданных на основе данных о товаре."
+
+#: includes/woo/woo-metabox-ui.php:38
+msgid "Generate Sales Description"
+msgstr "Сгенерировать продающее описание"
+
+#: includes/woo/woo-metabox-ui.php:43
+msgid "Generate Short Description"
+msgstr "Сгенерировать краткое описание"
+
+#: includes/woo/woo-metabox-ui.php:48
+msgid "Generate SEO Metadata"
+msgstr "Сгенерировать SEO метаданные"
+
+#: includes/woo/woo-metabox-ui.php:54
+msgid "Results will appear here. Use the buttons to generate content."
+msgstr "Результаты появятся здесь. Используйте кнопки для генерации контента."
+
+#. Plugin URI of the plugin/theme
+msgid "https://calliope.com.ar/seo-magic-documentation/"
+msgstr "https://calliope.com.ar/seo-magic-documentation/"
+
+#. Description of the plugin/theme
+msgid "Generate SEO metadata using the Gemini API through an advanced management interface."
+msgstr "Генерация SEO метаданных с использованием Gemini API через расширенный интерфейс управления."
+
+#. Author of the plugin/theme
+msgid "Maira Foresto"
+msgstr "Maira Foresto"
+
+#. Author URI of the plugin/theme
+msgid "https://calliope.com.ar/"
+msgstr "https://calliope.com.ar/"

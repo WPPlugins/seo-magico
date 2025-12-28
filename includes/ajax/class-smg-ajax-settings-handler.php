@@ -1,0 +1,150 @@
+<?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Exit if accessed directly.
+}
+
+/**
+ * Handles miscellaneous AJAX requests for settings, notices, and API connections.
+ */
+class SMG_Ajax_Settings_Handler {
+
+    public function __construct() {
+        add_action('wp_ajax_smg_test_api_connection', [ $this, 'test_api_connection' ]);
+        add_action('wp_ajax_smg_dismiss_initial_scan', [ $this, 'dismiss_initial_scan' ]);
+        add_action('wp_ajax_smg_export_settings', [ $this, 'export_settings' ]);
+        add_action('wp_ajax_smg_save_theme', [ $this, 'save_theme_preference' ]);
+        add_action('wp_ajax_smg_dismiss_review_notice', [ $this, 'dismiss_review_notice' ]);
+        
+        // FIX: Moved the footer stars action inside the class constructor
+        add_action('wp_ajax_smg_dismiss_footer_stars', [ $this, 'dismiss_footer_stars' ]);
+    }
+
+    /**
+     * AJAX handler to test the Gemini API connection.
+     */
+    public function test_api_connection() {
+        check_ajax_referer('smg_main_nonce', 'nonce');
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('You do not have permission to perform this action.', 'seo-magico')]);
+        }
+
+        $api_key = isset($_POST['api_key']) ? sanitize_text_field(wp_unslash($_POST['api_key'])) : '';
+        
+        $result = smg_test_gemini_api($api_key);
+
+        if (is_wp_error($result)) {
+            wp_send_json_error(['message' => $result->get_error_message()]);
+        } else {
+            // --- INICIO DE LA MODIFICACIÓN ---
+            $flash_option = get_option('smg_flash_requests_today', []);
+            $pro_option = get_option('smg_pro_requests_today', []);
+
+            $flash_usage = (is_array($flash_option) && isset($flash_option['count'])) ? $flash_option['count'] : 0;
+            $pro_usage = (is_array($pro_option) && isset($pro_option['count'])) ? $pro_option['count'] : 0;
+            // --- FIN DE LA MODIFICACIÓN ---
+
+            $result['quota'] = [
+                'flash' => (int) $flash_usage,
+                'pro'   => (int) $pro_usage,
+            ];
+            wp_send_json_success($result);
+        }
+    }
+    
+
+    /**
+     * AJAX handler to dismiss the initial scan notice.
+     */
+    public function dismiss_initial_scan() {
+        check_ajax_referer('smg_main_nonce', 'nonce');
+        if (current_user_can('manage_options')) {
+            delete_option('smg_needs_initial_scan');
+        }
+        wp_send_json_success();
+    }
+
+    /**
+     * AJAX handler to export plugin settings.
+     */
+    public function export_settings() {
+        if ( ! isset($_GET['_wpnonce']) || ! wp_verify_nonce( sanitize_key($_GET['_wpnonce']), 'smg_export_nonce' ) ) {
+            wp_die( esc_html__('Security check failed.', 'seo-magico') );
+        }
+        if ( ! current_user_can('manage_options') ) {
+            wp_die( esc_html__('You do not have permission to export settings.', 'seo-magico') );
+        }
+
+        $settings = [
+            'smg_settings'        => get_option('smg_settings', []),
+            'smg_gemini_api_key' => get_option('smg_gemini_api_key', ''),
+        ];
+
+        $filename = 'seo-magic-settings-' . gmdate('Y-m-d') . '.json';
+
+        header('Content-Type: application/json; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        
+        echo wp_json_encode($settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    /**
+     * AJAX handler to save the user's preferred admin theme (light/dark).
+     */
+    public function save_theme_preference() {
+        check_ajax_referer('smg_main_nonce', 'nonce');
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error();
+        }
+        
+        $theme = isset($_POST['theme']) ? sanitize_key(wp_unslash($_POST['theme'])) : 'light';
+        if (!in_array($theme, ['light', 'dark'])) {
+            $theme = 'light';
+        }
+
+        update_user_meta(get_current_user_id(), 'smg_admin_theme', $theme);
+        wp_send_json_success();
+    }
+
+    /**
+     * AJAX handler to dismiss the review notice.
+     */
+    public function dismiss_review_notice() {
+        check_ajax_referer('smg_dismiss_notice_nonce', 'nonce');
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error();
+        }
+
+        $action = isset($_POST['dismiss_action']) ? sanitize_key($_POST['dismiss_action']) : 'dismiss';
+        $user_id = get_current_user_id();
+
+        if ($action === 'later') {
+            $future_timestamp = time() + (30 * DAY_IN_SECONDS);
+            update_user_meta($user_id, '_smg_review_notice_dismissed', $future_timestamp);
+        } else {
+            // 'done' or 'dismiss'
+            update_user_meta($user_id, '_smg_review_notice_dismissed', '1');
+        }
+
+        wp_send_json_success();
+    }
+    
+    /**
+     * FIX: AJAX handler for dismissing the footer review banner.
+     * Moved from an anonymous function to a class method.
+     */
+    public function dismiss_footer_stars() {
+        // Uses the same nonce as the main review notice for efficiency
+        check_ajax_referer('smg_dismiss_notice_nonce', 'nonce');
+        if ( ! current_user_can('manage_options') ) {
+            wp_send_json_error();
+        }
+        update_user_meta(get_current_user_id(), '_smg_footer_stars_dismissed', '1');
+        wp_send_json_success();
+    }
+}
+
+// The anonymous function action hook has been removed from here.
+
+new SMG_Ajax_Settings_Handler();

@@ -1,0 +1,239 @@
+/* ==========================================================================
+   MÓDULO: AUDITORÍA DE BACKLINKS
+   ========================================================================== */
+
+/* === INICIO: ESTILOS BACKLINK AUDIT (Risk Labels) === */
+.smg-risk-label {
+    display: inline-block !important;
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    border-radius: 4px !important;
+    color: white !important;
+    text-align: center !important;
+    min-width: 70px !important;
+}
+.smg-risk-low {
+    background-color: var(--smg-success-color) !important;
+}
+.smg-risk-medium {
+    background-color: var(--smg-warning-color) !important;
+}
+.smg-risk-high {
+    background-color: var(--smg-error-color) !important;
+}
+.smg-risk-unknown, .smg-risk-error {
+    background-color: #A0AEC0 !important; /* Gris neutral */
+}
+/* === FIN: ESTILOS BACKLINK AUDIT (Risk Labels) === */
+
+/* === INICIO: ESTILOS PARA BACKLINK AUDIT (Layout, Botones, etc.) === */
+#smg-backlink-audit-main h3 {
+    margin-bottom: 10px;
+}
+#smg-backlink-audit-main p {
+    margin-top: 0;
+    margin-bottom: 15px;
+    color: var(--smg-text-secondary);
+    font-size: 14px;
+}
+/* --- Sección Selector de Sitio GSC --- */
+#smg-gsc-site-selector-container .select2-container { /* Si usas Select2, si no, usa #smg-gsc-site-select */
+    min-width: 300px;
+    vertical-align: middle;
+}
+#smg-gsc-site-select {
+    padding: 8px 12px;
+    border: 1px solid var(--smg-border-color);
+    border-radius: 6px;
+    background-color: var(--smg-bg-secondary);
+    color: var(--smg-text-primary);
+    min-width: 300px;
+    height: 40px;
+    line-height: normal;
+    vertical-align: middle;
+}
+#smg-fetch-gsc-domains-btn {
+    /* Estilo botón primario */
+    background-color: var(--smg-accent-fuchsia) !important;
+    background-image: none !important;
+    box-shadow: var(--smg-accent-shadow) !important;
+    border: none !important;
+    color: white !important;
+    font-weight: bold !important;
+    transition: all 0.3s ease;
+    padding: 8px 18px !important;
+    height: 40px !important;
+    line-height: normal !important;
+    vertical-align: middle;
+}
+#smg-fetch-gsc-domains-btn:hover {
+    background-color: #ff4d75 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px -3px rgba(247, 52, 94, 0.55) !important;
+}
+#smg-gsc-loading-spinner {
+    vertical-align: middle;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+/* --- Mensaje de Error API GSC --- */
+#smg-gsc-api-error-message {
+    padding: 10px 15px;
+    background-color: rgba(244, 67, 54, 0.1);
+    border: 1px solid rgba(244, 67, 54, 0.3);
+    border-left-width: 4px;
+    border-left-color: var(--smg-error-color);
+    color: var(--smg-error-color);
+    border-radius: 4px;
+    margin-top: 15px !important;
+    font-weight: 500;
+}
+.smg-dark-theme #smg-gsc-api-error-message {
+     background-color: rgba(244, 67, 54, 0.2);
+     border-color: rgba(244, 67, 54, 0.5);
+     color: #ff8a80;
+}
+/* --- Sección Carga CSV --- */
+#smg-gsc-uploader-container .button-secondary {
+    vertical-align: middle;
+    height: 40px;
+}
+#smg-backlink-uploader-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    vertical-align: middle;
+    margin: 0 !important;
+}
+#smg-backlink-file-input {
+    border: 1px solid var(--smg-border-color);
+    padding: 7px 10px;
+    border-radius: 6px;
+    background-color: var(--smg-bg-secondary);
+    color: var(--smg-text-secondary);
+}
+#smg-backlink-uploader-form button {
+    /* Estilo botón primario */
+    background-color: var(--smg-accent-fuchsia) !important;
+    box-shadow: var(--smg-accent-shadow) !important;
+    border: none !important;
+    color: white !important;
+    font-weight: bold !important;
+    transition: all 0.3s ease;
+    padding: 8px 18px !important;
+    height: 40px !important;
+    line-height: normal !important;
+}
+#smg-backlink-uploader-form button:hover {
+     background-color: #ff4d75 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px -3px rgba(247, 52, 94, 0.55) !important;
+}
+/* --- Botón Desconectar Cuenta GSC --- */
+#smg-disconnect-gsc-button {
+    /* Estilo botón secundario */
+    background: transparent !important;
+    border: 2px solid var(--smg-accent-dark-blue) !important;
+    color: var(--smg-accent-dark-blue) !important;
+    font-weight: bold !important;
+    box-shadow: none !important;
+    transition: all 0.3s ease;
+    padding: 6px 16px !important;
+    height: auto;
+    line-height: normal;
+}
+#smg-disconnect-gsc-button:hover {
+    background: var(--smg-accent-dark-blue) !important;
+    color: white !important;
+}
+#smg-disconnect-gsc-button .dashicons {
+     vertical-align: middle;
+     margin-top: -2px;
+     margin-right: 5px;
+}
+.smg-dark-theme #smg-disconnect-gsc-button {
+     border-color: var(--smg-text-secondary) !important;
+     color: var(--smg-text-secondary) !important;
+}
+.smg-dark-theme #smg-disconnect-gsc-button:hover {
+     border-color: var(--smg-text-primary) !important;
+     color: var(--smg-text-primary) !important;
+     background: #2D3748 !important;
+}
+/* --- Ajustes Menores Barra Herramientas Tabla Backlinks --- */
+#smg-backlink-results-area .smg-toolbar {
+    margin-top: 0;
+    padding-top: 0;
+}
+#smg-backlinks-table-body em {
+    color: var(--smg-text-secondary);
+}
+/* === FIN: ESTILOS PARA BACKLINK AUDIT (Layout, Botones, etc.) === */
+
+/* === INICIO: AJUSTE LAYOUT HEADER + NOTICE BACKLINK AUDIT === */
+/* Esta regla afecta al header y al notice en la página de Backlink Audit */
+.smg-header-transparent #smg-disconnect-gsc-button {
+    margin-left: auto; /* Empuja el botón a la derecha */
+}
+.smg-modern-wrap > .smg-header-transparent + .notice,
+.smg-modern-wrap > .smg-header-transparent + .update-nag,
+.smg-modern-wrap > .smg-header-transparent + .error,
+.smg-modern-wrap > .smg-header-transparent + .updated {
+    clear: both !important; /* Fuerza a bajar */
+    display: block !important;
+    width: auto !important;
+    margin-top: 20px !important;
+    margin-bottom: 20px !important;
+    float: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    box-sizing: border-box !important;
+}
+/* === FIN: AJUSTE LAYOUT HEADER + NOTICE BACKLINK AUDIT === */
+
+/* ==========================================================================
+   INICIO: ESTILOS MOVIDOS DE backlink-audit.js
+   ========================================================================== */
+
+/* --- Estilos genéricos de tabla (reutilizados) --- */
+.smg-table-loading,
+.smg-table-no-results {
+    text-align: center;
+}
+.smg-table-no-results.smg-error-text {
+    color: var(--smg-error-color, red);
+}
+.smg-table-no-results--padded {
+    padding: 20px;
+}
+
+/* --- Spinner --- */
+.smg-spinner-inline {
+    float: none;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+
+
+/* Ocultar la franja roja hasta que haya mensaje */
+#smg-gsc-api-error-message:empty {
+  display: none !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+}
+
+
+/* Disavow helper links next to the export button */
+.smg-disavow-help{
+  display: inline-block;
+  margin-left: 10px;
+  font-size: 12px;
+  color: var(--smg-text-secondary);
+}
+.smg-disavow-help a { text-decoration: underline; }
+

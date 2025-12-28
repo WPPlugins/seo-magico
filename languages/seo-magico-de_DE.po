@@ -1,1081 +1,589 @@
-#, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: SEO Magic\n"
-"POT-Creation-Date: 2025-10-17 14:23-0300\n"
-"PO-Revision-Date: 2025-10-17 14:27-0300\n"
+"Project-Id-Version: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
-"Language: de\n"
+"Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Poedit 3.8\n"
-"X-Poedit-Basepath: ..\n"
-"X-Poedit-Flags-xgettext: --add-comments=translators:\n"
-"X-Poedit-WPHeader: seo-magic.php\n"
-"X-Poedit-SourceCharset: UTF-8\n"
-"X-Poedit-KeywordsList: "
-"__;_e;_n:1,2;_x:1,2c;_ex:1,2c;_nx:4c,1,2;esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c;_n_noop:1,2;_nx_noop:3c,1,2;__ngettext_noop:1,2\n"
-"X-Poedit-SearchPath-0: .\n"
-"X-Poedit-SearchPathExcluded-0: *.min.js\n"
-
-#: includes/admin-notices.php:43
-msgid "You are doing great with SEO Magic!"
-msgstr "Sie machen es großartig mit SEO Magic!"
-
-#. translators: %d: The number of AI generations.
-#: includes/admin-notices.php:48
-#, php-format
-msgid ""
-"You have successfully generated SEO metadata over %d times. That is amazing!"
-msgstr ""
-"Sie haben über %d Mal erfolgreich SEO-Metadaten generiert. Das ist der "
-"Wahnsinn!"
-
-#: includes/admin-notices.php:53
-msgid ""
-"If you are enjoying the plugin, could you please take a moment to leave a 5-"
-"star review? It would mean a lot to us and be very motivating!"
-msgstr ""
-"Wenn Ihnen das Plugin gefällt, könnten Sie sich bitte einen Moment Zeit "
-"nehmen, um eine 5-Sterne-Bewertung zu hinterlassen? Es würde uns sehr viel "
-"bedeuten und sehr motivierend sein!"
-
-#: includes/admin-notices.php:56
-msgid "Yes, let me give a nice review"
-msgstr "Ja, lassen Sie mich eine schöne Bewertung abgeben"
-
-#: includes/admin-notices.php:57
-msgid "Ask me later"
-msgstr "Später fragen"
-
-#: includes/admin-notices.php:58
-msgid "I already did :)"
-msgstr "Ich habe :)"
-
-#: includes/admin/admin-granular-controls-ui.php:14
-msgid ""
-"Define rules to use a specific AI model based on the content type or its "
-"category. Rules are applied in order of priority (the first one that matches "
-"will be used). If no rule matches, the default model will be used."
-msgstr ""
-"Definieren Sie Regeln für die Verwendung eines bestimmten KI-Modells "
-"basierend auf dem Inhaltstyp oder seiner Kategorie. Die Regeln werden in der "
-"Reihenfolge ihrer Priorität angewendet (die erste, die übereinstimmt, wird "
-"verwendet). Wenn keine Regel übereinstimmt, wird das Standardmodell "
-"verwendet."
-
-#: includes/admin/admin-granular-controls-ui.php:21
-msgid "Condition"
-msgstr "Zustand"
-
-#: includes/admin/admin-granular-controls-ui.php:22
-msgid "Value"
-msgstr "Wert"
-
-#: includes/admin/admin-granular-controls-ui.php:23
-msgid "AI Model"
-msgstr "KI-Modell"
-
-#: includes/admin/admin-granular-controls-ui.php:30 includes/enqueue.php:182
-msgid "No rules defined."
-msgstr "Es sind keine Regeln definiert."
-
-#: includes/admin/admin-granular-controls-ui.php:41 includes/enqueue.php:179
-msgid "Content Type"
-msgstr "Inhaltstyp"
-
-#: includes/admin/admin-granular-controls-ui.php:42 includes/enqueue.php:180
-msgid "Category"
-msgstr "Kategorie"
-
-#: includes/admin/admin-granular-controls-ui.php:43 includes/enqueue.php:181
-msgid "Tag"
-msgstr "Schlagwort"
-
-#: includes/admin/admin-granular-controls-ui.php:51
-#: includes/admin/page-renderer.php:81 includes/enqueue.php:183
-msgid "Gemini Flash"
-msgstr "Gemini Flash"
-
-#: includes/admin/admin-granular-controls-ui.php:52
-#: includes/admin/page-renderer.php:96 includes/enqueue.php:184
-msgid "Gemini Pro"
-msgstr "Zwillinge Pro"
-
-#: includes/admin/admin-granular-controls-ui.php:68
-msgid "Add Rule"
-msgstr "Regel hinzufügen"
-
-#. Plugin Name of the plugin/theme
-#: includes/admin/menu.php:13 includes/admin/menu.php:14
-msgid "SEO Magic"
-msgstr "SEO-Magie"
-
-#: includes/admin/menu.php:21 includes/admin/page-renderer.php:24
-msgid "Dashboard"
-msgstr "Dashboard"
-
-#: includes/admin/menu.php:22 includes/admin/page-renderer.php:171
-#: includes/admin/page-renderer.php:217
-msgid "Content"
-msgstr "Inhalt"
-
-#: includes/admin/menu.php:23 includes/admin/page-renderer.php:284
-msgid "Media"
-msgstr "Medien"
-
-#: includes/admin/menu.php:24 includes/admin/page-renderer.php:374
-msgid "Settings"
-msgstr "Einstellungen"
-
-#: includes/admin/page-renderer.php:27
-msgid "Analyze and Recalculate"
-msgstr "Analysieren und neu berechnen"
-
-#: includes/admin/page-renderer.php:29
-msgid "Force Reset"
-msgstr "Zurücksetzen erzwingen"
-
-#: includes/admin/page-renderer.php:34 includes/admin/page-renderer.php:35
-#: includes/admin/page-renderer.php:223 includes/admin/page-renderer.php:224
-#: includes/admin/page-renderer.php:290 includes/admin/page-renderer.php:291
-#: includes/admin/page-renderer.php:384 includes/admin/page-renderer.php:385
-msgid "Toggle Theme"
-msgstr "Toggle Theme"
-
-#: includes/admin/page-renderer.php:41
-msgid "The background process has been successfully reset."
-msgstr "Der Hintergrundprozess wurde erfolgreich zurückgesetzt."
-
-#: includes/admin/page-renderer.php:45
-msgid "Recalculating Coverage Scores"
-msgstr "Neuberechnung der Abdeckungsbewertungen"
-
-#: includes/admin/page-renderer.php:46
-msgid ""
-"This process runs in the background. You can close this window and the job "
-"will continue."
-msgstr ""
-"Dieser Prozess läuft im Hintergrund ab. Sie können dieses Fenster schließen "
-"und der Job wird fortgesetzt."
-
-#: includes/admin/page-renderer.php:49
-msgid "Initializing..."
-msgstr "Initialisiere..."
-
-#: includes/admin/page-renderer.php:58
-msgid "Content SEO Coverage"
-msgstr "Content-SEO-Abdeckung"
-
-#: includes/admin/page-renderer.php:59
-msgid "Percentage of completed SEO fields in your posts and pages."
-msgstr "Prozentsatz der ausgefüllten SEO-Felder in Ihren Beiträgen und Seiten."
-
-#: includes/admin/page-renderer.php:61
-msgid "content items require attention."
-msgstr "Inhaltselemente erfordern Aufmerksamkeit."
-
-#: includes/admin/page-renderer.php:68
-msgid "Image SEO Coverage"
-msgstr "Bild-SEO-Abdeckung"
-
-#: includes/admin/page-renderer.php:69
-msgid "Percentage of images that have their Alt text and other fields filled."
-msgstr ""
-"Prozentsatz der Bilder, bei denen der Alt-Text und andere Felder ausgefüllt "
-"sind."
-
-#: includes/admin/page-renderer.php:71
-msgid "images require attention."
-msgstr "Bilder erfordern Aufmerksamkeit."
-
-#: includes/admin/page-renderer.php:77
-msgid "Daily Quota Status (Free Tier API)"
-msgstr "Täglicher Kontingentstatus (Free-Tier-API)"
-
-#: includes/admin/page-renderer.php:111
-msgid "The counter resets daily at midnight (Pacific Time - PDT)."
-msgstr ""
-"Der Zähler wird täglich um Mitternacht (Pacific Time - PDT) zurückgesetzt."
-
-#: includes/admin/page-renderer.php:114
-msgid "Autopilot (Automatic Generation)"
-msgstr "Autopilot (Automatische Generierung)"
-
-#: includes/admin/page-renderer.php:120
-msgid "Autopilot Icon"
-msgstr "Autopilot-Symbol"
-
-#: includes/admin/page-renderer.php:123 includes/admin/settings-api.php:206
-msgid "Enabled"
-msgstr "Aktiviert"
-
-#: includes/admin/page-renderer.php:124
-msgid "Autopilot is configured to manage specific fields automatically."
-msgstr ""
-"Autopilot ist so konfiguriert, dass bestimmte Felder automatisch verwaltet "
-"werden."
-
-#: includes/admin/page-renderer.php:125
-msgid "Manage Settings"
-msgstr "Einstellungen verwalten"
-
-#: includes/admin/page-renderer.php:127
-msgid "Disabled"
-msgstr "Deaktiviert"
-
-#: includes/admin/page-renderer.php:128
-msgid ""
-"Autopilot has not been configured yet. Enable it in the settings to start "
-"optimizing content automatically."
-msgstr ""
-"Der Autopilot wurde noch nicht konfiguriert. Aktivieren Sie es in den "
-"Einstellungen, um die Optimierung des Inhalts automatisch zu starten."
-
-#: includes/admin/page-renderer.php:129
-msgid "Configure Autopilot"
-msgstr "Konfigurieren des Autopiloten"
-
-#: includes/admin/page-renderer.php:138
-msgid "Latest AI Generations"
-msgstr "Neueste KI-Generationen"
-
-#. translators: %d: The number of log entries shown.
-#: includes/admin/page-renderer.php:142
-#, php-format
-msgid ""
-"Showing the last %d generations performed by the AI. Expand each row to see "
-"the generated data."
-msgstr ""
-"Zeigt die letzten %d Generationen an, die von der KI ausgeführt wurden. "
-"Erweitern Sie jede Zeile, um die generierten Daten anzuzeigen."
-
-#: includes/admin/page-renderer.php:148
-msgid "Item"
-msgstr "Artikel"
-
-#: includes/admin/page-renderer.php:149
-msgid "Type"
-msgstr "Typ"
-
-#: includes/admin/page-renderer.php:150
-msgid "Generation Date"
-msgstr "Datum der Generierung"
-
-#: includes/admin/page-renderer.php:166
-msgid "View generated data"
-msgstr "Generierte Daten anzeigen"
-
-#: includes/admin/page-renderer.php:171
-msgid "Image"
-msgstr "Bild"
-
-#: includes/admin/page-renderer.php:187
-msgid "Recent AI Error Log"
-msgstr "Aktuelles KI-Fehlerprotokoll"
-
-#: includes/admin/page-renderer.php:188
-msgid ""
-"Recent communication errors with the Gemini API are shown here. If you see "
-"persistent errors, check your API key or quota. The log is cleared every 24 "
-"hours."
-msgstr ""
-"Die letzten Kommunikationsfehler mit der Gemini-API werden hier angezeigt. "
-"Wenn Sie anhaltende Fehler sehen, überprüfen Sie Ihren API-Schlüssel oder "
-"Ihr Kontingent. Das Protokoll wird alle 24 Stunden gelöscht."
-
-#: includes/admin/page-renderer.php:231 includes/admin/page-renderer.php:299
-msgid "Select bulk action"
-msgstr "Mehrfachaktion auswählen"
-
-#: includes/admin/page-renderer.php:233 includes/admin/page-renderer.php:301
-msgid "Bulk actions"
-msgstr "Massenaktionen"
-
-#: includes/admin/page-renderer.php:234 includes/admin/page-renderer.php:302
-msgid "Generate SEO with AI"
-msgstr "Generieren Sie SEO mit KI"
-
-#: includes/admin/page-renderer.php:236 includes/admin/page-renderer.php:304
-msgid "Apply"
-msgstr "Übernehmen"
-
-#: includes/admin/page-renderer.php:239
-msgid "All"
-msgstr "Alle"
-
-#: includes/admin/page-renderer.php:258
-msgid "ID"
-msgstr "ID"
-
-#: includes/admin/page-renderer.php:259 includes/admin/settings-api.php:253
-msgid "Title"
-msgstr "Titel"
-
-#: includes/admin/page-renderer.php:260 includes/admin/page-renderer.php:313
-msgid "SEO Coverage"
-msgstr "SEO-Abdeckung"
-
-#: includes/admin/page-renderer.php:261 includes/admin/page-renderer.php:314
-msgid "Actions"
-msgstr "Aktionen"
-
-#: includes/admin/page-renderer.php:265 includes/enqueue.php:163
-msgid "Loading content..."
-msgstr "Inhalt wird geladen..."
-
-#: includes/admin/page-renderer.php:311
-msgid "Thumbnail"
-msgstr "Vorschaubild"
-
-#: includes/admin/page-renderer.php:312
-msgid "File Title"
-msgstr "Dateiname"
-
-#: includes/admin/page-renderer.php:318 includes/enqueue.php:160
-msgid "Loading images..."
-msgstr "Lade Bilder..."
-
-#: includes/admin/page-renderer.php:335
-msgid "Editing Metadata"
-msgstr "Bearbeiten von Metadaten"
-
-#: includes/admin/page-renderer.php:340 includes/enqueue.php:138
-#, fuzzy
-msgid "Cancel"
-msgstr "Abbrechen"
-
-#: includes/admin/page-renderer.php:341 includes/admin/page-renderer.php:378
-#: includes/enqueue.php:149
-msgid "Save Changes"
-msgstr "Änderungen speichern"
-
-#: includes/admin/page-renderer.php:357
-msgid "Settings saved."
-msgstr "Einstellungen gespeichert."
-
-#: includes/admin/page-renderer.php:360
-msgid "Settings imported successfully."
-msgstr "Einstellungen importiert."
-
-#: includes/admin/page-renderer.php:364
-msgid "An unknown error occurred during import."
-msgstr "Beim Import ist ein unbekannter Fehler aufgetreten."
-
-#: includes/admin/page-renderer.php:365
-msgid "No file was selected for import."
-msgstr "Es wurde keine Datei für den Import ausgewählt."
-
-#: includes/admin/page-renderer.php:366
-msgid "Error: The uploaded file is not a JSON file."
-msgstr ""
-"Fehler: Bei der hochgeladenen Datei handelt es sich nicht um eine JSON-Datei."
-
-#: includes/admin/page-renderer.php:367
-msgid "Error: The JSON file is malformed or does not contain valid settings."
-msgstr ""
-"Fehler: Die JSON-Datei ist falsch formatiert oder enthält keine gültigen "
-"Einstellungen."
-
-#: includes/admin/page-renderer.php:390
-msgid "Main Settings"
-msgstr "Haupteinstellungen"
-
-#: includes/admin/page-renderer.php:396
-msgid "Autopilot"
-msgstr "Autopilot"
-
-#: includes/admin/page-renderer.php:397
-msgid ""
-"Use the main switch to enable or disable the feature. When active, select "
-"which specific fields you want the AI to generate automatically."
-msgstr ""
-"Verwenden Sie den Hauptschalter, um die Funktion zu aktivieren oder zu "
-"deaktivieren. Wenn diese Option aktiviert ist, wählen Sie aus, welche Felder "
-"die KI automatisch generieren soll."
-
-#: includes/admin/page-renderer.php:404
-msgid "AI Model Rules (Advanced)"
-msgstr "KI-Modellregeln (Erweitert)"
-
-#: includes/admin/page-renderer.php:410
-msgid "Import / Export Settings"
-msgstr "Import-/Export-Einstellungen"
-
-#: includes/admin/page-renderer.php:411
-msgid ""
-"Export your settings to a file for backup or to migrate them to another site."
-msgstr ""
-"Exportieren Sie Ihre Einstellungen in eine Datei, um sie zu sichern oder auf "
-"einen anderen Standort zu migrieren."
-
-#: includes/admin/page-renderer.php:413
-msgid "Export"
-msgstr "Export"
-
-#: includes/admin/page-renderer.php:415
-msgid "Download Settings File"
-msgstr "Einstellungsdatei herunterladen"
-
-#: includes/admin/page-renderer.php:418
-msgid "Import"
-msgstr "Importieren"
-
-#: includes/admin/page-renderer.php:419
-msgid ""
-"Import settings from a .json file. Current settings will be overwritten."
-msgstr ""
-"Importieren Sie Einstellungen aus einer .json Datei. Aktuelle Einstellungen "
-"werden überschrieben."
-
-#: includes/admin/page-renderer.php:427
-msgid "Import Settings"
-msgstr "Einstellungen importieren"
-
-#: includes/admin/page-renderer.php:446
-msgid "If you like our plugin, a"
-msgstr "Wenn Ihnen unser Plugin gefällt, können Sie eine"
-
-#: includes/admin/page-renderer.php:454
-msgid "review will help us a lot, thanks in advance!"
-msgstr "Die Überprüfung wird uns sehr helfen, danke im Voraus!"
-
-#: includes/admin/settings-api.php:17
-msgid "Google Gemini API Key"
-msgstr "Google Gemini API-Schlüssel"
-
-#: includes/admin/settings-api.php:18
-msgid "Main Site Topic"
-msgstr "Hauptthema der Website"
-
-#: includes/admin/settings-api.php:19
-msgid "Default AI Model"
-msgstr "Standard-KI-Modell"
-
-#: includes/admin/settings-api.php:20
-msgid "Generation Language"
-msgstr "Generierungssprache"
-
-#: includes/admin/settings-api.php:21
-msgid "SEO Plugin Integration"
-msgstr "Integration von SEO-Plugins"
-
-#: includes/admin/settings-api.php:22
-msgid "Scan Content Types"
-msgstr "Inhaltstypen scannen"
-
-#: includes/admin/settings-api.php:23
-msgid "Data Cleanup"
-msgstr "Datenbereinigung"
-
-#: includes/admin/settings-api.php:26
-msgid "Enable Autopilot"
-msgstr "Autopilot aktivieren"
-
-#: includes/admin/settings-api.php:27
-msgid "Scan Frequency"
-msgstr "Scan Frequenz"
-
-#: includes/admin/settings-api.php:28
-msgid "Content Fields"
-msgstr "Inhaltsfelder"
-
-#: includes/admin/settings-api.php:29
-msgid "Image Fields"
-msgstr "Bildfelder"
-
-#: includes/admin/settings-api.php:47
-msgid "Delete all SEO Magic data upon plugin deactivation."
-msgstr "Löschen Sie alle SEO Magic-Daten bei Deaktivierung des Plugins."
-
-#: includes/admin/settings-api.php:50
-msgid "Warning:"
-msgstr "Warnung:"
-
-#: includes/admin/settings-api.php:50
-msgid ""
-"This action is irreversible. It will delete all settings and the coverage "
-"scores saved on your content and images."
-msgstr ""
-"Diese Aktion kann nicht rückgängig gemacht werden. Es werden alle "
-"Einstellungen und die für Ihre Inhalte und Bilder gespeicherten "
-"Abdeckungsbewertungen gelöscht."
-
-#: includes/admin/settings-api.php:59
-msgid "Enter your key here"
-msgstr "Gib hier deinen Schlüssel ein"
-
-#: includes/admin/settings-api.php:60
-msgid "Test Connection"
-msgstr "Verbindung prüfen"
-
-#. translators: %s: The last 4 characters of the API key.
-#: includes/admin/settings-api.php:67
-#, php-format
-msgid "Saved Key: •••• %s"
-msgstr "Gespeicherter Schlüssel: •••• %s"
-
-#: includes/admin/settings-api.php:75
-#, php-format
-msgid ""
-"Get your API key from <a href=\"%s\" target=\"_blank\">Google AI Studio</a>. "
-"The key is only fully displayed when you type it; otherwise, it remains "
-"hidden."
-msgstr ""
-"Holen Sie sich Ihren API-Schlüssel von <a href=\"%s\" "
-"target=\"_blank\">Google AI Studio</a>. Der Schlüssel wird nur dann "
-"vollständig angezeigt, wenn Sie ihn eingeben. Andernfalls bleibt es "
-"verborgen."
-
-#: includes/admin/settings-api.php:90
-msgid ""
-"e.g., breaking news about technology, medical research summaries, or "
-"beginner crochet patterns."
-msgstr ""
-"z.B. aktuelle Nachrichten über Technologie, Zusammenfassungen der "
-"medizinischen Forschung oder Häkelanleitungen für Anfänger."
-
-#: includes/admin/settings-api.php:92
-msgid ""
-"Briefly describe your site's main topic. This will provide crucial context "
-"to the AI for generating more relevant and specialized metadata."
-msgstr ""
-"Beschreiben Sie kurz das Hauptthema Ihrer Website. Dies wird der KI einen "
-"entscheidenden Kontext für die Generierung relevanterer und "
-"spezialisierterer Metadaten liefern."
-
-#: includes/admin/settings-api.php:102
-msgid "Gemini Flash (Recommended)"
-msgstr "Gemini Flash (empfohlen)"
-
-#: includes/admin/settings-api.php:103
-msgid "Gemini Pro (Highest quality)"
-msgstr "Gemini Pro (Höchste Qualität)"
-
-#: includes/admin/settings-api.php:105
-msgid ""
-"This model will be used if none of the advanced rules match the content."
-msgstr ""
-"Dieses Modell wird verwendet, wenn keine der erweiterten Regeln mit dem "
-"Inhalt übereinstimmt."
-
-#: includes/admin/settings-api.php:125
-msgid "Select the content types you want the plugin to manage."
-msgstr "Wählen Sie die Inhaltstypen aus, die das Plug-in verwalten soll."
-
-#: includes/admin/settings-api.php:152
-msgid "No compatible SEO plugin detected (Yoast, Rank Math, or AIOSEO)."
-msgstr ""
-"Es wurde kein kompatibles SEO-Plugin erkannt (Yoast, Rank Math oder AIOSEO)."
-
-#: includes/admin/settings-api.php:153
-msgid ""
-"Please install and activate a compatible plugin for SEO Magic to save the "
-"generated metadata."
-msgstr ""
-"Bitte installieren und aktivieren Sie ein kompatibles Plugin für SEO Magic, "
-"um die generierten Metadaten zu speichern."
-
-#: includes/admin/settings-api.php:154
-msgid "No plugin detected"
-msgstr "Kein Plugin erkannt"
-
-#: includes/admin/settings-api.php:159
-msgid "We have detected and auto-selected the active SEO plugin."
-msgstr "Wir haben das aktive SEO-Plugin erkannt und automatisch ausgewählt."
-
-#: includes/admin/settings-api.php:164
-msgid "Yoast SEO"
-msgstr "Yoast SEO"
-
-#: includes/admin/settings-api.php:164 includes/admin/settings-api.php:167
-#: includes/admin/settings-api.php:170
-msgid "(Inactive)"
-msgstr "(Inaktiv)"
-
-#: includes/admin/settings-api.php:167
-msgid "Rank Math"
-msgstr "Rang Mathe"
-
-#: includes/admin/settings-api.php:170
-msgid "All in One SEO (AIOSEO)"
-msgstr "Alles in einem SEO (AIOSEO)"
-
-#: includes/admin/settings-api.php:173
-msgid ""
-"Choose the SEO plugin where the data will be saved. Only active plugins are "
-"selectable."
-msgstr ""
-"Wählen Sie das SEO-Plugin, in dem die Daten gespeichert werden sollen. Nur "
-"aktive Plugins sind auswählbar."
-
-#: includes/admin/settings-api.php:176
-msgid ""
-"Warning: More than one active SEO plugin detected. It is recommended to use "
-"only one to avoid conflicts."
-msgstr ""
-"Warnung: Mehr als ein aktives SEO-Plugin erkannt. Es wird empfohlen, nur "
-"einen zu verwenden, um Konflikte zu vermeiden."
-
-#: includes/admin/settings-api.php:185
-msgid "Spanish"
-msgstr "Spanisch"
-
-#: includes/admin/settings-api.php:185
-msgid "English"
-msgstr "Englisch"
-
-#: includes/admin/settings-api.php:185
-msgid "French"
-msgstr "Französisch"
-
-#: includes/admin/settings-api.php:186
-msgid "German"
-msgstr "Deutsch"
-
-#: includes/admin/settings-api.php:186
-msgid "Italian"
-msgstr "Italienisch"
-
-#: includes/admin/settings-api.php:186
-msgid "Portuguese"
-msgstr "Portugiesisch"
-
-#: includes/admin/settings-api.php:187
-msgid "Chinese (Mandarin)"
-msgstr "Chinesisch (Mandarin)"
-
-#: includes/admin/settings-api.php:187
-msgid "Japanese"
-msgstr "Japanisch"
-
-#: includes/admin/settings-api.php:187
-msgid "Russian"
-msgstr "Russisch"
-
-#: includes/admin/settings-api.php:188
-msgid "Hindi"
-msgstr "Hinduistisch"
-
-#: includes/admin/settings-api.php:188
-msgid "Arabic"
-msgstr "Arabisch"
-
-#: includes/admin/settings-api.php:196
-msgid "Choose the default language for AI generations."
-msgstr "Wählen Sie die Standardsprache für KI-Generationen."
-
-#: includes/admin/settings-api.php:208
-msgid "Master switch for all Autopilot functionality."
-msgstr "Hauptschalter für alle Autopilot-Funktionen."
-
-#: includes/admin/settings-api.php:217
-msgid "Hourly"
-msgstr "Stündlich"
-
-#: includes/admin/settings-api.php:218
-msgid "Every 12 hours"
-msgstr "Alle 12 Stunden"
-
-#: includes/admin/settings-api.php:219
-msgid "Once a day"
-msgstr "Einmal am Tag"
-
-#: includes/admin/settings-api.php:221
-msgid "How often Autopilot will scan for new content to optimize."
-msgstr "Wie oft Autopilot nach neuen Inhalten sucht, um sie zu optimieren."
-
-#: includes/admin/settings-api.php:229
-msgid "Meta Title"
-msgstr "Meta Titel"
-
-#: includes/admin/settings-api.php:230
-msgid "Meta Description"
-msgstr "Meta Beschreibung"
-
-#: includes/admin/settings-api.php:231
-msgid "Facebook Title"
-msgstr "Facebook Titel"
-
-#: includes/admin/settings-api.php:232
-msgid "Facebook Description"
-msgstr "Facebook Beschreibung"
-
-#: includes/admin/settings-api.php:233
-msgid "Twitter Title"
-msgstr "Twitter Titel"
-
-#: includes/admin/settings-api.php:234
-msgid "Twitter Description"
-msgstr "Twitter Beschreibung"
-
-#: includes/admin/settings-api.php:254
-msgid "Alt Text"
-msgstr "Alt-Text"
-
-#: includes/admin/settings-api.php:255
-msgid "Caption"
-msgstr "Bildunterschrift"
-
-#: includes/admin/settings-api.php:256
-msgid "Description"
-msgstr "Beschreibung"
-
-#: includes/ajax-handlers.php:26
-msgid "You do not have permission to perform this action."
-msgstr "Du hast keine Berechtigung, um diese Aktion durchzuführen."
-
-#: includes/ajax-handlers.php:80
-msgid "Recalculation process started."
-msgstr "Der Neuberechnungsprozess wurde gestartet."
-
-#: includes/ajax-handlers.php:221 includes/ajax-handlers.php:231
-#: includes/ajax-handlers.php:246 includes/ajax-handlers.php:272
-msgid "Permission denied or invalid ID."
-msgstr "Berechtigung verweigert oder ungültige ID."
-
-#: includes/ajax-handlers.php:293 includes/ajax-handlers.php:318
-#: includes/ajax-handlers.php:331 includes/ajax-handlers.php:345
-msgid "Permission denied or invalid attachment ID."
-msgstr "Berechtigung verweigert oder ungültige Anhangs-ID."
-
-#: includes/ajax-handlers.php:309
-msgid "Image metadata generated successfully."
-msgstr "Bildmetadaten wurden erfolgreich generiert."
-
-#: includes/ajax-handlers.php:362
-msgid "Insufficient data or permissions denied."
-msgstr "Unzureichende Daten oder Berechtigungen verweigert."
-
-#: includes/ajax-handlers.php:372
-msgid "The requested field is invalid."
-msgstr "Das angeforderte Feld ist ungültig."
-
-#: includes/ajax-handlers.php:402
-msgid "Security check failed."
-msgstr "Sicherheits-Check ist fehlgeschlagen."
-
-#: includes/ajax-handlers.php:405
-msgid "You do not have permission to export settings."
-msgstr ""
-"Sie verfügen nicht über die Berechtigung zum Exportieren von Einstellungen."
-
-#: includes/api-calls.php:18
-msgid "An API key was not provided for the test."
-msgstr "Für den Test wurde kein API-Schlüssel bereitgestellt."
-
-#: includes/api-calls.php:38
-msgid "Unexpected API response."
-msgstr "Unerwartete API Antwort."
-
-#: includes/api-calls.php:45
-msgid "Connection with the Gemini API was successful."
-msgstr "Die Verbindung mit der Gemini-API war erfolgreich."
-
-#: includes/api-calls.php:63
-msgid "Requests per minute limit reached. Waiting to retry..."
-msgstr ""
-"Das Limit für Anfragen pro Minute wurde erreicht. Warten auf einen erneuten "
-"Versuch..."
-
-#: includes/api-calls.php:73
-msgid ""
-"Could not obtain a lock to check the rate limit. The system may be busy."
-msgstr ""
-"Es konnte keine Sperre zum Überprüfen des Ratenlimits abgerufen werden. Das "
-"System ist möglicherweise ausgelastet."
-
-#: includes/api-calls.php:95
-msgid "The Gemini API key is not configured."
-msgstr "Der Gemini-API-Schlüssel ist nicht konfiguriert."
-
-#: includes/api-calls.php:125
-msgid "API connection error: "
-msgstr "Fehler bei der API-Verbindung: "
-
-#: includes/api-calls.php:133
-msgid "Unknown API error."
-msgstr "Unbekannter API-Fehler."
-
-#: includes/api-calls.php:137
-msgid "Unknown error in 200 API response."
-msgstr "Unbekannter Fehler in der 200 API-Antwort."
-
-#. translators: %d is the HTTP error code.
-#: includes/api-calls.php:150
-#, php-format
-msgid "Client error (%d). Will not retry."
-msgstr "Client-Fehler (%d). Es wird nicht erneut versucht."
-
-#. translators: %d is the number of retries.
-#: includes/api-calls.php:164
-#, php-format
-msgid "API failed after %d attempts."
-msgstr "Die API ist nach %d Versuchen fehlgeschlagen."
-
-#. translators: %1$d is the number of retries, %2$s is the error message.
-#: includes/api-calls.php:170
-#, php-format
-msgid "Failed after %1$d attempts: %2$s"
-msgstr "Fehler nach %1$d Versuchen: %2$s"
-
-#: includes/api-calls.php:182
-msgid "Could not find the post."
-msgstr "Konnte den Beitrag nicht finden."
-
-#: includes/api-calls.php:185
-msgid "No content found to analyze."
-msgstr "Es wurden keine Inhalte gefunden, die analysiert werden können."
-
-#: includes/api-calls.php:209 includes/api-calls.php:263
-msgid "The AI returned an empty response."
-msgstr "Die KI gab eine leere Antwort zurück."
-
-#: includes/api-calls.php:212 includes/api-calls.php:266
-msgid "The AI response was not valid JSON."
-msgstr "Die KI-Antwort war kein gültiges JSON."
-
-#: includes/api-calls.php:236
-msgid "Image file not found."
-msgstr "Bilddatei nicht gefunden."
-
-#: includes/api-calls.php:239
-msgid "Could not read image data."
-msgstr "Bilddaten konnten nicht gelesen werden."
-
-#: includes/cli-commands.php:23
-msgid "Starting SEO coverage score recalculation..."
-msgstr "Beginn der Neuberechnung des SEO-Abdeckungs-Scores..."
-
-#: includes/cli-commands.php:43
-msgid "No items found to recalculate."
-msgstr "Es wurden keine Elemente gefunden, die neu berechnet werden können."
-
-#. translators: %d: total number of items.
-#: includes/cli-commands.php:48
-#, php-format
-msgid "Recalculating %d item"
-msgid_plural "Recalculating %d items"
-msgstr[0] "Neuberechnung %d Artikels"
-msgstr[1] "Neuberechnung %d Positionen"
-
-#: includes/cli-commands.php:66
-msgid "Score recalculation completed successfully."
-msgstr "Die Neuberechnung der Punktzahl wurde erfolgreich abgeschlossen."
-
-#: includes/cli-commands.php:86
-msgid "Please provide a valid post or image ID."
-msgstr "Bitte geben Sie eine gültige Beitrags- oder Bild-ID an."
-
-#. translators: %d: The ID of the item that was not found.
-#: includes/cli-commands.php:93
-#, php-format
-msgid "No item found with ID %d."
-msgstr "Kein Artikel mit ID %d gefunden."
-
-#. translators: %d: The ID of the image being processed.
-#: includes/cli-commands.php:101
-#, php-format
-msgid "Generating metadata for image ID %d..."
-msgstr "Generieren von Metadaten für die Bild-ID %d..."
-
-#. translators: %d: The ID of the content item being processed.
-#: includes/cli-commands.php:111
-#, php-format
-msgid "Generating metadata for content ID %d..."
-msgstr "Generieren von Metadaten für Content ID %d..."
-
-#. translators: %d: The ID of the item that was successfully processed.
-#: includes/cli-commands.php:122
-#, php-format
-msgid "Metadata generated and saved successfully for item ID %d."
-msgstr ""
-"Metadaten, die für die Element-ID-%d erfolgreich generiert und gespeichert "
-"wurden."
-
-#: includes/enqueue.php:134
-msgid "Process completed!"
-msgstr "Prozess beendet!"
-
-#: includes/enqueue.php:135
-msgid "Generating..."
-msgstr "Generieren"
-
-#: includes/enqueue.php:136
-msgid "On Hold..."
-msgstr "In der Warteschleife..."
-
-#: includes/enqueue.php:137
-msgid "Error"
-msgstr "Fehler"
-
-#: includes/enqueue.php:139
-msgid "Processing {current} of {total}..."
-msgstr "Verarbeitung {current} von {total}..."
-
-#: includes/enqueue.php:140
-msgid "Communication error."
-msgstr "Kommunikationsfehler."
-
-#: includes/enqueue.php:141
-msgid "Communication error while generating."
-msgstr "Kommunikationsfehler beim Generieren."
-
-#: includes/enqueue.php:142
-msgid "An invalid item in the queue was skipped."
-msgstr "Ein ungültiges Element in der Warteschlange wurde übersprungen."
-
-#: includes/enqueue.php:143
-msgid "Request limit reached. Pausing for 65 seconds..."
-msgstr "Anforderungslimit erreicht. Pause für 65 Sekunden..."
-
-#: includes/enqueue.php:144
-msgid "Resuming automatic process..."
-msgstr "Automatischer Prozess wird fortgesetzt..."
-
-#: includes/enqueue.php:145
-msgid "Bulk process cancelled by user."
-msgstr "Der Massenvorgang wurde vom Benutzer abgebrochen."
-
-#: includes/enqueue.php:146
-msgid "Please select a bulk action."
-msgstr "Bitte wählen Sie eine Massenaktion aus."
-
-#: includes/enqueue.php:147
-msgid "Please select at least one item."
-msgstr "Bitte wählen Sie mindestens einen Eintrag."
-
-#: includes/enqueue.php:148
-msgid "Saving..."
-msgstr "Speichern..."
-
-#: includes/enqueue.php:150
-msgid "Loading data..."
-msgstr "Lade Daten..."
-
-#: includes/enqueue.php:151
-msgid "Error loading metadata."
-msgstr "Fehler beim Laden von Metadaten."
-
-#: includes/enqueue.php:152
-msgid "Data saved successfully."
-msgstr "Daten erfolgreich gespeichert."
-
-#: includes/enqueue.php:153
-msgid "Error saving data: {message}"
-msgstr "Fehler beim Speichern von Daten: {message}"
-
-#: includes/enqueue.php:154
-msgid "Error generating: {message}"
-msgstr "Fehlergenerierung: {message}"
-
-#: includes/enqueue.php:155
-msgid "Unknown error"
-msgstr "Unbekannter Fehler"
-
-#: includes/enqueue.php:156
-msgid "Editing: {title}"
-msgstr "Bearbeitung: {title}"
-
-#: includes/enqueue.php:157
-msgid "Editing Image: {title}"
-msgstr "Bild bearbeiten: {title}"
-
-#: includes/enqueue.php:158
-msgid "Generate All with AI"
-msgstr "Generieren Sie alles mit KI"
-
-#: includes/enqueue.php:159
-msgid "Regenerate"
-msgstr "Regenerieren"
-
-#: includes/enqueue.php:161
-msgid "No images found."
-msgstr "Keine Bilder gefunden."
-
-#: includes/enqueue.php:162
-msgid "Error loading images."
-msgstr "Fehler beim Laden von Bildern."
-
-#: includes/enqueue.php:164
-msgid "No content of this type found."
-msgstr "Es wurden keine Inhalte dieses Typs gefunden."
-
-#: includes/enqueue.php:165
-msgid "Error loading content."
-msgstr "Fehler beim Laden des Inhalts."
-
-#: includes/enqueue.php:166
-msgid "Processing content... ({processed} of {total})"
-msgstr "Inhalte verarbeiten... ({processed} von {total})"
-
-#: includes/enqueue.php:167
-msgid "Processing images... ({processed} of {total})"
-msgstr "Bilder bearbeiten... ({processed} von {total})"
-
-#: includes/enqueue.php:168
-msgid "Process completed successfully!"
-msgstr "Vorgang erfolgreich abgeschlossen!"
-
-#: includes/enqueue.php:169
-msgid "All scores have been recalculated."
-msgstr "Alle Punktzahlen wurden neu berechnet."
-
-#: includes/enqueue.php:170
-msgid "An error occurred during recalculation."
-msgstr "Bei der Neuberechnung ist ein Fehler aufgetreten."
-
-#: includes/enqueue.php:171
-msgid "Communication error. The process has stopped."
-msgstr "Kommunikationsfehler. Der Vorgang wurde gestoppt."
-
-#: includes/enqueue.php:172
-msgid "Analysis has begun."
-msgstr "Die Analyse hat begonnen."
+"X-Generator: Poedit 3.5\n"
+
+#: includes/enqueue.php:175
+msgid "Testing..."
+msgstr "Testen..."
+
+#: includes/enqueue.php:174
+msgid "Error communicating when starting the process."
+msgstr "Kommunikationsfehler beim Starten des Prozesses."
 
 #: includes/enqueue.php:173
 msgid "Error starting the recalculation process."
 msgstr "Fehler beim Starten des Neuberechnungsprozesses."
 
-#: includes/enqueue.php:174
-msgid "Error communicating when starting the process."
-msgstr "Fehler bei der Kommunikation beim Starten des Prozesses."
+#: includes/enqueue.php:171
+msgid "Communication error. The process has stopped."
+msgstr "Kommunikationsfehler. Der Prozess wurde angehalten."
 
-#: includes/enqueue.php:175
-msgid "Testing..."
-msgstr "Wird getestet..."
+#: includes/enqueue.php:170
+msgid "An error occurred during recalculation."
+msgstr "Ein Fehler ist während der Neuberechnung aufgetreten."
 
-#: includes/enqueue.php:176
-msgid "Connection to Gemini API was successful."
+#: includes/enqueue.php:168
+msgid "Process completed successfully!"
+msgstr "Prozess erfolgreich abgeschlossen!"
+
+#: includes/enqueue.php:167
+msgid "Processing images... ({processed} of {total})"
+msgstr "Bilder werden verarbeitet... ({processed} von {total})"
+
+#: includes/enqueue.php:166
+msgid "Processing content... ({processed} of {total})"
+msgstr "Inhalt wird verarbeitet... ({processed} von {total})"
+
+#: includes/enqueue.php:165
+msgid "Error loading content."
+msgstr "Fehler beim Laden des Inhalts."
+
+#: includes/enqueue.php:164
+msgid "No content of this type found."
+msgstr "Kein Inhalt dieses Typs gefunden."
+
+#: includes/enqueue.php:162
+msgid "Error loading images."
+msgstr "Fehler beim Laden der Bilder."
+
+#: includes/enqueue.php:161
+msgid "No images found."
+msgstr "Keine Bilder gefunden."
+
+#: includes/enqueue.php:159
+msgid "Regenerate"
+msgstr "Neu generieren"
+
+#: includes/enqueue.php:158
+msgid "Generate All with AI"
+msgstr "Alles mit KI generieren"
+
+#: includes/enqueue.php:152
+msgid "Data saved successfully."
+msgstr "Daten erfolgreich gespeichert."
+
+#: includes/enqueue.php:151
+msgid "Error loading metadata."
+msgstr "Fehler beim Laden der Metadaten."
+
+#: includes/enqueue.php:147
+msgid "Please select at least one item."
+msgstr "Bitte wähle mindestens ein Element aus."
+
+#: includes/enqueue.php:146
+msgid "Please select a bulk action."
+msgstr "Bitte wähle eine Massenaktion aus."
+
+#: includes/enqueue.php:145
+msgid "Bulk process cancelled by user."
+msgstr "Massenverarbeitung vom Benutzer abgebrochen."
+
+#: includes/enqueue.php:144
+msgid "Resuming automatic process..."
+msgstr "Automatischer Prozess wird fortgesetzt..."
+
+#: includes/enqueue.php:143
+msgid "Request limit reached. Pausing for 65 seconds..."
+msgstr "Anfragelimit erreicht. Pausiere für 65 Sekunden..."
+
+#: includes/enqueue.php:142
+msgid "An invalid item in the queue was skipped."
+msgstr "Ein ungültiges Element in der Warteschlange wurde übersprungen."
+
+#: includes/enqueue.php:141
+msgid "Communication error while generating."
+msgstr "Kommunikationsfehler während der Generierung."
+
+#: includes/enqueue.php:140
+msgid "Communication error."
+msgstr "Kommunikationsfehler."
+
+#: includes/enqueue.php:139
+msgid "Processing {current} of {total}..."
+msgstr "Verarbeite {current} von {total}..."
+
+#: includes/enqueue.php:136
+msgid "On Hold..."
+msgstr "In Wartestellung..."
+
+#: includes/enqueue.php:135
+msgid "Generating..."
+msgstr "Generieren..."
+
+#: includes/enqueue.php:134
+msgid "Process completed!"
+msgstr "Prozess abgeschlossen!"
+
+#. translators: %d: The ID of the item that was successfully processed.
+#: includes/cli-commands.php:122
+msgid "Metadata generated and saved successfully for item ID %d."
+msgstr "Metadatos generados y guardados correctamente para el ID de elemento %d."
+
+#. translators: %d: The ID of the content item being processed.
+#: includes/cli-commands.php:111
+msgid "Generating metadata for content ID %d..."
+msgstr "Generiere Metadaten für Inhalt-ID %d..."
+
+#. translators: %d: The ID of the image being processed.
+#: includes/cli-commands.php:101
+msgid "Generating metadata for image ID %d..."
+msgstr "Generiere Metadaten für Bild-ID %d..."
+
+#. translators: %d: The ID of the item that was not found.
+#: includes/cli-commands.php:93
+msgid "No item found with ID %d."
+msgstr "Kein Element mit ID %d gefunden."
+
+#: includes/cli-commands.php:86
+msgid "Please provide a valid post or image ID."
+msgstr "Bitte gib eine gültige Beitrags- oder Bild-ID an."
+
+#: includes/cli-commands.php:66
+msgid "Score recalculation completed successfully."
+msgstr "Neuberechnung der Punktzahl erfolgreich abgeschlossen."
+
+#. translators: %d: total number of items.
+#: includes/cli-commands.php:48
+msgid "Recalculating %d item"
+msgid_plural "Recalculating %d items"
+msgstr[0] "Berechne %d Element neu"
+msgstr[1] "Berechne %d Elemente neu"
+
+#: includes/cli-commands.php:43
+msgid "No items found to recalculate."
+msgstr "Keine Elemente zur Neuberechnung gefunden."
+
+#: includes/cli-commands.php:23
+msgid "Starting SEO coverage score recalculation..."
+msgstr "Starte Neuberechnung der SEO-Abdeckung..."
+
+#: includes/api-calls.php:278
+msgid "Could not read image data."
+msgstr "Bilddaten konnten nicht gelesen werden."
+
+#: includes/api-calls.php:275
+msgid "Image file not found."
+msgstr "Bilddatei nicht gefunden."
+
+#: includes/api-calls.php:251 includes/api-calls.php:305
+msgid "The AI response was not valid JSON."
+msgstr "Die KI-Antwort war kein gültiges JSON."
+
+#: includes/api-calls.php:248 includes/api-calls.php:302
+msgid "The AI returned an empty response."
+msgstr "Die KI gab eine leere Antwort zurück."
+
+#: includes/api-calls.php:224
+msgid "No content found to analyze."
+msgstr "Kein Inhalt zum Analysieren gefunden."
+
+#: includes/api-calls.php:221
+msgid "Could not find the post."
+msgstr "Beitrag konnte nicht gefunden werden."
+
+#. translators: %1$d is the number of retries, %2$s is the error message.
+#: includes/api-calls.php:209
+msgid "Failed after %1$d attempts: %2$s"
+msgstr "Fehlgeschlagen nach %1$d Versuchen: %2$s"
+
+#. translators: %d is the number of retries.
+#: includes/api-calls.php:203
+msgid "API failed after %d attempts."
+msgstr "API nach %d Versuchen fehlgeschlagen."
+
+#. translators: %d is the HTTP error code.
+#: includes/api-calls.php:189
+msgid "Client error (%d). Will not retry."
+msgstr "Client-Fehler (%d). Kein neuer Versuch."
+
+#: includes/api-calls.php:171
+msgid "Unknown error in 200 API response."
+msgstr "Unbekannter Fehler in 200er API-Antwort."
+
+#: includes/api-calls.php:167
+msgid "Unknown API error."
+msgstr "Unbekannter API-Fehler."
+
+#: includes/api-calls.php:138
+msgid "API connection error: "
+msgstr "API-Verbindungsfehler: "
+
+#: includes/api-calls.php:108
+msgid "The Gemini API key is not configured."
+msgstr "Der Gemini-API-Schlüssel ist nicht konfiguriert."
+
+#: includes/api-calls.php:73
+msgid "Could not obtain a lock to check the rate limit. The system may be busy."
+msgstr "Konnte keine Sperre erhalten, um das Ratenlimit zu prüfen. Das System ist möglicherweise ausgelastet."
+
+#: includes/api-calls.php:63
+msgid "Requests per minute limit reached. Waiting to retry..."
+msgstr "Limit für Anfragen pro Minute erreicht. Warte auf erneuten Versuch..."
+
+#: includes/api-calls.php:45
+msgid "Connection with the Gemini API was successful."
 msgstr "Die Verbindung zur Gemini-API war erfolgreich."
 
-#: includes/enqueue.php:177
-msgid "Connection Error:"
-msgstr "Verbindungsfehler:"
+#: includes/api-calls.php:38
+msgid "Unexpected API response."
+msgstr "Unerwartete API-Antwort."
 
-#: seo-magic.php:141
-msgid "Every Minute (SEO Magic)"
-msgstr "Jede Minute (SEO-Magie)"
+#: includes/api-calls.php:18
+msgid "An API key was not provided for the test."
+msgstr "Es wurde kein API-Schlüssel für den Test bereitgestellt."
 
-#. Plugin URI of the plugin/theme
-msgid "https://calliope.com.ar/seo-magic-documentation/"
-msgstr "https://calliope.com.ar/seo-magic-documentation/"
+#: includes/ajax-handlers.php:598
+msgid "You do not have permission to export settings."
+msgstr "Du hast keine Berechtigung, Einstellungen zu exportieren."
 
-#. Description of the plugin/theme
-msgid ""
-"Generate SEO metadata using the Gemini API through an advanced management "
-"interface."
-msgstr ""
-"Generieren Sie SEO-Metadaten mit der Gemini-API über eine fortschrittliche "
-"Verwaltungsschnittstelle."
+#: includes/ajax-handlers.php:595
+msgid "Security check failed."
+msgstr "Sicherheitsprüfung fehlgeschlagen."
 
-#. Author of the plugin/theme
-msgid "Maira Forest"
-msgstr "Maira-Wald"
+#: includes/ajax-handlers.php:554
+msgid "The requested field is invalid."
+msgstr "Das angeforderte Feld ist ungültig."
 
-#. Author URI of the plugin/theme
-msgid "https://calliope.com.ar/"
-msgstr "https://calliope.com.ar/"
+#: includes/ajax-handlers.php:541
+msgid "Insufficient data or permissions denied."
+msgstr "Unzureichende Daten oder Zugriff verweigert."
+
+#: includes/ajax-handlers.php:470
+msgid "Invalid attachment."
+msgstr "Ungültiger Anhang."
+
+#: includes/ajax-handlers.php:450
+msgid "Image metadata generated successfully."
+msgstr "Bild-Metadaten erfolgreich generiert."
+
+#: includes/ajax-handlers.php:432 includes/ajax-handlers.php:465
+#: includes/ajax-handlers.php:494 includes/ajax-handlers.php:518
+msgid "Permission denied or invalid attachment ID."
+msgstr "Zugriff verweigert oder ungültige Anhangs-ID."
+
+#: includes/ajax-handlers.php:327 includes/ajax-handlers.php:343
+#: includes/ajax-handlers.php:371 includes/ajax-handlers.php:402
+msgid "Permission denied or invalid ID."
+msgstr "Zugriff verweigert oder ungültige ID."
+
+#: includes/admin/settings-api.php:370
+msgid "Read the <a href=\"%s\" target=\"_blank\" rel=\"noopener\">SEO Magic documentation</a>."
+msgstr "Lies die <a href=\"%s\" target=\"_blank\" rel=\"noopener\">SEO Magic Dokumentation</a>."
+
+#: includes/admin/settings-api.php:219
+msgid "How often Autopilot will scan for new content to optimize."
+msgstr "Wie oft der Autopilot nach neuen Inhalten zur Optimierung suchen soll."
+
+#: includes/admin/settings-api.php:206
+msgid "Master switch for all Autopilot functionality."
+msgstr "Hauptschalter für alle Autopilot-Funktionen."
+
+#: includes/admin/settings-api.php:194
+msgid "Choose the default language for AI generations."
+msgstr "Wähle die Standardsprache für KI-Generierungen."
+
+#: includes/admin/settings-api.php:174
+msgid "Warning: More than one active SEO plugin detected. It is recommended to use only one to avoid conflicts."
+msgstr "Warnung: Mehr als ein aktives SEO-Plugin erkannt. Es wird empfohlen, nur eines zu verwenden, um Konflikte zu vermeiden."
+
+#: includes/admin/settings-api.php:171
+msgid "Choose the SEO plugin where the data will be saved. Only active plugins are selectable."
+msgstr "Wähle das SEO-Plugin, in dem die Daten gespeichert werden sollen. Nur aktive Plugins sind auswählbar."
+
+#: includes/admin/settings-api.php:168
+msgid "All in One SEO (AIOSEO)"
+msgstr "All in One SEO (AIOSEO)"
+
+#: includes/admin/settings-api.php:157
+msgid "We have detected and auto-selected the active SEO plugin."
+msgstr "Wir haben das aktive SEO-Plugin erkannt und automatisch ausgewählt."
+
+#: includes/admin/settings-api.php:151
+msgid "Please install and activate a compatible plugin for SEO Magic to save the generated metadata."
+msgstr "Bitte installiere und aktiviere ein kompatibles Plugin für SEO Magic, um die generierten Metadaten zu speichern."
+
+#: includes/admin/settings-api.php:150
+msgid "No compatible SEO plugin detected (Yoast, Rank Math, or AIOSEO)."
+msgstr "Kein kompatibles SEO-Plugin erkannt (Yoast, Rank Math oder AIOSEO)."
+
+#: includes/admin/settings-api.php:125
+msgid "Select the content types you want the plugin to manage."
+msgstr "Wähle die Inhaltstypen, die das Plugin verwalten soll."
+
+#: includes/admin/settings-api.php:106
+msgid "This model will be used if none of the advanced rules match the content."
+msgstr "Dieses Modell wird verwendet, wenn keine der erweiterten Regeln auf den Inhalt zutrifft."
+
+#: includes/admin/settings-api.php:93
+msgid "Briefly describe your site's main topic. This will provide crucial context to the AI for generating more relevant and specialized metadata."
+msgstr "Beschreibe kurz das Hauptthema deiner Website. Dies liefert der KI entscheidenden Kontext für die Generierung relevanterer und spezialisierterer Metadaten."
+
+#: includes/admin/settings-api.php:91
+msgid "e.g., breaking news about technology, medical research summaries, or beginner crochet patterns."
+msgstr "z. B. Eilmeldungen über Technologie, Zusammenfassungen medizinischer Forschung oder Häkelanleitungen für Anfänger."
+
+#. translators: %s is the URL to Google AI Studio.
+#: includes/admin/settings-api.php:75
+msgid "Get your API key from <a href=\"%s\" target=\"_blank\">Google AI Studio</a>. The key is only fully displayed when you type it; otherwise, it remains hidden."
+msgstr "Erhalte deinen API-Schlüssel von <a href=\"%s\" target=\"_blank\">Google AI Studio</a>. Der Schlüssel wird nur vollständig angezeigt, wenn du ihn eingibst; andernfalls bleibt er verborgen."
+
+#: includes/admin/settings-api.php:50
+msgid "This action is irreversible. It will delete all settings and the coverage scores saved on your content and images."
+msgstr "Diese Aktion ist irreversibel. Sie löscht alle Einstellungen und die gespeicherten Abdeckungswerte deiner Inhalte und Bilder."
+
+#: includes/admin/settings-api.php:47
+msgid "Delete all SEO Magic data upon plugin deactivation."
+msgstr "Lösche alle SEO Magic Daten bei Deaktivierung des Plugins."
+
+#: includes/admin/settings-api.php:27
+msgid "Scan Frequency"
+msgstr "Scan-Häufigkeit"
+
+#: includes/admin/settings-api.php:26
+msgid "Enable Autopilot"
+msgstr "Autopilot aktivieren"
+
+#: includes/admin/settings-api.php:23
+msgid "Data Cleanup"
+msgstr "Datenbereinigung"
+
+#: includes/admin/settings-api.php:22
+msgid "Scan Content Types"
+msgstr "Inhaltstypen scannen"
+
+#: includes/admin/settings-api.php:21
+msgid "SEO Plugin Integration"
+msgstr "SEO-Plugin-Integration"
+
+#: includes/admin/settings-api.php:20
+msgid "Generation Language"
+msgstr "Generierungssprache"
+
+#: includes/admin/settings-api.php:17
+msgid "Google Gemini API Key"
+msgstr "Google Gemini API-Schlüssel"
+
+#: includes/admin/page-renderer.php:459
+msgid "review will help us a lot, thanks in advance!"
+msgstr "Bewertung würde uns sehr helfen, vielen Dank im Voraus!"
+
+#: includes/admin/page-renderer.php:451
+msgid "If you like our plugin, a"
+msgstr "Wenn dir unser Plugin gefällt, eine"
+
+#: includes/admin/page-renderer.php:423
+msgid "Import settings from a .json file. Current settings will be overwritten."
+msgstr "Importiere Einstellungen aus einer .json-Datei. Aktuelle Einstellungen werden überschrieben."
+
+#: includes/admin/page-renderer.php:415
+msgid "Export your settings to a file for backup or to migrate them to another site."
+msgstr "Exportiere deine Einstellungen in eine Datei zur Sicherung oder Migration auf eine andere Website."
+
+#: includes/admin/page-renderer.php:401
+msgid "Use the main switch to enable or disable the feature. When active, select which specific fields you want the AI to generate automatically."
+msgstr "Verwende den Hauptschalter, um die Funktion zu aktivieren oder zu deaktivieren. Wenn aktiv, wähle aus, welche spezifischen Felder die KI automatisch generieren soll."
+
+#: includes/admin/page-renderer.php:400
+msgid "Autopilot"
+msgstr "Autopilot"
+
+#: includes/admin/page-renderer.php:371
+msgid "Error: The JSON file is malformed or does not contain valid settings."
+msgstr "Fehler: Die JSON-Datei ist fehlerhaft oder enthält keine gültigen Einstellungen."
+
+#: includes/admin/page-renderer.php:370
+msgid "Error: The uploaded file is not a JSON file."
+msgstr "Fehler: Die hochgeladene Datei ist keine JSON-Datei."
+
+#: includes/admin/page-renderer.php:369
+msgid "No file was selected for import."
+msgstr "Es wurde keine Datei für den Import ausgewählt."
+
+#: includes/admin/page-renderer.php:368
+msgid "An unknown error occurred during import."
+msgstr "Ein unbekannter Fehler ist während des Imports aufgetreten."
+
+#: includes/admin/page-renderer.php:335
+msgid "Editing Metadata"
+msgstr "Metadaten bearbeiten"
+
+#: includes/admin/page-renderer.php:318 includes/enqueue.php:160
+msgid "Loading images..."
+msgstr "Lade Bilder..."
+
+#: includes/admin/page-renderer.php:312
+msgid "File Title"
+msgstr "Dateititel"
+
+#: includes/admin/page-renderer.php:311
+msgid "Thumbnail"
+msgstr "Vorschaubild"
+
+#: includes/admin/page-renderer.php:265 includes/enqueue.php:163
+msgid "Loading content..."
+msgstr "Lade Inhalt..."
+
+#: includes/admin/page-renderer.php:234 includes/admin/page-renderer.php:302
+msgid "Generate SEO with AI"
+msgstr "SEO mit KI generieren"
+
+#: includes/admin/page-renderer.php:231 includes/admin/page-renderer.php:299
+msgid "Select bulk action"
+msgstr "Massenaktion auswählen"
+
+#: includes/admin/page-renderer.php:188
+msgid "Recent communication errors with the Gemini API are shown here. If you see persistent errors, check your API key or quota. The log is cleared every 24 hours."
+msgstr "Hier werden aktuelle Kommunikationsfehler mit der Gemini-API angezeigt. Wenn du anhaltende Fehler siehst, überprüfe deinen API-Schlüssel oder dein Kontingent. Das Protokoll wird alle 24 Stunden gelöscht."
+
+#: includes/admin/page-renderer.php:148
+msgid "Item"
+msgstr "Element"
+
+#. translators: %d: The number of log entries shown.
+#: includes/admin/page-renderer.php:142
+msgid "Showing the last %d generations performed by the AI. Expand each row to see the generated data."
+msgstr "Zeige die letzten %d von der KI durchgeführten Generierungen. Erweitere jede Zeile, um die generierten Daten zu sehen."
+
+#: includes/admin/page-renderer.php:129
+msgid "Configure Autopilot"
+msgstr "Autopilot konfigurieren"
+
+#: includes/admin/page-renderer.php:128
+msgid "Autopilot has not been configured yet. Enable it in the settings to start optimizing content automatically."
+msgstr "Autopilot wurde noch nicht konfiguriert. Aktiviere ihn in den Einstellungen, um Inhalte automatisch zu optimieren."
+
+#: includes/admin/page-renderer.php:124
+msgid "Autopilot is configured to manage specific fields automatically."
+msgstr "Autopilot ist konfiguriert, um spezifische Felder automatisch zu verwalten."
+
+#: includes/admin/page-renderer.php:120
+msgid "Autopilot Icon"
+msgstr "Autopilot-Symbol"
+
+#: includes/admin/page-renderer.php:114
+msgid "Autopilot (Automatic Generation)"
+msgstr "Autopilot (Automatische Generierung)"
+
+#: includes/admin/page-renderer.php:111
+msgid "The counter resets daily at midnight (Pacific Time - PDT)."
+msgstr "Der Zähler wird täglich um Mitternacht (Pacific Time - PDT) zurückgesetzt."
+
+#: includes/admin/page-renderer.php:77
+msgid "Daily Quota Status (Free Tier API)"
+msgstr "Status des täglichen Kontingents (Kostenlose API-Stufe)"
+
+#: includes/admin/page-renderer.php:71
+msgid "images require attention."
+msgstr "Bilder erfordern Aufmerksamkeit."
+
+#: includes/admin/page-renderer.php:69
+msgid "Percentage of images that have their Alt text and other fields filled."
+msgstr "Prozentsatz der Bilder, bei denen Alt-Text und andere Felder ausgefüllt sind."
+
+#: includes/admin/page-renderer.php:68
+msgid "Image SEO Coverage"
+msgstr "Bild-SEO-Abdeckung"
+
+#: includes/admin/page-renderer.php:61
+msgid "content items require attention."
+msgstr "Inhaltselemente erfordern Aufmerksamkeit."
+
+#: includes/admin/page-renderer.php:59
+msgid "Percentage of completed SEO fields in your posts and pages."
+msgstr "Prozentsatz der ausgefüllten SEO-Felder in deinen Beiträgen und Seiten."
+
+#: includes/admin/page-renderer.php:58
+msgid "Content SEO Coverage"
+msgstr "Inhalt-SEO-Abdeckung"
+
+#: includes/admin/page-renderer.php:49
+msgid "Initializing..."
+msgstr "Initialisiere..."
+
+#: includes/admin/page-renderer.php:46
+msgid "This process runs in the background. You can close this window and the job will continue."
+msgstr "Dieser Prozess läuft im Hintergrund. Du kannst dieses Fenster schließen und der Job wird fortgesetzt."
+
+#: includes/admin/page-renderer.php:45
+msgid "Recalculating Coverage Scores"
+msgstr "Berechne Abdeckungswerte neu"
+
+#: includes/admin/page-renderer.php:41
+msgid "The background process has been successfully reset."
+msgstr "Der Hintergrundprozess wurde erfolgreich zurückgesetzt."
+
+#: includes/admin/page-renderer.php:34 includes/admin/page-renderer.php:35
+#: includes/admin/page-renderer.php:223 includes/admin/page-renderer.php:224
+#: includes/admin/page-renderer.php:290 includes/admin/page-renderer.php:291
+#: includes/admin/page-renderer.php:388 includes/admin/page-renderer.php:389
+msgid "Toggle Theme"
+msgstr "Design umschalten"
+
+#: includes/admin/page-renderer.php:27
+msgid "Analyze and Recalculate"
+msgstr "Analysieren und neu berechnen"
+
+#: includes/admin/menu.php:76
+msgid "Support me on Ko-fi"
+msgstr "Unterstütze mich auf Ko-fi"
+
+#: includes/admin/menu.php:63
+msgid "Documentation"
+msgstr "Dokumentation"
+
+#: includes/admin/menu.php:61
+msgid "Plugin links"
+msgstr "Plugin-Links"
+
+#: includes/admin/menu.php:53
+msgid "SEO Magic header"
+msgstr "SEO Magic Kopfzeile"
+
+#: includes/admin/admin-granular-controls-ui.php:21
+msgid "Condition"
+msgstr "Bedingung"
+
+#: includes/admin/admin-granular-controls-ui.php:14
+msgid "Define rules to use a specific AI model based on the content type or its category. Rules are applied in order of priority (the first one that matches will be used). If no rule matches, the default model will be used."
+msgstr "Definiere Regeln, um ein bestimmtes KI-Modell basierend auf dem Inhaltstyp oder dessen Kategorie zu verwenden. Regeln werden in der Reihenfolge ihrer Priorität angewendet (die erste, die zutrifft, wird verwendet). Wenn keine Regel zutrifft, wird das Standardmodell verwendet."
+
+#: includes/admin-notices.php:172
+msgid "I already did :)"
+msgstr "Habe ich schon :)"
+
+#: includes/admin-notices.php:160
+msgid "Yes, let me give a nice review"
+msgstr "Ja, ich möchte eine nette Bewertung abgeben"
+
+#: includes/admin-notices.php:150
+msgid "If you are enjoying the plugin, could you please take a moment to leave a 5-star review? It would mean a lot to us and be very motivating!"
+msgstr "Wenn dir das Plugin gefällt, könntest du dir bitte einen Moment Zeit nehmen, um eine 5-Sterne-Bewertung zu hinterlassen? Das würde uns sehr viel bedeuten und wäre sehr motivierend!"
+
+#: includes/admin-notices.php:146
+msgid "¡Lo estás haciendo muy bien con SEO Magic!"
+msgstr "Du machst das super mit SEO Magic!"
+
+#. Author of the plugin
+#: seo-magic.php
+msgid "Maira Foresto"
+msgstr "Maira Foresto"
+
+#. Description of the plugin
+#: seo-magic.php
+msgid "Generate SEO metadata using the Gemini API through an advanced management interface."
+msgstr "Generiere SEO-Metadaten mit der Gemini-API über eine erweiterte Verwaltungsoberfläche."
+
+#. Plugin URI of the plugin
+#: seo-magic.php
+msgid "https://calliope.com.ar/seo-magic-user-admin-guide/"
+msgstr "https://calliope.com.ar/seo-magic-user-admin-guide/"

@@ -1,0 +1,2098 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: SEO Magic\n"
+"POT-Creation-Date: 2025-11-20 01:51-0300\n"
+"PO-Revision-Date: 2025-11-20 14:01-0300\n"
+"Last-Translator: \n"
+"Language-Team: Chinese (Simplified)\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: Poedit 3.5\n"
+
+#: includes/admin-notices.php:39
+msgid "You are doing great with SEO Magic!"
+msgstr "使用 SEO Magic，您做得太棒了！"
+
+#. translators: %d: The number of AI generations.
+#: includes/admin-notices.php:44
+#, php-format
+msgid "You have successfully generated SEO metadata over %d times. That is amazing!"
+msgstr "您已成功生成 SEO 元数据超过 %d 次。太神奇了！"
+
+#: includes/admin-notices.php:49
+msgid "If you are enjoying the plugin, could you please take a moment to leave a review? It would mean a lot to us and be very motivating!"
+msgstr "如果您喜欢这个插件，能花点时间留个好评吗？这对我们意义重大，也是极大的鼓励！"
+
+#: includes/admin-notices.php:52
+msgid "Yes, let me give a nice review"
+msgstr "好的，我要给个好评"
+
+#: includes/admin-notices.php:53
+msgid "Ask me later"
+msgstr "稍后再问我"
+
+#: includes/admin-notices.php:54
+msgid "I already did :)"
+msgstr "我已经评价过了 :)"
+
+#: includes/admin/admin-granular-controls-ui.php:16
+msgid "Define rules to use a specific AI model based on content type or category. Rules are applied in order of priority (the first one that matches will be used). If no rule matches, the default model will be used."
+msgstr "定义基于内容类型或类别的特定 AI 模型使用规则。规则按优先级顺序应用（将使用第一个匹配的规则）。如果没有规则匹配，将使用默认模型。"
+
+#: includes/admin/admin-granular-controls-ui.php:23
+msgid "Condition"
+msgstr "条件"
+
+#: includes/admin/admin-granular-controls-ui.php:24
+msgid "Value"
+msgstr "值"
+
+#: includes/admin/admin-granular-controls-ui.php:25
+msgid "AI Model"
+msgstr "AI 模型"
+
+#: includes/admin/admin-granular-controls-ui.php:32 includes/enqueue.php:401
+msgid "No rules defined."
+msgstr "未定义规则。"
+
+#: includes/admin/admin-granular-controls-ui.php:45 includes/enqueue.php:396
+msgid "Content Type"
+msgstr "内容类型"
+
+#: includes/admin/admin-granular-controls-ui.php:46 includes/enqueue.php:397
+msgid "Category"
+msgstr "分类"
+
+#: includes/admin/admin-granular-controls-ui.php:47 includes/enqueue.php:398
+msgid "Tag"
+msgstr "标签"
+
+#: includes/admin/admin-granular-controls-ui.php:55
+msgid "Gemini 2.0 Flash"
+msgstr "Gemini 2.0 Flash"
+
+#: includes/admin/admin-granular-controls-ui.php:56
+msgid "Gemini 2.5 Pro"
+msgstr "Gemini 2.5 Pro"
+
+#: includes/admin/admin-granular-controls-ui.php:72
+msgid "Add Rule"
+msgstr "添加规则"
+
+#. Plugin Name of the plugin/theme
+#: includes/admin/menu.php:24 includes/admin/menu.php:25
+msgid "SEO Magic"
+msgstr "SEO Magic"
+
+#: includes/admin/menu.php:36 includes/admin/page-renderer.php:43
+msgid "Dashboard"
+msgstr "仪表盘"
+
+#: includes/admin/menu.php:39
+msgid "Content Assistant"
+msgstr "内容助手"
+
+#: includes/admin/menu.php:42 includes/admin/page-renderer.php:263
+msgid "Metadata SEO"
+msgstr "SEO 元数据"
+
+#: includes/admin/menu.php:45 includes/admin/page-renderer.php:344
+msgid "Multimedia SEO"
+msgstr "多媒体 SEO"
+
+#: includes/admin/menu.php:48
+msgid "Auto-Linking"
+msgstr "自动链接"
+
+#: includes/admin/menu.php:51 includes/admin/page-renderer.php:916
+#: includes/admin/page-renderer.php:931
+msgid "Backlink Audit"
+msgstr "反向链接审计"
+
+#: includes/admin/menu.php:54 includes/admin/page-renderer.php:1074
+#: includes/admin/page-renderer.php:1089
+msgid "Site Health Audit"
+msgstr "站点健康审计"
+
+#: includes/admin/menu.php:57 includes/admin/page-renderer.php:785
+msgid "Settings"
+msgstr "设置"
+
+#: includes/admin/menu.php:86 includes/admin/page-renderer.php:1144
+msgid "Activate PRO License"
+msgstr "激活 PRO 授权"
+
+#: includes/admin/menu.php:110
+msgid "If you like our plugin, a"
+msgstr "如果您喜欢我们的插件，一个"
+
+#: includes/admin/menu.php:114
+msgid "will help us a lot, thanks in advance!"
+msgstr "会帮我们大忙，提前致谢！"
+
+#: includes/admin/meta-boxes.php:28 includes/admin/page-renderer.php:507
+msgid "Link Assistant"
+msgstr "链接助手"
+
+#: includes/admin/meta-boxes.php:45
+msgid "Error: Could not retrieve post information."
+msgstr "错误：无法检索文章信息。"
+
+#: includes/admin/meta-boxes.php:58
+msgid "Find and insert internal/external links without leaving the editor."
+msgstr "在不离开编辑器的情况下查找并插入内部/外部链接。"
+
+#: includes/admin/meta-boxes.php:61 includes/admin/page-renderer.php:515
+msgid "Analyze Links"
+msgstr "分析链接"
+
+#: includes/admin/meta-boxes.php:66 includes/admin/page-renderer.php:517
+msgid "Analyzing…"
+msgstr "正在分析…"
+
+#: includes/admin/meta-boxes.php:73 includes/admin/page-renderer.php:521
+msgid "Note: Uses the same suggestions engine as Auto-Linking."
+msgstr "注意：使用与自动链接相同的建议引擎。"
+
+#: includes/admin/page-renderer.php:46
+msgid "Analyze and Recalculate"
+msgstr "分析并重新计算"
+
+#: includes/admin/page-renderer.php:48
+msgid "Force Reset"
+msgstr "强制重置"
+
+#: includes/admin/page-renderer.php:54 includes/admin/page-renderer.php:55
+#: includes/admin/page-renderer.php:270 includes/admin/page-renderer.php:271
+#: includes/admin/page-renderer.php:351 includes/admin/page-renderer.php:352
+#: includes/admin/page-renderer.php:464 includes/admin/page-renderer.php:465
+#: includes/admin/page-renderer.php:708 includes/admin/page-renderer.php:709
+#: includes/admin/page-renderer.php:795 includes/admin/page-renderer.php:796
+#: includes/admin/page-renderer.php:944 includes/admin/page-renderer.php:945
+#: includes/admin/page-renderer.php:1099 includes/admin/page-renderer.php:1100
+msgid "Toggle Theme"
+msgstr "切换主题"
+
+#: includes/admin/page-renderer.php:61
+msgid "The background process has been successfully reset."
+msgstr "后台进程已成功重置。"
+
+#: includes/admin/page-renderer.php:65
+msgid "Recalculating Coverage Scores"
+msgstr "正在重新计算覆盖率评分"
+
+#: includes/admin/page-renderer.php:66
+msgid "This process runs in the background. You can close this window and the job will continue."
+msgstr "此进程在后台运行。您可以关闭此窗口，任务将继续。"
+
+#: includes/admin/page-renderer.php:69
+msgid "Initializing..."
+msgstr "正在初始化..."
+
+#: includes/admin/page-renderer.php:79
+msgid "Content Fields Coverage"
+msgstr "内容字段覆盖率"
+
+#: includes/admin/page-renderer.php:80
+msgid "Percentage of completed SEO fields in your posts and pages."
+msgstr "您的文章和页面中已完成 SEO 字段的百分比。"
+
+#: includes/admin/page-renderer.php:82
+msgid "content items require attention."
+msgstr "个内容项目需要注意。"
+
+#: includes/admin/page-renderer.php:89
+msgid "Image SEO Coverage"
+msgstr "图片 SEO 覆盖率"
+
+#: includes/admin/page-renderer.php:90
+msgid "Percentage of images that have their Alt text and other fields filled."
+msgstr "已填写替代文本和其他字段的图片百分比。"
+
+#: includes/admin/page-renderer.php:92
+msgid "images require attention."
+msgstr "张图片需要注意。"
+
+#: includes/admin/page-renderer.php:101 includes/admin/page-renderer.php:118
+msgid "Site SEO Score"
+msgstr "站点 SEO 评分"
+
+#: includes/admin/page-renderer.php:102
+msgid "Based on the scores calculated by your active SEO plugin (Yoast, Rank Math, or AIOSEO)."
+msgstr "基于您激活的 SEO 插件（Yoast, Rank Math, 或 AIOSEO）计算的评分。"
+
+#: includes/admin/page-renderer.php:109 includes/admin/page-renderer.php:123
+msgid "Auto-Linking Health"
+msgstr "自动链接健康度"
+
+#: includes/admin/page-renderer.php:110
+msgid "Find posts with few or no internal links and get smart suggestions."
+msgstr "查找很少或没有内部链接的文章，并获取智能建议。"
+
+#: includes/admin/page-renderer.php:119
+msgid "Analyzes scores from your SEO plugin."
+msgstr "分析来自您 SEO 插件的评分。"
+
+#: includes/admin/page-renderer.php:120 includes/admin/page-renderer.php:125
+#: includes/admin/page-renderer.php:446
+msgid "Activate license to unlock."
+msgstr "激活许可证以解锁。"
+
+#: includes/admin/page-renderer.php:124
+msgid "Get smart suggestions for internal links."
+msgstr "获取内部链接的智能建议。"
+
+#: includes/admin/page-renderer.php:131
+msgid "Daily Quota Status (Free Tier API)"
+msgstr "每日配额状态（免费层级 API）"
+
+#: includes/admin/page-renderer.php:134 includes/enqueue.php:399
+msgid "Gemini Flash"
+msgstr "Gemini Flash"
+
+#: includes/admin/page-renderer.php:143 includes/enqueue.php:400
+msgid "Gemini Pro"
+msgstr "Gemini Pro"
+
+#: includes/admin/page-renderer.php:152
+msgid "The counter resets daily at midnight (Pacific Time - PDT)."
+msgstr "计数器每天午夜（太平洋时间 - PDT）重置。"
+
+#: includes/admin/page-renderer.php:156
+msgid "Autopilot (Automatic Generation)"
+msgstr "自动驾驶（自动生成）"
+
+#: includes/admin/page-renderer.php:163
+msgid "Autopilot Icon"
+msgstr "自动驾驶图标"
+
+#: includes/admin/page-renderer.php:166 includes/admin/settings-api.php:388
+msgid "Enabled"
+msgstr "已启用"
+
+#: includes/admin/page-renderer.php:167
+msgid "Autopilot is configured to manage specific fields automatically."
+msgstr "自动驾驶配置为自动管理特定字段。"
+
+#: includes/admin/page-renderer.php:168
+msgid "Manage Settings"
+msgstr "管理设置"
+
+#: includes/admin/page-renderer.php:170
+msgid "Disabled"
+msgstr "已禁用"
+
+#: includes/admin/page-renderer.php:171
+msgid "Autopilot has not been configured yet. Enable it in the settings to start optimizing content automatically."
+msgstr "自动驾驶尚未配置。在设置中启用它以开始自动优化内容。"
+
+#: includes/admin/page-renderer.php:172
+msgid "Configure Autopilot"
+msgstr "配置自动驾驶"
+
+#: includes/admin/page-renderer.php:181
+msgid "Latest AI Generations"
+msgstr "最新 AI 生成记录"
+
+#. translators: %d: Number of log entries shown (e.g., 10).
+#: includes/admin/page-renderer.php:185
+#, php-format
+msgid "Showing the last %d generations performed by the AI."
+msgstr "显示 AI 执行的最后 %d 次生成。"
+
+#: includes/admin/page-renderer.php:191
+msgid "Item"
+msgstr "项目"
+
+#: includes/admin/page-renderer.php:192
+msgid "Type"
+msgstr "类型"
+
+#: includes/admin/page-renderer.php:193
+msgid "Generation Date"
+msgstr "生成日期"
+
+#: includes/admin/page-renderer.php:200
+msgid "Unknown Item"
+msgstr "未知项目"
+
+#: includes/admin/page-renderer.php:211 includes/api-calls.php:414
+msgid "Image"
+msgstr "图片"
+
+#: includes/admin/page-renderer.php:211
+msgid "Content"
+msgstr "内容"
+
+#: includes/admin/page-renderer.php:225
+msgid "Recent AI Error Log"
+msgstr "最近 AI 错误日志"
+
+#: includes/admin/page-renderer.php:226
+msgid "Recent communication errors with the Gemini API are shown here."
+msgstr "此处显示最近与 Gemini API 通信的错误。"
+
+#: includes/admin/page-renderer.php:231 includes/enqueue.php:329
+msgid "Unknown error"
+msgstr "未知错误"
+
+#: includes/admin/page-renderer.php:278 includes/admin/page-renderer.php:360
+msgid "Select bulk action"
+msgstr "选择批量操作"
+
+#: includes/admin/page-renderer.php:280 includes/admin/page-renderer.php:362
+msgid "Bulk actions"
+msgstr "批量操作"
+
+#: includes/admin/page-renderer.php:281 includes/admin/page-renderer.php:363
+msgid "Generate SEO with AI"
+msgstr "使用 AI 生成 SEO"
+
+#: includes/admin/page-renderer.php:283 includes/admin/page-renderer.php:365
+msgid "Apply"
+msgstr "应用"
+
+#: includes/admin/page-renderer.php:287 includes/admin/page-renderer.php:624
+#: includes/admin/page-renderer.php:717
+msgid "Search Posts:"
+msgstr "搜索文章："
+
+#: includes/admin/page-renderer.php:288 includes/admin/page-renderer.php:625
+#: includes/admin/page-renderer.php:718
+msgid "Search by title..."
+msgstr "按标题搜索..."
+
+#: includes/admin/page-renderer.php:292 includes/admin/page-renderer.php:628
+#: includes/admin/page-renderer.php:721
+msgid "All"
+msgstr "全部"
+
+#: includes/admin/page-renderer.php:313 includes/admin/page-renderer.php:654
+#: includes/admin/page-renderer.php:744 includes/admin/settings-api.php:452
+msgid "Title"
+msgstr "标题"
+
+#: includes/admin/page-renderer.php:314 includes/admin/page-renderer.php:383
+msgid "SEO Coverage"
+msgstr "SEO 覆盖率"
+
+#: includes/admin/page-renderer.php:315 includes/admin/page-renderer.php:384
+#: includes/admin/page-renderer.php:656 includes/admin/page-renderer.php:748
+msgid "Actions"
+msgstr "操作"
+
+#: includes/admin/page-renderer.php:370
+msgid "Search Media:"
+msgstr "搜索媒体："
+
+#: includes/admin/page-renderer.php:371
+msgid "Search..."
+msgstr "搜索..."
+
+#: includes/admin/page-renderer.php:381
+msgid "Thumbnail"
+msgstr "缩略图"
+
+#: includes/admin/page-renderer.php:382
+msgid "File Title"
+msgstr "文件标题"
+
+#: includes/admin/page-renderer.php:409
+msgid "Editing Metadata"
+msgstr "编辑元数据"
+
+#: includes/admin/page-renderer.php:413 includes/enqueue.php:304
+msgid "Loading..."
+msgstr "加载中..."
+
+#: includes/admin/page-renderer.php:416 includes/enqueue.php:302
+msgid "Cancel"
+msgstr "取消"
+
+#: includes/admin/page-renderer.php:417 includes/admin/page-renderer.php:788
+#: includes/enqueue.php:306
+msgid "Save Changes"
+msgstr "保存更改"
+
+#: includes/admin/page-renderer.php:458
+msgid "AI Content Assistant"
+msgstr "AI 内容助手"
+
+#: includes/admin/page-renderer.php:476
+msgid "Optimizing with AI..."
+msgstr "正在使用 AI 优化..."
+
+#: includes/admin/page-renderer.php:477
+msgid "Please wait a moment, the AI is working."
+msgstr "请稍候，AI 正在工作。"
+
+#: includes/admin/page-renderer.php:481
+msgid "Content Editor & Optimizer"
+msgstr "内容编辑器与优化器"
+
+#: includes/admin/page-renderer.php:482
+msgid "Write new content or load an existing post. Use the panel on the right to analyze and optimize it in real-time."
+msgstr "编写新内容或加载现有文章。使用右侧面板实时分析和优化。"
+
+#: includes/admin/page-renderer.php:489
+msgid "Post Title"
+msgstr "文章标题"
+
+#: includes/admin/page-renderer.php:495
+msgid "Post Content"
+msgstr "文章内容"
+
+#: includes/admin/page-renderer.php:508
+msgid "Find and insert internal/external links without leaving the assistant."
+msgstr "在不离开助手的情况下查找并插入内部/外部链接。"
+
+#: includes/admin/page-renderer.php:529
+msgid "Featured Image"
+msgstr "特色图片"
+
+#: includes/admin/page-renderer.php:532
+msgid "Select or Upload Image"
+msgstr "选择或上传图片"
+
+#: includes/admin/page-renderer.php:533
+msgid "Remove Image"
+msgstr "移除图片"
+
+#: includes/admin/page-renderer.php:536
+msgid "Image size > 1200px"
+msgstr "图片尺寸 > 1200px"
+
+#: includes/admin/page-renderer.php:543
+msgid "SEO Analysis"
+msgstr "SEO 分析"
+
+#: includes/admin/page-renderer.php:546
+msgid "Extra Prompt Context (Optional)"
+msgstr "额外提示词上下文（可选）"
+
+#: includes/admin/page-renderer.php:547
+msgid "e.g., Mention this article is for beginners."
+msgstr "例如：提及这篇文章是为初学者准备的。"
+
+#: includes/admin/page-renderer.php:551
+msgid "Focus Keyword"
+msgstr "焦点关键词"
+
+#: includes/admin/page-renderer.php:553
+msgid "Write or generate a keyword..."
+msgstr "编写或生成关键词..."
+
+#: includes/admin/page-renderer.php:554
+msgid "Suggest Keyword with AI"
+msgstr "使用 AI 建议关键词"
+
+#: includes/admin/page-renderer.php:558
+msgid "Related Keywords:"
+msgstr "相关关键词："
+
+#: includes/admin/page-renderer.php:565
+msgid "Keyword in Title"
+msgstr "标题中的关键词"
+
+#: includes/admin/page-renderer.php:566
+msgid "Title words in content"
+msgstr "内容中的标题词"
+
+#: includes/admin/page-renderer.php:567
+msgid "Keyword at beginning of content"
+msgstr "内容开头的关键词"
+
+#: includes/admin/page-renderer.php:568
+msgid "Keyword in subheadings"
+msgstr "副标题中的关键词"
+
+#: includes/admin/page-renderer.php:569
+msgid "Content length"
+msgstr "内容长度"
+
+#: includes/admin/page-renderer.php:570
+msgid "Internal links"
+msgstr "内部链接"
+
+#: includes/admin/page-renderer.php:571
+msgid "External links"
+msgstr "外部链接"
+
+#: includes/admin/page-renderer.php:572
+msgid "Subheading distribution"
+msgstr "副标题分布"
+
+#: includes/admin/page-renderer.php:578
+msgid "AI Content Tools"
+msgstr "AI 内容工具"
+
+#: includes/admin/page-renderer.php:579
+msgid "Generate structured data without modifying your content."
+msgstr "生成结构化数据而不修改您的内容。"
+
+#: includes/admin/page-renderer.php:582
+msgid "Schema Type"
+msgstr "Schema 类型"
+
+#: includes/admin/page-renderer.php:584
+msgid "Auto-Detect Type"
+msgstr "自动检测类型"
+
+#: includes/admin/page-renderer.php:585
+msgid "Article"
+msgstr "文章"
+
+#: includes/admin/page-renderer.php:586
+msgid "Recipe"
+msgstr "食谱"
+
+#: includes/admin/page-renderer.php:587
+msgid "Person (Biography)"
+msgstr "人物（传记）"
+
+#: includes/admin/page-renderer.php:588
+msgid "FAQ"
+msgstr "常见问题 (FAQ)"
+
+#: includes/admin/page-renderer.php:594
+msgid "Generate Smart Schema"
+msgstr "生成智能 Schema"
+
+#: includes/admin/page-renderer.php:597 includes/enqueue.php:359
+msgid "Generate FAQs"
+msgstr "生成 FAQs"
+
+#: includes/admin/page-renderer.php:608
+msgid "Update Post & Continue"
+msgstr "更新文章并继续"
+
+#: includes/admin/page-renderer.php:608
+msgid "Save as Draft & Continue"
+msgstr "保存为草稿并继续"
+
+#: includes/admin/page-renderer.php:613
+msgid "Optimize Content & Review Metadata"
+msgstr "优化内容并审查元数据"
+
+#: includes/admin/page-renderer.php:621
+msgid "Load an Existing Post to Edit"
+msgstr "加载现有文章进行编辑"
+
+#: includes/admin/page-renderer.php:655 includes/admin/page-renderer.php:745
+msgid "Words"
+msgstr "字数"
+
+#: includes/admin/page-renderer.php:688 includes/admin/page-renderer.php:701
+msgid "Auto-Linking Assistant"
+msgstr "自动链接助手"
+
+#: includes/admin/page-renderer.php:746 includes/enqueue.php:423
+msgid "Internal"
+msgstr "内部"
+
+#: includes/admin/page-renderer.php:747 includes/enqueue.php:424
+msgid "External"
+msgstr "外部"
+
+#: includes/admin/page-renderer.php:807
+msgid "Settings saved."
+msgstr "设置已保存。"
+
+#: includes/admin/page-renderer.php:816
+msgid "Settings imported successfully."
+msgstr "设置导入成功。"
+
+#: includes/admin/page-renderer.php:818
+msgid "Error importing settings. Please make sure you are uploading a valid JSON file from this plugin."
+msgstr "导入设置出错。请确保您上传的是来自此插件的有效 JSON 文件。"
+
+#: includes/admin/page-renderer.php:822
+msgid "General Settings"
+msgstr "常规设置"
+
+#: includes/admin/page-renderer.php:823
+msgid "Configure the main behavior of the plugin, integrations, and content types."
+msgstr "配置插件的主要行为、集成和内容类型。"
+
+#: includes/admin/page-renderer.php:830
+msgid "Google API Settings"
+msgstr "Google API 设置"
+
+#: includes/admin/page-renderer.php:831
+msgid "Centralize Google API keys for advanced features like high-authority external linking."
+msgstr "集中管理 Google API 密钥，用于高权重外部链接等高级功能。"
+
+#: includes/admin/page-renderer.php:837
+msgid "Activate license to unlock Google API settings."
+msgstr "激活许可证以解锁 Google API 设置。"
+
+#: includes/admin/page-renderer.php:844
+msgid "ACF Integration"
+msgstr "ACF 集成"
+
+#: includes/admin/page-renderer.php:850
+msgid "Activate license to unlock ACF Integration."
+msgstr "激活许可证以解锁 ACF 集成。"
+
+#: includes/admin/page-renderer.php:858
+msgid "Autopilot"
+msgstr "自动驾驶"
+
+#: includes/admin/page-renderer.php:859
+msgid "Use the main switch to enable or disable the feature. When active, select which specific fields you want the AI to generate automatically."
+msgstr "使用主开关启用或禁用此功能。激活后，选择您希望 AI 自动生成的特定字段。"
+
+#: includes/admin/page-renderer.php:869
+msgid "AI Model Rules (Advanced)"
+msgstr "AI 模型规则（高级）"
+
+#: includes/admin/page-renderer.php:878
+msgid "Import / Export Settings"
+msgstr "导入 / 导出设置"
+
+#: includes/admin/page-renderer.php:879
+msgid "Export your settings to a file for backup or to migrate them to another site."
+msgstr "将您的设置导出到文件以进行备份或迁移到另一个站点。"
+
+#: includes/admin/page-renderer.php:880
+msgid "Export"
+msgstr "导出"
+
+#: includes/admin/page-renderer.php:882
+msgid "Download Settings File"
+msgstr "下载设置文件"
+
+#: includes/admin/page-renderer.php:884
+msgid "Import"
+msgstr "导入"
+
+#: includes/admin/page-renderer.php:885
+msgid "Import settings from a .json file. Current settings will be overwritten."
+msgstr "从 .json 文件导入设置。当前设置将被覆盖。"
+
+#: includes/admin/page-renderer.php:889
+msgid "Import Settings"
+msgstr "导入设置"
+
+#: includes/admin/page-renderer.php:936
+msgid "Disconnect Google Account"
+msgstr "断开 Google 账户连接"
+
+#: includes/admin/page-renderer.php:950
+msgid "Important:"
+msgstr "重要提示："
+
+#: includes/admin/page-renderer.php:951
+msgid "For this tool to function correctly, please ensure the following APIs are enabled in your Google Cloud Project:"
+msgstr "为使此工具正常运行，请确保您的 Google Cloud 项目中启用了以下 API："
+
+#: includes/admin/page-renderer.php:954
+msgid "To connect your account and fetch data."
+msgstr "用于连接您的账户并获取数据。"
+
+#: includes/admin/page-renderer.php:955
+msgid "To check domain security (uses Google Search API Key)."
+msgstr "用于检查域名安全性（使用 Google Search API Key）。"
+
+#: includes/admin/page-renderer.php:957
+msgid "Note: Fetching linking sites via API might not return the exact same comprehensive list as the GSC web interface export due to API limitations."
+msgstr "注意：由于 API 限制，通过 API 获取链接站点可能无法返回与 GSC 网页界面导出完全相同的全面列表。"
+
+#: includes/admin/page-renderer.php:966
+msgid "Connect to Google Search Console"
+msgstr "连接到 Google Search Console"
+
+#: includes/admin/page-renderer.php:967
+msgid "To audit your backlinks automatically, you need to grant permission to read data from your Google Search Console account."
+msgstr "要自动审计您的反向链接，您需要授予读取 Google Search Console 账户数据的权限。"
+
+#: includes/admin/page-renderer.php:970
+msgid "Connect with Google"
+msgstr "使用 Google 连接"
+
+#: includes/admin/page-renderer.php:980
+msgid "Fetch Linking Domains via API"
+msgstr "通过 API 获取链接域名"
+
+#: includes/admin/page-renderer.php:981
+msgid "Select your verified property from Google Search Console to attempt fetching linking domains automatically."
+msgstr "从 Google Search Console 选择已验证的资源，尝试自动获取链接域名。"
+
+#: includes/admin/page-renderer.php:983
+msgid "Select Site:"
+msgstr "选择站点："
+
+#: includes/admin/page-renderer.php:985
+msgid "Fetch & Analyze Domains"
+msgstr "获取并分析域名"
+
+#: includes/admin/page-renderer.php:992
+msgid "Or Upload CSV File (Fallback)"
+msgstr "或上传 CSV 文件（备选）"
+
+#: includes/admin/page-renderer.php:993
+msgid "If the API method fails or returns incomplete data, you can download the \"Top linking sites\" report from GSC as CSV and upload it here."
+msgstr "如果 API 方法失败或返回不完整数据，您可以从 GSC 下载“热门链接网站”报告为 CSV 并在此处上传。"
+
+#: includes/admin/page-renderer.php:995
+msgid "Go to Google Search Console"
+msgstr "前往 Google Search Console"
+
+#: includes/admin/page-renderer.php:998
+msgid "Analyze CSV File"
+msgstr "分析 CSV 文件"
+
+#: includes/admin/page-renderer.php:1008
+msgid "Export Disavow File"
+msgstr "导出否认（Disavow）文件"
+
+#: includes/admin/page-renderer.php:1013
+msgid "How to upload your disavow file (Search Console Help)"
+msgstr "如何上传您的否认文件（Search Console 帮助）"
+
+#: includes/admin/page-renderer.php:1018
+msgid "Open the Disavow Tool"
+msgstr "打开否认工具"
+
+#: includes/admin/page-renderer.php:1026
+msgid "Filter Domains:"
+msgstr "过滤域名："
+
+#: includes/admin/page-renderer.php:1027
+msgid "Filter domains..."
+msgstr "过滤域名..."
+
+#: includes/admin/page-renderer.php:1035
+msgid "Linking Domain"
+msgstr "链接域名"
+
+#: includes/admin/page-renderer.php:1036
+msgid "Links/Clicks"
+msgstr "链接/点击"
+
+#: includes/admin/page-renderer.php:1037
+msgid "Risk"
+msgstr "风险"
+
+#: includes/admin/page-renderer.php:1038
+msgid "AI Analysis"
+msgstr "AI 分析"
+
+#: includes/admin/page-renderer.php:1039
+msgid "Recommendation"
+msgstr "建议"
+
+#: includes/admin/page-renderer.php:1043
+msgid "Select a site and fetch domains via API or upload a CSV file to begin."
+msgstr "选择一个站点并通过 API 获取域名或上传 CSV 文件以开始。"
+
+#: includes/admin/page-renderer.php:1092
+msgid "Analyze Site Health"
+msgstr "分析站点健康"
+
+#: includes/admin/page-renderer.php:1106
+msgid "API Key Required:"
+msgstr "需要 API 密钥："
+
+#: includes/admin/page-renderer.php:1106
+msgid "This tool uses the Google PageSpeed Insights API, which requires the \"Google Search API Key\" configured in the plugin settings."
+msgstr "此工具使用 Google PageSpeed Insights API，需要在插件设置中配置“Google Search API Key”。"
+
+#: includes/admin/page-renderer.php:1106
+msgid "Go to Settings"
+msgstr "前往设置"
+
+#: includes/admin/page-renderer.php:1107
+msgid "Ensure the PageSpeed Insights API is enabled in your Google Cloud Project."
+msgstr "确保您的 Google Cloud 项目中启用了 PageSpeed Insights API。"
+
+#: includes/admin/page-renderer.php:1112
+msgid "Click \"Analyze Site Health\" to start the audit."
+msgstr "点击“分析站点健康”开始审计。"
+
+#: includes/admin/page-renderer.php:1137
+msgid "SEO Magic Logo"
+msgstr "SEO Magic 徽标"
+
+#. translators: %s: El nombre de la característica
+#: includes/admin/page-renderer.php:1191
+#, php-format
+msgid "%s is a PRO Feature"
+msgstr "%s 是 PRO 功能"
+
+#: includes/admin/page-renderer.php:1193
+msgid "This is a PRO Feature"
+msgstr "这是 PRO 功能"
+
+#: includes/admin/page-renderer.php:1198
+msgid "You need an active license to use this powerful feature. Please activate your license or get one from our site."
+msgstr "您需要激活的许可证才能使用此强大功能。请激活您的许可证或从我们的网站获取。"
+
+#: includes/admin/page-renderer.php:1203 includes/license-handler.php:254
+msgid "Activate License"
+msgstr "激活许可证"
+
+#: includes/admin/page-renderer.php:1207
+msgid "Get SEO Magic PRO"
+msgstr "获取 SEO Magic PRO"
+
+#: includes/admin/settings-api.php:16
+msgid "Google Gemini API Key"
+msgstr "Google Gemini API 密钥"
+
+#: includes/admin/settings-api.php:17
+msgid "Main Site Topic"
+msgstr "站点主要话题"
+
+#: includes/admin/settings-api.php:18
+msgid "Default AI Model"
+msgstr "默认 AI 模型"
+
+#: includes/admin/settings-api.php:19
+msgid "Generation Language"
+msgstr "生成语言"
+
+#: includes/admin/settings-api.php:20
+msgid "SEO Plugin Integration"
+msgstr "SEO 插件集成"
+
+#: includes/admin/settings-api.php:21
+msgid "Scan Content Types"
+msgstr "扫描内容类型"
+
+#: includes/admin/settings-api.php:22
+msgid "Data Cleanup"
+msgstr "数据清理"
+
+#: includes/admin/settings-api.php:26
+msgid "Google Search API Key"
+msgstr "Google Search API 密钥"
+
+#: includes/admin/settings-api.php:27
+msgid "Programmable Search Engine ID"
+msgstr "Programmable Search Engine ID"
+
+#: includes/admin/settings-api.php:28
+msgid "Google OAuth Client ID"
+msgstr "Google OAuth 客户端 ID"
+
+#: includes/admin/settings-api.php:29
+msgid "Google OAuth Client Secret"
+msgstr "Google OAuth 客户端密钥"
+
+#: includes/admin/settings-api.php:34
+msgid "Select ACF Fields to Read"
+msgstr "选择要读取的 ACF 字段"
+
+#: includes/admin/settings-api.php:38
+msgid "Enable Autopilot"
+msgstr "启用自动驾驶"
+
+#: includes/admin/settings-api.php:39
+msgid "Scan Frequency"
+msgstr "扫描频率"
+
+#: includes/admin/settings-api.php:41
+msgid "On Image Upload"
+msgstr "在图片上传时"
+
+#: includes/admin/settings-api.php:43
+msgid "Content Fields"
+msgstr "内容字段"
+
+#: includes/admin/settings-api.php:44
+msgid "Image Fields"
+msgstr "图片字段"
+
+#: includes/admin/settings-api.php:54
+msgid "Enter your Google Gemini API Key"
+msgstr "输入您的 Google Gemini API 密钥"
+
+#: includes/admin/settings-api.php:55
+msgid "Test Connection"
+msgstr "测试连接"
+
+#. translators: %s: Link to Google AI Studio.
+#: includes/admin/settings-api.php:62
+#, php-format
+msgid "This is the main key for all AI generations. You can get one for free from <a href=\"%s\" target=\"_blank\">Google AI Studio</a>."
+msgstr "这是所有 AI 生成的主要密钥。您可以从 <a href=\"%s\" target=\"_blank\">Google AI Studio</a> 免费获取。"
+
+#: includes/admin/settings-api.php:72 includes/admin/settings-api.php:96
+#: includes/admin/settings-api.php:121 includes/admin/settings-api.php:152
+msgid "(Activate PRO License)"
+msgstr "（激活 PRO 许可证）"
+
+#: includes/admin/settings-api.php:77
+msgid "Enter your Google API Key"
+msgstr "输入您的 Google API 密钥"
+
+#. translators: %s: Link to Google Cloud Console.
+#: includes/admin/settings-api.php:82
+#, php-format
+msgid "Required for Auto-Linking, Backlink Audit (Safe Browsing), and Site Health Audit (PageSpeed). Get one from the <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> and ensure you have enabled the <strong>Custom Search API</strong>, <strong>Safe Browsing API</strong>, and <strong>PageSpeed Insights API</strong>."
+msgstr "自动链接、反向链接审计（安全浏览）和站点健康审计（PageSpeed）所需。请从 <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> 获取，并确保已启用 <strong>Custom Search API</strong>、<strong>Safe Browsing API</strong> 和 <strong>PageSpeed Insights API</strong>。"
+
+#: includes/admin/settings-api.php:101
+msgid "Enter your Programmable Search Engine ID"
+msgstr "输入您的 Programmable Search Engine ID"
+
+#. translators: %s: Link to Programmable Search Engine.
+#: includes/admin/settings-api.php:106
+#, php-format
+msgid "Required for the Auto-Linking Assistant to find external links. Create one at <a href=\"%s\" target=\"_blank\">Programmable Search Engine</a>."
+msgstr "自动链接助手查找外部链接所需。请在 <a href=\"%s\" target=\"_blank\">Programmable Search Engine</a> 创建一个。"
+
+#: includes/admin/settings-api.php:126
+msgid "Enter your OAuth Client ID"
+msgstr "输入您的 OAuth 客户端 ID"
+
+#. translators: %s: Link to Google Cloud Console Credentials.
+#: includes/admin/settings-api.php:131
+#, php-format
+msgid "Required for the Backlink Audit tool. Create credentials in the <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> and ensure you have enabled the <strong>Google Search Console API</strong>."
+msgstr "反向链接审计工具所需。请在 <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> 创建凭据，并确保已启用 <strong>Google Search Console API</strong>。"
+
+#: includes/admin/settings-api.php:142
+msgid "You MUST add the following URL as an \"Authorized redirect URI\" in your Google Cloud credentials:"
+msgstr "您必须将以下 URL 添加为 Google Cloud 凭据中的“已授权的重定向 URI”："
+
+#: includes/admin/settings-api.php:157
+msgid "Enter your OAuth Client Secret"
+msgstr "输入您的 OAuth 客户端密钥"
+
+#: includes/admin/settings-api.php:160
+msgid "The Client Secret for your OAuth 2.0 credentials."
+msgstr "您的 OAuth 2.0 凭据的客户端密钥。"
+
+#: includes/admin/settings-api.php:173
+msgid "e.g., breaking news about technology, medical research summaries, or beginner crochet patterns."
+msgstr "例如：关于科技的突发新闻、医学研究摘要或初学者钩针图案。"
+
+#: includes/admin/settings-api.php:175
+msgid "Briefly describe your site's main topic. This will provide crucial context to the AI for generating more relevant and specialized metadata."
+msgstr "简要描述您站点的主要话题。这将为 AI 生成更相关和专业的元数据提供关键上下文。"
+
+#: includes/admin/settings-api.php:185
+msgid "Gemini 2.0 Flash (Recommended)"
+msgstr "Gemini 2.0 Flash (推荐)"
+
+#: includes/admin/settings-api.php:186
+msgid "Gemini 2.5 Pro (Highest quality)"
+msgstr "Gemini 2.5 Pro (最高质量)"
+
+#: includes/admin/settings-api.php:188
+msgid "This model will be used if none of the advanced rules match the content."
+msgstr "如果没有任何高级规则匹配内容，将使用此模型。"
+
+#: includes/admin/settings-api.php:198
+msgid "Delete all plugin data upon deactivation."
+msgstr "停用时删除所有插件数据。"
+
+#: includes/admin/settings-api.php:200
+msgid "Warning: This action is irreversible and will remove all settings, logs, and scores."
+msgstr "警告：此操作不可逆，将移除所有设置、日志和评分。"
+
+#: includes/admin/settings-api.php:222
+msgid "Select the content types you want the plugin to manage."
+msgstr "选择您希望插件管理的内容类型。"
+
+#: includes/admin/settings-api.php:227
+msgid "Activate PRO License to use this feature."
+msgstr "激活 PRO 许可证以使用此功能。"
+
+#: includes/admin/settings-api.php:235
+msgid "No content types selected for scanning. Please select content types in the \"Scan Content Types\" setting above."
+msgstr "未选择要扫描的内容类型。请在上面的“扫描内容类型”设置中选择内容类型。"
+
+#: includes/admin/settings-api.php:239
+msgid "Select which ACF fields should be read by the AI for each content type. Only simple text-based fields are shown."
+msgstr "选择 AI 应读取每个内容类型的哪些 ACF 字段。仅显示基于简单文本的字段。"
+
+#: includes/admin/settings-api.php:290
+msgid "No compatible ACF fields (text, textarea, etc.) were found for the selected content types."
+msgstr "未找到所选内容类型的兼容 ACF 字段（文本、文本区域等）。"
+
+#: includes/admin/settings-api.php:318
+msgid "No compatible SEO plugin detected (Yoast, Rank Math, or AIOSEO)."
+msgstr "未检测到兼容的 SEO 插件（Yoast, Rank Math, 或 AIOSEO）。"
+
+#: includes/admin/settings-api.php:319
+msgid "Please install and activate a compatible plugin for SEO Magic to save the generated metadata."
+msgstr "请安装并激活兼容插件，以便 SEO Magic 保存生成的元数据。"
+
+#: includes/admin/settings-api.php:320
+msgid "No plugin detected"
+msgstr "未检测到插件"
+
+#: includes/admin/settings-api.php:325
+msgid "We have detected and auto-selected the active SEO plugin."
+msgstr "我们已检测并自动选择了激活的 SEO 插件。"
+
+#: includes/admin/settings-api.php:330
+msgid "Yoast SEO"
+msgstr "Yoast SEO"
+
+#: includes/admin/settings-api.php:332 includes/admin/settings-api.php:338
+#: includes/admin/settings-api.php:344
+msgid "(Inactive)"
+msgstr "（未激活）"
+
+#: includes/admin/settings-api.php:336
+msgid "Rank Math"
+msgstr "Rank Math"
+
+#: includes/admin/settings-api.php:342
+msgid "All in One SEO (AIOSEO)"
+msgstr "All in One SEO (AIOSEO)"
+
+#: includes/admin/settings-api.php:348
+msgid "Choose the SEO plugin where the data will be saved. Only active plugins are selectable."
+msgstr "选择保存数据的 SEO 插件。只能选择已激活的插件。"
+
+#: includes/admin/settings-api.php:351
+msgid "Warning: More than one active SEO plugin detected. It is recommended to use only one to avoid conflicts."
+msgstr "警告：检测到多个激活的 SEO 插件。建议仅使用一个以避免冲突。"
+
+#: includes/admin/settings-api.php:360
+msgid "Spanish"
+msgstr "西班牙语"
+
+#: includes/admin/settings-api.php:361
+msgid "English"
+msgstr "英语"
+
+#: includes/admin/settings-api.php:362
+msgid "French"
+msgstr "法语"
+
+#: includes/admin/settings-api.php:363
+msgid "German"
+msgstr "德语"
+
+#: includes/admin/settings-api.php:364
+msgid "Italian"
+msgstr "意大利语"
+
+#: includes/admin/settings-api.php:365
+msgid "Portuguese"
+msgstr "葡萄牙语"
+
+#: includes/admin/settings-api.php:366
+msgid "Chinese (Mandarin)"
+msgstr "中文（普通话）"
+
+#: includes/admin/settings-api.php:367
+msgid "Japanese"
+msgstr "日语"
+
+#: includes/admin/settings-api.php:368
+msgid "Russian"
+msgstr "俄语"
+
+#: includes/admin/settings-api.php:369
+msgid "Hindi"
+msgstr "印地语"
+
+#: includes/admin/settings-api.php:370
+msgid "Arabic"
+msgstr "阿拉伯语"
+
+#: includes/admin/settings-api.php:378
+msgid "Choose the default language for AI generations."
+msgstr "选择 AI 生成的默认语言。"
+
+#: includes/admin/settings-api.php:390
+msgid "Master switch for all Autopilot functionality."
+msgstr "所有自动驾驶功能的主开关。"
+
+#: includes/admin/settings-api.php:399
+msgid "Hourly"
+msgstr "每小时"
+
+#: includes/admin/settings-api.php:400
+msgid "Every 12 hours"
+msgstr "每12小时"
+
+#: includes/admin/settings-api.php:401
+msgid "Once a day"
+msgstr "每天一次"
+
+#: includes/admin/settings-api.php:403
+msgid "How often Autopilot will scan for new content to optimize."
+msgstr "自动驾驶扫描新内容以进行优化的频率。"
+
+#: includes/admin/settings-api.php:415
+msgid "Generate metadata (Alt Text, Title, etc.) automatically when a new image is uploaded."
+msgstr "上传新图片时自动生成元数据（替代文本、标题等）。"
+
+#: includes/admin/settings-api.php:418
+msgid "This feature will process any new image added to the Media Library."
+msgstr "此功能将处理添加到媒体库的任何新图片。"
+
+#: includes/admin/settings-api.php:428
+msgid "Meta Title"
+msgstr "Meta 标题"
+
+#: includes/admin/settings-api.php:429 includes/enqueue.php:353
+msgid "Meta Description"
+msgstr "Meta 描述"
+
+#: includes/admin/settings-api.php:430
+msgid "Facebook Title"
+msgstr "Facebook 标题"
+
+#: includes/admin/settings-api.php:431
+msgid "Facebook Description"
+msgstr "Facebook 描述"
+
+#: includes/admin/settings-api.php:432
+msgid "Twitter Title"
+msgstr "Twitter 标题"
+
+#: includes/admin/settings-api.php:433
+msgid "Twitter Description"
+msgstr "Twitter 描述"
+
+#: includes/admin/settings-api.php:453 includes/enqueue.php:356
+msgid "Alt Text"
+msgstr "替代文本 (Alt)"
+
+#: includes/admin/settings-api.php:454
+msgid "Caption"
+msgstr "说明"
+
+#: includes/admin/settings-api.php:455
+msgid "Description"
+msgstr "描述"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:31
+#: includes/ajax/class-smg-ajax-posts-handler.php:102
+#: includes/ajax/class-smg-ajax-posts-handler.php:111
+#: includes/ajax/class-smg-ajax-posts-handler.php:123
+#: includes/ajax/class-smg-ajax-posts-handler.php:154
+msgid "Permission denied or invalid ID."
+msgstr "权限被拒绝或 ID 无效。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:36
+#: includes/ajax/class-smg-ajax-linking-handler.php:94
+msgid "Post not found."
+msgstr "未找到文章。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:68
+#: includes/ajax/class-smg-ajax-assistant-handler.php:467
+#: includes/ajax/class-smg-ajax-dashboard-handler.php:21
+#: includes/ajax/class-smg-ajax-dashboard-handler.php:83
+#: includes/ajax/class-smg-ajax-dashboard-handler.php:174
+#: includes/ajax/class-smg-ajax-media-handler.php:25
+#: includes/ajax/class-smg-ajax-settings-handler.php:29
+msgid "You do not have permission to perform this action."
+msgstr "您没有执行此操作的权限。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:79
+msgid "Title and content are required."
+msgstr "标题和内容是必需的。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:161
+msgid "The AI response was not valid or was incomplete."
+msgstr "AI 响应无效或不完整。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:225
+#: includes/ajax/class-smg-ajax-assistant-handler.php:366
+msgid "You do not have permission to save posts."
+msgstr "您没有保存文章的权限。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:243
+#: includes/ajax/class-smg-ajax-assistant-handler.php:376
+msgid "Title cannot be empty."
+msgstr "标题不能为空。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:246
+msgid "Cannot update post. Invalid Post ID received."
+msgstr "无法更新文章。接收到的文章 ID 无效。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:472
+msgid "Content is required to generate FAQs."
+msgstr "生成 FAQ 需要内容。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:505
+msgid "The AI response was not in the expected FAQ format (missing title or faqs)."
+msgstr "AI 响应不是预期的 FAQ 格式（缺少标题或问答）。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:521
+msgid "Could not generate valid FAQs from the response."
+msgstr "无法从响应中生成有效的 FAQ。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:559
+#: includes/ajax/class-smg-ajax-assistant-handler.php:612
+msgid "You do not have permission for this action."
+msgstr "您没有此操作的权限。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:566
+msgid "Content cannot be empty to generate a schema."
+msgstr "内容不能为空以生成 Schema。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:617
+msgid "Content cannot be empty."
+msgstr "内容不能为空。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:652
+msgid "The AI could not determine a keyword set."
+msgstr "AI 无法确定关键词组。"
+
+#: includes/ajax/class-smg-ajax-dashboard-handler.php:72
+msgid "Recalculation process started."
+msgstr "重新计算进程已启动。"
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:67
+msgid "Invalid or missing nonce."
+msgstr "Nonce 无效或丢失。"
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:72
+#: includes/ajax/class-smg-ajax-linking-handler.php:219
+#: includes/ajax/class-smg-ajax-site-health-handler.php:27
+#: includes/ajax/class-smg-ajax-site-health-handler.php:101
+#: includes/ajax/class-smg-google-auth-handler.php:340
+#: includes/ajax/class-smg-google-auth-handler.php:396
+#: includes/ajax/class-smg-google-auth-handler.php:595
+#: includes/ajax/class-smg-google-auth-handler.php:668
+msgid "Permission denied."
+msgstr "权限被拒绝。"
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:87
+#: includes/ajax/class-smg-ajax-linking-handler.php:102
+msgid "Content is required to analyze links."
+msgstr "分析链接需要内容。"
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:229
+msgid "Insufficient data to create the link."
+msgstr "数据不足，无法创建链接。"
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:234
+msgid "The source post was not found."
+msgstr "未找到源文章。"
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:246
+msgid "The target post does not have a valid link."
+msgstr "目标文章没有有效链接。"
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:263
+msgid "Could not insert the link. The phrase might already be linked or was not found in the content."
+msgstr "无法插入链接。该短语可能已链接或在内容中未找到。"
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:286
+#: includes/enqueue.php:394
+msgid "Link inserted successfully!"
+msgstr "链接插入成功！"
+
+#: includes/ajax/class-smg-ajax-media-handler.php:98
+#: includes/ajax/class-smg-ajax-media-handler.php:135
+#: includes/ajax/class-smg-ajax-media-handler.php:156
+#: includes/ajax/class-smg-ajax-media-handler.php:176
+msgid "Permission denied or invalid attachment ID."
+msgstr "权限被拒绝或附件 ID 无效。"
+
+#: includes/ajax/class-smg-ajax-media-handler.php:120
+msgid "Image metadata generated successfully."
+msgstr "图片元数据生成成功。"
+
+#: includes/ajax/class-smg-ajax-media-handler.php:195
+msgid "Insufficient data or permissions denied."
+msgstr "数据不足或权限被拒绝。"
+
+#: includes/ajax/class-smg-ajax-media-handler.php:205
+msgid "The requested field is invalid."
+msgstr "请求的字段无效。"
+
+#: includes/ajax/class-smg-ajax-posts-handler.php:20
+msgid "You do not have permission."
+msgstr "您没有权限。"
+
+#: includes/ajax/class-smg-ajax-posts-handler.php:180
+msgid "AI did not return the requested field."
+msgstr "AI 未返回请求的字段。"
+
+#: includes/ajax/class-smg-ajax-settings-handler.php:72
+msgid "Security check failed."
+msgstr "安全检查失败。"
+
+#: includes/ajax/class-smg-ajax-settings-handler.php:75
+msgid "You do not have permission to export settings."
+msgstr "您没有导出设置的权限。"
+
+#: includes/ajax/class-smg-ajax-site-health-handler.php:30
+msgid "PRO version required to run Site Health Audit."
+msgstr "需要 PRO 版本才能运行站点健康审计。"
+
+#: includes/ajax/class-smg-ajax-site-health-handler.php:108
+msgid "Invalid or finished job."
+msgstr "无效或已完成的任务。"
+
+#: includes/ajax/class-smg-google-auth-handler.php:345
+msgid "No domains provided for analysis."
+msgstr "未提供用于分析的域名。"
+
+#: includes/ajax/class-smg-google-auth-handler.php:359
+msgid "No valid domains provided for analysis."
+msgstr "未提供有效的域名进行分析。"
+
+#: includes/ajax/class-smg-google-auth-handler.php:403
+msgid "No file was uploaded or an upload error occurred."
+msgstr "未上传文件或发生上传错误。"
+
+#: includes/ajax/class-smg-google-auth-handler.php:410
+msgid "Unsupported file type."
+msgstr "不支持的文件类型。"
+
+#: includes/ajax/class-smg-google-auth-handler.php:417
+msgid "Could not read the uploaded file."
+msgstr "无法读取上传的文件。"
+
+#. translators: %s: The URL to activate the Google API.
+#: includes/ajax/class-smg-google-auth-handler.php:550
+#, php-format
+msgid "The <strong>Google Search Console API</strong> is not enabled. Please <a href=\"%s\" target=\"_blank\">click here to enable it</a>, wait a few minutes, and then refresh this page."
+msgstr "<strong>Google Search Console API</strong> 未启用。请<a href=\"%s\" target=\"_blank\">点击此处启用</a>，等待几分钟，然后刷新此页面。"
+
+#: includes/ajax/class-smg-google-auth-handler.php:558
+msgid "No sites found in your Google Search Console account. Make sure the connected account has access to at least one property."
+msgstr "在您的 Google Search Console 账户中未找到站点。请确保连接的账户至少有权访问一个资源。"
+
+#: includes/ajax/class-smg-google-auth-handler.php:575
+msgid "Google OAuth Client ID is not configured in the settings."
+msgstr "设置中未配置 Google OAuth 客户端 ID。"
+
+#: includes/ajax/class-smg-google-auth-handler.php:628
+msgid "Google OAuth credentials are not configured."
+msgstr "未配置 Google OAuth 凭据。"
+
+#: includes/ajax/class-smg-google-auth-handler.php:671
+msgid "Account disconnected successfully."
+msgstr "账户已成功断开连接。"
+
+#: includes/api-calls.php:13
+msgid "An API key was not provided for the test."
+msgstr "未提供用于测试的 API 密钥。"
+
+#: includes/api-calls.php:31
+msgid "Unexpected API response."
+msgstr "意外的 API 响应。"
+
+#: includes/api-calls.php:37
+msgid "Connection with the Gemini API was successful."
+msgstr "与 Gemini API 的连接成功。"
+
+#. translators: 1: The RPM limit.
+#. 2: The AI model name.
+#: includes/api-calls.php:66
+#, php-format
+msgid "Requests per minute limit (%1$d RPM) reached for model %2$s. Waiting to retry..."
+msgstr "模型 %2$s 已达到每分钟请求限制 (%1$d RPM)。正在等待重试..."
+
+#. translators: %s: The AI model name.
+#: includes/api-calls.php:85
+#, php-format
+msgid "Could not obtain a lock for %s model to check the rate limit. The system may be busy."
+msgstr "无法获取 %s 模型的锁以检查速率限制。系统可能繁忙。"
+
+#: includes/api-calls.php:110
+msgid "The Gemini API key is not configured."
+msgstr "未配置 Gemini API 密钥。"
+
+#. translators: %s: The reason provided by the API.
+#: includes/api-calls.php:144
+#, php-format
+msgid "The AI returned an empty or blocked response. (Reason: %s)"
+msgstr "AI 返回了空响应或被阻止的响应。（原因：%s）"
+
+#. translators: %d: The HTTP status code.
+#: includes/api-calls.php:174
+#, php-format
+msgid "Client error (%d)."
+msgstr "客户端错误 (%d)。"
+
+#: includes/api-calls.php:301
+msgid "Image file not found."
+msgstr "未找到图片文件。"
+
+#: includes/api-calls.php:306
+msgid "Could not read image data."
+msgstr "无法读取图片数据。"
+
+#: includes/api-calls.php:397
+msgid "The AI returned an empty response."
+msgstr "AI 返回了空响应。"
+
+#: includes/api-calls.php:402
+msgid "The AI response was not valid JSON."
+msgstr "AI 响应不是有效的 JSON。"
+
+#: includes/api-calls.php:437 includes/api-calls.php:490
+#: includes/api-calls.php:532 includes/api-calls.php:710
+msgid "This feature requires the PRO version."
+msgstr "此功能需要 PRO 版本。"
+
+#: includes/api-calls.php:444
+msgid "No content provided to generate FAQs."
+msgstr "未提供用于生成 FAQ 的内容。"
+
+#: includes/api-calls.php:458
+msgid "The AI returned an empty response for FAQs."
+msgstr "AI 返回了空的 FAQ 响应。"
+
+#: includes/api-calls.php:462
+msgid "The AI response for FAQs was not valid JSON."
+msgstr "FAQ 的 AI 响应不是有效的 JSON。"
+
+#: includes/api-calls.php:518
+msgid "The AI returned an empty response for link opportunities."
+msgstr "AI 返回了空的链接机会响应。"
+
+#: includes/api-calls.php:523
+msgid "The AI response for link opportunities was not valid JSON."
+msgstr "链接机会的 AI 响应不是有效的 JSON。"
+
+#: includes/api-calls.php:584
+msgid "The AI could not extract valid terms with the new structure."
+msgstr "AI 无法使用新结构提取有效术语。"
+
+#: includes/api-calls.php:718
+msgid "No content provided to generate a schema."
+msgstr "未提供用于生成 Schema 的内容。"
+
+#: includes/api-calls.php:775
+msgid "The AI returned an empty response for the schema."
+msgstr "AI 返回了空的 Schema 响应。"
+
+#: includes/api-calls.php:780
+msgid "The AI response for the schema was not valid JSON or was incomplete."
+msgstr "Schema 的 AI 响应不是有效的 JSON 或不完整。"
+
+#: includes/cli-commands.php:24
+msgid "Starting SEO coverage score and word count recalculation..."
+msgstr "开始重新计算 SEO 覆盖率评分和字数..."
+
+#: includes/cli-commands.php:48
+msgid "No items found to recalculate."
+msgstr "未找到要重新计算的项目。"
+
+#. translators: %d: total number of items.
+#: includes/cli-commands.php:53
+#, php-format
+msgid "Recalculating %d item"
+msgid_plural "Recalculating %d items"
+msgstr[0] "正在重新计算 %d 个项目"
+
+#: includes/cli-commands.php:85
+msgid "Recalculation completed successfully."
+msgstr "重新计算成功完成。"
+
+#: includes/cli-commands.php:104
+msgid "Please provide a valid post or image ID."
+msgstr "请提供有效的文章或图片 ID。"
+
+#. translators: %d: The ID of the item that was not found.
+#: includes/cli-commands.php:111
+#, php-format
+msgid "No item found with ID %d."
+msgstr "未找到 ID 为 %d 的项目。"
+
+#. translators: %d: The ID of the image being processed.
+#: includes/cli-commands.php:119
+#, php-format
+msgid "Generating metadata for image ID %d..."
+msgstr "正在为图片 ID %d 生成元数据..."
+
+#. translators: %d: The ID of the content item being processed.
+#: includes/cli-commands.php:129
+#, php-format
+msgid "Generating metadata for content ID %d..."
+msgstr "正在为内容 ID %d 生成元数据..."
+
+#. translators: %d: The ID of the item that was successfully processed.
+#: includes/cli-commands.php:138
+#, php-format
+msgid "Metadata generated and saved successfully for item ID %d."
+msgstr "项目 ID %d 的元数据已成功生成并保存。"
+
+#: includes/dashboard-widgets.php:17
+msgid "SEO Magic: Site SEO Score"
+msgstr "SEO Magic：站点 SEO 评分"
+
+#: includes/dashboard-widgets.php:22
+msgid "SEO Magic: Auto-Linking Assistant"
+msgstr "SEO Magic：自动链接助手"
+
+#: includes/dashboard-widgets.php:43
+msgid "Analyze your content and get smart suggestions for internal and external links."
+msgstr "分析您的内容并获取内部和外部链接的智能建议。"
+
+#: includes/dashboard-widgets.php:45 includes/dashboard-widgets.php:140
+msgid "Go to Auto-Linking Assistant"
+msgstr "前往自动链接助手"
+
+#: includes/dashboard-widgets.php:84
+msgid "Needs work"
+msgstr "需要改进"
+
+#: includes/dashboard-widgets.php:87 includes/dashboard-widgets.php:103
+#: includes/site-health-helpers.php:287
+msgid "Good"
+msgstr "良好"
+
+#: includes/dashboard-widgets.php:90 includes/dashboard-widgets.php:104
+msgid "Acceptable"
+msgstr "可接受"
+
+#: includes/dashboard-widgets.php:105
+msgid "Needs Improvement"
+msgstr "需要提升"
+
+#: includes/dashboard-widgets.php:111
+msgid "Go to Site Health Audit"
+msgstr "前往站点健康审计"
+
+#: includes/dashboard-widgets.php:131
+msgid "Need Links"
+msgstr "需要链接"
+
+#: includes/dashboard-widgets.php:135
+msgid "Linked Posts"
+msgstr "已链接文章"
+
+#: includes/dashboard-widgets.php:136
+msgid "Posts Needing Links"
+msgstr "需要链接的文章"
+
+#: includes/enqueue.php:74
+msgid "AI Title"
+msgstr "AI 标题"
+
+#: includes/enqueue.php:75
+msgid "AI Description"
+msgstr "AI 描述"
+
+#: includes/enqueue.php:76
+msgid "AI Short Description"
+msgstr "AI 简短描述"
+
+#: includes/enqueue.php:77
+msgid "AI Tags"
+msgstr "AI 标签"
+
+#: includes/enqueue.php:78
+msgid "Applied"
+msgstr "已应用"
+
+#: includes/enqueue.php:79
+msgid "No title returned"
+msgstr "未返回标题"
+
+#: includes/enqueue.php:80
+msgid "No tags were generated"
+msgstr "未生成标签"
+
+#: includes/enqueue.php:81
+msgid "API Error (from server)"
+msgstr "API 错误（来自服务器）"
+
+#: includes/enqueue.php:82
+msgid "AJAX Communication Error"
+msgstr "AJAX 通信错误"
+
+#: includes/enqueue.php:301
+msgid "Error"
+msgstr "错误"
+
+#: includes/enqueue.php:303
+msgid "Communication error."
+msgstr "通信错误。"
+
+#: includes/enqueue.php:305
+msgid "Saving..."
+msgstr "保存中..."
+
+#: includes/enqueue.php:307
+msgid "Process completed!"
+msgstr "处理完成！"
+
+#: includes/enqueue.php:308
+msgid "Generating..."
+msgstr "生成中..."
+
+#: includes/enqueue.php:309
+msgid "On Hold..."
+msgstr "等待中..."
+
+#: includes/enqueue.php:310
+msgid "Processing {current} of {total}..."
+msgstr "正在处理 {total} 中的 {current}..."
+
+#: includes/enqueue.php:311
+msgid "Communication error while generating."
+msgstr "生成时通信错误。"
+
+#: includes/enqueue.php:312
+msgid "An invalid item in the queue was skipped."
+msgstr "队列中的无效项目已被跳过。"
+
+#: includes/enqueue.php:313
+msgid "Request limit reached. Pausing for 65 seconds..."
+msgstr "达到请求限制。暂停 65 秒..."
+
+#: includes/enqueue.php:314
+msgid "Resuming automatic process..."
+msgstr "恢复自动进程..."
+
+#: includes/enqueue.php:315
+msgid "Bulk process cancelled by user."
+msgstr "批量处理已被用户取消。"
+
+#: includes/enqueue.php:316
+msgid "Please select a bulk action."
+msgstr "请选择批量操作。"
+
+#: includes/enqueue.php:317
+msgid "Please select at least one item."
+msgstr "请至少选择一个项目。"
+
+#: includes/enqueue.php:318
+msgid "Loading images..."
+msgstr "加载图片中..."
+
+#: includes/enqueue.php:319
+msgid "No images found."
+msgstr "未找到图片。"
+
+#: includes/enqueue.php:320
+msgid "Error loading images."
+msgstr "加载图片出错。"
+
+#: includes/enqueue.php:321
+msgid "Loading content..."
+msgstr "加载内容中..."
+
+#: includes/enqueue.php:322
+msgid "No content of this type found."
+msgstr "未找到此类型的内容。"
+
+#: includes/enqueue.php:323
+msgid "Error loading content."
+msgstr "加载内容出错。"
+
+#: includes/enqueue.php:324
+msgid "Loading data..."
+msgstr "加载数据中..."
+
+#: includes/enqueue.php:325
+msgid "Error loading metadata: {message}"
+msgstr "加载元数据出错：{message}"
+
+#: includes/enqueue.php:326
+msgid "Data saved successfully."
+msgstr "数据保存成功。"
+
+#: includes/enqueue.php:327
+msgid "Error saving data: {message}"
+msgstr "保存数据出错：{message}"
+
+#: includes/enqueue.php:328
+msgid "Error generating: {message}"
+msgstr "生成出错：{message}"
+
+#: includes/enqueue.php:330
+msgid "Editing: {title}"
+msgstr "正在编辑：{title}"
+
+#: includes/enqueue.php:331
+msgid "Editing Image: {title}"
+msgstr "正在编辑图片：{title}"
+
+#: includes/enqueue.php:332
+msgid "Generate All with AI"
+msgstr "使用 AI 全部生成"
+
+#: includes/enqueue.php:333
+msgid "Regenerate"
+msgstr "重新生成"
+
+#: includes/enqueue.php:334
+msgid "Process completed successfully!"
+msgstr "处理成功完成！"
+
+#: includes/enqueue.php:335
+msgid "All scores have been recalculated."
+msgstr "所有评分已重新计算。"
+
+#: includes/enqueue.php:336
+msgid "An error occurred during recalculation."
+msgstr "重新计算期间发生错误。"
+
+#: includes/enqueue.php:337
+msgid "Communication error. The process has stopped."
+msgstr "通信错误。进程已停止。"
+
+#: includes/enqueue.php:338
+msgid "Analysis has begun."
+msgstr "分析已开始。"
+
+#: includes/enqueue.php:339
+msgid "Error starting the recalculation process."
+msgstr "启动重新计算进程出错。"
+
+#: includes/enqueue.php:340
+msgid "Error communicating when starting the process."
+msgstr "启动进程时通信出错。"
+
+#: includes/enqueue.php:341
+msgid "Testing..."
+msgstr "测试中..."
+
+#: includes/enqueue.php:342
+msgid "Connection Error:"
+msgstr "连接错误："
+
+#: includes/enqueue.php:343
+msgid "Processing content... ({processed} of {total})"
+msgstr "处理内容... ({processed} / {total})"
+
+#: includes/enqueue.php:344
+msgid "Processing images... ({processed} of {total})"
+msgstr "处理图片... ({processed} / {total})"
+
+#: includes/enqueue.php:345
+msgid "Load for Editing"
+msgstr "加载以编辑"
+
+#: includes/enqueue.php:346
+msgid "✅ Excellent quality: The image is over 1200px wide."
+msgstr "✅ 极佳质量：图片宽度超过 1200px。"
+
+#: includes/enqueue.php:347
+msgid "⚠️ Recommendation: For high quality, use images at least 1200px wide. This one is {width}px."
+msgstr "⚠️ 建议：为获得高质量，请使用宽度至少为 1200px 的图片。此图片为 {width}px。"
+
+#: includes/enqueue.php:348
+msgid "No posts found."
+msgstr "未找到文章。"
+
+#: includes/enqueue.php:349
+msgid "Review Optimizations"
+msgstr "审查优化"
+
+#: includes/enqueue.php:350
+msgid "You can edit if necessary, and then create the draft."
+msgstr "必要时您可以编辑，然后创建草稿。"
+
+#: includes/enqueue.php:351
+msgid "SEO Title"
+msgstr "SEO 标题"
+
+#: includes/enqueue.php:352
+msgid "URL Slug"
+msgstr "URL 别名 (Slug)"
+
+#: includes/enqueue.php:354
+msgid "Social Media Title"
+msgstr "社交媒体标题"
+
+#: includes/enqueue.php:355
+msgid "Social Media Description"
+msgstr "社交媒体描述"
+
+#: includes/enqueue.php:357
+msgid "Suggested Tags"
+msgstr "建议标签"
+
+#: includes/enqueue.php:358
+msgid "FAQ Schema Generator"
+msgstr "FAQ Schema 生成器"
+
+#: includes/enqueue.php:360
+msgid "← Back to Edit"
+msgstr "← 返回编辑"
+
+#: includes/enqueue.php:361
+msgid "Save as New Draft"
+msgstr "保存为新草稿"
+
+#: includes/enqueue.php:362
+msgid "Creating draft..."
+msgstr "正在创建草稿..."
+
+#: includes/enqueue.php:363
+msgid "✨ Analyzing and optimizing..."
+msgstr "✨ 正在分析和优化..."
+
+#: includes/enqueue.php:364
+msgid "Draft created! Redirecting..."
+msgstr "草稿已创建！正在重定向..."
+
+#: includes/enqueue.php:365
+msgid "Error creating draft: {message}"
+msgstr "创建草稿出错：{message}"
+
+#: includes/enqueue.php:366
+msgid "Generating questions and answers..."
+msgstr "正在生成问答..."
+
+#: includes/enqueue.php:367
+msgid "Suggested Questions and Answers:"
+msgstr "建议的问答："
+
+#: includes/enqueue.php:368
+msgid "Schema JSON-LD Code:"
+msgstr "Schema JSON-LD 代码："
+
+#: includes/enqueue.php:369
+msgid "Copy Schema Code"
+msgstr "复制 Schema 代码"
+
+#: includes/enqueue.php:370
+msgid "Schema code copied!"
+msgstr "Schema 代码已复制！"
+
+#: includes/enqueue.php:371
+msgid "Error copying code."
+msgstr "复制代码出错。"
+
+#: includes/enqueue.php:372
+msgid "PRO"
+msgstr "PRO"
+
+#: includes/enqueue.php:373
+msgid "Please complete the title and content."
+msgstr "请填写标题和内容。"
+
+#: includes/enqueue.php:374
+msgid "Please write at least 50 characters to get a keyword suggestion."
+msgstr "请至少编写 50 个字符以获取关键词建议。"
+
+#: includes/enqueue.php:375
+msgid "Keyword suggested!"
+msgstr "关键词已建议！"
+
+#: includes/enqueue.php:376
+msgid "Frequently Asked Questions"
+msgstr "常见问题 (FAQ)"
+
+#: includes/enqueue.php:377
+msgid "✅ Ideal length!"
+msgstr "✅ 理想长度！"
+
+#: includes/enqueue.php:378
+msgid "Desktop"
+msgstr "桌面端"
+
+#: includes/enqueue.php:379
+msgid "Mobile"
+msgstr "移动端"
+
+#: includes/enqueue.php:380
+msgid "Add to Post"
+msgstr "添加到文章"
+
+#: includes/enqueue.php:381
+msgid "Added"
+msgstr "已添加"
+
+#: includes/enqueue.php:382
+msgid "No FAQ data to add."
+msgstr "没有可添加的 FAQ 数据。"
+
+#: includes/enqueue.php:383
+msgid "FAQs added to post content."
+msgstr "FAQs 已添加到文章内容。"
+
+#: includes/enqueue.php:384
+msgid "Error processing FAQ data."
+msgstr "处理 FAQ 数据出错。"
+
+#: includes/enqueue.php:385
+msgid "Analyze"
+msgstr "分析"
+
+#: includes/enqueue.php:386
+msgid "Analyzing..."
+msgstr "正在分析..."
+
+#: includes/enqueue.php:387
+msgid "Link phrase:"
+msgstr "链接短语："
+
+#: includes/enqueue.php:388
+msgid "Suggestions:"
+msgstr "建议："
+
+#: includes/enqueue.php:389 includes/enqueue.php:425
+msgid "Insert"
+msgstr "插入"
+
+#: includes/enqueue.php:390
+msgid "Inserting..."
+msgstr "正在插入..."
+
+#: includes/enqueue.php:391
+msgid "Inserted"
+msgstr "已插入"
+
+#: includes/enqueue.php:392
+msgid "Retry"
+msgstr "重试"
+
+#: includes/enqueue.php:393
+msgid "No clear linking opportunities were found. The content may already be well optimized!"
+msgstr "未发现明显的链接机会。内容可能已经优化得很好了！"
+
+#: includes/enqueue.php:395
+msgid "Could not insert the link. The phrase might already be linked or was not found."
+msgstr "无法插入链接。该短语可能已链接或未找到。"
+
+#: includes/enqueue.php:426
+msgid "No link suggestions for this content."
+msgstr "此内容没有链接建议。"
+
+#: includes/enqueue.php:427
+msgid "Unexpected error, please try again."
+msgstr "意外错误，请重试。"
+
+#: includes/license-handler.php:41 includes/license-handler.php:42
+msgid "License"
+msgstr "许可证"
+
+#: includes/license-handler.php:97
+msgid "Please enter a license key."
+msgstr "请输入许可证密钥。"
+
+#: includes/license-handler.php:127
+msgid "License is valid but belongs to a different product."
+msgstr "许可证有效，但属于不同的产品。"
+
+#: includes/license-handler.php:131
+msgid "Invalid license or server error."
+msgstr "许可证无效或服务器错误。"
+
+#: includes/license-handler.php:196
+msgid "License Activation"
+msgstr "许可证激活"
+
+#: includes/license-handler.php:204
+msgid "Error:"
+msgstr "错误："
+
+#: includes/license-handler.php:211
+msgid "License activated successfully!"
+msgstr "许可证激活成功！"
+
+#: includes/license-handler.php:218
+msgid "SEO Magic PRO"
+msgstr "SEO Magic PRO"
+
+#: includes/license-handler.php:219
+msgid "Enter your license key to unlock PRO features."
+msgstr "输入您的许可证密钥以解锁 PRO 功能。"
+
+#: includes/license-handler.php:223
+msgid "ACTIVE"
+msgstr "已激活"
+
+#: includes/license-handler.php:225
+msgid "INACTIVE"
+msgstr "未激活"
+
+#: includes/license-handler.php:234
+msgid "License Key"
+msgstr "许可证密钥"
+
+#. translators: %s: Product ID associated with the license.
+#: includes/license-handler.php:242
+#, php-format
+msgid "Active for Product ID: %s"
+msgstr "已为产品 ID 激活: %s"
+
+#: includes/license-handler.php:246
+msgid "Enter license key..."
+msgstr "输入许可证密钥..."
+
+#: includes/license-handler.php:252
+msgid "Deactivate License"
+msgstr "停用许可证"
+
+#: includes/license-handler.php:252
+msgid "Are you sure? PRO features will be locked."
+msgstr "您确定吗？PRO 功能将被锁定。"
+
+#: includes/license-handler.php:257
+msgid "Get a License Key"
+msgstr "获取许可证密钥"
+
+#: includes/site-health-helpers.php:241
+msgid "Unknown"
+msgstr "未知"
+
+#: includes/site-health-helpers.php:283
+msgid "Needs attention"
+msgstr "需要注意"
+
+#: includes/site-health-helpers.php:285
+msgid "Improvements recommended"
+msgstr "建议改进"
+
+#: includes/site-health-helpers.php:290
+msgid "WP_Site_Health class not found"
+msgstr "未找到 WP_Site_Health 类"
+
+#: includes/site-health-helpers.php:293
+msgid "Error while reading Site Health"
+msgstr "读取站点健康时出错"
+
+#: includes/woo/woo-metabox-ui.php:26
+msgid "Optimizing Product..."
+msgstr "正在优化产品..."
+
+#: includes/woo/woo-metabox-ui.php:27
+msgid "The AI is working its magic."
+msgstr "AI 正在施展魔法。"
+
+#: includes/woo/woo-metabox-ui.php:33
+msgid "AI Generators"
+msgstr "AI 生成器"
+
+#: includes/woo/woo-metabox-ui.php:34
+msgid "Generate persuasive copy and optimized metadata based on product data."
+msgstr "基于产品数据生成有说服力的文案和优化的元数据。"
+
+#: includes/woo/woo-metabox-ui.php:38
+msgid "Generate Sales Description"
+msgstr "生成销售描述"
+
+#: includes/woo/woo-metabox-ui.php:43
+msgid "Generate Short Description"
+msgstr "生成简短描述"
+
+#: includes/woo/woo-metabox-ui.php:48
+msgid "Generate SEO Metadata"
+msgstr "生成 SEO 元数据"
+
+#: includes/woo/woo-metabox-ui.php:54
+msgid "Results will appear here. Use the buttons to generate content."
+msgstr "结果将显示在此处。使用按钮生成内容。"
+
+#. Plugin URI of the plugin/theme
+msgid "https://calliope.com.ar/seo-magic-documentation/"
+msgstr "https://calliope.com.ar/seo-magic-documentation/"
+
+#. Description of the plugin/theme
+msgid "Generate SEO metadata using the Gemini API through an advanced management interface."
+msgstr "通过高级管理界面使用 Gemini API 生成 SEO 元数据。"
+
+#. Author of the plugin/theme
+msgid "Maira Foresto"
+msgstr "Maira Foresto"
+
+#. Author URI of the plugin/theme
+msgid "https://calliope.com.ar/"
+msgstr "https://calliope.com.ar/"

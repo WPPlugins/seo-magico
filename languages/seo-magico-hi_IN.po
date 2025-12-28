@@ -1,0 +1,982 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: hi_IN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n==0 || n==1);\n"
+"X-Generator: Poedit 3.5\n"
+
+#: seo-magic.php:149
+msgid "Every Minute (SEO Magic)"
+msgstr "हर मिनट (SEO Magic)"
+
+#: includes/enqueue.php:177
+msgid "Connection Error:"
+msgstr "कनेक्शन त्रुटि:"
+
+#: includes/enqueue.php:176
+msgid "Connection to Gemini API was successful."
+msgstr "Gemini API से कनेक्शन सफल रहा।"
+
+#: includes/enqueue.php:175
+msgid "Testing..."
+msgstr "परीक्षण जारी है..."
+
+#: includes/enqueue.php:174
+msgid "Error communicating when starting the process."
+msgstr "प्रक्रिया शुरू करते समय संचार त्रुटि।"
+
+#: includes/enqueue.php:173
+msgid "Error starting the recalculation process."
+msgstr "पुनर्गणना प्रक्रिया शुरू करने में त्रुटि।"
+
+#: includes/enqueue.php:172
+msgid "Analysis has begun."
+msgstr "विश्लेषण शुरू हो गया है।"
+
+#: includes/enqueue.php:171
+msgid "Communication error. The process has stopped."
+msgstr "संचार त्रुटि। प्रक्रिया रुक गई है।"
+
+#: includes/enqueue.php:170
+msgid "An error occurred during recalculation."
+msgstr "पुनर्गणना के दौरान एक त्रुटि हुई।"
+
+#: includes/enqueue.php:169
+msgid "All scores have been recalculated."
+msgstr "सभी स्कोर की पुनर्गणना की गई है।"
+
+#: includes/enqueue.php:168
+msgid "Process completed successfully!"
+msgstr "प्रक्रिया सफलतापूर्वक पूरी हुई!"
+
+#: includes/enqueue.php:167
+msgid "Processing images... ({processed} of {total})"
+msgstr "छवियाँ प्रोसेस हो रही हैं... ({processed} / {total})"
+
+#: includes/enqueue.php:166
+msgid "Processing content... ({processed} of {total})"
+msgstr "सामग्री प्रोसेस हो रही है... ({processed} / {total})"
+
+#: includes/enqueue.php:165
+msgid "Error loading content."
+msgstr "सामग्री लोड करने में त्रुटि।"
+
+#: includes/enqueue.php:164
+msgid "No content of this type found."
+msgstr "इस प्रकार की कोई सामग्री नहीं मिली।"
+
+#: includes/enqueue.php:162
+msgid "Error loading images."
+msgstr "छवियाँ लोड करने में त्रुटि।"
+
+#: includes/enqueue.php:161
+msgid "No images found."
+msgstr "कोई चित्र नहीं मिला।"
+
+#: includes/enqueue.php:159
+msgid "Regenerate"
+msgstr "फिर से उत्पन्न करें (Regenerate)"
+
+#: includes/enqueue.php:158
+msgid "Generate All with AI"
+msgstr "AI के साथ सभी उत्पन्न करें"
+
+#: includes/enqueue.php:157
+msgid "Editing Image: {title}"
+msgstr "छवि संपादित कर रहे हैं: {title}"
+
+#: includes/enqueue.php:156
+msgid "Editing: {title}"
+msgstr "संपादन: {title}"
+
+#: includes/enqueue.php:155
+msgid "Unknown error"
+msgstr "अज्ञात त्रुटि"
+
+#: includes/enqueue.php:154
+msgid "Error generating: {message}"
+msgstr "उत्पन्न करने में त्रुटि: {message}"
+
+#: includes/enqueue.php:153
+msgid "Error saving data: {message}"
+msgstr "डेटा सहेजने में त्रुटि: {message}"
+
+#: includes/enqueue.php:152
+msgid "Data saved successfully."
+msgstr "डेटा सफलतापूर्वक सहेजा गया।"
+
+#: includes/enqueue.php:151
+msgid "Error loading metadata."
+msgstr "मेटाडेटा लोड करने में त्रुटि।"
+
+#: includes/enqueue.php:150
+msgid "Loading data..."
+msgstr "डेटा लोड हो रहा है..."
+
+#: includes/enqueue.php:148
+msgid "Saving..."
+msgstr "सहेजा जा रहा है..."
+
+#: includes/enqueue.php:147
+msgid "Please select at least one item."
+msgstr "कृपया कम से कम एक आइटम चुनें।"
+
+#: includes/enqueue.php:146
+msgid "Please select a bulk action."
+msgstr "कृपया सामूहिक कार्रवाई (Bulk action) चुनें।"
+
+#: includes/enqueue.php:145
+msgid "Bulk process cancelled by user."
+msgstr "उपयोगकर्ता द्वारा सामूहिक प्रक्रिया रद्द कर दी गई।"
+
+#: includes/enqueue.php:144
+msgid "Resuming automatic process..."
+msgstr "स्वचालित प्रक्रिया फिर से शुरू हो रही है..."
+
+#: includes/enqueue.php:143
+msgid "Request limit reached. Pausing for 65 seconds..."
+msgstr "अनुरोध सीमा समाप्त। 65 सेकंड के लिए रुक रहा है..."
+
+#: includes/enqueue.php:142
+msgid "An invalid item in the queue was skipped."
+msgstr "कतार में एक अमान्य आइटम छोड़ दिया गया था।"
+
+#: includes/enqueue.php:141
+msgid "Communication error while generating."
+msgstr "उत्पन्न करते समय संचार त्रुटि।"
+
+#: includes/enqueue.php:140
+msgid "Communication error."
+msgstr "संचार त्रुटि।"
+
+#: includes/enqueue.php:139
+msgid "Processing {current} of {total}..."
+msgstr "प्रोसेसिंग {current} / {total}..."
+
+#: includes/enqueue.php:137
+msgid "Error"
+msgstr "त्रुटि"
+
+#: includes/enqueue.php:136
+msgid "On Hold..."
+msgstr "होल्ड पर..."
+
+#: includes/enqueue.php:135
+msgid "Generating..."
+msgstr "उत्पन्न हो रहा है..."
+
+#: includes/enqueue.php:134
+msgid "Process completed!"
+msgstr "प्रक्रिया पूरी हुई!"
+
+#. translators: %d: The ID of the item that was successfully processed.
+#: includes/cli-commands.php:122
+msgid "Metadata generated and saved successfully for item ID %d."
+msgstr "आइटम ID %d के लिए मेटाडेटा सफलतापूर्वक उत्पन्न और सहेजा गया।"
+
+#. translators: %d: The ID of the content item being processed.
+#: includes/cli-commands.php:111
+msgid "Generating metadata for content ID %d..."
+msgstr "सामग्री ID %d के लिए मेटाडेटा उत्पन्न किया जा रहा है..."
+
+#. translators: %d: The ID of the image being processed.
+#: includes/cli-commands.php:101
+msgid "Generating metadata for image ID %d..."
+msgstr "छवि ID %d के लिए मेटाडेटा उत्पन्न किया जा रहा है..."
+
+#. translators: %d: The ID of the item that was not found.
+#: includes/cli-commands.php:93
+msgid "No item found with ID %d."
+msgstr "ID %d के साथ कोई आइटम नहीं मिला।"
+
+#: includes/cli-commands.php:86
+msgid "Please provide a valid post or image ID."
+msgstr "कृपया एक मान्य पोस्ट या छवि ID प्रदान करें।"
+
+#: includes/cli-commands.php:66
+msgid "Score recalculation completed successfully."
+msgstr "स्कोर पुनर्गणना सफलतापूर्वक पूरी हुई।"
+
+#. translators: %d: total number of items.
+#: includes/cli-commands.php:48
+msgid "Recalculating %d item"
+msgid_plural "Recalculating %d items"
+msgstr[0] "%d आइटम की पुनर्गणना कर रहा है"
+msgstr[1] "%d आइटम की पुनर्गणना कर रहा है"
+
+#: includes/cli-commands.php:43
+msgid "No items found to recalculate."
+msgstr "पुनर्गणना के लिए कोई आइटम नहीं मिला।"
+
+#: includes/cli-commands.php:23
+msgid "Starting SEO coverage score recalculation..."
+msgstr "SEO कवरेज स्कोर पुनर्गणना शुरू हो रही है..."
+
+#: includes/api-calls.php:278
+msgid "Could not read image data."
+msgstr "छवि डेटा नहीं पढ़ा जा सका।"
+
+#: includes/api-calls.php:275
+msgid "Image file not found."
+msgstr "छवि फ़ाइल नहीं मिली।"
+
+#: includes/api-calls.php:251 includes/api-calls.php:305
+msgid "The AI response was not valid JSON."
+msgstr "AI प्रतिक्रिया मान्य JSON नहीं थी।"
+
+#: includes/api-calls.php:248 includes/api-calls.php:302
+msgid "The AI returned an empty response."
+msgstr "AI ने खाली प्रतिक्रिया दी।"
+
+#: includes/api-calls.php:224
+msgid "No content found to analyze."
+msgstr "विश्लेषण करने के लिए कोई सामग्री नहीं मिली।"
+
+#: includes/api-calls.php:221
+msgid "Could not find the post."
+msgstr "पोस्ट नहीं मिल सकी।"
+
+#. translators: %1$d is the number of retries, %2$s is the error message.
+#: includes/api-calls.php:209
+msgid "Failed after %1$d attempts: %2$s"
+msgstr "%1$d प्रयासों के बाद विफल: %2$s"
+
+#. translators: %d is the number of retries.
+#: includes/api-calls.php:203
+msgid "API failed after %d attempts."
+msgstr "API %d प्रयासों के बाद विफल हो गई।"
+
+#. translators: %d is the HTTP error code.
+#: includes/api-calls.php:189
+msgid "Client error (%d). Will not retry."
+msgstr "क्लाइंट त्रुटि (%d)। पुनः प्रयास नहीं करेगा।"
+
+#: includes/api-calls.php:171
+msgid "Unknown error in 200 API response."
+msgstr "200 API प्रतिक्रिया में अज्ञात त्रुटि।"
+
+#: includes/api-calls.php:167
+msgid "Unknown API error."
+msgstr "अज्ञात API त्रुटि।"
+
+#: includes/api-calls.php:138
+msgid "API connection error: "
+msgstr "API कनेक्शन त्रुटि: "
+
+#: includes/api-calls.php:108
+msgid "The Gemini API key is not configured."
+msgstr "Gemini API कुंजी कॉन्फ़िगर नहीं है।"
+
+#: includes/api-calls.php:73
+msgid "Could not obtain a lock to check the rate limit. The system may be busy."
+msgstr "दर सीमा की जांच करने के लिए लॉक प्राप्त नहीं कर सका। सिस्टम व्यस्त हो सकता है।"
+
+#: includes/api-calls.php:63
+msgid "Requests per minute limit reached. Waiting to retry..."
+msgstr "प्रति मिनट अनुरोध सीमा समाप्त। पुनः प्रयास करने की प्रतीक्षा है..."
+
+#: includes/api-calls.php:45
+msgid "Connection with the Gemini API was successful."
+msgstr "Gemini API के साथ कनेक्शन सफल रहा।"
+
+#: includes/api-calls.php:38
+msgid "Unexpected API response."
+msgstr "अप्रत्याशित API प्रतिक्रिया।"
+
+#: includes/api-calls.php:18
+msgid "An API key was not provided for the test."
+msgstr "परीक्षण के लिए कोई API कुंजी प्रदान नहीं की गई थी।"
+
+#: includes/ajax-handlers.php:598
+msgid "You do not have permission to export settings."
+msgstr "आपके पास सेटिंग्स निर्यात करने की अनुमति नहीं है।"
+
+#: includes/ajax-handlers.php:595
+msgid "Security check failed."
+msgstr "सुरक्षा जांच विफल रही।"
+
+#: includes/ajax-handlers.php:554
+msgid "The requested field is invalid."
+msgstr "अनुरोधित फ़ील्ड अमान्य है।"
+
+#: includes/ajax-handlers.php:541
+msgid "Insufficient data or permissions denied."
+msgstr "अपर्याप्त डेटा या अनुमति अस्वीकृत।"
+
+#: includes/ajax-handlers.php:470
+msgid "Invalid attachment."
+msgstr "अमान्य अनुलग्नक (attachment)।"
+
+#: includes/ajax-handlers.php:450
+msgid "Image metadata generated successfully."
+msgstr "छवि मेटाडेटा सफलतापूर्वक उत्पन्न हुआ।"
+
+#: includes/ajax-handlers.php:432 includes/ajax-handlers.php:465
+#: includes/ajax-handlers.php:494 includes/ajax-handlers.php:518
+msgid "Permission denied or invalid attachment ID."
+msgstr "अनुमति अस्वीकृत या अमान्य अनुलग्नक ID।"
+
+#: includes/ajax-handlers.php:327 includes/ajax-handlers.php:343
+#: includes/ajax-handlers.php:371 includes/ajax-handlers.php:402
+msgid "Permission denied or invalid ID."
+msgstr "अनुमति अस्वीकृत या अमान्य ID।"
+
+#: includes/ajax-handlers.php:121
+msgid "Recalculation process started."
+msgstr "पुनर्गणना प्रक्रिया शुरू हुई।"
+
+#: includes/ajax-handlers.php:53
+msgid "You do not have permission to perform this action."
+msgstr "आपके पास इस कार्रवाई को करने की अनुमति नहीं है।"
+
+#: includes/admin/settings-api.php:370
+msgid "Read the <a href=\"%s\" target=\"_blank\" rel=\"noopener\">SEO Magic documentation</a>."
+msgstr "<a href=\"%s\" target=\"_blank\" rel=\"noopener\">SEO Magic दस्तावेज़ीकरण</a> पढ़ें।"
+
+#: includes/admin/settings-api.php:254
+msgid "Description"
+msgstr "विवरण"
+
+#: includes/admin/settings-api.php:253
+msgid "Caption"
+msgstr "कैप्शन"
+
+#: includes/admin/settings-api.php:252
+msgid "Alt Text"
+msgstr "Alt टेक्स्ट"
+
+#: includes/admin/settings-api.php:232
+msgid "Twitter Description"
+msgstr "Twitter विवरण"
+
+#: includes/admin/settings-api.php:231
+msgid "Twitter Title"
+msgstr "Twitter शीर्षक"
+
+#: includes/admin/settings-api.php:230
+msgid "Facebook Description"
+msgstr "Facebook विवरण"
+
+#: includes/admin/settings-api.php:229
+msgid "Facebook Title"
+msgstr "Facebook शीर्षक"
+
+#: includes/admin/settings-api.php:228
+msgid "Meta Description"
+msgstr "मेटा विवरण"
+
+#: includes/admin/settings-api.php:227
+msgid "Meta Title"
+msgstr "मेटा शीर्षक"
+
+#: includes/admin/settings-api.php:219
+msgid "How often Autopilot will scan for new content to optimize."
+msgstr "ऑटोपायलट कितनी बार अनुकूलित करने के लिए नई सामग्री को स्कैन करेगा।"
+
+#: includes/admin/settings-api.php:217
+msgid "Once a day"
+msgstr "दिन में एक बार"
+
+#: includes/admin/settings-api.php:216
+msgid "Every 12 hours"
+msgstr "हर 12 घंटे"
+
+#: includes/admin/settings-api.php:215
+msgid "Hourly"
+msgstr "प्रति घंटा"
+
+#: includes/admin/settings-api.php:206
+msgid "Master switch for all Autopilot functionality."
+msgstr "सभी ऑटोपायलट कार्यक्षमता के लिए मास्टर स्विच।"
+
+#: includes/admin/settings-api.php:194
+msgid "Choose the default language for AI generations."
+msgstr "AI पीढ़ी के लिए डिफ़ॉल्ट भाषा चुनें।"
+
+#: includes/admin/settings-api.php:186
+msgid "Arabic"
+msgstr "अरबी"
+
+#: includes/admin/settings-api.php:186
+msgid "Hindi"
+msgstr "हिन्दी"
+
+#: includes/admin/settings-api.php:185
+msgid "Russian"
+msgstr "रूसी"
+
+#: includes/admin/settings-api.php:185
+msgid "Japanese"
+msgstr "जापानी"
+
+#: includes/admin/settings-api.php:185
+msgid "Chinese (Mandarin)"
+msgstr "चीनी (मंदारिन)"
+
+#: includes/admin/settings-api.php:184
+msgid "Portuguese"
+msgstr "पुर्तगाली"
+
+#: includes/admin/settings-api.php:184
+msgid "Italian"
+msgstr "इतालवी"
+
+#: includes/admin/settings-api.php:184
+msgid "German"
+msgstr "जर्मन"
+
+#: includes/admin/settings-api.php:183
+msgid "French"
+msgstr "फ्रेंच"
+
+#: includes/admin/settings-api.php:183
+msgid "English"
+msgstr "अंग्रेजी"
+
+#: includes/admin/settings-api.php:183
+msgid "Spanish"
+msgstr "स्पेनिश"
+
+#: includes/admin/settings-api.php:174
+msgid "Warning: More than one active SEO plugin detected. It is recommended to use only one to avoid conflicts."
+msgstr "चेतावनी: एक से अधिक सक्रिय SEO प्लगइन का पता चला है। संघर्ष से बचने के लिए केवल एक का उपयोग करने की सिफारिश की जाती है।"
+
+#: includes/admin/settings-api.php:171
+msgid "Choose the SEO plugin where the data will be saved. Only active plugins are selectable."
+msgstr "SEO प्लगइन चुनें जहां डेटा सहेजा जाएगा। केवल सक्रिय प्लगइन का चयन किया जा सकता है।"
+
+#: includes/admin/settings-api.php:168
+msgid "All in One SEO (AIOSEO)"
+msgstr "All in One SEO (AIOSEO)"
+
+#: includes/admin/settings-api.php:165
+msgid "Rank Math"
+msgstr "Rank Math"
+
+#: includes/admin/settings-api.php:162 includes/admin/settings-api.php:165
+#: includes/admin/settings-api.php:168
+msgid "(Inactive)"
+msgstr "(निष्क्रिय)"
+
+#: includes/admin/settings-api.php:162
+msgid "Yoast SEO"
+msgstr "Yoast SEO"
+
+#: includes/admin/settings-api.php:157
+msgid "We have detected and auto-selected the active SEO plugin."
+msgstr "हमने सक्रिय SEO प्लगइन का पता लगा लिया है और उसे स्वचालित रूप से चुन लिया है।"
+
+#: includes/admin/settings-api.php:152
+msgid "No plugin detected"
+msgstr "कोई प्लगइन नहीं मिला"
+
+#: includes/admin/settings-api.php:151
+msgid "Please install and activate a compatible plugin for SEO Magic to save the generated metadata."
+msgstr "उत्पन्न मेटाडेटा को सहेजने के लिए SEO Magic के लिए कृपया एक संगत प्लगइन स्थापित और सक्रिय करें।"
+
+#: includes/admin/settings-api.php:150
+msgid "No compatible SEO plugin detected (Yoast, Rank Math, or AIOSEO)."
+msgstr "कोई संगत SEO प्लगइन नहीं मिला (Yoast, Rank Math, या AIOSEO)।"
+
+#: includes/admin/settings-api.php:125
+msgid "Select the content types you want the plugin to manage."
+msgstr "वे सामग्री प्रकार चुनें जिन्हें आप चाहते हैं कि प्लगइन प्रबंधित करे।"
+
+#: includes/admin/settings-api.php:106
+msgid "This model will be used if none of the advanced rules match the content."
+msgstr "यदि कोई भी उन्नत नियम सामग्री से मेल नहीं खाता है तो इस मॉडल का उपयोग किया जाएगा।"
+
+#: includes/admin/settings-api.php:104
+msgid "Gemini Pro (Highest quality)"
+msgstr "Gemini Pro (उच्चतम गुणवत्ता)"
+
+#: includes/admin/settings-api.php:103
+msgid "Gemini Flash (Recommended)"
+msgstr "Gemini Flash (अनुशंसित)"
+
+#: includes/admin/settings-api.php:93
+msgid "Briefly describe your site's main topic. This will provide crucial context to the AI for generating more relevant and specialized metadata."
+msgstr "अपनी साइट के मुख्य विषय का संक्षेप में वर्णन करें। यह अधिक प्रासंगिक और विशिष्ट मेटाडेटा उत्पन्न करने के लिए AI को महत्वपूर्ण संदर्भ प्रदान करेगा।"
+
+#: includes/admin/settings-api.php:91
+msgid "e.g., breaking news about technology, medical research summaries, or beginner crochet patterns."
+msgstr "जैसे, प्रौद्योगिकी के बारे में ताज़ा ख़बरें, चिकित्सा अनुसंधान सारांश, या शुरुआती लोगों के लिए क्रोशिया पैटर्न।"
+
+#. translators: %s is the URL to Google AI Studio.
+#: includes/admin/settings-api.php:75
+msgid "Get your API key from <a href=\"%s\" target=\"_blank\">Google AI Studio</a>. The key is only fully displayed when you type it; otherwise, it remains hidden."
+msgstr "<a href=\"%s\" target=\"_blank\">Google AI Studio</a> से अपनी API कुंजी प्राप्त करें। कुंजी केवल तभी पूरी तरह से प्रदर्शित होती है जब आप इसे टाइप करते हैं; अन्यथा, यह छिपी रहती है।"
+
+#. translators: %s: The last 4 characters of the API key.
+#: includes/admin/settings-api.php:67
+msgid "Saved Key: •••• %s"
+msgstr "सहेजी गई कुंजी: •••• %s"
+
+#: includes/admin/settings-api.php:60
+msgid "Test Connection"
+msgstr "कनेक्शन का परीक्षण करें"
+
+#: includes/admin/settings-api.php:59
+msgid "Enter your key here"
+msgstr "अपनी कुंजी यहां दर्ज करें"
+
+#: includes/admin/settings-api.php:50
+msgid "This action is irreversible. It will delete all settings and the coverage scores saved on your content and images."
+msgstr "यह कार्रवाई अपरिवर्तनीय है। यह सभी सेटिंग्स और आपकी सामग्री और छवियों पर सहेजे गए कवरेज स्कोर को हटा देगा।"
+
+#: includes/admin/settings-api.php:50
+msgid "Warning:"
+msgstr "चेतावनी:"
+
+#: includes/admin/settings-api.php:47
+msgid "Delete all SEO Magic data upon plugin deactivation."
+msgstr "प्लगइन निष्क्रिय होने पर सभी SEO Magic डेटा हटाएं।"
+
+#: includes/admin/settings-api.php:29
+msgid "Image Fields"
+msgstr "छवि फ़ील्ड"
+
+#: includes/admin/settings-api.php:28
+msgid "Content Fields"
+msgstr "सामग्री फ़ील्ड"
+
+#: includes/admin/settings-api.php:27
+msgid "Scan Frequency"
+msgstr "स्कैन आवृत्ति"
+
+#: includes/admin/settings-api.php:26
+msgid "Enable Autopilot"
+msgstr "ऑटोपायलट सक्षम करें"
+
+#: includes/admin/settings-api.php:23
+msgid "Data Cleanup"
+msgstr "डेटा सफाई"
+
+#: includes/admin/settings-api.php:22
+msgid "Scan Content Types"
+msgstr "सामग्री प्रकार स्कैन करें"
+
+#: includes/admin/settings-api.php:21
+msgid "SEO Plugin Integration"
+msgstr "SEO प्लगइन एकीकरण"
+
+#: includes/admin/settings-api.php:20
+msgid "Generation Language"
+msgstr "जनरेशन भाषा"
+
+#: includes/admin/settings-api.php:19
+msgid "Default AI Model"
+msgstr "डिफ़ॉल्ट AI मॉडल"
+
+#: includes/admin/settings-api.php:18
+msgid "Main Site Topic"
+msgstr "मुख्य साइट विषय"
+
+#: includes/admin/settings-api.php:17
+msgid "Google Gemini API Key"
+msgstr "Google Gemini API कुंजी"
+
+#: includes/admin/page-renderer.php:459
+msgid "review will help us a lot, thanks in advance!"
+msgstr "समीक्षा हमें बहुत मदद करेगी, अग्रिम धन्यवाद!"
+
+#: includes/admin/page-renderer.php:451
+msgid "If you like our plugin, a"
+msgstr "यदि आप हमारे प्लगइन को पसंद करते हैं, तो एक"
+
+#: includes/admin/page-renderer.php:431
+msgid "Import Settings"
+msgstr "सेटिंग्स आयात करें"
+
+#: includes/admin/page-renderer.php:423
+msgid "Import settings from a .json file. Current settings will be overwritten."
+msgstr ".json फ़ाइल से सेटिंग्स आयात करें। वर्तमान सेटिंग्स को अधिलेखित कर दिया जाएगा।"
+
+#: includes/admin/page-renderer.php:422
+msgid "Import"
+msgstr "आयात"
+
+#: includes/admin/page-renderer.php:419
+msgid "Download Settings File"
+msgstr "सेटिंग्स फ़ाइल डाउनलोड करें"
+
+#: includes/admin/page-renderer.php:417
+msgid "Export"
+msgstr "निर्यात"
+
+#: includes/admin/page-renderer.php:415
+msgid "Export your settings to a file for backup or to migrate them to another site."
+msgstr "बैकअप के लिए या उन्हें किसी अन्य साइट पर माइग्रेट करने के लिए अपनी सेटिंग्स को फ़ाइल में निर्यात करें।"
+
+#: includes/admin/page-renderer.php:414
+msgid "Import / Export Settings"
+msgstr "सेटिंग्स आयात / निर्यात करें"
+
+#: includes/admin/page-renderer.php:408
+msgid "AI Model Rules (Advanced)"
+msgstr "AI मॉडल नियम (उन्नत)"
+
+#: includes/admin/page-renderer.php:401
+msgid "Use the main switch to enable or disable the feature. When active, select which specific fields you want the AI to generate automatically."
+msgstr "सुविधा को सक्षम या अक्षम करने के लिए मुख्य स्विच का उपयोग करें। सक्रिय होने पर, चुनें कि आप किन विशिष्ट फ़ील्ड को AI द्वारा स्वचालित रूप से उत्पन्न करना चाहते हैं।"
+
+#: includes/admin/page-renderer.php:400
+msgid "Autopilot"
+msgstr "ऑटोपायलट"
+
+#: includes/admin/page-renderer.php:394
+msgid "Main Settings"
+msgstr "मुख्य सेटिंग्स"
+
+#: includes/admin/page-renderer.php:371
+msgid "Error: The JSON file is malformed or does not contain valid settings."
+msgstr "त्रुटि: JSON फ़ाइल विकृत है या इसमें मान्य सेटिंग्स नहीं हैं।"
+
+#: includes/admin/page-renderer.php:370
+msgid "Error: The uploaded file is not a JSON file."
+msgstr "त्रुटि: अपलोड की गई फ़ाइल JSON फ़ाइल नहीं है।"
+
+#: includes/admin/page-renderer.php:369
+msgid "No file was selected for import."
+msgstr "आयात के लिए कोई फ़ाइल नहीं चुनी गई थी।"
+
+#: includes/admin/page-renderer.php:368
+msgid "An unknown error occurred during import."
+msgstr "आयात के दौरान एक अज्ञात त्रुटि हुई।"
+
+#: includes/admin/page-renderer.php:364
+msgid "Settings imported successfully."
+msgstr "सेटिंग्स सफलतापूर्वक आयात की गईं।"
+
+#: includes/admin/page-renderer.php:359
+msgid "Settings saved."
+msgstr "सेटिंग्स सहेज ली गईं।"
+
+#: includes/admin/page-renderer.php:341 includes/admin/page-renderer.php:382
+#: includes/enqueue.php:149
+msgid "Save Changes"
+msgstr "परिवर्तन सहेजें"
+
+#: includes/admin/page-renderer.php:340 includes/enqueue.php:138
+msgid "Cancel"
+msgstr "रद्द करें"
+
+#: includes/admin/page-renderer.php:335
+msgid "Editing Metadata"
+msgstr "मेटाडेटा संपादित कर रहे हैं"
+
+#: includes/admin/page-renderer.php:318 includes/enqueue.php:160
+msgid "Loading images..."
+msgstr "छवियाँ लोड हो रही हैं..."
+
+#: includes/admin/page-renderer.php:312
+msgid "File Title"
+msgstr "फ़ाइल शीर्षक"
+
+#: includes/admin/page-renderer.php:311
+msgid "Thumbnail"
+msgstr "थंबनेल"
+
+#: includes/admin/page-renderer.php:265 includes/enqueue.php:163
+msgid "Loading content..."
+msgstr "सामग्री लोड हो रही है..."
+
+#: includes/admin/page-renderer.php:261 includes/admin/page-renderer.php:314
+msgid "Actions"
+msgstr "कार्रवाई"
+
+#: includes/admin/page-renderer.php:260 includes/admin/page-renderer.php:313
+msgid "SEO Coverage"
+msgstr "SEO कवरेज"
+
+#: includes/admin/page-renderer.php:259 includes/admin/settings-api.php:251
+msgid "Title"
+msgstr "शीर्षक"
+
+#: includes/admin/page-renderer.php:258
+msgid "ID"
+msgstr "ID"
+
+#: includes/admin/page-renderer.php:239
+msgid "All"
+msgstr "सभी"
+
+#: includes/admin/page-renderer.php:236 includes/admin/page-renderer.php:304
+msgid "Apply"
+msgstr "लागू करें"
+
+#: includes/admin/page-renderer.php:234 includes/admin/page-renderer.php:302
+msgid "Generate SEO with AI"
+msgstr "AI के साथ SEO उत्पन्न करें"
+
+#: includes/admin/page-renderer.php:233 includes/admin/page-renderer.php:301
+msgid "Bulk actions"
+msgstr "सामूहिक कार्रवाई (Bulk actions)"
+
+#: includes/admin/page-renderer.php:231 includes/admin/page-renderer.php:299
+msgid "Select bulk action"
+msgstr "सामूहिक कार्रवाई चुनें"
+
+#: includes/admin/page-renderer.php:188
+msgid "Recent communication errors with the Gemini API are shown here. If you see persistent errors, check your API key or quota. The log is cleared every 24 hours."
+msgstr "Gemini API के साथ हाल की संचार त्रुटियाँ यहाँ दिखाई गई हैं। यदि आप लगातार त्रुटियाँ देखते हैं, तो अपनी API कुंजी या कोटा की जाँच करें। लॉग हर 24 घंटे में साफ़ किया जाता है।"
+
+#: includes/admin/page-renderer.php:187
+msgid "Recent AI Error Log"
+msgstr "हालिया AI त्रुटि लॉग"
+
+#: includes/admin/page-renderer.php:171
+msgid "Image"
+msgstr "छवि"
+
+#: includes/admin/page-renderer.php:166
+msgid "View generated data"
+msgstr "उत्पन्न डेटा देखें"
+
+#: includes/admin/page-renderer.php:150
+msgid "Generation Date"
+msgstr "जनरेशन की तारीख"
+
+#: includes/admin/page-renderer.php:149
+msgid "Type"
+msgstr "प्रकार"
+
+#: includes/admin/page-renderer.php:148
+msgid "Item"
+msgstr "आइटम"
+
+#. translators: %d: The number of log entries shown.
+#: includes/admin/page-renderer.php:142
+msgid "Showing the last %d generations performed by the AI. Expand each row to see the generated data."
+msgstr "AI द्वारा की गई पिछली %d पीढ़ियों को दिखा रहा है। उत्पन्न डेटा देखने के लिए प्रत्येक पंक्ति का विस्तार करें।"
+
+#: includes/admin/page-renderer.php:138
+msgid "Latest AI Generations"
+msgstr "नवीनतम AI जनरेशन"
+
+#: includes/admin/page-renderer.php:129
+msgid "Configure Autopilot"
+msgstr "ऑटोपायलट कॉन्फ़िगर करें"
+
+#: includes/admin/page-renderer.php:128
+msgid "Autopilot has not been configured yet. Enable it in the settings to start optimizing content automatically."
+msgstr "ऑटोपायलट अभी तक कॉन्फ़िगर नहीं किया गया है। सामग्री को स्वचालित रूप से अनुकूलित करना शुरू करने के लिए इसे सेटिंग्स में सक्षम करें।"
+
+#: includes/admin/page-renderer.php:127
+msgid "Disabled"
+msgstr "अक्षम"
+
+#: includes/admin/page-renderer.php:125
+msgid "Manage Settings"
+msgstr "सेटिंग्स प्रबंधित करें"
+
+#: includes/admin/page-renderer.php:124
+msgid "Autopilot is configured to manage specific fields automatically."
+msgstr "ऑटोपायलट को विशिष्ट फ़ील्ड को स्वचालित रूप से प्रबंधित करने के लिए कॉन्फ़िगर किया गया है।"
+
+#: includes/admin/page-renderer.php:123 includes/admin/settings-api.php:204
+msgid "Enabled"
+msgstr "सक्षम"
+
+#: includes/admin/page-renderer.php:120
+msgid "Autopilot Icon"
+msgstr "ऑटोपायलट आइकन"
+
+#: includes/admin/page-renderer.php:114
+msgid "Autopilot (Automatic Generation)"
+msgstr "ऑटोपायलट (स्वचालित जनरेशन)"
+
+#: includes/admin/page-renderer.php:111
+msgid "The counter resets daily at midnight (Pacific Time - PDT)."
+msgstr "काउंटर प्रतिदिन आधी रात (प्रशांत समय - PDT) पर रीसेट होता है।"
+
+#: includes/admin/page-renderer.php:77
+msgid "Daily Quota Status (Free Tier API)"
+msgstr "दैनिक कोटा स्थिति (निःशुल्क टियर API)"
+
+#: includes/admin/page-renderer.php:71
+msgid "images require attention."
+msgstr "छवियों पर ध्यान देने की आवश्यकता है।"
+
+#: includes/admin/page-renderer.php:69
+msgid "Percentage of images that have their Alt text and other fields filled."
+msgstr "उन छवियों का प्रतिशत जिनमें उनका Alt टेक्स्ट और अन्य फ़ील्ड भरे हुए हैं।"
+
+#: includes/admin/page-renderer.php:68
+msgid "Image SEO Coverage"
+msgstr "छवि SEO कवरेज"
+
+#: includes/admin/page-renderer.php:61
+msgid "content items require attention."
+msgstr "सामग्री आइटम पर ध्यान देने की आवश्यकता है।"
+
+#: includes/admin/page-renderer.php:59
+msgid "Percentage of completed SEO fields in your posts and pages."
+msgstr "आपकी पोस्ट और पेजों में पूर्ण हुए SEO फ़ील्ड का प्रतिशत।"
+
+#: includes/admin/page-renderer.php:58
+msgid "Content SEO Coverage"
+msgstr "सामग्री SEO कवरेज"
+
+#: includes/admin/page-renderer.php:49
+msgid "Initializing..."
+msgstr "आरंभ किया जा रहा है..."
+
+#: includes/admin/page-renderer.php:46
+msgid "This process runs in the background. You can close this window and the job will continue."
+msgstr "यह प्रक्रिया पृष्ठभूमि में चलती है। आप इस विंडो को बंद कर सकते हैं और काम जारी रहेगा।"
+
+#: includes/admin/page-renderer.php:45
+msgid "Recalculating Coverage Scores"
+msgstr "कवरेज स्कोर की पुनर्गणना"
+
+#: includes/admin/page-renderer.php:41
+msgid "The background process has been successfully reset."
+msgstr "पृष्ठभूमि प्रक्रिया सफलतापूर्वक रीसेट कर दी गई है।"
+
+#: includes/admin/page-renderer.php:34 includes/admin/page-renderer.php:35
+#: includes/admin/page-renderer.php:223 includes/admin/page-renderer.php:224
+#: includes/admin/page-renderer.php:290 includes/admin/page-renderer.php:291
+#: includes/admin/page-renderer.php:388 includes/admin/page-renderer.php:389
+msgid "Toggle Theme"
+msgstr "थीम टॉगल करें"
+
+#: includes/admin/page-renderer.php:29
+msgid "Force Reset"
+msgstr "फोर्स रीसेट"
+
+#: includes/admin/page-renderer.php:27
+msgid "Analyze and Recalculate"
+msgstr "विश्लेषण और पुनर्गणना करें"
+
+#: includes/admin/menu.php:76
+msgid "Support me on Ko-fi"
+msgstr "Ko-fi पर मेरा समर्थन करें"
+
+#: includes/admin/menu.php:63
+msgid "Documentation"
+msgstr "दस्तावेज़ीकरण"
+
+#: includes/admin/menu.php:61
+msgid "Plugin links"
+msgstr "प्लगइन लिंक"
+
+#: includes/admin/menu.php:53
+msgid "SEO Magic header"
+msgstr "SEO Magic हेडर"
+
+#: includes/admin/menu.php:29 includes/admin/page-renderer.php:378
+msgid "Settings"
+msgstr "सेटिंग्स"
+
+#: includes/admin/menu.php:28 includes/admin/page-renderer.php:284
+msgid "Media"
+msgstr "मीडिया"
+
+#: includes/admin/menu.php:27 includes/admin/page-renderer.php:171
+#: includes/admin/page-renderer.php:217
+msgid "Content"
+msgstr "सामग्री"
+
+#: includes/admin/menu.php:26 includes/admin/page-renderer.php:24
+msgid "Dashboard"
+msgstr "डैशबोर्ड"
+
+#: includes/admin/admin-granular-controls-ui.php:68
+msgid "Add Rule"
+msgstr "नियम जोड़ें"
+
+#: includes/admin/admin-granular-controls-ui.php:52
+#: includes/admin/page-renderer.php:96 includes/enqueue.php:184
+msgid "Gemini Pro"
+msgstr "Gemini Pro"
+
+#: includes/admin/admin-granular-controls-ui.php:51
+#: includes/admin/page-renderer.php:81 includes/enqueue.php:183
+msgid "Gemini Flash"
+msgstr "Gemini Flash"
+
+#: includes/admin/admin-granular-controls-ui.php:43 includes/enqueue.php:181
+msgid "Tag"
+msgstr "टैग"
+
+#: includes/admin/admin-granular-controls-ui.php:42 includes/enqueue.php:180
+msgid "Category"
+msgstr "श्रेणी"
+
+#: includes/admin/admin-granular-controls-ui.php:41 includes/enqueue.php:179
+msgid "Content Type"
+msgstr "सामग्री प्रकार"
+
+#: includes/admin/admin-granular-controls-ui.php:30 includes/enqueue.php:182
+msgid "No rules defined."
+msgstr "कोई नियम परिभाषित नहीं है।"
+
+#: includes/admin/admin-granular-controls-ui.php:23
+msgid "AI Model"
+msgstr "AI मॉडल"
+
+#: includes/admin/admin-granular-controls-ui.php:22
+msgid "Value"
+msgstr "मान (Value)"
+
+#: includes/admin/admin-granular-controls-ui.php:21
+msgid "Condition"
+msgstr "शर्त (Condition)"
+
+#: includes/admin/admin-granular-controls-ui.php:14
+msgid "Define rules to use a specific AI model based on the content type or its category. Rules are applied in order of priority (the first one that matches will be used). If no rule matches, the default model will be used."
+msgstr "सामग्री प्रकार या उसकी श्रेणी के आधार पर एक विशिष्ट AI मॉडल का उपयोग करने के लिए नियम परिभाषित करें। नियम प्राथमिकता के क्रम में लागू होते हैं (मेल खाने वाले पहले नियम का उपयोग किया जाएगा)। यदि कोई नियम मेल नहीं खाता है, तो डिफ़ॉल्ट मॉडल का उपयोग किया जाएगा।"
+
+#: includes/admin-notices.php:172
+msgid "I already did :)"
+msgstr "मैंने पहले ही कर दिया :)"
+
+#: includes/admin-notices.php:166
+msgid "Ask me later"
+msgstr "मुझसे बाद में पूछें"
+
+#: includes/admin-notices.php:160
+msgid "Yes, let me give a nice review"
+msgstr "हाँ, मुझे एक अच्छी समीक्षा देने दें"
+
+#: includes/admin-notices.php:150
+msgid "If you are enjoying the plugin, could you please take a moment to leave a 5-star review? It would mean a lot to us and be very motivating!"
+msgstr "यदि आप प्लगइन का आनंद ले रहे हैं, तो क्या आप कृपया 5-स्टार समीक्षा छोड़ने के लिए कुछ समय निकाल सकते हैं? यह हमारे लिए बहुत मायने रखेगा और बहुत प्रेरक होगा!"
+
+#: includes/admin-notices.php:146
+msgid "¡Lo estás haciendo muy bien con SEO Magic!"
+msgstr "आप SEO Magic के साथ बहुत अच्छा कर रहे हैं!"
+
+#. Author URI of the plugin
+#: seo-magic.php
+msgid "https://calliope.com.ar/"
+msgstr "https://calliope.com.ar/"
+
+#. Author of the plugin
+#: seo-magic.php
+msgid "Maira Foresto"
+msgstr "Maira Foresto"
+
+#. Description of the plugin
+#: seo-magic.php
+msgid "Generate SEO metadata using the Gemini API through an advanced management interface."
+msgstr "एक उन्नत प्रबंधन इंटरफ़ेस के माध्यम से Gemini API का उपयोग करके SEO मेटाडेटा उत्पन्न करें।"
+
+#. Plugin URI of the plugin
+#: seo-magic.php
+msgid "https://calliope.com.ar/seo-magic-user-admin-guide/"
+msgstr "https://calliope.com.ar/seo-magic-user-admin-guide/"
+
+#. Plugin Name of the plugin
+#: seo-magic.php includes/admin/menu.php:17 includes/admin/menu.php:18
+#: includes/admin/menu.php:57
+msgid "SEO Magic"
+msgstr "SEO Magic"

@@ -1,0 +1,2098 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: SEO Magic\n"
+"POT-Creation-Date: 2025-11-20 01:51-0300\n"
+"PO-Revision-Date: 2025-11-20 14:05-0300\n"
+"Last-Translator: \n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: Poedit 3.5\n"
+
+#: includes/admin-notices.php:39
+msgid "You are doing great with SEO Magic!"
+msgstr "SEO Magicのご利用、順調ですね！"
+
+#. translators: %d: The number of AI generations.
+#: includes/admin-notices.php:44
+#, php-format
+msgid "You have successfully generated SEO metadata over %d times. That is amazing!"
+msgstr "SEOメタデータの生成に%d回以上成功しました。素晴らしいです！"
+
+#: includes/admin-notices.php:49
+msgid "If you are enjoying the plugin, could you please take a moment to leave a review? It would mean a lot to us and be very motivating!"
+msgstr "このプラグインを気に入っていただけましたら、レビューを書いていただけないでしょうか？私たちにとって大きな励みになります！"
+
+#: includes/admin-notices.php:52
+msgid "Yes, let me give a nice review"
+msgstr "はい、良いレビューを書きます"
+
+#: includes/admin-notices.php:53
+msgid "Ask me later"
+msgstr "後で"
+
+#: includes/admin-notices.php:54
+msgid "I already did :)"
+msgstr "もう書きました :)"
+
+#: includes/admin/admin-granular-controls-ui.php:16
+msgid "Define rules to use a specific AI model based on content type or category. Rules are applied in order of priority (the first one that matches will be used). If no rule matches, the default model will be used."
+msgstr "コンテンツタイプやカテゴリーに基づいて、特定のAIモデルを使用するルールを定義します。ルールは優先順位順に適用されます（最初に一致したものが使用されます）。一致するルールがない場合は、デフォルトのモデルが使用されます。"
+
+#: includes/admin/admin-granular-controls-ui.php:23
+msgid "Condition"
+msgstr "条件"
+
+#: includes/admin/admin-granular-controls-ui.php:24
+msgid "Value"
+msgstr "値"
+
+#: includes/admin/admin-granular-controls-ui.php:25
+msgid "AI Model"
+msgstr "AIモデル"
+
+#: includes/admin/admin-granular-controls-ui.php:32 includes/enqueue.php:401
+msgid "No rules defined."
+msgstr "ルールが定義されていません。"
+
+#: includes/admin/admin-granular-controls-ui.php:45 includes/enqueue.php:396
+msgid "Content Type"
+msgstr "コンテンツタイプ"
+
+#: includes/admin/admin-granular-controls-ui.php:46 includes/enqueue.php:397
+msgid "Category"
+msgstr "カテゴリー"
+
+#: includes/admin/admin-granular-controls-ui.php:47 includes/enqueue.php:398
+msgid "Tag"
+msgstr "タグ"
+
+#: includes/admin/admin-granular-controls-ui.php:55
+msgid "Gemini 2.0 Flash"
+msgstr "Gemini 2.0 Flash"
+
+#: includes/admin/admin-granular-controls-ui.php:56
+msgid "Gemini 2.5 Pro"
+msgstr "Gemini 2.5 Pro"
+
+#: includes/admin/admin-granular-controls-ui.php:72
+msgid "Add Rule"
+msgstr "ルールを追加"
+
+#. Plugin Name of the plugin/theme
+#: includes/admin/menu.php:24 includes/admin/menu.php:25
+msgid "SEO Magic"
+msgstr "SEO Magic"
+
+#: includes/admin/menu.php:36 includes/admin/page-renderer.php:43
+msgid "Dashboard"
+msgstr "ダッシュボード"
+
+#: includes/admin/menu.php:39
+msgid "Content Assistant"
+msgstr "コンテンツアシスタント"
+
+#: includes/admin/menu.php:42 includes/admin/page-renderer.php:263
+msgid "Metadata SEO"
+msgstr "メタデータSEO"
+
+#: includes/admin/menu.php:45 includes/admin/page-renderer.php:344
+msgid "Multimedia SEO"
+msgstr "マルチメディアSEO"
+
+#: includes/admin/menu.php:48
+msgid "Auto-Linking"
+msgstr "自動リンク"
+
+#: includes/admin/menu.php:51 includes/admin/page-renderer.php:916
+#: includes/admin/page-renderer.php:931
+msgid "Backlink Audit"
+msgstr "被リンク監査"
+
+#: includes/admin/menu.php:54 includes/admin/page-renderer.php:1074
+#: includes/admin/page-renderer.php:1089
+msgid "Site Health Audit"
+msgstr "サイトヘルス監査"
+
+#: includes/admin/menu.php:57 includes/admin/page-renderer.php:785
+msgid "Settings"
+msgstr "設定"
+
+#: includes/admin/menu.php:86 includes/admin/page-renderer.php:1144
+msgid "Activate PRO License"
+msgstr "PROライセンスを有効化"
+
+#: includes/admin/menu.php:110
+msgid "If you like our plugin, a"
+msgstr "このプラグインを気に入っていただけたら、"
+
+#: includes/admin/menu.php:114
+msgid "will help us a lot, thanks in advance!"
+msgstr "大変助かります。よろしくお願いいたします！"
+
+#: includes/admin/meta-boxes.php:28 includes/admin/page-renderer.php:507
+msgid "Link Assistant"
+msgstr "リンクアシスタント"
+
+#: includes/admin/meta-boxes.php:45
+msgid "Error: Could not retrieve post information."
+msgstr "エラー：投稿情報を取得できませんでした。"
+
+#: includes/admin/meta-boxes.php:58
+msgid "Find and insert internal/external links without leaving the editor."
+msgstr "エディターを離れることなく、内部/外部リンクを検索して挿入できます。"
+
+#: includes/admin/meta-boxes.php:61 includes/admin/page-renderer.php:515
+msgid "Analyze Links"
+msgstr "リンクを分析"
+
+#: includes/admin/meta-boxes.php:66 includes/admin/page-renderer.php:517
+msgid "Analyzing…"
+msgstr "分析中…"
+
+#: includes/admin/meta-boxes.php:73 includes/admin/page-renderer.php:521
+msgid "Note: Uses the same suggestions engine as Auto-Linking."
+msgstr "注：自動リンクと同じ提案エンジンを使用します。"
+
+#: includes/admin/page-renderer.php:46
+msgid "Analyze and Recalculate"
+msgstr "分析して再計算"
+
+#: includes/admin/page-renderer.php:48
+msgid "Force Reset"
+msgstr "強制リセット"
+
+#: includes/admin/page-renderer.php:54 includes/admin/page-renderer.php:55
+#: includes/admin/page-renderer.php:270 includes/admin/page-renderer.php:271
+#: includes/admin/page-renderer.php:351 includes/admin/page-renderer.php:352
+#: includes/admin/page-renderer.php:464 includes/admin/page-renderer.php:465
+#: includes/admin/page-renderer.php:708 includes/admin/page-renderer.php:709
+#: includes/admin/page-renderer.php:795 includes/admin/page-renderer.php:796
+#: includes/admin/page-renderer.php:944 includes/admin/page-renderer.php:945
+#: includes/admin/page-renderer.php:1099 includes/admin/page-renderer.php:1100
+msgid "Toggle Theme"
+msgstr "テーマを切り替え"
+
+#: includes/admin/page-renderer.php:61
+msgid "The background process has been successfully reset."
+msgstr "バックグラウンドプロセスが正常にリセットされました。"
+
+#: includes/admin/page-renderer.php:65
+msgid "Recalculating Coverage Scores"
+msgstr "カバレッジスコアを再計算中"
+
+#: includes/admin/page-renderer.php:66
+msgid "This process runs in the background. You can close this window and the job will continue."
+msgstr "このプロセスはバックグラウンドで実行されます。このウィンドウを閉じても作業は継続されます。"
+
+#: includes/admin/page-renderer.php:69
+msgid "Initializing..."
+msgstr "初期化中..."
+
+#: includes/admin/page-renderer.php:79
+msgid "Content Fields Coverage"
+msgstr "コンテンツフィールドの網羅率"
+
+#: includes/admin/page-renderer.php:80
+msgid "Percentage of completed SEO fields in your posts and pages."
+msgstr "投稿や固定ページにおけるSEOフィールドの入力完了率。"
+
+#: includes/admin/page-renderer.php:82
+msgid "content items require attention."
+msgstr "個のコンテンツ項目に注意が必要です。"
+
+#: includes/admin/page-renderer.php:89
+msgid "Image SEO Coverage"
+msgstr "画像SEOの網羅率"
+
+#: includes/admin/page-renderer.php:90
+msgid "Percentage of images that have their Alt text and other fields filled."
+msgstr "代替テキストやその他のフィールドが入力されている画像の割合。"
+
+#: includes/admin/page-renderer.php:92
+msgid "images require attention."
+msgstr "枚の画像に注意が必要です。"
+
+#: includes/admin/page-renderer.php:101 includes/admin/page-renderer.php:118
+msgid "Site SEO Score"
+msgstr "サイトSEOスコア"
+
+#: includes/admin/page-renderer.php:102
+msgid "Based on the scores calculated by your active SEO plugin (Yoast, Rank Math, or AIOSEO)."
+msgstr "有効なSEOプラグイン（Yoast、Rank Math、またはAIOSEO）によって計算されたスコアに基づきます。"
+
+#: includes/admin/page-renderer.php:109 includes/admin/page-renderer.php:123
+msgid "Auto-Linking Health"
+msgstr "自動リンクの健全性"
+
+#: includes/admin/page-renderer.php:110
+msgid "Find posts with few or no internal links and get smart suggestions."
+msgstr "内部リンクが少ない、または全くない投稿を見つけ、スマートな提案を受け取ります。"
+
+#: includes/admin/page-renderer.php:119
+msgid "Analyzes scores from your SEO plugin."
+msgstr "SEOプラグインからのスコアを分析します。"
+
+#: includes/admin/page-renderer.php:120 includes/admin/page-renderer.php:125
+#: includes/admin/page-renderer.php:446
+msgid "Activate license to unlock."
+msgstr "ライセンスを有効化してロック解除。"
+
+#: includes/admin/page-renderer.php:124
+msgid "Get smart suggestions for internal links."
+msgstr "内部リンクのスマートな提案を取得します。"
+
+#: includes/admin/page-renderer.php:131
+msgid "Daily Quota Status (Free Tier API)"
+msgstr "1日の割り当て状況（無料枠API）"
+
+#: includes/admin/page-renderer.php:134 includes/enqueue.php:399
+msgid "Gemini Flash"
+msgstr "Gemini Flash"
+
+#: includes/admin/page-renderer.php:143 includes/enqueue.php:400
+msgid "Gemini Pro"
+msgstr "Gemini Pro"
+
+#: includes/admin/page-renderer.php:152
+msgid "The counter resets daily at midnight (Pacific Time - PDT)."
+msgstr "カウンターは毎日深夜（太平洋時間 - PDT）にリセットされます。"
+
+#: includes/admin/page-renderer.php:156
+msgid "Autopilot (Automatic Generation)"
+msgstr "オートパイロット（自動生成）"
+
+#: includes/admin/page-renderer.php:163
+msgid "Autopilot Icon"
+msgstr "オートパイロットアイコン"
+
+#: includes/admin/page-renderer.php:166 includes/admin/settings-api.php:388
+msgid "Enabled"
+msgstr "有効"
+
+#: includes/admin/page-renderer.php:167
+msgid "Autopilot is configured to manage specific fields automatically."
+msgstr "オートパイロットは特定のフィールドを自動管理するように設定されています。"
+
+#: includes/admin/page-renderer.php:168
+msgid "Manage Settings"
+msgstr "設定を管理"
+
+#: includes/admin/page-renderer.php:170
+msgid "Disabled"
+msgstr "無効"
+
+#: includes/admin/page-renderer.php:171
+msgid "Autopilot has not been configured yet. Enable it in the settings to start optimizing content automatically."
+msgstr "オートパイロットはまだ設定されていません。設定で有効にして、コンテンツの自動最適化を開始してください。"
+
+#: includes/admin/page-renderer.php:172
+msgid "Configure Autopilot"
+msgstr "オートパイロットを設定"
+
+#: includes/admin/page-renderer.php:181
+msgid "Latest AI Generations"
+msgstr "最新のAI生成履歴"
+
+#. translators: %d: Number of log entries shown (e.g., 10).
+#: includes/admin/page-renderer.php:185
+#, php-format
+msgid "Showing the last %d generations performed by the AI."
+msgstr "AIによって実行された最新の%d件の生成を表示しています。"
+
+#: includes/admin/page-renderer.php:191
+msgid "Item"
+msgstr "項目"
+
+#: includes/admin/page-renderer.php:192
+msgid "Type"
+msgstr "タイプ"
+
+#: includes/admin/page-renderer.php:193
+msgid "Generation Date"
+msgstr "生成日"
+
+#: includes/admin/page-renderer.php:200
+msgid "Unknown Item"
+msgstr "不明な項目"
+
+#: includes/admin/page-renderer.php:211 includes/api-calls.php:414
+msgid "Image"
+msgstr "画像"
+
+#: includes/admin/page-renderer.php:211
+msgid "Content"
+msgstr "コンテンツ"
+
+#: includes/admin/page-renderer.php:225
+msgid "Recent AI Error Log"
+msgstr "最近のAIエラーログ"
+
+#: includes/admin/page-renderer.php:226
+msgid "Recent communication errors with the Gemini API are shown here."
+msgstr "Gemini APIとの最近の通信エラーがここに表示されます。"
+
+#: includes/admin/page-renderer.php:231 includes/enqueue.php:329
+msgid "Unknown error"
+msgstr "不明なエラー"
+
+#: includes/admin/page-renderer.php:278 includes/admin/page-renderer.php:360
+msgid "Select bulk action"
+msgstr "一括操作を選択"
+
+#: includes/admin/page-renderer.php:280 includes/admin/page-renderer.php:362
+msgid "Bulk actions"
+msgstr "一括操作"
+
+#: includes/admin/page-renderer.php:281 includes/admin/page-renderer.php:363
+msgid "Generate SEO with AI"
+msgstr "AIでSEOを生成"
+
+#: includes/admin/page-renderer.php:283 includes/admin/page-renderer.php:365
+msgid "Apply"
+msgstr "適用"
+
+#: includes/admin/page-renderer.php:287 includes/admin/page-renderer.php:624
+#: includes/admin/page-renderer.php:717
+msgid "Search Posts:"
+msgstr "投稿を検索:"
+
+#: includes/admin/page-renderer.php:288 includes/admin/page-renderer.php:625
+#: includes/admin/page-renderer.php:718
+msgid "Search by title..."
+msgstr "タイトルで検索..."
+
+#: includes/admin/page-renderer.php:292 includes/admin/page-renderer.php:628
+#: includes/admin/page-renderer.php:721
+msgid "All"
+msgstr "すべて"
+
+#: includes/admin/page-renderer.php:313 includes/admin/page-renderer.php:654
+#: includes/admin/page-renderer.php:744 includes/admin/settings-api.php:452
+msgid "Title"
+msgstr "タイトル"
+
+#: includes/admin/page-renderer.php:314 includes/admin/page-renderer.php:383
+msgid "SEO Coverage"
+msgstr "SEOカバレッジ"
+
+#: includes/admin/page-renderer.php:315 includes/admin/page-renderer.php:384
+#: includes/admin/page-renderer.php:656 includes/admin/page-renderer.php:748
+msgid "Actions"
+msgstr "操作"
+
+#: includes/admin/page-renderer.php:370
+msgid "Search Media:"
+msgstr "メディアを検索:"
+
+#: includes/admin/page-renderer.php:371
+msgid "Search..."
+msgstr "検索..."
+
+#: includes/admin/page-renderer.php:381
+msgid "Thumbnail"
+msgstr "サムネイル"
+
+#: includes/admin/page-renderer.php:382
+msgid "File Title"
+msgstr "ファイル名"
+
+#: includes/admin/page-renderer.php:409
+msgid "Editing Metadata"
+msgstr "メタデータを編集"
+
+#: includes/admin/page-renderer.php:413 includes/enqueue.php:304
+msgid "Loading..."
+msgstr "読み込み中..."
+
+#: includes/admin/page-renderer.php:416 includes/enqueue.php:302
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: includes/admin/page-renderer.php:417 includes/admin/page-renderer.php:788
+#: includes/enqueue.php:306
+msgid "Save Changes"
+msgstr "変更を保存"
+
+#: includes/admin/page-renderer.php:458
+msgid "AI Content Assistant"
+msgstr "AIコンテンツアシスタント"
+
+#: includes/admin/page-renderer.php:476
+msgid "Optimizing with AI..."
+msgstr "AIで最適化中..."
+
+#: includes/admin/page-renderer.php:477
+msgid "Please wait a moment, the AI is working."
+msgstr "しばらくお待ちください。AIが処理中です。"
+
+#: includes/admin/page-renderer.php:481
+msgid "Content Editor & Optimizer"
+msgstr "コンテンツエディター＆オプティマイザー"
+
+#: includes/admin/page-renderer.php:482
+msgid "Write new content or load an existing post. Use the panel on the right to analyze and optimize it in real-time."
+msgstr "新しいコンテンツを作成するか、既存の投稿を読み込みます。右側のパネルを使用して、リアルタイムで分析および最適化を行います。"
+
+#: includes/admin/page-renderer.php:489
+msgid "Post Title"
+msgstr "投稿タイトル"
+
+#: includes/admin/page-renderer.php:495
+msgid "Post Content"
+msgstr "投稿コンテンツ"
+
+#: includes/admin/page-renderer.php:508
+msgid "Find and insert internal/external links without leaving the assistant."
+msgstr "アシスタントを離れることなく、内部/外部リンクを検索して挿入します。"
+
+#: includes/admin/page-renderer.php:529
+msgid "Featured Image"
+msgstr "アイキャッチ画像"
+
+#: includes/admin/page-renderer.php:532
+msgid "Select or Upload Image"
+msgstr "画像を選択またはアップロード"
+
+#: includes/admin/page-renderer.php:533
+msgid "Remove Image"
+msgstr "画像を削除"
+
+#: includes/admin/page-renderer.php:536
+msgid "Image size > 1200px"
+msgstr "画像サイズ > 1200px"
+
+#: includes/admin/page-renderer.php:543
+msgid "SEO Analysis"
+msgstr "SEO分析"
+
+#: includes/admin/page-renderer.php:546
+msgid "Extra Prompt Context (Optional)"
+msgstr "追加プロンプトコンテキスト（任意）"
+
+#: includes/admin/page-renderer.php:547
+msgid "e.g., Mention this article is for beginners."
+msgstr "例：この記事は初心者向けであることに言及する。"
+
+#: includes/admin/page-renderer.php:551
+msgid "Focus Keyword"
+msgstr "フォーカスキーワード"
+
+#: includes/admin/page-renderer.php:553
+msgid "Write or generate a keyword..."
+msgstr "キーワードを入力または生成..."
+
+#: includes/admin/page-renderer.php:554
+msgid "Suggest Keyword with AI"
+msgstr "AIでキーワードを提案"
+
+#: includes/admin/page-renderer.php:558
+msgid "Related Keywords:"
+msgstr "関連キーワード:"
+
+#: includes/admin/page-renderer.php:565
+msgid "Keyword in Title"
+msgstr "タイトル内のキーワード"
+
+#: includes/admin/page-renderer.php:566
+msgid "Title words in content"
+msgstr "コンテンツ内のタイトル単語"
+
+#: includes/admin/page-renderer.php:567
+msgid "Keyword at beginning of content"
+msgstr "コンテンツ冒頭のキーワード"
+
+#: includes/admin/page-renderer.php:568
+msgid "Keyword in subheadings"
+msgstr "見出し内のキーワード"
+
+#: includes/admin/page-renderer.php:569
+msgid "Content length"
+msgstr "コンテンツの長さ"
+
+#: includes/admin/page-renderer.php:570
+msgid "Internal links"
+msgstr "内部リンク"
+
+#: includes/admin/page-renderer.php:571
+msgid "External links"
+msgstr "外部リンク"
+
+#: includes/admin/page-renderer.php:572
+msgid "Subheading distribution"
+msgstr "見出しの分布"
+
+#: includes/admin/page-renderer.php:578
+msgid "AI Content Tools"
+msgstr "AIコンテンツツール"
+
+#: includes/admin/page-renderer.php:579
+msgid "Generate structured data without modifying your content."
+msgstr "コンテンツを変更せずに構造化データを生成します。"
+
+#: includes/admin/page-renderer.php:582
+msgid "Schema Type"
+msgstr "スキーマタイプ"
+
+#: includes/admin/page-renderer.php:584
+msgid "Auto-Detect Type"
+msgstr "タイプを自動検出"
+
+#: includes/admin/page-renderer.php:585
+msgid "Article"
+msgstr "記事 (Article)"
+
+#: includes/admin/page-renderer.php:586
+msgid "Recipe"
+msgstr "レシピ (Recipe)"
+
+#: includes/admin/page-renderer.php:587
+msgid "Person (Biography)"
+msgstr "人物 (Person)"
+
+#: includes/admin/page-renderer.php:588
+msgid "FAQ"
+msgstr "FAQ (よくある質問)"
+
+#: includes/admin/page-renderer.php:594
+msgid "Generate Smart Schema"
+msgstr "スマートスキーマを生成"
+
+#: includes/admin/page-renderer.php:597 includes/enqueue.php:359
+msgid "Generate FAQs"
+msgstr "FAQを生成"
+
+#: includes/admin/page-renderer.php:608
+msgid "Update Post & Continue"
+msgstr "投稿を更新して続行"
+
+#: includes/admin/page-renderer.php:608
+msgid "Save as Draft & Continue"
+msgstr "下書きとして保存して続行"
+
+#: includes/admin/page-renderer.php:613
+msgid "Optimize Content & Review Metadata"
+msgstr "コンテンツを最適化しメタデータを確認"
+
+#: includes/admin/page-renderer.php:621
+msgid "Load an Existing Post to Edit"
+msgstr "既存の投稿を読み込んで編集"
+
+#: includes/admin/page-renderer.php:655 includes/admin/page-renderer.php:745
+msgid "Words"
+msgstr "単語数"
+
+#: includes/admin/page-renderer.php:688 includes/admin/page-renderer.php:701
+msgid "Auto-Linking Assistant"
+msgstr "自動リンクアシスタント"
+
+#: includes/admin/page-renderer.php:746 includes/enqueue.php:423
+msgid "Internal"
+msgstr "内部"
+
+#: includes/admin/page-renderer.php:747 includes/enqueue.php:424
+msgid "External"
+msgstr "外部"
+
+#: includes/admin/page-renderer.php:807
+msgid "Settings saved."
+msgstr "設定を保存しました。"
+
+#: includes/admin/page-renderer.php:816
+msgid "Settings imported successfully."
+msgstr "設定が正常にインポートされました。"
+
+#: includes/admin/page-renderer.php:818
+msgid "Error importing settings. Please make sure you are uploading a valid JSON file from this plugin."
+msgstr "設定のインポート中にエラーが発生しました。このプラグインの有効なJSONファイルをアップロードしているか確認してください。"
+
+#: includes/admin/page-renderer.php:822
+msgid "General Settings"
+msgstr "一般設定"
+
+#: includes/admin/page-renderer.php:823
+msgid "Configure the main behavior of the plugin, integrations, and content types."
+msgstr "プラグインの主な動作、統合、コンテンツタイプを設定します。"
+
+#: includes/admin/page-renderer.php:830
+msgid "Google API Settings"
+msgstr "Google API設定"
+
+#: includes/admin/page-renderer.php:831
+msgid "Centralize Google API keys for advanced features like high-authority external linking."
+msgstr "高権威の外部リンクなどの高度な機能のためにGoogle APIキーを一元管理します。"
+
+#: includes/admin/page-renderer.php:837
+msgid "Activate license to unlock Google API settings."
+msgstr "Google API設定をロック解除するにはライセンスを有効化してください。"
+
+#: includes/admin/page-renderer.php:844
+msgid "ACF Integration"
+msgstr "ACF連携"
+
+#: includes/admin/page-renderer.php:850
+msgid "Activate license to unlock ACF Integration."
+msgstr "ACF連携をロック解除するにはライセンスを有効化してください。"
+
+#: includes/admin/page-renderer.php:858
+msgid "Autopilot"
+msgstr "オートパイロット"
+
+#: includes/admin/page-renderer.php:859
+msgid "Use the main switch to enable or disable the feature. When active, select which specific fields you want the AI to generate automatically."
+msgstr "メインスイッチを使用して機能を有効または無効にします。有効な場合、AIに自動生成させたい特定のフィールドを選択します。"
+
+#: includes/admin/page-renderer.php:869
+msgid "AI Model Rules (Advanced)"
+msgstr "AIモデルルール（上級者向け）"
+
+#: includes/admin/page-renderer.php:878
+msgid "Import / Export Settings"
+msgstr "設定のインポート / エクスポート"
+
+#: includes/admin/page-renderer.php:879
+msgid "Export your settings to a file for backup or to migrate them to another site."
+msgstr "バックアップや他のサイトへの移行のために設定をファイルにエクスポートします。"
+
+#: includes/admin/page-renderer.php:880
+msgid "Export"
+msgstr "エクスポート"
+
+#: includes/admin/page-renderer.php:882
+msgid "Download Settings File"
+msgstr "設定ファイルをダウンロード"
+
+#: includes/admin/page-renderer.php:884
+msgid "Import"
+msgstr "インポート"
+
+#: includes/admin/page-renderer.php:885
+msgid "Import settings from a .json file. Current settings will be overwritten."
+msgstr ".jsonファイルから設定をインポートします。現在の設定は上書きされます。"
+
+#: includes/admin/page-renderer.php:889
+msgid "Import Settings"
+msgstr "設定をインポート"
+
+#: includes/admin/page-renderer.php:936
+msgid "Disconnect Google Account"
+msgstr "Googleアカウントを切断"
+
+#: includes/admin/page-renderer.php:950
+msgid "Important:"
+msgstr "重要:"
+
+#: includes/admin/page-renderer.php:951
+msgid "For this tool to function correctly, please ensure the following APIs are enabled in your Google Cloud Project:"
+msgstr "このツールが正しく機能するために、Google Cloud Projectで以下のAPIが有効になっていることを確認してください:"
+
+#: includes/admin/page-renderer.php:954
+msgid "To connect your account and fetch data."
+msgstr "アカウントに接続しデータを取得するため。"
+
+#: includes/admin/page-renderer.php:955
+msgid "To check domain security (uses Google Search API Key)."
+msgstr "ドメインのセキュリティを確認するため（Google Search API Keyを使用）。"
+
+#: includes/admin/page-renderer.php:957
+msgid "Note: Fetching linking sites via API might not return the exact same comprehensive list as the GSC web interface export due to API limitations."
+msgstr "注：API経由でのリンクサイト取得は、APIの制限により、GSCウェブインターフェースのエクスポートと同じ包括的なリストを返さない場合があります。"
+
+#: includes/admin/page-renderer.php:966
+msgid "Connect to Google Search Console"
+msgstr "Google Search Consoleに接続"
+
+#: includes/admin/page-renderer.php:967
+msgid "To audit your backlinks automatically, you need to grant permission to read data from your Google Search Console account."
+msgstr "被リンクを自動的に監査するには、Google Search Consoleアカウントからデータを読み取る権限を付与する必要があります。"
+
+#: includes/admin/page-renderer.php:970
+msgid "Connect with Google"
+msgstr "Googleで接続"
+
+#: includes/admin/page-renderer.php:980
+msgid "Fetch Linking Domains via API"
+msgstr "API経由でリンクドメインを取得"
+
+#: includes/admin/page-renderer.php:981
+msgid "Select your verified property from Google Search Console to attempt fetching linking domains automatically."
+msgstr "Google Search Consoleから確認済みのプロパティを選択して、リンクドメインの自動取得を試みます。"
+
+#: includes/admin/page-renderer.php:983
+msgid "Select Site:"
+msgstr "サイトを選択:"
+
+#: includes/admin/page-renderer.php:985
+msgid "Fetch & Analyze Domains"
+msgstr "ドメインを取得して分析"
+
+#: includes/admin/page-renderer.php:992
+msgid "Or Upload CSV File (Fallback)"
+msgstr "またはCSVファイルをアップロード（代替手段）"
+
+#: includes/admin/page-renderer.php:993
+msgid "If the API method fails or returns incomplete data, you can download the \"Top linking sites\" report from GSC as CSV and upload it here."
+msgstr "APIメソッドが失敗するか不完全なデータを返す場合は、GSCから「上位のリンク元サイト」レポートをCSVとしてダウンロードし、ここにアップロードできます。"
+
+#: includes/admin/page-renderer.php:995
+msgid "Go to Google Search Console"
+msgstr "Google Search Consoleへ移動"
+
+#: includes/admin/page-renderer.php:998
+msgid "Analyze CSV File"
+msgstr "CSVファイルを分析"
+
+#: includes/admin/page-renderer.php:1008
+msgid "Export Disavow File"
+msgstr "否認ファイルをエクスポート"
+
+#: includes/admin/page-renderer.php:1013
+msgid "How to upload your disavow file (Search Console Help)"
+msgstr "否認ファイルをアップロードする方法（Search Console ヘルプ）"
+
+#: includes/admin/page-renderer.php:1018
+msgid "Open the Disavow Tool"
+msgstr "否認ツールを開く"
+
+#: includes/admin/page-renderer.php:1026
+msgid "Filter Domains:"
+msgstr "ドメインをフィルタ:"
+
+#: includes/admin/page-renderer.php:1027
+msgid "Filter domains..."
+msgstr "ドメインをフィルタ..."
+
+#: includes/admin/page-renderer.php:1035
+msgid "Linking Domain"
+msgstr "リンクドメイン"
+
+#: includes/admin/page-renderer.php:1036
+msgid "Links/Clicks"
+msgstr "リンク/クリック"
+
+#: includes/admin/page-renderer.php:1037
+msgid "Risk"
+msgstr "リスク"
+
+#: includes/admin/page-renderer.php:1038
+msgid "AI Analysis"
+msgstr "AI分析"
+
+#: includes/admin/page-renderer.php:1039
+msgid "Recommendation"
+msgstr "推奨事項"
+
+#: includes/admin/page-renderer.php:1043
+msgid "Select a site and fetch domains via API or upload a CSV file to begin."
+msgstr "サイトを選択してAPI経由でドメインを取得するか、CSVファイルをアップロードして開始してください。"
+
+#: includes/admin/page-renderer.php:1092
+msgid "Analyze Site Health"
+msgstr "サイトヘルスを分析"
+
+#: includes/admin/page-renderer.php:1106
+msgid "API Key Required:"
+msgstr "APIキーが必要です:"
+
+#: includes/admin/page-renderer.php:1106
+msgid "This tool uses the Google PageSpeed Insights API, which requires the \"Google Search API Key\" configured in the plugin settings."
+msgstr "このツールはGoogle PageSpeed Insights APIを使用しており、プラグイン設定で「Google Search API Key」が設定されている必要があります。"
+
+#: includes/admin/page-renderer.php:1106
+msgid "Go to Settings"
+msgstr "設定へ移動"
+
+#: includes/admin/page-renderer.php:1107
+msgid "Ensure the PageSpeed Insights API is enabled in your Google Cloud Project."
+msgstr "Google Cloud ProjectでPageSpeed Insights APIが有効になっていることを確認してください。"
+
+#: includes/admin/page-renderer.php:1112
+msgid "Click \"Analyze Site Health\" to start the audit."
+msgstr "「サイトヘルスを分析」をクリックして監査を開始します。"
+
+#: includes/admin/page-renderer.php:1137
+msgid "SEO Magic Logo"
+msgstr "SEO Magic ロゴ"
+
+#. translators: %s: El nombre de la característica
+#: includes/admin/page-renderer.php:1191
+#, php-format
+msgid "%s is a PRO Feature"
+msgstr "%s はPRO機能です"
+
+#: includes/admin/page-renderer.php:1193
+msgid "This is a PRO Feature"
+msgstr "これはPRO機能です"
+
+#: includes/admin/page-renderer.php:1198
+msgid "You need an active license to use this powerful feature. Please activate your license or get one from our site."
+msgstr "この強力な機能を使用するには有効なライセンスが必要です。ライセンスを有効化するか、当サイトから取得してください。"
+
+#: includes/admin/page-renderer.php:1203 includes/license-handler.php:254
+msgid "Activate License"
+msgstr "ライセンスを有効化"
+
+#: includes/admin/page-renderer.php:1207
+msgid "Get SEO Magic PRO"
+msgstr "SEO Magic PROを入手"
+
+#: includes/admin/settings-api.php:16
+msgid "Google Gemini API Key"
+msgstr "Google Gemini APIキー"
+
+#: includes/admin/settings-api.php:17
+msgid "Main Site Topic"
+msgstr "サイトの主要トピック"
+
+#: includes/admin/settings-api.php:18
+msgid "Default AI Model"
+msgstr "デフォルトAIモデル"
+
+#: includes/admin/settings-api.php:19
+msgid "Generation Language"
+msgstr "生成言語"
+
+#: includes/admin/settings-api.php:20
+msgid "SEO Plugin Integration"
+msgstr "SEOプラグイン統合"
+
+#: includes/admin/settings-api.php:21
+msgid "Scan Content Types"
+msgstr "スキャン対象のコンテンツタイプ"
+
+#: includes/admin/settings-api.php:22
+msgid "Data Cleanup"
+msgstr "データクリーンアップ"
+
+#: includes/admin/settings-api.php:26
+msgid "Google Search API Key"
+msgstr "Google Search APIキー"
+
+#: includes/admin/settings-api.php:27
+msgid "Programmable Search Engine ID"
+msgstr "Programmable Search Engine ID"
+
+#: includes/admin/settings-api.php:28
+msgid "Google OAuth Client ID"
+msgstr "Google OAuth クライアントID"
+
+#: includes/admin/settings-api.php:29
+msgid "Google OAuth Client Secret"
+msgstr "Google OAuth クライアントシークレット"
+
+#: includes/admin/settings-api.php:34
+msgid "Select ACF Fields to Read"
+msgstr "読み取るACFフィールドを選択"
+
+#: includes/admin/settings-api.php:38
+msgid "Enable Autopilot"
+msgstr "オートパイロットを有効化"
+
+#: includes/admin/settings-api.php:39
+msgid "Scan Frequency"
+msgstr "スキャン頻度"
+
+#: includes/admin/settings-api.php:41
+msgid "On Image Upload"
+msgstr "画像アップロード時"
+
+#: includes/admin/settings-api.php:43
+msgid "Content Fields"
+msgstr "コンテンツフィールド"
+
+#: includes/admin/settings-api.php:44
+msgid "Image Fields"
+msgstr "画像フィールド"
+
+#: includes/admin/settings-api.php:54
+msgid "Enter your Google Gemini API Key"
+msgstr "Google Gemini APIキーを入力"
+
+#: includes/admin/settings-api.php:55
+msgid "Test Connection"
+msgstr "接続テスト"
+
+#. translators: %s: Link to Google AI Studio.
+#: includes/admin/settings-api.php:62
+#, php-format
+msgid "This is the main key for all AI generations. You can get one for free from <a href=\"%s\" target=\"_blank\">Google AI Studio</a>."
+msgstr "これはすべてのAI生成のためのメインキーです。<a href=\"%s\" target=\"_blank\">Google AI Studio</a>から無料で入手できます。"
+
+#: includes/admin/settings-api.php:72 includes/admin/settings-api.php:96
+#: includes/admin/settings-api.php:121 includes/admin/settings-api.php:152
+msgid "(Activate PRO License)"
+msgstr "(PROライセンスを有効化)"
+
+#: includes/admin/settings-api.php:77
+msgid "Enter your Google API Key"
+msgstr "Google APIキーを入力"
+
+#. translators: %s: Link to Google Cloud Console.
+#: includes/admin/settings-api.php:82
+#, php-format
+msgid "Required for Auto-Linking, Backlink Audit (Safe Browsing), and Site Health Audit (PageSpeed). Get one from the <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> and ensure you have enabled the <strong>Custom Search API</strong>, <strong>Safe Browsing API</strong>, and <strong>PageSpeed Insights API</strong>."
+msgstr "自動リンク、被リンク監査（Safe Browsing）、サイトヘルス監査（PageSpeed）に必要です。<a href=\"%s\" target=\"_blank\">Google Cloud Console</a>から入手し、<strong>Custom Search API</strong>、<strong>Safe Browsing API</strong>、および<strong>PageSpeed Insights API</strong>が有効になっていることを確認してください。"
+
+#: includes/admin/settings-api.php:101
+msgid "Enter your Programmable Search Engine ID"
+msgstr "Programmable Search Engine IDを入力"
+
+#. translators: %s: Link to Programmable Search Engine.
+#: includes/admin/settings-api.php:106
+#, php-format
+msgid "Required for the Auto-Linking Assistant to find external links. Create one at <a href=\"%s\" target=\"_blank\">Programmable Search Engine</a>."
+msgstr "自動リンクアシスタントが外部リンクを見つけるために必要です。<a href=\"%s\" target=\"_blank\">Programmable Search Engine</a>で作成してください。"
+
+#: includes/admin/settings-api.php:126
+msgid "Enter your OAuth Client ID"
+msgstr "OAuthクライアントIDを入力"
+
+#. translators: %s: Link to Google Cloud Console Credentials.
+#: includes/admin/settings-api.php:131
+#, php-format
+msgid "Required for the Backlink Audit tool. Create credentials in the <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> and ensure you have enabled the <strong>Google Search Console API</strong>."
+msgstr "被リンク監査ツールに必要です。<a href=\"%s\" target=\"_blank\">Google Cloud Console</a>で認証情報を作成し、<strong>Google Search Console API</strong>が有効になっていることを確認してください。"
+
+#: includes/admin/settings-api.php:142
+msgid "You MUST add the following URL as an \"Authorized redirect URI\" in your Google Cloud credentials:"
+msgstr "Google Cloudの認証情報で、次のURLを「承認済みのリダイレクトURI」として追加する必要があります:"
+
+#: includes/admin/settings-api.php:157
+msgid "Enter your OAuth Client Secret"
+msgstr "OAuthクライアントシークレットを入力"
+
+#: includes/admin/settings-api.php:160
+msgid "The Client Secret for your OAuth 2.0 credentials."
+msgstr "OAuth 2.0認証情報のクライアントシークレット。"
+
+#: includes/admin/settings-api.php:173
+msgid "e.g., breaking news about technology, medical research summaries, or beginner crochet patterns."
+msgstr "例：テクノロジーに関する速報ニュース、医学研究の要約、初心者向けのかぎ針編みパターンなど。"
+
+#: includes/admin/settings-api.php:175
+msgid "Briefly describe your site's main topic. This will provide crucial context to the AI for generating more relevant and specialized metadata."
+msgstr "サイトの主なトピックを簡単に説明してください。これにより、AIがより関連性が高く専門的なメタデータを生成するための重要なコンテキストが提供されます。"
+
+#: includes/admin/settings-api.php:185
+msgid "Gemini 2.0 Flash (Recommended)"
+msgstr "Gemini 2.0 Flash (推奨)"
+
+#: includes/admin/settings-api.php:186
+msgid "Gemini 2.5 Pro (Highest quality)"
+msgstr "Gemini 2.5 Pro (最高品質)"
+
+#: includes/admin/settings-api.php:188
+msgid "This model will be used if none of the advanced rules match the content."
+msgstr "詳細なルールのいずれもコンテンツに一致しない場合、このモデルが使用されます。"
+
+#: includes/admin/settings-api.php:198
+msgid "Delete all plugin data upon deactivation."
+msgstr "無効化時にすべてのプラグインデータを削除する。"
+
+#: includes/admin/settings-api.php:200
+msgid "Warning: This action is irreversible and will remove all settings, logs, and scores."
+msgstr "警告：この操作は元に戻せません。すべての設定、ログ、スコアが削除されます。"
+
+#: includes/admin/settings-api.php:222
+msgid "Select the content types you want the plugin to manage."
+msgstr "プラグインで管理したいコンテンツタイプを選択してください。"
+
+#: includes/admin/settings-api.php:227
+msgid "Activate PRO License to use this feature."
+msgstr "この機能を使用するにはPROライセンスを有効化してください。"
+
+#: includes/admin/settings-api.php:235
+msgid "No content types selected for scanning. Please select content types in the \"Scan Content Types\" setting above."
+msgstr "スキャン対象のコンテンツタイプが選択されていません。上記の「スキャン対象のコンテンツタイプ」設定で選択してください。"
+
+#: includes/admin/settings-api.php:239
+msgid "Select which ACF fields should be read by the AI for each content type. Only simple text-based fields are shown."
+msgstr "各コンテンツタイプについて、AIが読み取るべきACFフィールドを選択してください。シンプルなテキストベースのフィールドのみが表示されます。"
+
+#: includes/admin/settings-api.php:290
+msgid "No compatible ACF fields (text, textarea, etc.) were found for the selected content types."
+msgstr "選択されたコンテンツタイプに対して互換性のあるACFフィールド（テキスト、テキストエリアなど）が見つかりませんでした。"
+
+#: includes/admin/settings-api.php:318
+msgid "No compatible SEO plugin detected (Yoast, Rank Math, or AIOSEO)."
+msgstr "互換性のあるSEOプラグイン（Yoast、Rank Math、またはAIOSEO）が検出されませんでした。"
+
+#: includes/admin/settings-api.php:319
+msgid "Please install and activate a compatible plugin for SEO Magic to save the generated metadata."
+msgstr "SEO Magicが生成されたメタデータを保存できるように、互換性のあるプラグインをインストールして有効化してください。"
+
+#: includes/admin/settings-api.php:320
+msgid "No plugin detected"
+msgstr "プラグインが検出されません"
+
+#: includes/admin/settings-api.php:325
+msgid "We have detected and auto-selected the active SEO plugin."
+msgstr "有効なSEOプラグインを検出し、自動選択しました。"
+
+#: includes/admin/settings-api.php:330
+msgid "Yoast SEO"
+msgstr "Yoast SEO"
+
+#: includes/admin/settings-api.php:332 includes/admin/settings-api.php:338
+#: includes/admin/settings-api.php:344
+msgid "(Inactive)"
+msgstr "(無効)"
+
+#: includes/admin/settings-api.php:336
+msgid "Rank Math"
+msgstr "Rank Math"
+
+#: includes/admin/settings-api.php:342
+msgid "All in One SEO (AIOSEO)"
+msgstr "All in One SEO (AIOSEO)"
+
+#: includes/admin/settings-api.php:348
+msgid "Choose the SEO plugin where the data will be saved. Only active plugins are selectable."
+msgstr "データを保存するSEOプラグインを選択してください。有効なプラグインのみ選択可能です。"
+
+#: includes/admin/settings-api.php:351
+msgid "Warning: More than one active SEO plugin detected. It is recommended to use only one to avoid conflicts."
+msgstr "警告：複数の有効なSEOプラグインが検出されました。競合を避けるため、1つだけ使用することを推奨します。"
+
+#: includes/admin/settings-api.php:360
+msgid "Spanish"
+msgstr "スペイン語"
+
+#: includes/admin/settings-api.php:361
+msgid "English"
+msgstr "英語"
+
+#: includes/admin/settings-api.php:362
+msgid "French"
+msgstr "フランス語"
+
+#: includes/admin/settings-api.php:363
+msgid "German"
+msgstr "ドイツ語"
+
+#: includes/admin/settings-api.php:364
+msgid "Italian"
+msgstr "イタリア語"
+
+#: includes/admin/settings-api.php:365
+msgid "Portuguese"
+msgstr "ポルトガル語"
+
+#: includes/admin/settings-api.php:366
+msgid "Chinese (Mandarin)"
+msgstr "中国語（北京語）"
+
+#: includes/admin/settings-api.php:367
+msgid "Japanese"
+msgstr "日本語"
+
+#: includes/admin/settings-api.php:368
+msgid "Russian"
+msgstr "ロシア語"
+
+#: includes/admin/settings-api.php:369
+msgid "Hindi"
+msgstr "ヒンディー語"
+
+#: includes/admin/settings-api.php:370
+msgid "Arabic"
+msgstr "アラビア語"
+
+#: includes/admin/settings-api.php:378
+msgid "Choose the default language for AI generations."
+msgstr "AI生成のデフォルト言語を選択してください。"
+
+#: includes/admin/settings-api.php:390
+msgid "Master switch for all Autopilot functionality."
+msgstr "すべてのオートパイロット機能のメインスイッチ。"
+
+#: includes/admin/settings-api.php:399
+msgid "Hourly"
+msgstr "毎時間"
+
+#: includes/admin/settings-api.php:400
+msgid "Every 12 hours"
+msgstr "12時間ごと"
+
+#: includes/admin/settings-api.php:401
+msgid "Once a day"
+msgstr "1日1回"
+
+#: includes/admin/settings-api.php:403
+msgid "How often Autopilot will scan for new content to optimize."
+msgstr "オートパイロットが最適化すべき新しいコンテンツをスキャンする頻度。"
+
+#: includes/admin/settings-api.php:415
+msgid "Generate metadata (Alt Text, Title, etc.) automatically when a new image is uploaded."
+msgstr "新しい画像がアップロードされたときにメタデータ（代替テキスト、タイトルなど）を自動生成します。"
+
+#: includes/admin/settings-api.php:418
+msgid "This feature will process any new image added to the Media Library."
+msgstr "この機能はメディアライブラリに追加された新しい画像を処理します。"
+
+#: includes/admin/settings-api.php:428
+msgid "Meta Title"
+msgstr "メタタイトル"
+
+#: includes/admin/settings-api.php:429 includes/enqueue.php:353
+msgid "Meta Description"
+msgstr "メタディスクリプション"
+
+#: includes/admin/settings-api.php:430
+msgid "Facebook Title"
+msgstr "Facebookタイトル"
+
+#: includes/admin/settings-api.php:431
+msgid "Facebook Description"
+msgstr "Facebook説明文"
+
+#: includes/admin/settings-api.php:432
+msgid "Twitter Title"
+msgstr "Twitterタイトル"
+
+#: includes/admin/settings-api.php:433
+msgid "Twitter Description"
+msgstr "Twitter説明文"
+
+#: includes/admin/settings-api.php:453 includes/enqueue.php:356
+msgid "Alt Text"
+msgstr "代替テキスト"
+
+#: includes/admin/settings-api.php:454
+msgid "Caption"
+msgstr "キャプション"
+
+#: includes/admin/settings-api.php:455
+msgid "Description"
+msgstr "説明"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:31
+#: includes/ajax/class-smg-ajax-posts-handler.php:102
+#: includes/ajax/class-smg-ajax-posts-handler.php:111
+#: includes/ajax/class-smg-ajax-posts-handler.php:123
+#: includes/ajax/class-smg-ajax-posts-handler.php:154
+msgid "Permission denied or invalid ID."
+msgstr "権限がないか、IDが無効です。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:36
+#: includes/ajax/class-smg-ajax-linking-handler.php:94
+msgid "Post not found."
+msgstr "投稿が見つかりません。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:68
+#: includes/ajax/class-smg-ajax-assistant-handler.php:467
+#: includes/ajax/class-smg-ajax-dashboard-handler.php:21
+#: includes/ajax/class-smg-ajax-dashboard-handler.php:83
+#: includes/ajax/class-smg-ajax-dashboard-handler.php:174
+#: includes/ajax/class-smg-ajax-media-handler.php:25
+#: includes/ajax/class-smg-ajax-settings-handler.php:29
+msgid "You do not have permission to perform this action."
+msgstr "この操作を実行する権限がありません。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:79
+msgid "Title and content are required."
+msgstr "タイトルとコンテンツは必須です。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:161
+msgid "The AI response was not valid or was incomplete."
+msgstr "AIの応答が無効または不完全でした。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:225
+#: includes/ajax/class-smg-ajax-assistant-handler.php:366
+msgid "You do not have permission to save posts."
+msgstr "投稿を保存する権限がありません。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:243
+#: includes/ajax/class-smg-ajax-assistant-handler.php:376
+msgid "Title cannot be empty."
+msgstr "タイトルは空にできません。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:246
+msgid "Cannot update post. Invalid Post ID received."
+msgstr "投稿を更新できません。無効な投稿IDを受け取りました。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:472
+msgid "Content is required to generate FAQs."
+msgstr "FAQを生成するにはコンテンツが必要です。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:505
+msgid "The AI response was not in the expected FAQ format (missing title or faqs)."
+msgstr "AIの応答が期待されるFAQ形式ではありませんでした（タイトルまたはFAQが欠落）。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:521
+msgid "Could not generate valid FAQs from the response."
+msgstr "応答から有効なFAQを生成できませんでした。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:559
+#: includes/ajax/class-smg-ajax-assistant-handler.php:612
+msgid "You do not have permission for this action."
+msgstr "この操作を行う権限がありません。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:566
+msgid "Content cannot be empty to generate a schema."
+msgstr "スキーマを生成するにはコンテンツを空にできません。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:617
+msgid "Content cannot be empty."
+msgstr "コンテンツを空にすることはできません。"
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php:652
+msgid "The AI could not determine a keyword set."
+msgstr "AIはキーワードセットを決定できませんでした。"
+
+#: includes/ajax/class-smg-ajax-dashboard-handler.php:72
+msgid "Recalculation process started."
+msgstr "再計算プロセスが開始されました。"
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:67
+msgid "Invalid or missing nonce."
+msgstr "Nonceが無効か不足しています。"
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:72
+#: includes/ajax/class-smg-ajax-linking-handler.php:219
+#: includes/ajax/class-smg-ajax-site-health-handler.php:27
+#: includes/ajax/class-smg-ajax-site-health-handler.php:101
+#: includes/ajax/class-smg-google-auth-handler.php:340
+#: includes/ajax/class-smg-google-auth-handler.php:396
+#: includes/ajax/class-smg-google-auth-handler.php:595
+#: includes/ajax/class-smg-google-auth-handler.php:668
+msgid "Permission denied."
+msgstr "権限が拒否されました。"
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:87
+#: includes/ajax/class-smg-ajax-linking-handler.php:102
+msgid "Content is required to analyze links."
+msgstr "リンクを分析するにはコンテンツが必要です。"
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:229
+msgid "Insufficient data to create the link."
+msgstr "リンクを作成するためのデータが不足しています。"
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:234
+msgid "The source post was not found."
+msgstr "ソース投稿が見つかりませんでした。"
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:246
+msgid "The target post does not have a valid link."
+msgstr "ターゲット投稿に有効なリンクがありません。"
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:263
+msgid "Could not insert the link. The phrase might already be linked or was not found in the content."
+msgstr "リンクを挿入できませんでした。フレーズが既にリンクされているか、コンテンツ内に見つかりませんでした。"
+
+#: includes/ajax/class-smg-ajax-linking-handler.php:286
+#: includes/enqueue.php:394
+msgid "Link inserted successfully!"
+msgstr "リンクが正常に挿入されました！"
+
+#: includes/ajax/class-smg-ajax-media-handler.php:98
+#: includes/ajax/class-smg-ajax-media-handler.php:135
+#: includes/ajax/class-smg-ajax-media-handler.php:156
+#: includes/ajax/class-smg-ajax-media-handler.php:176
+msgid "Permission denied or invalid attachment ID."
+msgstr "権限が拒否されたか、添付IDが無効です。"
+
+#: includes/ajax/class-smg-ajax-media-handler.php:120
+msgid "Image metadata generated successfully."
+msgstr "画像メタデータが正常に生成されました。"
+
+#: includes/ajax/class-smg-ajax-media-handler.php:195
+msgid "Insufficient data or permissions denied."
+msgstr "データ不足または権限拒否。"
+
+#: includes/ajax/class-smg-ajax-media-handler.php:205
+msgid "The requested field is invalid."
+msgstr "リクエストされたフィールドは無効です。"
+
+#: includes/ajax/class-smg-ajax-posts-handler.php:20
+msgid "You do not have permission."
+msgstr "権限がありません。"
+
+#: includes/ajax/class-smg-ajax-posts-handler.php:180
+msgid "AI did not return the requested field."
+msgstr "AIはリクエストされたフィールドを返しませんでした。"
+
+#: includes/ajax/class-smg-ajax-settings-handler.php:72
+msgid "Security check failed."
+msgstr "セキュリティチェックに失敗しました。"
+
+#: includes/ajax/class-smg-ajax-settings-handler.php:75
+msgid "You do not have permission to export settings."
+msgstr "設定をエクスポートする権限がありません。"
+
+#: includes/ajax/class-smg-ajax-site-health-handler.php:30
+msgid "PRO version required to run Site Health Audit."
+msgstr "サイトヘルス監査を実行するにはPROバージョンが必要です。"
+
+#: includes/ajax/class-smg-ajax-site-health-handler.php:108
+msgid "Invalid or finished job."
+msgstr "無効または終了したジョブ。"
+
+#: includes/ajax/class-smg-google-auth-handler.php:345
+msgid "No domains provided for analysis."
+msgstr "分析用のドメインが提供されていません。"
+
+#: includes/ajax/class-smg-google-auth-handler.php:359
+msgid "No valid domains provided for analysis."
+msgstr "分析用の有効なドメインが提供されていません。"
+
+#: includes/ajax/class-smg-google-auth-handler.php:403
+msgid "No file was uploaded or an upload error occurred."
+msgstr "ファイルがアップロードされなかったか、アップロードエラーが発生しました。"
+
+#: includes/ajax/class-smg-google-auth-handler.php:410
+msgid "Unsupported file type."
+msgstr "サポートされていないファイル形式です。"
+
+#: includes/ajax/class-smg-google-auth-handler.php:417
+msgid "Could not read the uploaded file."
+msgstr "アップロードされたファイルを読み込めませんでした。"
+
+#. translators: %s: The URL to activate the Google API.
+#: includes/ajax/class-smg-google-auth-handler.php:550
+#, php-format
+msgid "The <strong>Google Search Console API</strong> is not enabled. Please <a href=\"%s\" target=\"_blank\">click here to enable it</a>, wait a few minutes, and then refresh this page."
+msgstr "<strong>Google Search Console API</strong>が無効です。<a href=\"%s\" target=\"_blank\">ここをクリックして有効化</a>し、数分待ってからページを更新してください。"
+
+#: includes/ajax/class-smg-google-auth-handler.php:558
+msgid "No sites found in your Google Search Console account. Make sure the connected account has access to at least one property."
+msgstr "Google Search Consoleアカウントにサイトが見つかりません。接続されたアカウントが少なくとも1つのプロパティにアクセスできることを確認してください。"
+
+#: includes/ajax/class-smg-google-auth-handler.php:575
+msgid "Google OAuth Client ID is not configured in the settings."
+msgstr "Google OAuthクライアントIDが設定されていません。"
+
+#: includes/ajax/class-smg-google-auth-handler.php:628
+msgid "Google OAuth credentials are not configured."
+msgstr "Google OAuth認証情報が設定されていません。"
+
+#: includes/ajax/class-smg-google-auth-handler.php:671
+msgid "Account disconnected successfully."
+msgstr "アカウントの接続を解除しました。"
+
+#: includes/api-calls.php:13
+msgid "An API key was not provided for the test."
+msgstr "テスト用のAPIキーが提供されませんでした。"
+
+#: includes/api-calls.php:31
+msgid "Unexpected API response."
+msgstr "予期しないAPI応答です。"
+
+#: includes/api-calls.php:37
+msgid "Connection with the Gemini API was successful."
+msgstr "Gemini APIとの接続に成功しました。"
+
+#. translators: 1: The RPM limit.
+#. 2: The AI model name.
+#: includes/api-calls.php:66
+#, php-format
+msgid "Requests per minute limit (%1$d RPM) reached for model %2$s. Waiting to retry..."
+msgstr "モデル%2$sの1分あたりのリクエスト制限（%1$d RPM）に達しました。再試行を待機中..."
+
+#. translators: %s: The AI model name.
+#: includes/api-calls.php:85
+#, php-format
+msgid "Could not obtain a lock for %s model to check the rate limit. The system may be busy."
+msgstr "レート制限を確認するための%sモデルのロックを取得できませんでした。システムが混雑している可能性があります。"
+
+#: includes/api-calls.php:110
+msgid "The Gemini API key is not configured."
+msgstr "Gemini APIキーが設定されていません。"
+
+#. translators: %s: The reason provided by the API.
+#: includes/api-calls.php:144
+#, php-format
+msgid "The AI returned an empty or blocked response. (Reason: %s)"
+msgstr "AIが空またはブロックされた応答を返しました。（理由：%s）"
+
+#. translators: %d: The HTTP status code.
+#: includes/api-calls.php:174
+#, php-format
+msgid "Client error (%d)."
+msgstr "クライアントエラー (%d)。"
+
+#: includes/api-calls.php:301
+msgid "Image file not found."
+msgstr "画像ファイルが見つかりません。"
+
+#: includes/api-calls.php:306
+msgid "Could not read image data."
+msgstr "画像データを読み込めませんでした。"
+
+#: includes/api-calls.php:397
+msgid "The AI returned an empty response."
+msgstr "AIが空の応答を返しました。"
+
+#: includes/api-calls.php:402
+msgid "The AI response was not valid JSON."
+msgstr "AIの応答は有効なJSONではありませんでした。"
+
+#: includes/api-calls.php:437 includes/api-calls.php:490
+#: includes/api-calls.php:532 includes/api-calls.php:710
+msgid "This feature requires the PRO version."
+msgstr "この機能にはPROバージョンが必要です。"
+
+#: includes/api-calls.php:444
+msgid "No content provided to generate FAQs."
+msgstr "FAQを生成するためのコンテンツが提供されていません。"
+
+#: includes/api-calls.php:458
+msgid "The AI returned an empty response for FAQs."
+msgstr "AIがFAQに対して空の応答を返しました。"
+
+#: includes/api-calls.php:462
+msgid "The AI response for FAQs was not valid JSON."
+msgstr "FAQに対するAIの応答は有効なJSONではありませんでした。"
+
+#: includes/api-calls.php:518
+msgid "The AI returned an empty response for link opportunities."
+msgstr "AIがリンク機会に対して空の応答を返しました。"
+
+#: includes/api-calls.php:523
+msgid "The AI response for link opportunities was not valid JSON."
+msgstr "リンク機会に対するAIの応答は有効なJSONではありませんでした。"
+
+#: includes/api-calls.php:584
+msgid "The AI could not extract valid terms with the new structure."
+msgstr "AIは新しい構造で有効な用語を抽出できませんでした。"
+
+#: includes/api-calls.php:718
+msgid "No content provided to generate a schema."
+msgstr "スキーマを生成するためのコンテンツが提供されていません。"
+
+#: includes/api-calls.php:775
+msgid "The AI returned an empty response for the schema."
+msgstr "AIがスキーマに対して空の応答を返しました。"
+
+#: includes/api-calls.php:780
+msgid "The AI response for the schema was not valid JSON or was incomplete."
+msgstr "スキーマに対するAIの応答が有効なJSONではないか、不完全でした。"
+
+#: includes/cli-commands.php:24
+msgid "Starting SEO coverage score and word count recalculation..."
+msgstr "SEOカバレッジスコアと文字数の再計算を開始..."
+
+#: includes/cli-commands.php:48
+msgid "No items found to recalculate."
+msgstr "再計算する項目が見つかりません。"
+
+#. translators: %d: total number of items.
+#: includes/cli-commands.php:53
+#, php-format
+msgid "Recalculating %d item"
+msgid_plural "Recalculating %d items"
+msgstr[0] "%d個の項目を再計算中"
+
+#: includes/cli-commands.php:85
+msgid "Recalculation completed successfully."
+msgstr "再計算が正常に完了しました。"
+
+#: includes/cli-commands.php:104
+msgid "Please provide a valid post or image ID."
+msgstr "有効な投稿IDまたは画像IDを指定してください。"
+
+#. translators: %d: The ID of the item that was not found.
+#: includes/cli-commands.php:111
+#, php-format
+msgid "No item found with ID %d."
+msgstr "ID %dの項目が見つかりません。"
+
+#. translators: %d: The ID of the image being processed.
+#: includes/cli-commands.php:119
+#, php-format
+msgid "Generating metadata for image ID %d..."
+msgstr "画像ID %dのメタデータを生成中..."
+
+#. translators: %d: The ID of the content item being processed.
+#: includes/cli-commands.php:129
+#, php-format
+msgid "Generating metadata for content ID %d..."
+msgstr "コンテンツID %dのメタデータを生成中..."
+
+#. translators: %d: The ID of the item that was successfully processed.
+#: includes/cli-commands.php:138
+#, php-format
+msgid "Metadata generated and saved successfully for item ID %d."
+msgstr "項目ID %dのメタデータが正常に生成および保存されました。"
+
+#: includes/dashboard-widgets.php:17
+msgid "SEO Magic: Site SEO Score"
+msgstr "SEO Magic: サイトSEOスコア"
+
+#: includes/dashboard-widgets.php:22
+msgid "SEO Magic: Auto-Linking Assistant"
+msgstr "SEO Magic: 自動リンクアシスタント"
+
+#: includes/dashboard-widgets.php:43
+msgid "Analyze your content and get smart suggestions for internal and external links."
+msgstr "コンテンツを分析し、内部および外部リンクのスマートな提案を取得します。"
+
+#: includes/dashboard-widgets.php:45 includes/dashboard-widgets.php:140
+msgid "Go to Auto-Linking Assistant"
+msgstr "自動リンクアシスタントへ移動"
+
+#: includes/dashboard-widgets.php:84
+msgid "Needs work"
+msgstr "要改善"
+
+#: includes/dashboard-widgets.php:87 includes/dashboard-widgets.php:103
+#: includes/site-health-helpers.php:287
+msgid "Good"
+msgstr "良好"
+
+#: includes/dashboard-widgets.php:90 includes/dashboard-widgets.php:104
+msgid "Acceptable"
+msgstr "許容範囲"
+
+#: includes/dashboard-widgets.php:105
+msgid "Needs Improvement"
+msgstr "改善が必要"
+
+#: includes/dashboard-widgets.php:111
+msgid "Go to Site Health Audit"
+msgstr "サイトヘルス監査へ移動"
+
+#: includes/dashboard-widgets.php:131
+msgid "Need Links"
+msgstr "リンクが必要"
+
+#: includes/dashboard-widgets.php:135
+msgid "Linked Posts"
+msgstr "リンク済み投稿"
+
+#: includes/dashboard-widgets.php:136
+msgid "Posts Needing Links"
+msgstr "リンクが必要な投稿"
+
+#: includes/enqueue.php:74
+msgid "AI Title"
+msgstr "AIタイトル"
+
+#: includes/enqueue.php:75
+msgid "AI Description"
+msgstr "AIディスクリプション"
+
+#: includes/enqueue.php:76
+msgid "AI Short Description"
+msgstr "AIショートディスクリプション"
+
+#: includes/enqueue.php:77
+msgid "AI Tags"
+msgstr "AIタグ"
+
+#: includes/enqueue.php:78
+msgid "Applied"
+msgstr "適用済み"
+
+#: includes/enqueue.php:79
+msgid "No title returned"
+msgstr "タイトルが返されませんでした"
+
+#: includes/enqueue.php:80
+msgid "No tags were generated"
+msgstr "タグが生成されませんでした"
+
+#: includes/enqueue.php:81
+msgid "API Error (from server)"
+msgstr "APIエラー（サーバーより）"
+
+#: includes/enqueue.php:82
+msgid "AJAX Communication Error"
+msgstr "AJAX通信エラー"
+
+#: includes/enqueue.php:301
+msgid "Error"
+msgstr "エラー"
+
+#: includes/enqueue.php:303
+msgid "Communication error."
+msgstr "通信エラー。"
+
+#: includes/enqueue.php:305
+msgid "Saving..."
+msgstr "保存中..."
+
+#: includes/enqueue.php:307
+msgid "Process completed!"
+msgstr "処理完了！"
+
+#: includes/enqueue.php:308
+msgid "Generating..."
+msgstr "生成中..."
+
+#: includes/enqueue.php:309
+msgid "On Hold..."
+msgstr "保留中..."
+
+#: includes/enqueue.php:310
+msgid "Processing {current} of {total}..."
+msgstr "{total} 件中 {current} 件を処理中..."
+
+#: includes/enqueue.php:311
+msgid "Communication error while generating."
+msgstr "生成中に通信エラーが発生しました。"
+
+#: includes/enqueue.php:312
+msgid "An invalid item in the queue was skipped."
+msgstr "キュー内の無効な項目がスキップされました。"
+
+#: includes/enqueue.php:313
+msgid "Request limit reached. Pausing for 65 seconds..."
+msgstr "リクエスト制限に達しました。65秒間一時停止します..."
+
+#: includes/enqueue.php:314
+msgid "Resuming automatic process..."
+msgstr "自動処理を再開..."
+
+#: includes/enqueue.php:315
+msgid "Bulk process cancelled by user."
+msgstr "一括処理がユーザーによってキャンセルされました。"
+
+#: includes/enqueue.php:316
+msgid "Please select a bulk action."
+msgstr "一括操作を選択してください。"
+
+#: includes/enqueue.php:317
+msgid "Please select at least one item."
+msgstr "少なくとも1つの項目を選択してください。"
+
+#: includes/enqueue.php:318
+msgid "Loading images..."
+msgstr "画像を読み込み中..."
+
+#: includes/enqueue.php:319
+msgid "No images found."
+msgstr "画像が見つかりません。"
+
+#: includes/enqueue.php:320
+msgid "Error loading images."
+msgstr "画像の読み込みエラー。"
+
+#: includes/enqueue.php:321
+msgid "Loading content..."
+msgstr "コンテンツを読み込み中..."
+
+#: includes/enqueue.php:322
+msgid "No content of this type found."
+msgstr "このタイプのコンテンツが見つかりません。"
+
+#: includes/enqueue.php:323
+msgid "Error loading content."
+msgstr "コンテンツの読み込みエラー。"
+
+#: includes/enqueue.php:324
+msgid "Loading data..."
+msgstr "データを読み込み中..."
+
+#: includes/enqueue.php:325
+msgid "Error loading metadata: {message}"
+msgstr "メタデータの読み込みエラー: {message}"
+
+#: includes/enqueue.php:326
+msgid "Data saved successfully."
+msgstr "データが正常に保存されました。"
+
+#: includes/enqueue.php:327
+msgid "Error saving data: {message}"
+msgstr "データの保存エラー: {message}"
+
+#: includes/enqueue.php:328
+msgid "Error generating: {message}"
+msgstr "生成エラー: {message}"
+
+#: includes/enqueue.php:330
+msgid "Editing: {title}"
+msgstr "編集中のタイトル: {title}"
+
+#: includes/enqueue.php:331
+msgid "Editing Image: {title}"
+msgstr "編集中の画像: {title}"
+
+#: includes/enqueue.php:332
+msgid "Generate All with AI"
+msgstr "すべてAIで生成"
+
+#: includes/enqueue.php:333
+msgid "Regenerate"
+msgstr "再生成"
+
+#: includes/enqueue.php:334
+msgid "Process completed successfully!"
+msgstr "処理が正常に完了しました！"
+
+#: includes/enqueue.php:335
+msgid "All scores have been recalculated."
+msgstr "すべてのスコアが再計算されました。"
+
+#: includes/enqueue.php:336
+msgid "An error occurred during recalculation."
+msgstr "再計算中にエラーが発生しました。"
+
+#: includes/enqueue.php:337
+msgid "Communication error. The process has stopped."
+msgstr "通信エラー。プロセスが停止しました。"
+
+#: includes/enqueue.php:338
+msgid "Analysis has begun."
+msgstr "分析が開始されました。"
+
+#: includes/enqueue.php:339
+msgid "Error starting the recalculation process."
+msgstr "再計算プロセスの開始中にエラーが発生しました。"
+
+#: includes/enqueue.php:340
+msgid "Error communicating when starting the process."
+msgstr "プロセス開始時の通信エラー。"
+
+#: includes/enqueue.php:341
+msgid "Testing..."
+msgstr "テスト中..."
+
+#: includes/enqueue.php:342
+msgid "Connection Error:"
+msgstr "接続エラー:"
+
+#: includes/enqueue.php:343
+msgid "Processing content... ({processed} of {total})"
+msgstr "コンテンツを処理中... ({total} 件中 {processed})"
+
+#: includes/enqueue.php:344
+msgid "Processing images... ({processed} of {total})"
+msgstr "画像を処理中... ({total} 件中 {processed})"
+
+#: includes/enqueue.php:345
+msgid "Load for Editing"
+msgstr "編集用に読み込む"
+
+#: includes/enqueue.php:346
+msgid "✅ Excellent quality: The image is over 1200px wide."
+msgstr "✅ 優れた品質：画像の幅が1200pxを超えています。"
+
+#: includes/enqueue.php:347
+msgid "⚠️ Recommendation: For high quality, use images at least 1200px wide. This one is {width}px."
+msgstr "⚠️ 推奨：高品質のためには、幅1200px以上の画像を使用してください。現在の幅は{width}pxです。"
+
+#: includes/enqueue.php:348
+msgid "No posts found."
+msgstr "投稿が見つかりません。"
+
+#: includes/enqueue.php:349
+msgid "Review Optimizations"
+msgstr "最適化を確認"
+
+#: includes/enqueue.php:350
+msgid "You can edit if necessary, and then create the draft."
+msgstr "必要に応じて編集し、下書きを作成できます。"
+
+#: includes/enqueue.php:351
+msgid "SEO Title"
+msgstr "SEOタイトル"
+
+#: includes/enqueue.php:352
+msgid "URL Slug"
+msgstr "URLスラッグ"
+
+#: includes/enqueue.php:354
+msgid "Social Media Title"
+msgstr "ソーシャルメディアタイトル"
+
+#: includes/enqueue.php:355
+msgid "Social Media Description"
+msgstr "ソーシャルメディア説明文"
+
+#: includes/enqueue.php:357
+msgid "Suggested Tags"
+msgstr "提案されたタグ"
+
+#: includes/enqueue.php:358
+msgid "FAQ Schema Generator"
+msgstr "FAQスキーマ生成"
+
+#: includes/enqueue.php:360
+msgid "← Back to Edit"
+msgstr "← 編集に戻る"
+
+#: includes/enqueue.php:361
+msgid "Save as New Draft"
+msgstr "新しい下書きとして保存"
+
+#: includes/enqueue.php:362
+msgid "Creating draft..."
+msgstr "下書きを作成中..."
+
+#: includes/enqueue.php:363
+msgid "✨ Analyzing and optimizing..."
+msgstr "✨ 分析および最適化中..."
+
+#: includes/enqueue.php:364
+msgid "Draft created! Redirecting..."
+msgstr "下書きが作成されました！リダイレクト中..."
+
+#: includes/enqueue.php:365
+msgid "Error creating draft: {message}"
+msgstr "下書き作成エラー: {message}"
+
+#: includes/enqueue.php:366
+msgid "Generating questions and answers..."
+msgstr "質問と回答を生成中..."
+
+#: includes/enqueue.php:367
+msgid "Suggested Questions and Answers:"
+msgstr "提案された質問と回答:"
+
+#: includes/enqueue.php:368
+msgid "Schema JSON-LD Code:"
+msgstr "スキーマJSON-LDコード:"
+
+#: includes/enqueue.php:369
+msgid "Copy Schema Code"
+msgstr "スキーマコードをコピー"
+
+#: includes/enqueue.php:370
+msgid "Schema code copied!"
+msgstr "スキーマコードをコピーしました！"
+
+#: includes/enqueue.php:371
+msgid "Error copying code."
+msgstr "コードのコピーエラー。"
+
+#: includes/enqueue.php:372
+msgid "PRO"
+msgstr "PRO"
+
+#: includes/enqueue.php:373
+msgid "Please complete the title and content."
+msgstr "タイトルとコンテンツを完成させてください。"
+
+#: includes/enqueue.php:374
+msgid "Please write at least 50 characters to get a keyword suggestion."
+msgstr "キーワードの提案を取得するには、少なくとも50文字入力してください。"
+
+#: includes/enqueue.php:375
+msgid "Keyword suggested!"
+msgstr "キーワードが提案されました！"
+
+#: includes/enqueue.php:376
+msgid "Frequently Asked Questions"
+msgstr "よくある質問 (FAQ)"
+
+#: includes/enqueue.php:377
+msgid "✅ Ideal length!"
+msgstr "✅ 理想的な長さ！"
+
+#: includes/enqueue.php:378
+msgid "Desktop"
+msgstr "デスクトップ"
+
+#: includes/enqueue.php:379
+msgid "Mobile"
+msgstr "モバイル"
+
+#: includes/enqueue.php:380
+msgid "Add to Post"
+msgstr "投稿に追加"
+
+#: includes/enqueue.php:381
+msgid "Added"
+msgstr "追加済み"
+
+#: includes/enqueue.php:382
+msgid "No FAQ data to add."
+msgstr "追加するFAQデータがありません。"
+
+#: includes/enqueue.php:383
+msgid "FAQs added to post content."
+msgstr "FAQが投稿コンテンツに追加されました。"
+
+#: includes/enqueue.php:384
+msgid "Error processing FAQ data."
+msgstr "FAQデータの処理エラー。"
+
+#: includes/enqueue.php:385
+msgid "Analyze"
+msgstr "分析"
+
+#: includes/enqueue.php:386
+msgid "Analyzing..."
+msgstr "分析中..."
+
+#: includes/enqueue.php:387
+msgid "Link phrase:"
+msgstr "リンクフレーズ:"
+
+#: includes/enqueue.php:388
+msgid "Suggestions:"
+msgstr "提案:"
+
+#: includes/enqueue.php:389 includes/enqueue.php:425
+msgid "Insert"
+msgstr "挿入"
+
+#: includes/enqueue.php:390
+msgid "Inserting..."
+msgstr "挿入中..."
+
+#: includes/enqueue.php:391
+msgid "Inserted"
+msgstr "挿入済み"
+
+#: includes/enqueue.php:392
+msgid "Retry"
+msgstr "再試行"
+
+#: includes/enqueue.php:393
+msgid "No clear linking opportunities were found. The content may already be well optimized!"
+msgstr "明確なリンク機会は見つかりませんでした。コンテンツはすでに十分に最適化されている可能性があります！"
+
+#: includes/enqueue.php:395
+msgid "Could not insert the link. The phrase might already be linked or was not found."
+msgstr "リンクを挿入できませんでした。フレーズが既にリンクされているか、見つかりませんでした。"
+
+#: includes/enqueue.php:426
+msgid "No link suggestions for this content."
+msgstr "このコンテンツへのリンク提案はありません。"
+
+#: includes/enqueue.php:427
+msgid "Unexpected error, please try again."
+msgstr "予期しないエラーが発生しました。もう一度お試しください。"
+
+#: includes/license-handler.php:41 includes/license-handler.php:42
+msgid "License"
+msgstr "ライセンス"
+
+#: includes/license-handler.php:97
+msgid "Please enter a license key."
+msgstr "ライセンスキーを入力してください。"
+
+#: includes/license-handler.php:127
+msgid "License is valid but belongs to a different product."
+msgstr "ライセンスは有効ですが、別の製品に属しています。"
+
+#: includes/license-handler.php:131
+msgid "Invalid license or server error."
+msgstr "無効なライセンスまたはサーバーエラー。"
+
+#: includes/license-handler.php:196
+msgid "License Activation"
+msgstr "ライセンス認証"
+
+#: includes/license-handler.php:204
+msgid "Error:"
+msgstr "エラー:"
+
+#: includes/license-handler.php:211
+msgid "License activated successfully!"
+msgstr "ライセンスが正常に認証されました！"
+
+#: includes/license-handler.php:218
+msgid "SEO Magic PRO"
+msgstr "SEO Magic PRO"
+
+#: includes/license-handler.php:219
+msgid "Enter your license key to unlock PRO features."
+msgstr "ライセンスキーを入力してPRO機能をロック解除してください。"
+
+#: includes/license-handler.php:223
+msgid "ACTIVE"
+msgstr "有効"
+
+#: includes/license-handler.php:225
+msgid "INACTIVE"
+msgstr "無効"
+
+#: includes/license-handler.php:234
+msgid "License Key"
+msgstr "ライセンスキー"
+
+#. translators: %s: Product ID associated with the license.
+#: includes/license-handler.php:242
+#, php-format
+msgid "Active for Product ID: %s"
+msgstr "製品ID: %s で有効"
+
+#: includes/license-handler.php:246
+msgid "Enter license key..."
+msgstr "ライセンスキーを入力..."
+
+#: includes/license-handler.php:252
+msgid "Deactivate License"
+msgstr "ライセンスを無効化"
+
+#: includes/license-handler.php:252
+msgid "Are you sure? PRO features will be locked."
+msgstr "本当によろしいですか？PRO機能がロックされます。"
+
+#: includes/license-handler.php:257
+msgid "Get a License Key"
+msgstr "ライセンスキーを取得"
+
+#: includes/site-health-helpers.php:241
+msgid "Unknown"
+msgstr "不明"
+
+#: includes/site-health-helpers.php:283
+msgid "Needs attention"
+msgstr "要対応"
+
+#: includes/site-health-helpers.php:285
+msgid "Improvements recommended"
+msgstr "改善を推奨"
+
+#: includes/site-health-helpers.php:290
+msgid "WP_Site_Health class not found"
+msgstr "WP_Site_Healthクラスが見つかりません"
+
+#: includes/site-health-helpers.php:293
+msgid "Error while reading Site Health"
+msgstr "サイトヘルスの読み取りエラー"
+
+#: includes/woo/woo-metabox-ui.php:26
+msgid "Optimizing Product..."
+msgstr "商品を最適化中..."
+
+#: includes/woo/woo-metabox-ui.php:27
+msgid "The AI is working its magic."
+msgstr "AIが魔法をかけています。"
+
+#: includes/woo/woo-metabox-ui.php:33
+msgid "AI Generators"
+msgstr "AIジェネレーター"
+
+#: includes/woo/woo-metabox-ui.php:34
+msgid "Generate persuasive copy and optimized metadata based on product data."
+msgstr "商品データに基づいて説得力のあるコピーと最適化されたメタデータを生成します。"
+
+#: includes/woo/woo-metabox-ui.php:38
+msgid "Generate Sales Description"
+msgstr "販売説明文を生成"
+
+#: includes/woo/woo-metabox-ui.php:43
+msgid "Generate Short Description"
+msgstr "短い説明文を生成"
+
+#: includes/woo/woo-metabox-ui.php:48
+msgid "Generate SEO Metadata"
+msgstr "SEOメタデータを生成"
+
+#: includes/woo/woo-metabox-ui.php:54
+msgid "Results will appear here. Use the buttons to generate content."
+msgstr "結果はここに表示されます。ボタンを使用してコンテンツを生成してください。"
+
+#. Plugin URI of the plugin/theme
+msgid "https://calliope.com.ar/seo-magic-documentation/"
+msgstr "https://calliope.com.ar/seo-magic-documentation/"
+
+#. Description of the plugin/theme
+msgid "Generate SEO metadata using the Gemini API through an advanced management interface."
+msgstr "高度な管理インターフェースを通じてGemini APIを使用し、SEOメタデータを生成します。"
+
+#. Author of the plugin/theme
+msgid "Maira Foresto"
+msgstr "Maira Foresto"
+
+#. Author URI of the plugin/theme
+msgid "https://calliope.com.ar/"
+msgstr "https://calliope.com.ar/"

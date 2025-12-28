@@ -1,0 +1,197 @@
+/* === INICIO: ESTILOS SUGERENCIAS AUTO-LINKING === */
+
+.smg-suggestions-row td {
+    padding: 0 !important;
+    background-color: var(--smg-bg-primary); /* Fondo ligeramente diferente para distinguir la fila */
+}
+
+.smg-suggestions-list {
+    list-style: none;
+    margin: 0;
+    padding: 10px 20px; /* Padding interno para la lista */
+}
+
+.smg-suggestions-list li {
+    padding: 15px 0;
+    border-bottom: 1px solid var(--smg-border-color); /* Separador entre sugerencias */
+}
+
+.smg-suggestions-list li:last-child {
+    border-bottom: none; /* Sin borde en el último elemento */
+}
+
+.smg-suggestion-anchor {
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--smg-text-primary);
+    font-size: 14px;
+}
+.smg-suggestion-anchor strong {
+    color: var(--smg-accent-fuchsia); /* Destacar la frase ancla */
+}
+
+
+.smg-suggestion-targets > span {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--smg-text-secondary);
+    display: block;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+}
+
+.smg-target-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+    margin-bottom: 5px; /* Espacio entre destinos sugeridos */
+}
+
+.smg-target-item:hover {
+    background-color: var(--smg-bg-secondary); /* Resaltar al pasar el ratón */
+}
+
+/* Estilo para enlaces internos (Azul) */
+.smg-suggestions-list .smg-target-item--internal a {
+    color: var(--smg-accent-blue) !important;
+    font-weight: 600 !important;
+    text-decoration: none; /* Quitar subrayado por defecto */
+}
+.smg-suggestions-list .smg-target-item--internal a:hover {
+    color: #5a8ee7 !important;
+    text-decoration: underline; /* Subrayar al pasar el ratón */
+}
+
+/* Estilo para enlaces externos (Fucsia) */
+.smg-suggestions-list .smg-target-item--external a {
+    color: var(--smg-accent-fuchsia) !important;
+    font-weight: 600 !important;
+    text-decoration: none;
+}
+.smg-suggestions-list .smg-target-item--external a .dashicons {
+    color: var(--smg-accent-fuchsia) !important;
+    vertical-align: middle;
+    font-size: 16px;
+    margin-right: 4px;
+}
+.smg-suggestions-list .smg-target-item--external a:hover {
+    color: #ff4d75 !important;
+    text-decoration: underline;
+}
+
+.smg-insert-link-button {
+    background-color: var(--smg-accent-fuchsia) !important;
+    border-color: transparent !important;
+    color: white !important;
+    font-weight: bold !important;
+    padding: 4px 12px !important;
+    font-size: 12px !important;
+    border-radius: 5px !important;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    height: auto !important;
+    line-height: normal !important;
+    white-space: nowrap; /* Evitar que el texto del botón se rompa */
+}
+
+.smg-insert-link-button:hover {
+    background-color: #ff4d75 !important;
+    transform: translateY(-1px);
+}
+
+.smg-insert-link-button:disabled {
+    background-color: var(--smg-success-color) !important;
+    opacity: 1 !important;
+    color: white !important;
+    cursor: not-allowed !important;
+}
+
+/* Asegurar que el botón Analyze tenga el estilo primario */
+#smg-autolinking-table .smg-analyze-links-button {
+    /* Copiar estilos de .smg-button-gradient */
+    background-image: none;
+    background-color: var(--smg-accent-fuchsia);
+    box-shadow: var(--smg-accent-shadow);
+    transition: all 0.3s ease;
+    color: white !important;
+    border: none;
+    padding: 8px 18px !important; /* Ajustar padding si es necesario */
+    height: auto !important; /* Permitir altura automática */
+    line-height: normal !important; /* Normalizar línea */
+    border-radius: var(--smg-border-radius);
+    font-size: 13px; /* Ajustar tamaño si es necesario */
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+#smg-autolinking-table .smg-analyze-links-button:hover {
+    background-color: #ff4d75;
+    box-shadow: 0 8px 25px -3px rgba(247, 52, 94, 0.55);
+    transform: translateY(-2px);
+    color: white !important;
+}
+
+#smg-autolinking-table .smg-analyze-links-button.is-analyzing {
+    background-color: #d1d1d1 !important; /* Gris claro */
+    color: #777 !important;
+    cursor: wait !important; /* Cursor de espera */
+    transform: none !important; /* Quitar efecto hover */
+    box-shadow: none !important; /* Quitar sombra hover */
+    opacity: 0.8; /* Ligeramente transparente */
+}
+
+/* --- Estilos para el campo de enlace personalizado --- */
+.smg-target-item--custom {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background-color: var(--smg-bg-primary); /* Fondo sutil */
+    padding: 10px;
+    border-radius: 6px;
+    margin-top: 10px;
+    border: 1px dashed var(--smg-border-color); /* Borde punteado */
+}
+
+.smg-target-item--custom .smg-custom-link-input {
+    flex-grow: 1; /* Ocupa el espacio disponible */
+    margin: 0;
+    width: 100%; /* Añadido desde el JS */
+}
+
+.smg-target-item--custom .smg-insert-custom-link-button:disabled {
+    background-color: #ccc !important;
+    border-color: #ccc !important;
+    cursor: not-allowed;
+}
+
+/* ==========================================================================
+   INICIO: ESTILOS MOVIDOS DE auto-linking.js
+   ========================================================================== */
+
+/* --- Células de la tabla (solo las de centrado) --- */
+/* (Las clases .smg-table-loading, .smg-table-no-results, .smg-error-text se moverán a _components.css) */
+.smg-cell-center {
+    text-align: center;
+}
+
+/* --- Icono de enlace en la fila de sugerencias --- */
+.smg-link-icon {
+    font-size: 14px;
+    vertical-align: middle;
+    margin-right: 4px;
+}
+
+/* --- Estado "Insertado" del botón --- */
+.smg-insert-link-button.is-inserted,
+.smg-insert-custom-link-button.is-inserted {
+    background-color: #4caf50 !important;
+    border-color: #4caf50 !important;
+    color: #fff !important;
+}

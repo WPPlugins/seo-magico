@@ -1,6 +1,6 @@
 /* === MÓDULO: ESTILOS DEL MODAL === */
 
-.seom-modal {
+.smg-modal {
     display: none;
     position: fixed;
     z-index: 100000;
@@ -14,127 +14,138 @@
     align-items: center;
     justify-content: center;
 }
-.seom-modal-content {
-    background-color: var(--seom-bg-secondary);
+.smg-modal-content {
+    background-color: var(--smg-bg-secondary);
     margin: auto;
-    border: 1px solid var(--seom-border-color);
+    border: 1px solid var(--smg-border-color);
     width: 100%;
     max-width: 800px;
-    border-radius: var(--seom-border-radius);
+    border-radius: var(--smg-border-radius);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
     display: flex;
     flex-direction: column;
     max-height: 90vh;
 }
-.seom-modal-header {
+.smg-modal-header {
     padding: 15px 25px;
-    border-bottom: 1px solid var(--seom-border-color);
+    border-bottom: 1px solid var(--smg-border-color);
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
-.seom-modal-header h2 {
+.smg-modal-header h2 {
     margin: 0;
     font-size: 18px;
-    color: var(--seom-text-primary);
+    color: var(--smg-text-primary);
 }
-.seom-modal-close {
+.smg-modal-close {
     border: none;
     background: transparent;
     font-size: 28px;
     font-weight: bold;
-    color: var(--seom-text-secondary);
+    color: var(--smg-text-secondary);
     cursor: pointer;
     padding: 0 5px;
     line-height: 1;
 }
-.seom-modal-close:hover { color: var(--seom-text-primary); }
-.seom-modal-body {
+.smg-modal-close:hover { color: var(--smg-text-primary); }
+.smg-modal-body {
     padding: 25px;
     overflow-y: auto;
 }
-.seom-modal-footer {
+.smg-modal-footer {
     padding: 15px 25px;
-    border-top: 1px solid var(--seom-border-color);
-    background-color: var(--seom-bg-primary);
+    border-top: 1px solid var(--smg-border-color);
+    background-color: var(--smg-bg-primary);
     display: flex;
     justify-content: flex-end;
     gap: 10px;
-    border-bottom-left-radius: var(--seom-border-radius);
-    border-bottom-right-radius: var(--seom-border-radius);
+    border-bottom-left-radius: var(--smg-border-radius);
+    border-bottom-right-radius: var(--smg-border-radius);
 }
-.seom-modal-generate-all {
+.smg-modal-generate-all {
     display: flex;
     align-items: center;
     gap: 10px;
     padding-bottom: 25px;
-    border-bottom: 1px solid var(--seom-border-color);
+    border-bottom: 1px solid var(--smg-border-color);
     margin-bottom: 25px;
 }
-.seom-regenerate-button .dashicons,
-.seom-regenerate-image-button .dashicons {
+.smg-regenerate-button .dashicons,
+.smg-regenerate-image-button .dashicons {
     vertical-align: middle;
     margin-top: -2px;
 }
-.seom-modal-content .seom-regenerate-button,
-.seom-modal-content .seom-regenerate-image-button {
-    border-color: var(--seom-accent-dark-blue) !important;
+.smg-modal-content .smg-regenerate-button,
+.smg-modal-content .smg-regenerate-image-button {
+    border-color: var(--smg-accent-dark-blue) !important;
 }
-.seom-modal-content .seom-regenerate-button:hover,
-.seom-modal-content .seom-regenerate-image-button:hover {
-    background: var(--seom-accent-dark-blue) !important;
+.smg-modal-content .smg-regenerate-button:hover,
+.smg-modal-content .smg-regenerate-image-button:hover {
+    background: var(--smg-accent-dark-blue) !important;
     color: white !important;
 }
 
-.seom-field-group { margin-bottom: 20px; }
-.seom-field-group label { display: block; font-weight: 600; margin-bottom: 8px; color: var(--seom-text-primary); }
-.seom-input-wrapper { display: flex; align-items: center; }
-.seom-input-wrapper .large-text { flex-grow: 1; }
-.seom-input-wrapper .button.icon {
+.smg-field-group { margin-bottom: 20px; }
+.smg-field-group label { display: block; font-weight: 600; margin-bottom: 8px; color: var(--smg-text-primary); }
+.smg-input-wrapper { display: flex; align-items: center; }
+.smg-input-wrapper .large-text { flex-grow: 1; }
+.smg-input-wrapper .button.icon {
     margin-left: 8px;
     border-radius: 50%;
     width: 30px;
     height: 30px;
-    background-color: var(--seom-accent-fuchsia);
+    background-color: var(--smg-accent-fuchsia);
     border-color: transparent;
     color: white;
-    box-shadow: var(--seom-accent-shadow);
+    box-shadow: var(--smg-accent-shadow);
     display: inline-flex;
     align-items: center;
     justify-content: center;
 }
-.seom-input-wrapper .button.icon:hover {
+.smg-input-wrapper .button.icon:hover {
     background-color: #ff4d75;
     border-color: transparent;
 }
-.seom-input-wrapper .dashicons { font-size: 16px; line-height: 1; }
+.smg-input-wrapper .dashicons { font-size: 16px; line-height: 1; }
 .char-counter { font-size: 12px; margin-top: 6px; font-weight: 500; }
-.char-counter.neutral { color: var(--seom-text-secondary); }
-.char-counter.good { color: var(--seom-success-color); font-weight: bold; }
-.char-counter.warn { color: var(--seom-warning-color); font-weight: bold; }
-.seom-modal-footer .button,
-.seom-modal-footer .button-primary { padding: 8px 20px; font-size: 14px; font-weight: bold; border-radius: var(--seom-border-radius); cursor: pointer; }
-.seom-modal-footer .seom-modal-save {
-    background-color: var(--seom-accent-fuchsia) !important;
+.char-counter.neutral { color: var(--smg-text-secondary); }
+.char-counter.good { color: var(--smg-success-color); font-weight: bold; }
+.char-counter.warn { color: var(--smg-warning-color); font-weight: bold; }
+.smg-modal-footer .button,
+.smg-modal-footer .button-primary { padding: 8px 20px; font-size: 14px; font-weight: bold; border-radius: var(--smg-border-radius); cursor: pointer; }
+.smg-modal-footer .smg-modal-save {
+    background-color: var(--smg-accent-fuchsia) !important;
     border: none;
-    box-shadow: var(--seom-accent-shadow);
+    box-shadow: var(--smg-accent-shadow);
 }
-.seom-modal-footer .seom-modal-save:hover {
+.smg-modal-footer .smg-modal-save:hover {
     background-color: #ff4d75 !important;
     transform: translateY(-2px);
 }
-.seom-modal-footer .seom-modal-cancel {
+.smg-modal-footer .smg-modal-cancel {
     background: transparent;
-    border: 2px solid var(--seom-accent-dark-blue);
-    color: var(--seom-accent-dark-blue);
+    border: 2px solid var(--smg-accent-dark-blue);
+    color: var(--smg-accent-dark-blue);
 }
-.seom-modal-footer .seom-modal-cancel:hover { background: var(--seom-accent-dark-blue); color: white; }
-.seom-image-modal-layout { display: flex; gap: 20px; }
-.seom-image-modal-thumbnail { flex-shrink: 0; width: 150px; }
-.seom-image-modal-thumbnail img {
+.smg-modal-footer .smg-modal-cancel:hover { background: var(--smg-accent-dark-blue); color: white; }
+.smg-image-modal-layout { display: flex; gap: 20px; }
+.smg-image-modal-thumbnail { flex-shrink: 0; width: 150px; }
+.smg-image-modal-thumbnail img {
     width: 100%;
     height: auto;
     border-radius: 6px;
-    border: 1px solid var(--seom-border-color);
+    border: 1px solid var(--smg-border-color);
 }
-.seom-image-modal-fields { flex-grow: 1; }
+.smg-image-modal-fields { flex-grow: 1; }
+
+/* ==========================================================================
+   INICIO: ESTILOS MOVIDOS DE modal.js
+   ========================================================================== */
+
+.smg-loading-indicator {
+    text-align: center;
+}
+.smg-error-text {
+    color: var(--smg-error-color, red);
+}

@@ -7,44 +7,50 @@
 
     $(document).ready(function() {
         // Target our specific review notice
-        var $notice = $('.seom-review-notice');
+        var $notice = $('.smg-review-notice');
         if (!$notice.length) {
             return;
         }
 
         // Handle clicks on our action links and the native dismiss button
         $notice.on('click', 'a[data-action], button.notice-dismiss', function(e) {
-            e.preventDefault();
-
             var $button = $(this);
             var action = 'dismiss'; // Default action for the 'X' button
 
             if ($button.is('a')) {
                 action = $button.data('action');
             }
-            
+
+            // CORRECCIÓN: Solo prevenimos el comportamiento por defecto si NO es el botón de reseña.
+            // Si es 'review', queremos que el navegador abra el enlace en una pestaña nueva.
+            if (action !== 'review') {
+                e.preventDefault();
+            }
+
             // If the user is leaving a review, just hide the notice and don't pester them again.
             if (action === 'review') {
-                action = 'done'; // Treat it as "done" so it doesn't show again.
-                // The link will open in a new tab, so we just hide the notice here.
+                action = 'done'; // Treat it as "done" so it doesn't show again via Ajax
             }
 
             // Disable buttons to prevent multiple clicks
-            $notice.find('a').css('pointer-events', 'none');
+            // (Nota: visualmente desactivamos, pero el enlace de reseña ya se habrá abierto)
+            $notice.find('a').addClass('disabled'); 
 
             // Send AJAX request to save the user's choice
             $.ajax({
-                url: seom_notice_params.ajax_url,
+                url: smg_notice_params.ajax_url,
                 type: 'POST',
                 data: {
-                    action: 'seom_dismiss_review_notice',
-                    nonce: seom_notice_params.nonce,
+                    action: 'smg_dismiss_review_notice', // Asegúrate que este nombre coincida con tu PHP (add_action wp_ajax_...)
+                    nonce: smg_notice_params.nonce,
                     dismiss_action: action // 'later', 'done', or 'dismiss'
                 }
             });
 
-            // Immediately hide the notice for a smooth user experience
-            $notice.fadeOut(300, function() {
+            
+            var delay = (action === 'done') ? 500 : 300;
+            
+            $notice.delay(100).fadeOut(delay, function() {
                 $(this).remove();
             });
         });
