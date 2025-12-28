@@ -4,7 +4,7 @@ Tags: seo, ai, content, metadata, images, schema, woocommerce, links, backlinks,
 Requires at least: 6.3
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,8 +30,8 @@ Everything is integrated into the WordPress admin UI so you keep full control of
 > **Note:** SEO Magic requires a Google Gemini API key to generate AI-based content.
 The plugin includes a guided setup to help you connect your key and start using the free or paid Gemini tiers.
 
-SEO Magic lets you choose between multiple Gemini models (such as **gemini-2.5-flash**, **gemini-2.5-flash-lite**, **gemini-2.5-pro** and optional Gemini 3.x models like **gemini-3-pro-preview**).  
-By default, the plugin uses **Gemini 2.5 Flash**, which is optimized for the current free tier in Google AI Studio for most accounts.  
+SEO Magic lets you choose between multiple Gemini models (such as **gemini-2.5-flash**, **gemini-2.5-flash-lite**, **gemini-2.5-pro** and optional Gemini 3.x models like **gemini-3-pro-preview**).
+By default, the plugin uses **Gemini 2.5 Flash**, which is optimized for the current free tier in Google AI Studio for most accounts.
 Gemini **3.x** models (for example `gemini-3-pro-preview`) **always require billing to be enabled** in your Google Cloud project.
 
 **Plugin website:** https://seomagic.click/  
@@ -105,7 +105,6 @@ Autopilot is an optional background task that fills in missing fields for you:
 You stay in control of the schedule and which fields Autopilot is allowed to touch.
 You can turn Autopilot off at any time if you prefer a fully manual workflow.
 
-
 = PRO Features (optional upgrade) =
 
 The PRO license unlocks advanced automation and analysis features inside the same plugin (no separate download):
@@ -155,7 +154,7 @@ Run a one-click audit that combines:
 * **PageSpeed Insights (Mobile)** data:
   * Performance score.
   * Core Web Vitals when available (LCP, FID, CLS).
-  * Lighthouse category scores (SEO, Accessibility, Best Practices).
+* Lighthouse category scores (SEO, Accessibility, Best Practices).
 * **Basic technical SEO checks**:
   * robots.txt presence.
   * Indexability settings.
@@ -180,7 +179,6 @@ PRO also unlocks advanced configuration options:
 
 These tools give more control to power users managing large or complex sites.
 
-
 == Installation ==
 
 1. Upload the `seo-magico` folder to the `/wp-content/plugins/` directory, or install the plugin via the WordPress Plugins screen.
@@ -191,7 +189,6 @@ These tools give more control to power users managing large or complex sites.
 6. Open a post, page, product or media item and start using the Metadata, Content, WooCommerce and Multimedia tools.
 
 You can deactivate the plugin at any time. Data stored in your posts (titles, descriptions, alt text, etc.) remains in WordPress.
-
 
 == Frequently Asked Questions ==
 
@@ -244,8 +241,7 @@ You can use it as:
 * A helper to fix image alt text and metadata quickly.
 * A technical companion to your existing SEO plugin.
 
-We recommend testing on a staging site if you have heavy customizations or multiple SEO plugins editing the same fields. 
-
+We recommend testing on a staging site if you have heavy customizations or multiple SEO plugins editing the same fields.
 
 == Screenshots ==
 
@@ -258,8 +254,35 @@ We recommend testing on a staging site if you have heavy customizations or multi
 7. Backlink Audit (PRO) with risk labels, AI analysis and recommendations for each referring domain.
 8. Site Health Audit (PRO) showing the overall site SEO score, PageSpeed Insights data and technical SEO checks.
 
-
 == Changelog ==
+
+= 1.0.7 =
+
+* Content Assistant: Added support for the “Main Site Topic” setting so rewrites can better follow the overall theme and positioning of the website.
+* Content Assistant: Improved handling of the Extra Prompt field; user instructions now have higher priority and are more strictly followed by the AI.
+* Performance: Adjusted the assistant proxy configuration to run prompts closer to Google’s Gemini infrastructure, improving response speed and stability.
+* WooCommerce: Refined the WooCommerce product assistant prompt for clearer, benefit-focused long descriptions and more concise, conversion-oriented short descriptions.
+
+
+= 1.0.6 =
+* Added support for the Gemini 3 Pro (Preview) model in Default AI Model and AI Model Rules.
+* Updated Content Assistant timeout to improve stability on long-running generations and reduce timeout errors.
+* Note: Gemini 3.x preview models require billing to be enabled in your Google Cloud project.
+
+= 1.0.5 =
+
+* **Security & Architecture:** Major security upgrade. All AI prompt logic has been migrated to a secure proxy server, reducing plugin weight and increasing safety.
+* **Metadata Module:** Improved Metadata generation with Search Intent detection (Informational vs Transactional).
+* **Metadata Module:** Implemented AIDA formula (Attention, Interest, Desire, Action) for higher CTR meta descriptions.
+* **Multimedia SEO:** Enhanced Image Alt Text generation focusing on WCAG accessibility standards and semantic context ("reading" the image, not just guessing).
+* **WooCommerce:** Improved Long Description generation using the "Benefits over Features" method with better HTML structure (H3, lists, bolding).
+* **WooCommerce:** Short Descriptions now use an "Elevator Pitch" style to target customer pain points immediately.
+* **Content Assistant:** Upgraded to "Editor-in-Chief" mode prioritizing reader retention and semantic structure (H2/H3).
+* **Content Assistant:** FAQs are now optimized for Zero-Click searches with direct and concise answers.
+* **Auto-Linking:** Smart Auto-Linking update. The system now detects semantic concepts for internal linking opportunities instead of just exact keyword matches.
+* **Schema:** Fixed validation errors in Schema generation (specifically preventing 'frequentlyAskedQuestions' inside Person type).
+* **UI/UX:** Redesigned AI Usage Panel and improved API quota error messaging for better clarity.
+* **Backlink Audit:** Refined toxicity analysis prompts for more accurate risk assessment.
 
 = 1.0.4 =
 
@@ -297,7 +320,6 @@ We recommend testing on a staging site if you have heavy customizations or multi
 = 1.0.0 =
 
 * Initial release of SEO Magic – AI-powered metadata assistant for WordPress.
-
 
 == External Services & Privacy ==
 
@@ -370,7 +392,6 @@ Data sent to our license server typically includes:
 
 We use this data solely to manage licensing and updates.
 Details about data handling and retention are documented in the Privacy Policy on our website.
-
 
 == Privacy Notice ==
 

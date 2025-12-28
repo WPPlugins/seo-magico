@@ -3,7 +3,7 @@
  * Plugin Name:       SEO Magic
  * Plugin URI:        https://seomagic.click/documentation/
  * Description:       Generate SEO metadata using the Gemini API through an advanced management interface.
- * Version:           1.0.4
+ * Version:           1.0.7
  * Author:            Maira Foresto
  * Author URI:        https://seomagic.click/
  * License:           GPL v2 or later

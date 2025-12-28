@@ -127,30 +127,36 @@ function smg_render_dashboard_page() {
 			<?php endif; ?>
 		</div>
 
-		<div class="smg-card">
-			<h2><?php esc_html_e( 'Daily Quota Status (Free Tier API)', 'seo-magico' ); ?></h2>
-			<div class="smg-dashboard-grid smg-quota-grid">
-				<div class="smg-gauge-card">
-					<h4><?php esc_html_e( 'Gemini Flash', 'seo-magico' ); ?></h4>
-					<div id="smg-flash-gauge" class="smg-quota-gauge" style="--percent: 0;">
-						<div class="smg-quota-gauge-inner">
-							<span id="smg-flash-percentage" class="smg-quota-percentage">0%</span>
-							<span id="smg-flash-counts" class="smg-quota-counts">0 / 200</span>
-						</div>
-					</div>
-				</div>
-				<div class="smg-gauge-card">
-					<h4><?php esc_html_e( 'Gemini Pro', 'seo-magico' ); ?></h4>
-					<div id="smg-pro-gauge" class="smg-quota-gauge" style="--percent: 0%;">
-						<div class="smg-quota-gauge-inner">
-							<span id="smg-pro-percentage" class="smg-quota-percentage">0%</span>
-							<span id="smg-pro-counts" class="smg-quota-counts">0 / 50</span>
-						</div>
-					</div>
-				</div>
-			</div>
-			<p class="description smg-quota-description"><?php esc_html_e( 'The counter resets daily at midnight (Pacific Time - PDT).', 'seo-magico' ); ?></p>
-		</div>
+	<div class="smg-card">
+    <h2><?php esc_html_e( 'Daily usage counter (local)', 'seo-magico' ); ?></h2>
+
+    <div class="smg-dashboard-grid smg-quota-grid">
+        <div class="smg-gauge-card">
+            <h4><?php esc_html_e( 'Gemini Flash (local counter)', 'seo-magico' ); ?></h4>
+            <div id="smg-flash-gauge" class="smg-quota-gauge" style="--percent: 0;">
+                <div class="smg-quota-gauge-inner">
+                    <span id="smg-flash-percentage" class="smg-quota-percentage">0%</span>
+                    <span id="smg-flash-counts" class="smg-quota-counts">0 / 20</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="smg-gauge-card">
+            <h4><?php esc_html_e( 'Gemini Pro (local counter)', 'seo-magico' ); ?></h4>
+            <div id="smg-pro-gauge" class="smg-quota-gauge" style="--percent: 0%;">
+                <div class="smg-quota-gauge-inner">
+                    <span id="smg-pro-percentage" class="smg-quota-percentage">0%</span>
+                    <span id="smg-pro-counts" class="smg-quota-counts">0 / 20</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p class="description smg-quota-description">
+        <?php esc_html_e( 'This is a local counter maintained by SEO Magic to help you keep track of how many requests you have sent today. It resets at midnight (Pacific Time - PDT). Exact Google API limits may vary depending on your account and region; please check your Usage & Billing → Rate limits page in Google AI Studio for your official limits.', 'seo-magico' ); ?>
+    </p>
+</div>
+
 
 		<div class="smg-card smg-autopilot-card">
 			<h2><?php esc_html_e( 'Autopilot (Automatic Generation)', 'seo-magico' ); ?></h2>

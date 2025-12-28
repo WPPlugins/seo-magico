@@ -105,79 +105,78 @@ function smg_extract_json_from_response( $text ) {
 }
 
 function smg_call_gemini_api( $model, $payload, $context_for_logging = '' ) {
-	$api_key = get_option( 'smg_gemini_api_key' );
-	if ( empty( $api_key ) ) {
-		return new WP_Error( 'api_credentials_missing', __( 'The Gemini API key is not configured.', 'seo-magico' ) );
-	}
+    $api_key = get_option( 'smg_gemini_api_key' );
+    if ( empty( $api_key ) ) {
+        return new WP_Error(
+            'missing_api_key',
+            __( 'Gemini API key is not configured. Please go to SEO Magic → Settings and add your key.', 'seo-magico' )
+        );
+    }
 
-	$rate_check = smg_gemini_rate_limiter( $model );
-	if ( is_wp_error( $rate_check ) ) {
-		if ( 'rate_limit_exceeded' !== $rate_check->get_error_code() ) {
-			smg_log_to_file( $rate_check->get_error_message(), 'Rate Limiter Error' );
-		}
-		return $rate_check;
-	}
+    // Compat: si algún ajuste viejo sigue usando 2.0-flash, redirigimos a 2.5-flash.
+    if ( 'gemini-2.0-flash' === $model ) {
+        $model = 'gemini-2.5-flash';
+    }
 
-	$url  = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$api_key}";
-	$args = [
-		'headers' => [ 'Content-Type' => 'application/json' ],
-		'body'    => wp_json_encode( $payload ),
-		'method'  => 'POST',
-		'timeout' => 300,
-	];
+    $url      = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$api_key}";
+    $args     = array(
+        'headers' => array(
+            'Content-Type' => 'application/json; charset=utf-8',
+        ),
+        'body'    => wp_json_encode( $payload ),
+        'timeout' => 90,
+    );
+    $response = wp_remote_post( $url, $args );
 
-	$response = wp_remote_post( $url, $args );
+    if ( is_wp_error( $response ) ) {
+        smg_log_api_error( $response->get_error_message(), $context_for_logging );
+        return new WP_Error(
+            'gemini_http_error',
+            __( 'Error connecting to Gemini API. Please check your API key and server configuration.', 'seo-magico' )
+        );
+    }
 
-	if ( is_wp_error( $response ) ) {
-		smg_log_api_error( $response->get_error_message(), $context_for_logging );
-		return $response;
-	}
+    $response_code = wp_remote_retrieve_response_code( $response );
+    $body          = wp_remote_retrieve_body( $response );
+    $response_data = json_decode( $body, true );
 
-	$response_code = wp_remote_retrieve_response_code( $response );
-	$body          = wp_remote_retrieve_body( $response );
-	$response_data = json_decode( $body, true );
+    if ( 200 === $response_code ) {
+        // Guardar conteo local de uso (para el widget de escritorio).
+        smg_update_local_quota_counters( $model );
+        return $response_data;
+    }
 
-	if ( 200 === $response_code ) {
-		if ( empty( $response_data['candidates'] ) ) {
-			$finish_reason = $response_data['promptFeedback']['blockReason'] ?? 'NO_RESPONSE';
-			/* translators: %s: The reason provided by the API. */
-			$error_message = sprintf( __( 'The AI returned an empty or blocked response. (Reason: %s)', 'seo-magico' ), esc_html( $finish_reason ) );
-			smg_log_api_error( $error_message, $context_for_logging );
-			return new WP_Error( 'gemini_empty_response', $error_message );
-		}
+    // --- NUEVO: manejar 429 / RESOURCE_EXHAUSTED como cuota agotada ---
+    $error_status  = isset( $response_data['error']['status'] ) ? $response_data['error']['status'] : '';
+    $raw_message   = isset( $response_data['error']['message'] ) ? $response_data['error']['message'] : '';
 
-		$model_type              = strpos( $model, 'pro' ) !== false ? 'pro' : 'flash';
-		$daily_count_option_name = "smg_{$model_type}_requests_today";
+    if ( 429 === $response_code || 'RESOURCE_EXHAUSTED' === $error_status ) {
+        $friendly_message = __(
+            'Your daily free Gemini API quota appears to be exhausted for the current model. Please wait until the quota resets or enable billing in your Google Cloud project before sending more requests.',
+            'seo-magico'
+        );
 
-		try {
-			$pacific_time     = new DateTime( 'now', new DateTimeZone( 'America/Los_Angeles' ) );
-			$current_date_pdt = $pacific_time->format( 'Y-m-d' );
-		} catch ( Exception $e ) {
-			$current_date_pdt = gmdate( 'Y-m-d' );
-		}
+        smg_log_api_error(
+            'Gemini quota exhausted: ' . ( $raw_message ? $raw_message : $friendly_message ),
+            $context_for_logging
+        );
 
-		$option_data = get_option( $daily_count_option_name, [] );
-		$new_count   = 1;
+        return new WP_Error( 'gemini_quota_exceeded', $friendly_message );
+    }
+    // --- FIN BLOQUE NUEVO ---
 
-		if ( is_array( $option_data ) && isset( $option_data['date'] ) && $option_data['date'] === $current_date_pdt ) {
-			$new_count = ( isset( $option_data['count'] ) ? intval( $option_data['count'] ) : 0 ) + 1;
-		}
+    /* translators: %d: The HTTP status code. */
+    $generic_message = sprintf( __( 'Gemini API error (%d).', 'seo-magico' ), $response_code );
+    $final_message   = $raw_message ? $raw_message : $generic_message;
 
-		update_option( $daily_count_option_name, [
-			'date'  => $current_date_pdt,
-			'count' => $new_count,
-		], 'no' );
+    smg_log_api_error( $final_message, $context_for_logging );
 
-		return $response_data;
-	} else {
-		/* translators: %d: The HTTP status code. */
-		$error_message = $response_data['error']['message'] ?? sprintf( __( 'Client error (%d).', 'seo-magico' ), $response_code );
-		smg_log_api_error( $error_message, $context_for_logging );
-		return new WP_Error( 'gemini_client_error', $error_message );
-	}
+    return new WP_Error( 'gemini_client_error', $final_message );
 }
 
+
 function smg_generate_metadata_for_post( $post_or_id ) {
+	// 1. Obtener Post
 	if ( is_object( $post_or_id ) ) {
 		$post    = $post_or_id;
 		$post_id = $post->ID ?? 0;
@@ -187,13 +186,15 @@ function smg_generate_metadata_for_post( $post_or_id ) {
 	} else {
 		return new WP_Error( 'invalid_argument', 'Invalid argument passed.' );
 	}
+
 	if ( ! $post ) {
 		return new WP_Error( 'invalid_post', 'Could not find the post.' );
 	}
 
+	// 2. Preparar Datos (Sin Prompt)
 	$options    = get_option( 'smg_settings' );
 	$language   = $options['language'] ?? 'en';
-	$model      = $options['model_selection'] ?? 'gemini-2.5-flash';
+	$model      = $options['model_selection'] ?? 'gemini-1.5-flash'; // Tu default corregido
 	$site_topic = $options['site_topic'] ?? '';
 
 	$content_for_analysis = $post->post_title . '. ' . strip_shortcodes( $post->post_content );
@@ -205,30 +206,24 @@ function smg_generate_metadata_for_post( $post_or_id ) {
 	if ( empty( trim( $content_for_analysis ) ) ) {
 		return new WP_Error( 'no_content', 'No content to analyze.' );
 	}
-	$content_summary     = mb_substr( wp_strip_all_tags( $content_for_analysis ), 0, 8000 );
-	$site_context_prompt = ! empty( $site_topic ) ? "You are an expert copywriter for websites about '{$site_topic}'. " : 'You are an expert copywriter. ';
-	$rules_text          = "Analyze text and return a JSON object with 9 keys. Rules: `post_title` (engaging H1, 6-10 words, use emotional/power words), `meta_title` (SEO-focused, 50-60 chars, keywords), `meta_description` (120-160 chars), `og_title` (60-70 chars), `og_description` (110-140 chars), `twitter_title` (max 70 chars), `twitter_description` (110-120 chars), `url_slug` (3-5 words), `suggested_tags` (array of 3-5 strings). Language: {$language}.";
-	$base_prompt         = "{$site_context_prompt}\n\n{$rules_text}\n\nText to analyze: `{$content_summary}`\n\nIMPORTANT: Your entire response must be ONLY the JSON object.";
 
-	$payload = [
-		'contents'         => [ [ 'parts' => [ [ 'text' => $base_prompt ] ] ] ],
-		'generationConfig' => [ 'response_mime_type' => 'application/json' ],
+	// 3. Empaquetar para el Proxy
+	$proxy_data = [
+		'content'    => $content_for_analysis,
+		'language'   => $language,
+		'site_topic' => $site_topic,
 	];
 
-	$response_data = smg_call_gemini_api( $model, $payload, "Post Metadata: {$post_id}" );
-	if ( is_wp_error( $response_data ) ) {
-		return $response_data;
+	// 4. Llamada al Proxy Modular (post_metadata)
+	$json_data = smg_call_ai_proxy( 'post_metadata', $proxy_data, $model );
+
+	if ( is_wp_error( $json_data ) ) {
+		return $json_data;
 	}
-	$generated_text = $response_data['candidates'][0]['content']['parts'][0]['text'] ?? '';
-	if ( empty( $generated_text ) ) {
-		return new WP_Error( 'empty_response', 'AI returned empty response for metadata.' );
-	}
-	$json_data = smg_extract_json_from_response( $generated_text );
-	if ( null === $json_data ) {
-		return new WP_Error( 'api_json_error', 'AI response for metadata was not valid JSON.' );
-	}
+
+	// 5. Procesar Respuesta
 	$final_data = [
-		'post_title'          => $json_data['post_title'] ?? $post->post_title,
+		'post_title'          => sanitize_text_field( $json_data['post_title'] ?? $post->post_title ),
 		'meta_title'          => smg_clean_ai_label( $json_data['meta_title'] ?? '' ),
 		'meta_description'    => smg_clean_ai_label( $json_data['meta_description'] ?? '' ),
 		'og_title'            => smg_clean_ai_label( $json_data['og_title'] ?? '' ),
@@ -236,56 +231,23 @@ function smg_generate_metadata_for_post( $post_or_id ) {
 		'twitter_title'       => smg_clean_ai_label( $json_data['twitter_title'] ?? '' ),
 		'twitter_description' => smg_clean_ai_label( $json_data['twitter_description'] ?? '' ),
 		'url_slug'            => sanitize_title( $json_data['url_slug'] ?? '' ),
-		'suggested_tags'      => isset( $json_data['suggested_tags'] ) && is_array( $json_data['suggested_tags'] ) ? $json_data['suggested_tags'] : [],
+		'suggested_tags'      => isset( $json_data['suggested_tags'] ) && is_array( $json_data['suggested_tags'] ) ? array_map('sanitize_text_field', $json_data['suggested_tags']) : [],
 	];
+
 	if ( $post_id > 0 ) {
 		smg_add_to_generation_log( $post_id, 'post_metadata', $final_data );
 	}
+
 	return $final_data;
 }
 
-function smg_improve_post_content( $post ) {
-	$options      = get_option( 'smg_settings' );
-	$language     = $options['language'] ?? 'en-US';
-	$site_topic   = $options['site_topic'] ?? 'general topics';
-	$model        = 'gemini-2.5-pro';
-	$full_content = strip_shortcodes( $post->post_content );
-	$prompt       = "You are an expert SEO copywriter for a website about '{$site_topic}'. Your tone is human and friendly. Return an improved version of the received HTML content in a JSON object with a single key: `improved_content`.
-    STRICT RULES:
-    1. CRITICAL: Do NOT delete, summarize, or remove any part of the original content, especially instructions, steps, lists, or technical details. The full original content must be present.
-    2. Replace the introduction with a stronger, emotional, SEO-optimized version for Google Discover.
-    3. Demonstrate expertise (E-E-A-T) using specific terminology.
-    4. If a known character/topic is mentioned, add a new paragraph about their origin/curiosities.
-    5. Replace the closing with a new, personalized, emotional paragraph with a CTA.
-    6. Technical Details: Correct spelling/grammar, ensure descending heading order, use <strong>/<em> tags but NO inline CSS, language must be {$language}, and ensure words from the title '{$post->post_title}' are in the content.
-    Original HTML Content: `{$full_content}`
-    IMPORTANT: Your entire response must be ONLY the JSON object.";
-	$payload      = [
-		'contents'         => [ [ 'parts' => [ [ 'text' => $prompt ] ] ] ],
-		'generationConfig' => [ 'response_mime_type' => 'application/json' ],
-	];
-	$response_data = smg_call_gemini_api( $model, $payload, "Content Improvement: {$post->ID}" );
-	if ( is_wp_error( $response_data ) ) {
-		return $response_data;
-	}
-	$generated_text = $response_data['candidates'][0]['content']['parts'][0]['text'] ?? '';
-	if ( empty( $generated_text ) ) {
-		return new WP_Error( 'empty_response', 'AI returned empty response for content improvement.' );
-	}
-	$json_data = smg_extract_json_from_response( $generated_text );
-	if ( null === $json_data || ! isset( $json_data['improved_content'] ) ) {
-		return new WP_Error( 'api_json_error', 'AI response for content improvement was not valid JSON.' );
-	}
-	if ( isset( $post->ID ) && $post->ID > 0 ) {
-		smg_add_to_generation_log( $post->ID, 'content_improvement', [ 'summary' => 'Content was rewritten.' ] );
-	}
-	return $json_data['improved_content'];
-}
+
 
 function smg_generate_metadata_for_image( $attachment_id ) {
 	$options    = get_option( 'smg_settings' );
 	$language   = $options['language'] ?? 'en';
-	$model      = $options['model_selection'] ?? 'gemini-2.5-flash';
+    // Aquí el plugin lee TU configuración (2.5 o la que sea) y se la pasa a la variable $model
+	$model      = $options['model_selection'] ?? 'gemini-1.5-flash'; 
 	$site_topic = $options['site_topic'] ?? '';
 
 	$image_title = get_the_title( $attachment_id );
@@ -309,16 +271,11 @@ function smg_generate_metadata_for_image( $attachment_id ) {
 	$mime_type = mime_content_type( $file_path );
 	if ( ! $mime_type || strpos( $mime_type, 'image/' ) !== 0 ) {
 		$extension = strtolower( pathinfo( $file_path, PATHINFO_EXTENSION ) );
-		$mime_map  = [
-			'jpg'  => 'image/jpeg',
-			'jpeg' => 'image/jpeg',
-			'png'  => 'image/png',
-			'webp' => 'image/webp',
-			'gif'  => 'image/gif',
-		];
+		$mime_map  = [ 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif' ];
 		$mime_type = $mime_map[ $extension ] ?? 'image/jpeg';
 	}
 
+	// Redimensionar si es muy grande (>3MB) para que viaje rápido al proxy
 	$max_payload_size = 3 * 1024 * 1024;
 	if ( strlen( $image_data ) > $max_payload_size ) {
 		$editor = wp_get_image_editor( $file_path );
@@ -350,58 +307,32 @@ function smg_generate_metadata_for_image( $attachment_id ) {
 	if ( ! empty( $context['seo_keywords'] ) ) {
 		$context_prompt_part .= " The article's main keywords are '{$context['seo_keywords']}'. Use them as inspiration if relevant.";
 	}
-
 	if ( ! empty( $image_title ) && 'Imagen' !== $image_title && function_exists( 'smg_is_human_readable' ) && smg_is_human_readable( $image_title ) ) {
 		$safe_image_title     = str_replace( "'", "\'", $image_title );
 		$context_prompt_part .= " The current WordPress image title is '{$safe_image_title}'. Consider this as a primary hint for the image subject.";
 	}
-
 	if ( ! empty( $context_file_name_info ) ) {
 		$context_prompt_part .= $context_file_name_info;
 	}
 
-	$prompt = "You are an expert in web accessibility (WCAG) and image SEO. Analyze the following image.{$context_prompt_part} Your goal is to generate a valid JSON object with 4 keys: 'title', 'alt_text', 'caption', and 'description'.
-    Rules for values:
-    - title: A concise, descriptive title for the image file itself. Base it primarily on the visual content. If existing readable WordPress title or filename provide specific names or subjects, strongly consider them. Do not use generic or random strings from filename/title if they are not descriptive.
-    - alt_text: Describe the image content accurately for visually impaired users. Be specific. If it's a person, name them if known from context (readable WordPress title, original filename).
-    - caption: (Required if possible) A brief caption suitable for display below the image. Add context, credit, or a relevant detail if possible. If you genuinely cannot generate a suitable caption, then leave it empty \"\".
-    - description: A more detailed description, perhaps explaining the image's relevance or providing more detail than the alt text. Can be empty \"\".
-    The final language for all values must be '{$language}'.\n\nIMPORTANT: Your entire response must be ONLY the JSON object, without explanations or markdown formatting.";
-
-	$payload = [
-		'contents'         => [
-			[
-				'parts' => [
-					[ 'text' => $prompt ],
-					[
-						'inline_data' => [
-							'mime_type' => $mime_type,
-							'data'      => $base64_image,
-						],
-					],
-				],
-			],
-		],
-		'generationConfig' => [ 'response_mime_type' => 'application/json' ],
+	// DATOS PARA EL PROXY (Sin prompt)
+	$proxy_data = [
+		'image_data'   => $base64_image,
+		'mime_type'    => $mime_type,
+		'context_text' => $context_prompt_part,
+		'language'     => $language,
 	];
+
+	// Llamada al Proxy Modular usando el modelo seleccionado ($model)
+	$json_data = smg_call_ai_proxy( 'image_metadata', $proxy_data, $model );
+
 	unset( $base64_image );
 
-	$response_data = smg_call_gemini_api( $model, $payload, "Attachment ID: {$attachment_id}" );
-
-	if ( is_wp_error( $response_data ) ) {
-		return $response_data;
+	if ( is_wp_error( $json_data ) ) {
+		return $json_data;
 	}
 
-	$generated_text = $response_data['candidates'][0]['content']['parts'][0]['text'] ?? '';
-	if ( empty( $generated_text ) ) {
-		return new WP_Error( 'empty_response', __( 'The AI returned an empty response.', 'seo-magico' ) );
-	}
-
-	$json_data = smg_extract_json_from_response( $generated_text );
-	if ( null === $json_data ) {
-		return new WP_Error( 'api_json_error', __( 'The AI response was not valid JSON.', 'seo-magico' ) );
-	}
-
+	// Procesar respuesta
 	$final_title = $json_data['title'] ?? '';
 
 	if ( empty( trim( $final_title ) ) || ( function_exists( 'smg_is_human_readable' ) && ! smg_is_human_readable( $final_title ) ) ) {
@@ -432,37 +363,8 @@ function smg_generate_metadata_for_image( $attachment_id ) {
 	return $final_data;
 }
 
-function smg_generate_faq_for_post_content( $post_content ) {
-	if ( ! function_exists( 'smg_is_pro_active' ) || ! smg_is_pro_active() ) {
-		return new WP_Error( 'pro_only', __( 'This feature requires the PRO version.', 'seo-magico' ) );
-	}
 
-	$options    = get_option( 'smg_settings' );
-	$language   = $options['language'] ?? 'en-US';
-	$model      = 'gemini-2.5-pro';
-	if ( empty( trim( $post_content ) ) ) {
-		return new WP_Error( 'no_content', __( 'No content provided to generate FAQs.', 'seo-magico' ) );
-	}
-	$content_summary = mb_substr( wp_strip_all_tags( $post_content ), 0, 8000 );
-	$prompt          = "You are a helpful content assistant. Analyze the following text and generate between 3 to 5 relevant frequently asked questions (FAQs) with concise answers. Return a valid JSON object with a single key 'faqs'. The value of 'faqs' should be an array of objects, where each object has two keys: 'question' and 'answer'. The language for all questions and answers must be '{$language}'.\n\nText to analyze:\n`{$content_summary}`\n\nIMPORTANT: Your entire response must be ONLY the JSON object, starting with { and ending with }.";
-	$payload         = [
-		'contents'         => [ [ 'parts' => [ [ 'text' => $prompt ] ] ] ],
-		'generationConfig' => [ 'response_mime_type' => 'application/json' ],
-	];
-	$response_data   = smg_call_gemini_api( $model, $payload, 'FAQ Generation' );
-	if ( is_wp_error( $response_data ) ) {
-		return $response_data;
-	}
-	$generated_text = $response_data['candidates'][0]['content']['parts'][0]['text'] ?? '';
-	if ( empty( $generated_text ) ) {
-		return new WP_Error( 'empty_response', __( 'The AI returned an empty response for FAQs.', 'seo-magico' ) );
-	}
-	$json_data = smg_extract_json_from_response( $generated_text );
-	if ( null === $json_data || ! isset( $json_data['faqs'] ) || ! is_array( $json_data['faqs'] ) ) {
-		return new WP_Error( 'api_json_error', __( 'The AI response for FAQs was not valid JSON.', 'seo-magico' ) );
-	}
-	return $json_data['faqs'];
-}
+
 
 function smg_log_api_error( $error_message, $context = '' ) {
 	$errors = get_transient( 'smg_api_errors' );
@@ -479,119 +381,7 @@ function smg_log_api_error( $error_message, $context = '' ) {
 }
 
 
-/**
- * Asks the AI to identify key phrases in the content suitable for internal linking.
- *
- * @param string $content The post content to analyze.
- * @return array|WP_Error An array of phrases on success, or a WP_Error on failure.
- */
-function smg_get_internal_link_opportunities( $content ) {
-	if ( ! function_exists( 'smg_is_pro_active' ) || ! smg_is_pro_active() ) {
-		return new WP_Error( 'pro_only', __( 'This feature requires the PRO version.', 'seo-magico' ) );
-	}
 
-	$model           = 'gemini-2.5-pro';
-	$allowed_tags    = '<strong><em><b><i><span>';
-	$content_summary = strip_tags( $content, $allowed_tags );
-	$content_summary = mb_substr( $content_summary, 0, 8000 );
-
-	$prompt = "You are an SEO expert. Analyze the following text and identify 3 to 5 key phrases or concepts that are excellent opportunities for creating internal links to other relevant articles.
-    Return a valid JSON object with a single key: `phrases`. The value of `phrases` should be an array of strings.
-
-    Text to analyze:
-    `{$content_summary}`
-
-    IMPORTANT: Your entire response must be ONLY the JSON object.";
-
-	$payload = [
-		'contents'         => [ [ 'parts' => [ [ 'text' => $prompt ] ] ] ],
-		'generationConfig' => [ 'response_mime_type' => 'application/json' ],
-	];
-
-	$response_data = smg_call_gemini_api( $model, $payload, 'Internal Link Opportunities' );
-	if ( is_wp_error( $response_data ) ) {
-		return $response_data;
-	}
-
-	$generated_text = $response_data['candidates'][0]['content']['parts'][0]['text'] ?? '';
-	if ( empty( $generated_text ) ) {
-		return new WP_Error( 'empty_response', __( 'The AI returned an empty response for link opportunities.', 'seo-magico' ) );
-	}
-
-	$json_data = smg_extract_json_from_response( $generated_text );
-	if ( null === $json_data || ! isset( $json_data['phrases'] ) || ! is_array( $json_data['phrases'] ) ) {
-		return new WP_Error( 'api_json_error', __( 'The AI response for link opportunities was not valid JSON.', 'seo-magico' ) );
-	}
-
-	return $json_data['phrases'];
-}
-
-
-function smg_extract_linkable_terms_from_content( $content ) {
-	if ( ! function_exists( 'smg_is_pro_active' ) || ! smg_is_pro_active() ) {
-		return new WP_Error( 'pro_only', __( 'This feature requires the PRO version.', 'seo-magico' ) );
-	}
-
-	$model           = 'gemini-2.5-pro';
-	$content_summary = mb_substr( wp_strip_all_tags( $content ), 0, 8000 );
-
-	$options    = get_option( 'smg_settings' );
-	$language   = $options['language'] ?? 'es';
-	$site_topic = ! empty( $options['site_topic'] ) ? $options['site_topic'] : 'general topics';
-
-	// Global Prompt
-	$prompt = "You are a world-class SEO expert and digital librarian, specializing in E-E-A-T. Analyze the following text in '{$language}', from a website about '{$site_topic}'.
-
-    Your task is to identify link opportunities and return a valid JSON object with two keys:
-    1.  `internal_terms`: An array of 5-7 specific, high-value named entities and technical terms (1-4 words) from the text, suitable for **internal links**.
-    2.  `external_suggestions`: An array of 1 or 2 objects for **external links**. For each object, provide:
-        - `anchor`: The exact, most relevant phrase from the text that should be linked.
-        - `search_query`: A highly specific Google search query designed to find the single most authoritative and definitive source (the \"E-A-T\" source) for the anchor.
-
-    **CRITICAL INSTRUCTIONS for `search_query` generation:**
-    a. First, identify if the `anchor` is an ENTITY (a specific person, organization, place, brand) or a CONCEPT (a general idea, topic, term).
-    b. Generate the search query following this strict order of priority to find the *best E-A-T source*:
-        1.  **Official Social Media:** If the anchor is a PERSON (public figure, author, chef, actor), your FIRST priority is to find their *most relevant* OFFICIAL social media profile (e.g., Instagram, X, LinkedIn, etc.). Generate queries like `\"[anchor] official instagram\"` or `\"[anchor] cuenta oficial X\"`.
-        2.  **Official Website:** If it's an ENTITY (person, organization, brand) and social media isn't primary, your NEXT priority is to find its official website. Generate queries like `\"[anchor] sitio web oficial\"` or `\"[anchor] official site\"`.
-        3.  **Authoritative Database / Source:** If it's a CONCEPT (like 'SEO', 'cocina molecular') or an ENTITY without an official site (like a movie or historical event), search for the most authoritative *general* database (like Wikipedia) OR a *topic-specific* database relevant to the site's topic `{$site_topic}`. E.g., `\"qué es [anchor] wikipedia\"` or `\"[anchor] IMDB\"` (if site_topic is movies) or `\"[anchor] WebMD\"` (if site_topic is health).
-    c. **AVOID:** Do NOT generate queries that point to general blogs, fan sites, or news articles, *unless* it's a very specific, high-authority news source for a recent event.
-    d. The query must be contextualized using the site's main topic ('{$site_topic}').
-
-    Strict Rules:
-    - The language for the search queries must be '{$language}'.
-    - Do not suggest generic phrases.
-
-    Text to analyze:
-    `{$content_summary}`
-
-    IMPORTANT: Your response must be ONLY the JSON object.";
-
-	$payload = [
-		'contents'         => [ [ 'parts' => [ [ 'text' => $prompt ] ] ] ],
-		'generationConfig' => [ 'response_mime_type' => 'application/json' ],
-	];
-
-	$response_data = smg_call_gemini_api( $model, $payload, 'Extract Linkable Terms' );
-
-	if ( is_wp_error( $response_data ) ) {
-		return $response_data;
-	}
-
-	$generated_text = $response_data['candidates'][0]['content']['parts'][0]['text'] ?? '';
-	$json_data      = smg_extract_json_from_response( $generated_text );
-
-	if ( null === $json_data || ( ! isset( $json_data['internal_terms'] ) && ! isset( $json_data['external_suggestions'] ) ) ) {
-		return new WP_Error( 'api_json_error', __( 'The AI could not extract valid terms with the new structure.', 'seo-magico' ) );
-	}
-
-	$internal = isset( $json_data['internal_terms'] ) && is_array( $json_data['internal_terms'] ) ? array_unique( $json_data['internal_terms'] ) : [];
-	$external = isset( $json_data['external_suggestions'] ) && is_array( $json_data['external_suggestions'] ) ? $json_data['external_suggestions'] : [];
-
-	return [
-		'internal' => $internal,
-		'external' => $external,
-	];
-}
 
 
 
@@ -649,137 +439,36 @@ function smg_find_external_link_for_topic( $topic ) {
  * @param array  $candidate_posts An array of candidate posts, each with 'id' and 'title'.
  * @return int The ID of the best matching post, or 0 if none are suitable.
  */
-function smg_find_best_internal_link_target_with_ai( $anchor_phrase, $source_content_summary, $candidate_posts ) {
-	if ( ! function_exists( 'smg_is_pro_active' ) || ! smg_is_pro_active() || empty( $candidate_posts ) ) {
-		return 0;
-	}
 
-	$model = 'gemini-2.5-pro';
 
-	$candidate_list_text = '';
-	foreach ( $candidate_posts as $candidate ) {
-		$candidate_list_text .= 'ID: ' . $candidate['id'] . ', Title: ' . $candidate['title'] . "\n";
-	}
-
-	$prompt = "You are an SEO and website architecture expert, specializing in creating a coherent internal linking network. Your task is to act as a relevance judge.
-
-    Context:
-    - The anchor phrase to be linked is: \"{$anchor_phrase}\"
-    - This phrase comes from an article whose content is about: \"{$source_content_summary}...\"
-
-    Task:
-    From the following list of candidate articles, choose the ONE that is the most relevant and logically connected destination for the anchor phrase, considering the context of the original article. For example, if the phrase is 'magic ring' and the original article is about crochet, a candidate about 'crochet techniques' is perfect, while one about 'Harry Potter' is incorrect.
-
-    Candidates:
-    {$candidate_list_text}
-
-    Respond with a valid JSON object with a single key: `best_match_id`. The value should be the ID number of the best candidate. If NONE of the candidates are semantically relevant, the value should be 0.
-
-    IMPORTANT: Your response must be ONLY the JSON object.";
-
-	$payload = [
-		'contents'         => [ [ 'parts' => [ [ 'text' => $prompt ] ] ] ],
-		'generationConfig' => [ 'response_mime_type' => 'application/json' ],
-	];
-
-	$response_data = smg_call_gemini_api( $model, $payload, 'Find Best Link Target' );
-
-	if ( is_wp_error( $response_data ) ) {
-		return 0;
-	}
-
-	$generated_text = $response_data['candidates'][0]['content']['parts'][0]['text'] ?? '';
-	$json_data      = smg_extract_json_from_response( $generated_text );
-
-	if ( null === $json_data || ! isset( $json_data['best_match_id'] ) ) {
-		return 0;
-	}
-
-	return intval( $json_data['best_match_id'] );
-}
-
-/**
- * Asks the AI to analyze content, detect its type, and generate the appropriate Schema.org markup.
- *
- * @param string $post_content The full content of the post to analyze.
- * @param string $requested_type The specific schema type to generate, or 'auto' to detect.
- * @return array|WP_Error An array containing the schema on success, or a WP_Error on failure.
- */
 function smg_generate_schema_for_post_content( $post_content, $requested_type = 'auto' ) {
 	if ( ! function_exists( 'smg_is_pro_active' ) || ! smg_is_pro_active() ) {
 		return new WP_Error( 'pro_only', __( 'This feature requires the PRO version.', 'seo-magico' ) );
 	}
 
 	$options  = get_option( 'smg_settings' );
-	$language = $options['language'] ?? 'en-US';
-	$model    = 'gemini-2.5-pro';
+    // Usamos el modelo configurado por el usuario
+	$model    = $options['model_selection'] ?? 'gemini-1.5-flash';
 
 	if ( empty( trim( $post_content ) ) ) {
-		return new WP_Error( 'no_content', __( 'No content provided to generate a schema.', 'seo-magico' ) );
+		return new WP_Error( 'no_content', __( 'No content provided.', 'seo-magico' ) );
 	}
 
-	$content_summary = mb_substr( wp_strip_all_tags( $post_content ), 0, 8000 );
-
-	$prompt_task = '';
-	if ( 'auto' === $requested_type ) {
-		$prompt_task = "1. **Detect Content Type:** First, determine the most appropriate Schema.org type for this content. Supported types are: `Article`, `Recipe`, `Person` (for biographies), and `FAQPage`. If none of these fit well, default to `Article`.
-    2. **Generate Schema:** Based on the detected type, generate the corresponding JSON-LD Schema.org object.";
-	} else {
-		$type        = sanitize_key( $requested_type );
-		$prompt_task = "1. **Generate Schema:** Generate a `{$type}` Schema.org JSON-LD object based on the provided text.
-    2. **Detect Content Type:** Set the `detected_type` key in your response to `{$type}`.";
-	}
-
-	$recipe_rules = '';
-	if ( 'auto' === $requested_type || 'Recipe' === $requested_type ) {
-		$recipe_rules = "
-    **CRITICAL RULE FOR `Recipe`:**
-    - If generating a `Recipe` schema, you MUST use the `skill` property (e.g., `\"skill\": \"Beginner\"`) to define difficulty.
-    - DO NOT use `suitableForSkill`.";
-	}
-
-	$prompt = "You are an SEO expert specializing in Schema.org markup. Your task is to analyze the following text and perform two steps:
-    {$prompt_task}
-
-    **CRITICAL RULES:**
-    1. If a property can have multiple values, always return a JSON array `[...]` under a single property key.
-    2. For `Person`, DO NOT use `knownFor`. Use `subjectOf` (array of CreativeWork like `TVSeries` or `Movie`). If the work title is given as plain text, wrap it as a `CreativeWork` with a `name`.
-    3. Do not put `@language` inside the `Person` object.
-    4. CRITICAL: DO NOT use the `award` property.
-    5. CRITICAL: For works (`subjectOf`), do NOT use specific types like `MusicVideo`. Use the generic type `CreativeWork` instead.
-    {$recipe_rules}
-
-    Return a single, valid JSON object with two top-level keys:
-    - `detected_type`: A string with the name of the schema type you identified (e.g., \"Recipe\").
-    - `schema_data`: The complete JSON-LD schema object.
-
-    The language for all generated text within the schema must be '{$language}'.
-
-    Text to analyze:
-    `{$content_summary}`
-
-    IMPORTANT: Your entire response must be ONLY the JSON object, starting with { and ending with }. Do not include explanations or markdown formatting.";
-
-	$payload = [
-		'contents'         => [ [ 'parts' => [ [ 'text' => $prompt ] ] ] ],
-		'generationConfig' => [ 'response_mime_type' => 'application/json' ],
+	// 1. Preparar datos para el Proxy (SIN PROMPT)
+	$proxy_data = [
+		'content_body' => $post_content, 
+		'schema_type'  => $requested_type,
+		'language'     => $options['language'] ?? 'en',
 	];
 
-	$response_data = smg_call_gemini_api( $model, $payload, 'Smart Schema Generation' );
-	if ( is_wp_error( $response_data ) ) {
-		return $response_data;
+	// 2. Llamar al Proxy (Tarea: schema_gen)
+	$json_data = smg_call_ai_proxy( 'schema_gen', $proxy_data, $model );
+
+	if ( is_wp_error( $json_data ) ) {
+		return $json_data;
 	}
 
-	$generated_text = $response_data['candidates'][0]['content']['parts'][0]['text'] ?? '';
-	if ( empty( $generated_text ) ) {
-		return new WP_Error( 'empty_response', __( 'The AI returned an empty response for the schema.', 'seo-magico' ) );
-	}
-
-	$json_data = smg_extract_json_from_response( $generated_text );
-	if ( null === $json_data || ! isset( $json_data['detected_type'] ) || ! isset( $json_data['schema_data'] ) ) {
-		return new WP_Error( 'api_json_error', __( 'The AI response for the schema was not valid JSON or was incomplete.', 'seo-magico' ) );
-	}
-
+	// 3. Devolver resultado limpio
 	return $json_data;
 }
 
@@ -932,4 +621,136 @@ if ( ! function_exists( 'smg__force_ipv4_for_googleapis' ) ) {
 			}
 		}
 	}
+}
+
+/**
+ * GOOGLE CLOUD PROXY URLS
+ */
+define( 'SMG_PROXY_URL_METADATA',  'https://smg-proxy-metadata-446789924120.us-central1.run.app' );
+define( 'SMG_PROXY_URL_MEDIA',     'https://smg-proxy-media-446789924120.us-central1.run.app' );
+define( 'SMG_PROXY_URL_WOO',       'https://smg-proxy-woo-446789924120.us-central1.run.app' );
+define( 'SMG_PROXY_URL_ASSISTANT', 'https://smg-proxy-assistant-446789924120.us-central1.run.app' );
+define( 'SMG_PROXY_URL_SCHEMA',    'https://smg-proxy-schema-446789924120.us-central1.run.app' );
+define( 'SMG_PROXY_URL_LINKING',   'https://smg-proxy-linking-446789924120.us-central1.run.app' );
+define( 'SMG_PROXY_URL_AUDIT',     'https://smg-proxy-audit-446789924120.us-central1.run.app' );
+
+/**
+ * Main function to call the AI Proxy.
+ */
+function smg_call_ai_proxy( $task_type, $input_data, $model_override = '' ) {
+    
+    // 1. GET API KEY
+    $api_key = get_option( 'smg_gemini_api_key' );
+
+    if ( empty( $api_key ) ) {
+        $options = get_option( 'smg_settings' );
+        if ( is_array( $options ) && ! empty( $options['smg_gemini_api_key'] ) ) {
+            $api_key = $options['smg_gemini_api_key'];
+        } elseif ( is_array( $options ) && ! empty( $options['google_api_key'] ) ) {
+            $api_key = $options['google_api_key'];
+        }
+    }
+
+    $api_key = trim( (string) $api_key );
+
+    if ( empty( $api_key ) ) {
+        return new WP_Error( 'missing_api_key', __( 'Error: Google Gemini API Key is missing in settings.', 'seo-magico' ) );
+    }
+
+    // 2. MODEL SELECTION
+    $options = get_option( 'smg_settings' );
+    $model   = $model_override;
+    if ( empty( $model ) ) {
+        $model = isset( $options['model_selection'] ) ? $options['model_selection'] : 'gemini-1.5-flash';
+    }
+
+    // 3. ROUTER: SELECT PROXY URL
+    $proxy_url = '';
+
+    switch ( $task_type ) {
+        case 'post_metadata':
+            $proxy_url = SMG_PROXY_URL_METADATA;
+            break;
+
+        case 'image_metadata':
+            $proxy_url = SMG_PROXY_URL_MEDIA;
+            break;
+
+        case 'woo_product': 
+            $proxy_url = SMG_PROXY_URL_WOO;
+            break;
+
+        case 'content_assist':
+            $proxy_url = SMG_PROXY_URL_ASSISTANT;
+            break;
+
+        case 'schema_gen':
+        case 'schema_generation':
+            $proxy_url = SMG_PROXY_URL_SCHEMA;
+            break;
+
+        case 'auto_link_terms':
+            $proxy_url = SMG_PROXY_URL_LINKING;
+            break;
+
+        // --- CORRECCIÓN AQUÍ: Agregamos backlink_audit ---
+        case 'backlink_audit':    // <--- ESTE ES EL QUE FALTABA
+        case 'backlink_analysis':
+        case 'backlink_strategy':
+        case 'health_advice':
+        case 'audit_task':
+            $proxy_url = SMG_PROXY_URL_AUDIT;
+            break;
+
+        default:
+            // Fallback inteligente
+            if ( isset( $input_data['woo_action'] ) ) {
+                $proxy_url = SMG_PROXY_URL_WOO;
+            } elseif ( isset( $input_data['assist_action'] ) ) {
+                $proxy_url = SMG_PROXY_URL_ASSISTANT;
+            } else {
+                return new WP_Error( 'invalid_task_type', 'Unknown task type: ' . $task_type );
+            }
+            break;
+    }
+
+    // 4. PREPARE PAYLOAD
+    $body = [
+        'user_api_key' => $api_key,
+        'model'        => $model,
+        'task_type'    => $task_type,
+        'input_data'   => $input_data
+    ];
+
+    // 5. SEND REQUEST
+    $response = wp_remote_post( $proxy_url, [
+        'body'    => json_encode( $body ),
+        'headers' => [ 'Content-Type' => 'application/json' ],
+        'timeout' => 90,
+        'blocking' => true,
+    ]);
+
+    // 6. HANDLE ERRORS
+    if ( is_wp_error( $response ) ) {
+        return new WP_Error( 'connection_error', $response->get_error_message() );
+    }
+
+    $http_code = wp_remote_retrieve_response_code( $response );
+    $body_res  = wp_remote_retrieve_body( $response );
+    $json_data = json_decode( $body_res, true );
+
+    if ( $http_code !== 200 ) {
+        $msg = isset( $json_data['message'] ) ? $json_data['message'] : 'Google Cloud Error (' . $http_code . ')';
+        return new WP_Error( 'proxy_error', $msg );
+    }
+
+    if ( ! is_array( $json_data ) || ! isset( $json_data['success'] ) ) {
+        return new WP_Error( 'invalid_response', 'Invalid JSON response from Proxy' );
+    }
+
+    if ( $json_data['success'] === true ) {
+        return $json_data['data'];
+    } else {
+        return new WP_Error( 'ai_error', isset($json_data['message']) ? $json_data['message'] : 'Unknown AI error' );
+    }
 }

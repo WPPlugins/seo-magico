@@ -191,6 +191,10 @@ function smg_model_selection_callback() {
         <option value="gemini-2.5-pro" <?php selected( $model_selection, 'gemini-2.5-pro' ); ?>>
             <?php esc_html_e( 'Gemini 2.5 Pro (Higher quality, may require billing)', 'seo-magico' ); ?>
         </option>
+		    <option value="gemini-3-pro-preview" <?php selected( $model_selection, 'gemini-3-pro-preview' ); ?>>
+        <?php esc_html_e( 'Gemini 3 Pro (Preview – Billing required)', 'seo-magico' ); ?>
+    </option>
+
     </select>
     <p class="description">
         <?php esc_html_e( 'We recommend Gemini 2.5 Flash for most users on the free Google AI Studio tier.', 'seo-magico' ); ?>
@@ -511,6 +515,8 @@ function smg_sanitize_options( $input ) {
        'gemini-2.5-flash',
     'gemini-2.5-flash-lite',
     'gemini-2.5-pro',
+	'gemini-3-pro-preview',
+	
     ];	if ( isset( $input['model_selection'] ) && in_array( $input['model_selection'], $allowed_models, true ) ) {
 		$new_options['model_selection'] = $input['model_selection'];
 	} else {

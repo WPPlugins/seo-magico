@@ -199,11 +199,11 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 	$quota_data = [
 		'flash' => [
 			'usage' => intval( $flash_usage ),
-			'limit' => 200,
+			'limit' => 20,
 		],
 		'pro'   => [
 			'usage' => intval( $pro_usage ),
-			'limit' => 50,
+			'limit' => 20,
 		],
 	];
 

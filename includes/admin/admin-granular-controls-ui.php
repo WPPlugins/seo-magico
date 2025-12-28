@@ -54,6 +54,10 @@ function smg_render_granular_controls_ui() {
                                 <select name="smg_settings[granular_models][<?php echo esc_attr($index); ?>][model]">
                                     <option value="gemini-2.0-flash" <?php selected($rule_model, 'gemini-2.0-flash'); ?>><?php esc_html_e('Gemini 2.0 Flash', 'seo-magico'); ?></option>
                                     <option value="gemini-2.5-pro" <?php selected($rule_model, 'gemini-2.5-pro'); ?>><?php esc_html_e('Gemini 2.5 Pro', 'seo-magico'); ?></option>
+									    <option value="gemini-3-pro-preview" <?php selected( $rule['model'], 'gemini-3-pro-preview' ); ?>>
+        <?php esc_html_e( 'Gemini 3 Pro (Preview – Billing required)', 'seo-magico' ); ?>
+    </option>
+
                                 </select>
                             </td>
                             <td class="smg-rule-actions">
