@@ -257,8 +257,7 @@ let smgInitialTechData = null; // NUEVO
                      }
                      phpHtml = `<strong class="${phpClass}">${tech.php_version}</strong>`;
                  }
-
-                 if (tech.is_ssl === true) sslHtml = '<strong class="smg-score-good">Yes (Active)</strong>';
+				                  if (tech.is_ssl === true) sslHtml = '<strong class="smg-score-good">Yes (Active)</strong>';
                  else if (tech.is_ssl === false) sslHtml = '<strong class="smg-score-poor">No (Not Secure)</strong>';
 
                  if (tech.object_cache_status === true) objectCacheHtml = '<strong class="smg-score-good">Active</strong>';
@@ -297,6 +296,14 @@ let smgInitialTechData = null; // NUEVO
             var containerHtml = `
                 <div class="smg-card smg-health-card" id="smg-prioritized-list-card">
                     <h4><span class="dashicons dashicons-list-view"></span> Content Requiring Attention <small>(Sorted by lowest score)</small></h4>
+                    <div class="tablenav top smg-health-filter-bar">
+                        <div class="alignleft actions">
+                            <label for="smg-health-posttype-filter" class="screen-reader-text">Content Type</label>
+                            <select id="smg-health-posttype-filter" class="smg-health-posttype-filter"></select>
+                        </div>
+                        <br class="clear" />
+                    </div>
+
                     <table class="wp-list-table widefat striped smg-prioritized-list-table">
                         <thead>
                             <tr>
@@ -315,9 +322,35 @@ let smgInitialTechData = null; // NUEVO
             if ($('#smg-prioritized-list-card').length === 0) {
                 $siteHealthResultsContainer.append(containerHtml);
             }
-        }
+        
+            populateHealthPostTypeFilter();
+}
 
-       function displayPriorityPage(page) {
+       
+        function populateHealthPostTypeFilter() {
+            var $sel = $('#smg-health-posttype-filter');
+            if (!$sel.length) return;
+
+            // Avoid re-populating
+            if ($sel.data('populated')) return;
+
+            var opts = (window.smg_main_ajax && smg_main_ajax.granular_options && Array.isArray(smg_main_ajax.granular_options.post_type))
+                ? smg_main_ajax.granular_options.post_type
+                : [];
+
+            $sel.empty();
+            $sel.append($('<option/>', { value: 'all', text: 'All content types' }));
+
+            opts.forEach(function(o) {
+                if (!o || !o.value) return;
+                // Skip attachments just in case
+                if (String(o.value).toLowerCase() === 'attachment') return;
+                $sel.append($('<option/>', { value: o.value, text: o.label || o.value }));
+            });
+
+            $sel.data('populated', true);
+        }
+function displayPriorityPage(page) {
     var $tbody = $('#smg-health-priority-tbody');
     if (!window.smgRenderPagination || !$tbody.length) {
         return;
@@ -325,7 +358,27 @@ let smgInitialTechData = null; // NUEVO
 
     // PROBLEMA POTENCIAL: Asegúrate de que la línea 130 del archivo
     // sea "window.fullPrioritizedList = [];" y NO "let fullPrioritizedList = [];"
-    var totalItems = window.fullPrioritizedList.length;
+    var selectedType = ($('#smg-health-posttype-filter').val() || 'all').toString();
+    var list = Array.isArray(window.fullPrioritizedList) ? window.fullPrioritizedList : [];
+    if (selectedType !== 'all') {
+        list = list.filter(function(it) {
+            return it && it.post_type && it.post_type.toString() === selectedType;
+        });
+    }
+
+    var totalItems = list.length;
+    if (!totalItems) {
+        $tbody.empty();
+        $tbody.append(
+            $('<tr/>').append(
+                $('<td/>', { colspan: 3 }).append($('<em/>', { text: 'No items found for the selected content type.' }))
+            )
+        );
+        window.smgRenderPagination($('#smg-health-pagination'), 1, 1, 0);
+        $('#smg-health-pagination').data('total-pages', 1);
+        return;
+    }
+
     var totalPages = Math.ceil(totalItems / priorityItemsPerPage);
     $('#smg-health-pagination').data('total-pages', totalPages);
 
@@ -334,7 +387,7 @@ let smgInitialTechData = null; // NUEVO
 
     var startIndex = (page - 1) * priorityItemsPerPage;
     var endIndex   = startIndex + priorityItemsPerPage;
-    var pageData   = window.fullPrioritizedList.slice(startIndex, endIndex);
+    var pageData   = list.slice(startIndex, endIndex);
 
     $tbody.empty();
 
@@ -464,7 +517,7 @@ let smgInitialTechData = null; // NUEVO
                     
                     renderOverallScoreCard(d.partial.overall_site_score ?? null, d.partial.average_internal_score ?? null, window.smgInitialPsData);
                     renderPageSpeedCard(window.smgInitialPsData || {error:'Pending…'}, 'Mobile');
-                    renderTechSeoCard(window.smgInitialTechData || {});
+					                    renderTechSeoCard(window.smgInitialTechData || {});
                     renderPrioritizedListContainer(); 
 
                     if (Array.isArray(d.partial.prioritized_list_delta) && d.partial.prioritized_list_delta.length) {
@@ -513,6 +566,13 @@ let smgInitialTechData = null; // NUEVO
         
 
         // ---------------------------------------------------------------
+        // ---------------------------------------------------------------
+        // --- HANDLER: Filtro por tipo de contenido (dropdown) ---
+        // ---------------------------------------------------------------
+        $siteHealthResultsContainer.on('change', '#smg-health-posttype-filter', function() {
+            displayPriorityPage(1);
+        });
+
         // --- HANDLER 2: Clic en la Paginación ---
         // ---------------------------------------------------------------
         $siteHealthResultsContainer.on('click', '#smg-health-pagination a.page-numbers', function(e) {
@@ -558,13 +618,21 @@ let smgInitialTechData = null; // NUEVO
         // =========================================================================
         // SETTINGS PAGE: API KEY TEST LOGIC
         // =========================================================================
-         var $testApiKeyButton = $('#smg-test-api-btn');
-         var $apiKeyResultContainer = $('#smg-api-test-result');
+         var $testApiKeyButtons = $('.smg-test-api-btn, #smg-test-api-btn');
 
-         if ($testApiKeyButton.length) {
-             $testApiKeyButton.on('click', function() {
+         if ($testApiKeyButtons.length) {
+             $('body').on('click', '.smg-test-api-btn, #smg-test-api-btn', function() {
                 var $btn = $(this);
-                var apiKey = $('#smg_gemini_api_key').val();
+                var $scope = $btn.closest('.smg-gemini-api-form-scope');
+                var $apiInput = $scope.length ? $scope.find('.smg-gemini-api-input').first() : $('#smg_gemini_api_key');
+                var $apiKeyResultContainer = $scope.length ? $scope.find('.smg-api-test-result').first() : $('#smg-api-test-result');
+                if (!$apiInput.length) {
+                    $apiInput = $('#smg_gemini_api_key');
+                }
+                if (!$apiKeyResultContainer.length) {
+                    $apiKeyResultContainer = $('#smg-api-test-result');
+                }
+                var apiKey = $apiInput.val();
                 $btn.prop('disabled', true);
                 // FIX: Removed inline style, added class
                 $apiKeyResultContainer.html('<p class="smg-api-test-testing"><em>' + (smg_main_ajax.i18n.testing || 'Testing...') + '</em></p>').slideDown();
@@ -576,18 +644,14 @@ let smgInitialTechData = null; // NUEVO
                         if (response.success) {
                             // FIX: Removed inline style, added class
                             var html = '<div class="smg-api-test-success">' +
-                                '<strong>' + response.data.message + '</strong><br>' +
-                                '<small>Latency: ' + response.data.latency + 'ms';
-                            if (response.data.quota && response.data.quota.flash !== undefined && response.data.quota.pro !== undefined) {
-                                html += ' | Quota usage today (Flash/Pro): ' + response.data.quota.flash + '/' + response.data.quota.pro;
+                                '<strong>' + response.data.message + '</strong>';
+
+                            if (response.data && response.data.latency !== undefined && response.data.latency !== null) {
+                                html += '<br><small>Latency: ' + response.data.latency + 'ms</small>';
                             }
-                             html += '</small></div>';
+
+                            html += '</div>';
                             $apiKeyResultContainer.html(html);
-                             if (response.data.quota && smg_main_ajax.quota_info) {
-                                 smg_main_ajax.quota_info.flash.usage = response.data.quota.flash;
-                                 smg_main_ajax.quota_info.pro.usage = response.data.quota.pro;
-                                 renderQuotaDashboard();
-                             }
                         } else {
                             // FIX: Removed inline style, added class
                             var errorHtml = '<div class="smg-api-test-error">' +
@@ -652,8 +716,12 @@ let smgInitialTechData = null; // NUEVO
                         </td>
                         <td>
                             <select name="smg_settings[granular_models][${index}][model]">
-                                <option value="gemini-2.0-flash">${smg_main_ajax.i18n.geminiFlash || 'Gemini Flash'}</option>
-                                <option value="gemini-2.5-pro">${smg_main_ajax.i18n.geminiPro || 'Gemini Pro'}</option>
+                                <option value="gemini-3.1-flash-lite-preview">${smg_main_ajax.i18n.gemini31FlashLitePreview || 'Gemini 3.1 Flash-Lite Preview (Recommended - Free tier / High daily quota)'}</option>
+                                <option value="gemini-3-flash-preview">${smg_main_ajax.i18n.gemini3FlashPreview || 'Gemini 3 Flash Preview (Better quality - Lower free daily quota)'}</option>
+                                <option value="gemini-2.5-flash">${smg_main_ajax.i18n.gemini25Flash || 'Gemini 2.5 Flash (Stable fallback)'}</option>
+                                <option value="gemini-2.5-flash-lite">${smg_main_ajax.i18n.gemini25FlashLite || 'Gemini 2.5 Flash-Lite (Stable budget fallback)'}</option>
+                                <option value="gemini-2.5-pro">${smg_main_ajax.i18n.gemini25Pro || 'Gemini 2.5 Pro (Higher quality, may require billing)'}</option>
+                                <option value="gemini-3.1-pro-preview">${smg_main_ajax.i18n.gemini31ProPreview || 'Gemini 3.1 Pro Preview (Billing required)'}</option>
                             </select>
                         </td>
                         <td class="smg-rule-actions">
@@ -668,7 +736,7 @@ let smgInitialTechData = null; // NUEVO
             function populateValueSelect($row, selectedType, selectedValue) {
                 var $valueSelect = $row.find('.smg-rule-value-select');
                 var options = (smg_main_ajax.granular_options && smg_main_ajax.granular_options[selectedType]) ? smg_main_ajax.granular_options[selectedType] : [];
-                $valueSelect.empty().append($('<option>', { value: '', text: 'Select a value...' }));
+                $valueSelect.empty().append($('<option>', { value: '', text: smg_main_ajax.i18n.selectValue || 'Select a value...' }));
                 if(options.length > 0) {
                      $.each(options, function(i, option) {
                          var label = option.label || option.value;
@@ -743,36 +811,6 @@ let smgInitialTechData = null; // NUEVO
         } // Fin if ($rulesWrapper.length)
 
         // =========================================================================
-        // DASHBOARD: QUOTA DISPLAY LOGIC
-        // =========================================================================
-        function renderQuotaDashboard() {
-            if (!$('#smg-flash-gauge').length || !smg_main_ajax || !smg_main_ajax.quota_info) return;
-             function updateGauge(model) {
-                if (!smg_main_ajax.quota_info[model]) return;
-                var quotaInfo = smg_main_ajax.quota_info[model];
-                var usage = parseInt(quotaInfo.usage, 10) || 0;
-                var limit = parseInt(quotaInfo.limit, 10) || 1;
-                var percentage = limit > 0 ? (usage / limit) * 100 : 0;
-                var displayPercentage = Math.round(percentage);
-                if (percentage > 100) percentage = 100;
-                if (displayPercentage > 100) displayPercentage = 100;
-                $('#smg-' + model + '-counts').text(usage + ' / ' + limit);
-                $('#smg-' + model + '-percentage').text(displayPercentage + '%');
-                $('#smg-' + model + '-gauge').css('--percent', percentage); // <-- DINÁMICO, ESTÁ BIEN
-                if (percentage >= 90) {
-                    $('#smg-' + model + '-gauge').addClass('is-warning');
-                } else {
-                    $('#smg-' + model + '-gauge').removeClass('is-warning');
-                }
-            }
-            updateGauge('flash');
-            updateGauge('pro');
-        }
-        if ($('#smg-flash-gauge').length) {
-            renderQuotaDashboard();
-        }
-
-        // =========================================================================
         // OTHER INITIALIZATIONS
         // =========================================================================
         $('#smg-settings-saved-notice').delay(3000).fadeOut(500);
@@ -797,3 +835,4 @@ let smgInitialTechData = null; // NUEVO
     }); // Fin $(document).ready()
 
 })(jQuery);
+				 

@@ -1,10 +1,10 @@
 <?php
 /**
  * Plugin Name:       SEO Magic
- * Plugin URI:        https://seomagic.click/documentation/
- * Description:       Generate SEO metadata using the Gemini API through an advanced management interface.
- * Version:           1.0.7
- * Author:            Maira Foresto
+ * Plugin URI:        https://seomagic.click/
+ * Description:       Generate SEO metadata using Gemini through an advanced WordPress management interface.
+ * Version:           1.4.5
+ * Author:            CalliopeWP
  * Author URI:        https://seomagic.click/
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -19,49 +19,43 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'SMG_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'SMG_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
 
+if ( ! defined( 'SMG_PLUGIN_VERSION' ) ) {
+	define( 'SMG_PLUGIN_VERSION', '1.4.5' );
+}
+
 // =============================================================================
 // PLUGIN FILE LOADING
 // =============================================================================
 
-// 1. Load core functions
 require_once SMG_PLUGIN_PATH . 'includes/core-functions.php';
-
-// 2. Load License Handler
-require_once SMG_PLUGIN_PATH . 'includes/license-handler.php';
-
-// 3. Load API calls
 require_once SMG_PLUGIN_PATH . 'includes/api-calls.php';
-
-// 4. Load admin files
 require_once SMG_PLUGIN_PATH . 'includes/admin-pages.php';
 require_once SMG_PLUGIN_PATH . 'includes/admin/meta-boxes.php';
 require_once SMG_PLUGIN_PATH . 'includes/enqueue.php';
 
-// 5. Load Helpers (Optional modules)
 if ( file_exists( SMG_PLUGIN_PATH . 'includes/site-health-helpers.php' ) ) {
 	require_once SMG_PLUGIN_PATH . 'includes/site-health-helpers.php';
 }
 
-// 6. Load Elementor sync
 $__smg_el_sync = SMG_PLUGIN_PATH . 'includes/integrations/elementor-sync.php';
 if ( file_exists( $__smg_el_sync ) ) {
 	require_once $__smg_el_sync;
 }
 
-// 7. Load Woo module (Conditional Logic)
-add_action( 'plugins_loaded', function () {
-	if ( class_exists( 'WooCommerce' ) ) {
-		$file = SMG_PLUGIN_PATH . 'includes/woo-module.php';
-		if ( file_exists( $file ) ) {
-			require_once $file;
+add_action(
+	'plugins_loaded',
+	function() {
+		if ( class_exists( 'WooCommerce' ) ) {
+			$file = SMG_PLUGIN_PATH . 'includes/woo-module.php';
+			if ( file_exists( $file ) ) {
+				require_once $file;
+			}
 		}
-	}
-}, 20 );
+	},
+	20
+);
 
-// 8. Load AJAX handlers
 require_once SMG_PLUGIN_PATH . 'includes/ajax-handlers.php';
-
-// 9. Load Autopilot & Notices
 require_once SMG_PLUGIN_PATH . 'includes/autopilot.php';
 require_once SMG_PLUGIN_PATH . 'includes/admin-notices.php';
 require_once SMG_PLUGIN_PATH . 'includes/dashboard-widgets.php';
@@ -102,7 +96,12 @@ function smg_deactivate_plugin() {
 			'smg_license_key',
 			'smg_license_status',
 			'smg_license_error_message',
+			'smg_core_data_hash',
+			'smg_active_product_id',
+			'smg_gemini_lock_pro',
+			'smg_gemini_lock_flash',
 		];
+
 		foreach ( $options_to_delete as $option_name ) {
 			delete_option( $option_name );
 		}
@@ -112,7 +111,10 @@ function smg_deactivate_plugin() {
 			'smg_flash_requests_today',
 			'smg_pro_requests_today',
 			'smg_gemini_rpm_count',
+			'smg_gemini_rpm_pro_count',
+			'smg_gemini_rpm_flash_count',
 		];
+
 		foreach ( $transients_to_delete as $transient_name ) {
 			delete_transient( $transient_name );
 		}
@@ -134,9 +136,11 @@ function smg_reschedule_cron_on_settings_update( $old_value, $new_value ) {
 
 function smg_schedule_cron_event() {
 	wp_clear_scheduled_hook( 'smg_autopilot_cron_event' );
+
 	$options             = get_option( 'smg_settings', [] );
 	$frequency           = $options['autopilot_frequency'] ?? 'hourly';
 	$allowed_frequencies = [ 'hourly', 'twicedaily', 'daily' ];
+
 	if ( ! in_array( $frequency, $allowed_frequencies, true ) ) {
 		$frequency = 'hourly';
 	}
@@ -149,28 +153,8 @@ function smg_schedule_cron_event() {
 }
 
 // =============================================================================
-// WOOCOMMERCE HANDLERS & PRO LOCK SYSTEM
+// WOOCOMMERCE PRO LOCK UI
 // =============================================================================
-
-add_action( 'admin_init', function () {
-	if ( ! is_admin() ) {
-		return;
-	}
-	if ( ! function_exists( 'wc_get_product' ) ) {
-		return;
-	}
-
-	$path = trailingslashit( SMG_PLUGIN_PATH ) . 'includes/woo/class-smg-ajax-woo-handler.php';
-	if ( file_exists( $path ) ) {
-		require_once $path;
-		if ( class_exists( 'SMG_Ajax_Woo_Handler' ) ) {
-			if ( ! defined( 'SMG_WOO_HANDLER_LOADED' ) ) {
-				define( 'SMG_WOO_HANDLER_LOADED', true );
-				new SMG_Ajax_Woo_Handler();
-			}
-		}
-	}
-} );
 
 add_action( 'admin_enqueue_scripts', 'smg_enqueue_pro_lock_assets' );
 function smg_enqueue_pro_lock_assets( $hook ) {
@@ -198,11 +182,16 @@ function smg_enqueue_pro_lock_assets( $hook ) {
 		false
 	);
 
-	wp_localize_script( 'smg-pro-lock-script', 'smg_lock_vars', [
-		'alert_message' => "This is a PRO feature.\n\nGet SEO Magic PRO to unlock unlimited AI content generation for WooCommerce.\n\nWould you like to activate your license now?",
-		'license_url'   => admin_url( 'admin.php?page=smg-license' ),
-	] );
+	wp_localize_script(
+		'smg-pro-lock-script',
+		'smg_lock_vars',
+		[
+			'alert_message' => __( "This feature is available with an active SEO Magic license.\n\nOpen the SEO Magic website for documentation and license information?", 'seo-magico' ),
+			'license_url'   => 'https://seomagic.click/',
+		]
+	);
 }
+
 /**
  * Add "Settings" link to the plugin action links on the plugins page.
  */
@@ -210,9 +199,7 @@ add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'smg_add_setti
 
 function smg_add_settings_link( $links ) {
 	$settings_link = '<a href="' . esc_url( admin_url( 'admin.php?page=smg-settings' ) ) . '">' . esc_html__( 'Settings', 'seo-magico' ) . '</a>';
-	
-	// Add it to the beginning of the links array
 	array_unshift( $links, $settings_link );
-	
+
 	return $links;
 }

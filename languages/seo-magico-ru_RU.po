@@ -969,7 +969,7 @@ msgid "The Client Secret for your OAuth 2.0 credentials."
 msgstr "Секрет клиента (Client Secret) для ваших учетных данных OAuth 2.0."
 
 #: includes/admin/settings-api.php:173
-msgid "e.g., breaking news about technology, medical research summaries, or beginner crochet patterns."
+msgid "e.g., technology updates, medical research summaries, or small business marketing tips."
 msgstr "например: последние новости технологий, обзоры медицинских исследований или узоры вязания для начинающих."
 
 #: includes/admin/settings-api.php:175
@@ -2098,3 +2098,32 @@ msgstr "Maira Foresto"
 #. Author URI of the plugin/theme
 msgid "https://calliope.com.ar/"
 msgstr "https://calliope.com.ar/"
+msgid "Set up your Gemini API key first"
+msgstr "Сначала настройте ключ API Gemini"
+
+msgid "Before using SEO Magic, add your Google Gemini API key. This activates the plugin features."
+msgstr "Перед использованием SEO Magic добавьте свой ключ API Google Gemini. Это активирует функции плагина."
+
+msgid "This Gemini API key is not valid yet"
+msgstr "Этот ключ API Gemini пока недействителен"
+
+msgid "We could not validate your Gemini API key yet"
+msgstr "Мы пока не смогли проверить ваш ключ API Gemini"
+
+msgid "Gemini API key = key for AI features. SEO Magic license = commercial license. They are not the same, and pasting the license here does not activate Gemini."
+msgstr "Ключ API Gemini = ключ для функций ИИ. Лицензия SEO Magic = коммерческая лицензия. Это не одно и то же, и вставка лицензии сюда не активирует Gemini."
+
+msgid "How to get your Gemini API"
+msgstr "Как получить ключ API Gemini"
+
+msgid "Save Gemini API Key"
+msgstr "Сохранить ключ API Gemini"
+
+msgid "Paste a custom URL (https://...)"
+msgstr "Вставьте пользовательский URL (https://...)"
+
+msgid "Leave a 5-star review"
+msgstr "Оставить отзыв на 5 звезд"
+
+msgid "plugin desactivado"
+msgstr "плагин деактивирован"

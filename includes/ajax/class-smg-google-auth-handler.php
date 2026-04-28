@@ -9,6 +9,45 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
+if ( ! function_exists( 'smg_get_google_oauth_redirect_uri' ) ) {
+	function smg_get_google_oauth_redirect_uri() {
+		$scheme = is_ssl() ? 'https' : wp_parse_url( home_url( '/' ), PHP_URL_SCHEME );
+		$scheme = in_array( $scheme, [ 'http', 'https' ], true ) ? $scheme : 'https';
+
+		$redirect_uri = admin_url( 'admin.php?page=smg-backlink-audit', $scheme );
+		$parsed_url   = wp_parse_url( $redirect_uri );
+
+		if ( empty( $parsed_url['host'] ) ) {
+			return $redirect_uri;
+		}
+
+		$current_host = isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '';
+		if ( '' !== $current_host ) {
+			$parsed_url['host'] = $current_host;
+		}
+
+		$forwarded_proto = isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) ) : '';
+		if ( 'https' === strtolower( $forwarded_proto ) ) {
+			$parsed_url['scheme'] = 'https';
+		}
+
+		$rebuilt_url  = $parsed_url['scheme'] . '://';
+		$rebuilt_url .= $parsed_url['host'];
+
+		if ( ! empty( $parsed_url['port'] ) ) {
+			$rebuilt_url .= ':' . $parsed_url['port'];
+		}
+
+		$rebuilt_url .= $parsed_url['path'] ?? '';
+
+		if ( ! empty( $parsed_url['query'] ) ) {
+			$rebuilt_url .= '?' . $parsed_url['query'];
+		}
+
+		return $rebuilt_url;
+	}
+}
+
 class SMG_Google_Auth_Handler {
 
 	public function __construct() {
@@ -27,7 +66,7 @@ class SMG_Google_Auth_Handler {
 		$options        = get_option( 'smg_settings' );
 		$site_topic     = $options['site_topic'] ?? 'general topics';
 		$google_api_key = $options['google_search_api_key'] ?? '';
-		$model          = $options['model_selection'] ?? 'gemini-1.5-flash'; // Usar configuración
+		$model          = $options['model_selection'] ?? 'gemini-3.1-flash-lite-preview'; // Usar configuración
 
 		// 1. Safe Browsing Check (Local)
 		$safe_browsing_result = $this->_smg_check_safe_browsing( $domain, $google_api_key );
@@ -65,12 +104,27 @@ class SMG_Google_Auth_Handler {
 		}
 
 		// Respuesta Limpia desde el Proxy
+		$risk           = sanitize_text_field( $response_data['risk'] ?? 'Unknown' );
+		$reason         = sanitize_text_field( $response_data['reason'] ?? 'No reason provided.' );
+		$recommendation = sanitize_text_field( $response_data['recommendation'] ?? 'Review' );
+
+		// Log recent activity.
+		if ( function_exists( 'smg_add_to_generation_log' ) ) {
+			$log_data = [
+				'summary'        => 'Backlink Audit',
+				'domain'         => $domain,
+				'risk'           => $risk,
+				'recommendation' => $recommendation,
+			];
+			smg_add_to_generation_log( 0, 'backlink_audit', $log_data );
+		}
+
 		return [
-			'risk'           => sanitize_text_field( $response_data['risk'] ?? 'Unknown' ),
-			'reason'         => sanitize_text_field( $response_data['reason'] ?? 'No reason provided.' ),
-			'recommendation' => sanitize_text_field( $response_data['recommendation'] ?? 'Review' ),
+			'risk'           => $risk,
+			'reason'         => $reason,
+			'recommendation' => $recommendation,
 		];
-	}
+}
 
 	private function _smg_get_domain_title_tag( $domain ) {
 		// Try HTTPS first (Secure)
@@ -352,9 +406,10 @@ class SMG_Google_Auth_Handler {
 		$options = get_option( 'smg_settings' );
 		$client_id = $options['google_oauth_client_id'] ?? '';
 		if ( empty( $client_id ) ) wp_send_json_error( [ 'message' => 'Client ID missing.' ] );
+		$redirect_uri = smg_get_google_oauth_redirect_uri();
 
 		$params = [
-			'client_id' => $client_id, 'redirect_uri' => admin_url( 'admin.php?page=smg-backlink-audit' ),
+			'client_id' => $client_id, 'redirect_uri' => $redirect_uri,
 			'response_type' => 'code', 'scope' => 'https://www.googleapis.com/auth/webmasters.readonly',
 			'access_type' => 'offline', 'prompt' => 'consent', 'state' => wp_create_nonce( 'smg_google_oauth_nonce' )
 		];
@@ -366,11 +421,12 @@ class SMG_Google_Auth_Handler {
 		if ( ! wp_verify_nonce( $_GET['state'] ?? '', 'smg_google_oauth_nonce' ) ) wp_die( 'Invalid nonce.' );
 
 		$options = get_option( 'smg_settings' );
+		$redirect_uri = smg_get_google_oauth_redirect_uri();
 		$response = wp_remote_post( 'https://oauth2.googleapis.com/token', [
 			'body' => [
 				'code' => $_GET['code'], 'client_id' => $options['google_oauth_client_id'],
 				'client_secret' => $options['google_oauth_client_secret'],
-				'redirect_uri' => admin_url( 'admin.php?page=smg-backlink-audit' ), 'grant_type' => 'authorization_code'
+				'redirect_uri' => $redirect_uri, 'grant_type' => 'authorization_code'
 			]
 		] );
 

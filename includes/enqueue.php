@@ -18,6 +18,50 @@ function smg_print_notification_container_footer() {
 }
 
 
+/**
+ * Prints the deactivation feedback modal on the Plugins screen.
+ * This is optional and can be skipped by the user.
+ */
+function smg_print_deactivation_feedback_modal_footer() {
+	static $has_run = false;
+	if ( $has_run ) {
+		return;
+	}
+	$has_run = true;
+
+	?>
+	<div id="smg-deactivation-modal" aria-hidden="true">
+		<div class="smg-deact-overlay"></div>
+		<div class="smg-deact-dialog" role="dialog" aria-modal="true" aria-labelledby="smg-deact-title">
+			<h2 id="smg-deact-title"><?php echo esc_html__( 'Quick Feedback', 'seo-magico' ); ?></h2>
+			<p><?php echo esc_html__( 'If you have a moment, please share why you are deactivating SEO Magic:', 'seo-magico' ); ?></p>
+
+			<div class="smg-deact-reasons">
+				<label><input type="radio" name="smg_deact_reason" value="no_longer_needed"> <?php echo esc_html__( 'I no longer need the plugin', 'seo-magico' ); ?></label>
+				<label><input type="radio" name="smg_deact_reason" value="found_better_plugin"> <?php echo esc_html__( 'I found a better plugin', 'seo-magico' ); ?></label>
+				<label><input type="radio" name="smg_deact_reason" value="dont_know_how_to_use"> <?php echo esc_html__( "I don't know how to use it", 'seo-magico' ); ?></label>
+				<label><input type="radio" name="smg_deact_reason" value="broke_site"> <?php echo esc_html__( 'The plugin broke my site', 'seo-magico' ); ?></label>
+				<label><input type="radio" name="smg_deact_reason" value="could_not_make_it_work"> <?php echo esc_html__( "I couldn't get the plugin to work", 'seo-magico' ); ?></label>
+				<label><input type="radio" name="smg_deact_reason" value="temporary"> <?php echo esc_html__( "It's a temporary deactivation", 'seo-magico' ); ?></label>
+				<label><input type="radio" name="smg_deact_reason" value="other"> <?php echo esc_html__( 'Other', 'seo-magico' ); ?></label>
+			</div>
+
+			<textarea id="smg-deact-details" placeholder="<?php echo esc_attr__( 'Please share the reason', 'seo-magico' ); ?>" style="display:none;"></textarea>
+			<div id="smg-deact-error" class="smg-deact-error" style="display:none;"></div>
+
+			<div class="smg-deact-footer">
+				<div class="smg-deact-actions">
+					<a href="#" class="button button-primary" id="smg-deact-submit"><?php echo esc_html__( 'Submit & Deactivate', 'seo-magico' ); ?></a>
+					<a href="#" class="smg-deact-skip" id="smg-deact-skip"><?php echo esc_html__( 'Skip & Deactivate', 'seo-magico' ); ?></a>
+				</div>
+			</div>
+		</div>
+	</div>
+	<?php
+}
+
+
+
 add_action( 'admin_enqueue_scripts', 'smg_enqueue_main_ui_scripts' );
 
 function smg_enqueue_main_ui_scripts( $hook ) {
@@ -26,9 +70,48 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 		return;
 	}
 
-	$is_plugin_page  = ( strpos( $screen->id, 'seo-magico' ) !== false || strpos( $screen->id, 'smg-' ) !== false );
-	$is_dashboard    = ( 'dashboard' === $screen->id );
-	$is_product_page = ( 'product' === $screen->id && in_array( $hook, [ 'post.php', 'post-new.php' ], true ) );
+	$is_plugin_page       = ( strpos( $screen->id, 'seo-magico' ) !== false || strpos( $screen->id, 'smg-' ) !== false );
+	$is_dashboard         = ( 'dashboard' === $screen->id );
+	$is_post_editor       = in_array( $hook, [ 'post.php', 'post-new.php' ], true );
+	$current_post_type    = $screen->post_type ?? '';
+	$is_product_page      = ( 'product' === $current_post_type && $is_post_editor );
+	$active_post_types    = function_exists( 'smg_get_active_post_types' ) ? (array) smg_get_active_post_types() : [ 'post', 'page' ];
+	$is_assistant_editor  = ( $is_post_editor && ! $is_product_page && ! empty( $current_post_type ) && in_array( $current_post_type, $active_post_types, true ) );
+	$is_plugins_list      = ( 'plugins' === $screen->id || 'plugins.php' === $hook );
+
+	// --- Plugins list (deactivation feedback prompt) ---
+	if ( $is_plugins_list ) {
+		$df_js_rel  = 'assets/js/deactivation-feedback.js';
+		$df_js_abs  = trailingslashit( SMG_PLUGIN_PATH ) . $df_js_rel;
+		$df_css_rel = 'assets/css/deactivation-feedback.css';
+		$df_css_abs = trailingslashit( SMG_PLUGIN_PATH ) . $df_css_rel;
+
+		if ( file_exists( $df_css_abs ) ) {
+			wp_enqueue_style( 'smg-deactivation-feedback', SMG_PLUGIN_URL . $df_css_rel, [], filemtime( $df_css_abs ) );
+		}
+
+		if ( file_exists( $df_js_abs ) ) {
+			wp_enqueue_script( 'smg-deactivation-feedback', SMG_PLUGIN_URL . $df_js_rel, [ 'jquery' ], filemtime( $df_js_abs ), true );
+
+			wp_localize_script(
+				'smg-deactivation-feedback',
+				'smgDeactivationFeedback',
+				[
+					'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
+					'nonce'           => wp_create_nonce( 'smg_deactivation_feedback_nonce' ),
+					'pluginBasename'  => plugin_basename( SMG_PLUGIN_PATH . 'seo-magico.php' ),
+					'i18n'            => [
+						'submit'       => __( 'Submit & Deactivate', 'seo-magico' ),
+						'sending'      => __( 'Sending...', 'seo-magico' ),
+						'selectReason' => __( 'Please select a reason.', 'seo-magico' ),
+						'shareReason'  => __( 'Please share the reason.', 'seo-magico' ),
+					],
+				]
+			);
+		}
+
+		add_action( 'admin_footer', 'smg_print_deactivation_feedback_modal_footer' );
+	}
 
 	// --- WooCommerce (pantalla de producto) ---
 	if ( $is_product_page ) {
@@ -93,7 +176,7 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 	// El resto del código solo se ejecuta si NO es una página de producto
 	// ---
 
-	if ( ! $is_plugin_page && ! $is_dashboard ) {
+	if ( ! $is_plugin_page && ! $is_dashboard && ! $is_assistant_editor ) {
 		return;
 	}
 
@@ -113,14 +196,20 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 		);
 	}
 
+	if ( $is_assistant_editor ) {
+		add_action( 'admin_print_footer_scripts', 'smg_print_notification_container_footer' );
+	}
+
 	// Los widgets del dashboard solo necesitan el CSS
 	if ( $is_dashboard ) {
 		return;
 	}
 
 	// De aquí en adelante, solo en páginas del plugin
-	wp_enqueue_media();
-	wp_enqueue_script( 'jquery-ui-sortable' );
+	if ( $is_plugin_page ) {
+		wp_enqueue_media();
+		wp_enqueue_script( 'jquery-ui-sortable' );
+	}
 
 	// --- Cargar módulos JS ---
 	$js_modules_path = SMG_PLUGIN_PATH . 'assets/js/modules/';
@@ -137,7 +226,10 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 		'backlink-audit',
 	];
 
-	$base_dependencies = [ 'jquery', 'jquery-ui-sortable' ];
+	$base_dependencies = [ 'jquery' ];
+	if ( $is_plugin_page ) {
+		$base_dependencies[] = 'jquery-ui-sortable';
+	}
 
 	$ui_helpers_handle = 'smg-module-ui-helpers';
 	if ( ! wp_script_is( $ui_helpers_handle, 'enqueued' ) ) {
@@ -150,62 +242,48 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 
 	$all_module_handles = [ $ui_helpers_handle ];
 
-	foreach ( $modules as $handle_name ) {
-		if ( 'ui-helpers' === $handle_name ) {
-			continue; }
-
-		$file_path = $js_modules_path . $handle_name . '.js';
-		if ( file_exists( $file_path ) ) {
-			$version       = filemtime( $file_path );
-			$script_handle = 'smg-module-' . $handle_name;
-			$current_deps  = [ $ui_helpers_handle ];
-
-			if ( ( 'assistant' === $handle_name || 'seo-analyzer' === $handle_name ) && 'seo-magic_page_smg-assistant' === $screen->id ) {
-				$current_deps[] = 'jquery-ui-autocomplete';
+	if ( $is_plugin_page ) {
+		foreach ( $modules as $handle_name ) {
+			if ( 'ui-helpers' === $handle_name ) {
+				continue;
 			}
 
-			wp_enqueue_script( $script_handle, SMG_PLUGIN_URL . 'assets/js/modules/' . $handle_name . '.js', $current_deps, $version, true );
-			$all_module_handles[] = $script_handle;
+			$file_path = $js_modules_path . $handle_name . '.js';
+			if ( file_exists( $file_path ) ) {
+				$version       = filemtime( $file_path );
+				$script_handle = 'smg-module-' . $handle_name;
+				$current_deps  = [ $ui_helpers_handle ];
+
+				if ( ( 'assistant' === $handle_name || 'seo-analyzer' === $handle_name ) && 'seo-magico_page_smg-assistant' === $screen->id ) {
+					$current_deps[] = 'jquery-ui-autocomplete';
+				}
+
+				wp_enqueue_script( $script_handle, SMG_PLUGIN_URL . 'assets/js/modules/' . $handle_name . '.js', $current_deps, $version, true );
+				$all_module_handles[] = $script_handle;
+			}
+		}
+
+		$main_js_path = SMG_PLUGIN_PATH . 'assets/js/admin-main.js';
+		if ( file_exists( $main_js_path ) ) {
+			$version = filemtime( $main_js_path );
+			wp_enqueue_script( 'smg-main-init', SMG_PLUGIN_URL . 'assets/js/admin-main.js', $all_module_handles, $version, true );
 		}
 	}
 
-	// Inicializador principal
-	$main_js_path = SMG_PLUGIN_PATH . 'assets/js/admin-main.js';
-	if ( file_exists( $main_js_path ) ) {
-		$version = filemtime( $main_js_path );
-		wp_enqueue_script( 'smg-main-init', SMG_PLUGIN_URL . 'assets/js/admin-main.js', $all_module_handles, $version, true );
-	}
+	if ( $is_assistant_editor || 'seo-magico_page_smg-assistant' === $screen->id ) {
+		$linking_rel = 'assets/js/assistant-linking.js';
+		$linking_abs = trailingslashit( SMG_PLUGIN_PATH ) . $linking_rel;
 
-	// --- CONTADORES ---
-	try {
-		$pacific_time     = new DateTime( 'now', new DateTimeZone( 'America/Los_Angeles' ) );
-		$current_date_pdt = $pacific_time->format( 'Y-m-d' );
-	} catch ( Exception $e ) {
-		$current_date_pdt = gmdate( 'Y-m-d' );
+		if ( file_exists( $linking_abs ) ) {
+			wp_enqueue_script(
+				'smg-assistant-linking',
+				trailingslashit( SMG_PLUGIN_URL ) . $linking_rel,
+				[ 'jquery', $ui_helpers_handle ],
+				filemtime( $linking_abs ),
+				true
+			);
+		}
 	}
-
-	$flash_usage  = 0;
-	$flash_option = get_option( 'smg_flash_requests_today', [] );
-	if ( is_array( $flash_option ) && isset( $flash_option['date'] ) && $flash_option['date'] === $current_date_pdt ) {
-		$flash_usage = ( isset( $flash_option['count'] ) ) ? $flash_option['count'] : 0;
-	}
-
-	$pro_usage  = 0;
-	$pro_option = get_option( 'smg_pro_requests_today', [] );
-	if ( is_array( $pro_option ) && isset( $pro_option['date'] ) && $pro_option['date'] === $current_date_pdt ) {
-		$pro_usage = ( isset( $pro_option['count'] ) ) ? $pro_option['count'] : 0;
-	}
-
-	$quota_data = [
-		'flash' => [
-			'usage' => intval( $flash_usage ),
-			'limit' => 20,
-		],
-		'pro'   => [
-			'usage' => intval( $pro_usage ),
-			'limit' => 20,
-		],
-	];
 
 	$options    = get_option( 'smg_settings', [] );
 	$needs_scan = ( 'true' === get_option( 'smg_needs_initial_scan' ) );
@@ -220,6 +298,7 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 			];
 		}
 	}
+
 	$category_options = array_map(
 		function ( $term ) {
 			return [
@@ -234,7 +313,8 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 			]
 		)
 	);
-	$tag_options      = array_map(
+
+	$tag_options = array_map(
 		function ( $term ) {
 			return [
 				'value' => $term->term_id,
@@ -251,11 +331,12 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 
 	$load_post_id = 0;
 	// FIX: Sanitización de $_GET['load_post_id']
-	if ( 'seo-magic_page_smg-assistant' === $screen->id && isset( $_GET['load_post_id'] ) ) {
+	if ( 'seo-magico_page_smg-assistant' === $screen->id && isset( $_GET['load_post_id'] ) ) {
 		$load_post_id = intval( wp_unslash( $_GET['load_post_id'] ) );
 	}
 
 	$language = $options['language'] ?? 'en';
+	$nonce_action = $is_assistant_editor ? 'smg_link_assistant_nonce' : 'smg_main_nonce';
 
 	// =================================================================
 	// LÓGICA DEL ICONO (LUGAR CORRECTO)
@@ -271,16 +352,28 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 
 	$ajax_data = [
 		'ajax_url'           => admin_url( 'admin-ajax.php' ),
-		'nonce'              => wp_create_nonce( 'smg_main_nonce' ),
+		'nonce'              => wp_create_nonce( $nonce_action ),
 		'site_url'           => home_url(),
 		'stopwords'          => smg_get_stopwords_for_language( $language ),
-		'wand_icon_svg'      => $icon_white_svg, // <-- Se usa la variable que creamos arriba
-		'quota_info'         => $quota_data,
+		'wand_icon_svg'      => $icon_white_svg,
 		'rpm_limits'         => [
-			'gemini-2.0-flash' => 12,
-			'gemini-2.5-pro'   => 2,
+			'gemini-3.1-flash-lite-preview' => 15,
+			'gemini-2.5-flash-lite'         => 10,
+			'gemini-3-flash-preview'        => 5,
+			'gemini-2.5-flash'              => 5,
+			'gemini-2.5-pro'                => 2,
+			'gemini-3.1-pro-preview'        => 2,
 		],
-		'current_model'      => $options['model_selection'] ?? 'gemini-2.0-flash',
+		'current_model'      => function_exists( 'smg_get_default_ai_model' ) ? smg_get_default_ai_model() : ( $options['model_selection'] ?? 'gemini-3.1-flash-lite-preview' ),
+		'current_models'     => [
+			'default'           => function_exists( 'smg_get_default_ai_model' ) ? smg_get_default_ai_model() : ( $options['model_selection'] ?? 'gemini-3.1-flash-lite-preview' ),
+			'meta'              => function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'meta' ) : ( $options['model_selection'] ?? 'gemini-3.1-flash-lite-preview' ),
+			'image'             => function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'image' ) : ( $options['model_selection'] ?? 'gemini-3.1-flash-lite-preview' ),
+			'content_assistant' => function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'content_assistant' ) : ( $options['model_selection'] ?? 'gemini-3.1-flash-lite-preview' ),
+			'faq'               => function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'faq' ) : ( $options['model_selection'] ?? 'gemini-3.1-flash-lite-preview' ),
+			'schema'            => function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'schema' ) : ( $options['model_selection'] ?? 'gemini-3.1-flash-lite-preview' ),
+			'interlinking'      => function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'interlinking' ) : ( $options['model_selection'] ?? 'gemini-3.1-flash-lite-preview' ),
+		],
 		'needs_initial_scan' => $needs_scan,
 		'is_pro'             => smg_is_pro_version_active(),
 		'is_gsc_connected'   => class_exists( 'SMG_Google_Auth_Handler' ) && SMG_Google_Auth_Handler::smg_is_connected(),
@@ -321,10 +414,12 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 			'loadingContent'               => __( 'Loading content...', 'seo-magico' ),
 			'noContentFound'               => __( 'No content of this type found.', 'seo-magico' ),
 			'errorLoadingContent'          => __( 'Error loading content.', 'seo-magico' ),
+			'analyze'                      => __( 'Analyze Links', 'seo-magico' ),
+			'analyzingLinks'               => __( 'Analyzing...', 'seo-magico' ),
 			'loadingData'                  => __( 'Loading data...', 'seo-magico' ),
 			'errorLoadingMetadata'         => __( 'Error loading metadata: {message}', 'seo-magico' ),
 			'dataSavedSuccess'             => __( 'Data saved successfully.', 'seo-magico' ),
-			'errorSavingData'              => __( 'Error saving data: {message}', 'seo-magico' ), // <-- AQUÍ ESTABA EL ERROR
+			'errorSavingData'              => __( 'Error saving data: {message}', 'seo-magico' ),
 			'errorGenerating'              => __( 'Error generating: {message}', 'seo-magico' ),
 			'unknownError'                 => __( 'Unknown error', 'seo-magico' ),
 			'editing'                      => __( 'Editing: {title}', 'seo-magico' ),
@@ -360,6 +455,16 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 			'backToEdit'                   => __( '← Back to Edit', 'seo-magico' ),
 			'saveAsDraft'                  => __( 'Save as New Draft', 'seo-magico' ),
 			'creatingDraft'                => __( 'Creating draft...', 'seo-magico' ),
+			'insert'                       => __( 'Insert', 'seo-magico' ),
+			'inserting'                    => __( 'Inserting...', 'seo-magico' ),
+			'inserted'                     => __( 'Inserted', 'seo-magico' ),
+			'retry'                        => __( 'Retry', 'seo-magico' ),
+			'linkPhrase'                   => __( 'Link phrase:', 'seo-magico' ),
+			'suggestions'                  => __( 'Suggestions', 'seo-magico' ),
+			'noLinkOpportunities'          => __( 'No suggestions found.', 'seo-magico' ),
+			'customUrlPlaceholder'         => __( 'Paste a custom URL (https://...)', 'seo-magico' ),
+			'linkSuccess'                  => __( 'Link inserted!', 'seo-magico' ),
+			'linkError'                    => __( 'Could not insert link. Phrase not found or already linked.', 'seo-magico' ),
 			'analyzing'                    => __( '✨ Analyzing and optimizing...', 'seo-magico' ),
 			'draftCreated'                 => __( 'Draft created! Redirecting...', 'seo-magico' ),
 			'errorCreatingDraft'           => __( 'Error creating draft: {message}', 'seo-magico' ),
@@ -367,77 +472,507 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 			'suggestedFAQs'                => __( 'Suggested Questions and Answers:', 'seo-magico' ),
 			'jsonLDCode'                   => __( 'Schema JSON-LD Code:', 'seo-magico' ),
 			'copySchema'                   => __( 'Copy Schema Code', 'seo-magico' ),
-			'schemaCopied'                 => __( 'Schema code copied!', 'seo-magico' ),
-			'errorCopying'                 => __( 'Error copying code.', 'seo-magico' ),
-			'proLabel'                     => __( 'PRO', 'seo-magico' ),
-			'fieldRequired'                => __( 'Please complete the title and content.', 'seo-magico' ),
-			'keywordSuggestionInfo'        => __( 'Please write at least 50 characters to get a keyword suggestion.', 'seo-magico' ),
-			'keywordSuggested'             => __( 'Keyword suggested!', 'seo-magico' ),
-			'faqTitle'                     => __( 'Frequently Asked Questions', 'seo-magico' ),
-			'wordCountSuccess'             => __( '✅ Ideal length!', 'seo-magico' ),
-			'previewDesktop'               => __( 'Desktop', 'seo-magico' ),
-			'previewMobile'                => __( 'Mobile', 'seo-magico' ),
-			'addFaqsToPost'                => __( 'Add to Post', 'seo-magico' ),
-			'faqsAdded'                    => __( 'Added', 'seo-magico' ),
-			'noFaqDataToAdd'               => __( 'No FAQ data to add.', 'seo-magico' ),
-			'faqsAddedToContent'           => __( 'FAQs added to post content.', 'seo-magico' ),
-			'errorProcessingFaqs'          => __( 'Error processing FAQ data.', 'seo-magico' ),
-			'analyze'                      => __( 'Analyze', 'seo-magico' ),
-			'analyzing'                    => __( 'Analyzing...', 'seo-magico' ),
-			'linkPhrase'                   => __( 'Link phrase:', 'seo-magico' ),
-			'suggestions'                  => __( 'Suggestions:', 'seo-magico' ),
-			'insert'                       => __( 'Insert', 'seo-magico' ),
-			'inserting'                    => __( 'Inserting...', 'seo-magico' ),
-			'inserted'                     => __( 'Inserted', 'seo-magico' ),
-			'retry'                        => __( 'Retry', 'seo-magico' ),
-			'noLinkOpportunities'          => __( 'No clear linking opportunities were found. The content may already be well optimized!', 'seo-magico' ),
-			'linkSuccess'                  => __( 'Link inserted successfully!', 'seo-magico' ),
-			'linkError'                    => __( 'Could not insert the link. The phrase might already be linked or was not found.', 'seo-magico' ),
+			'schemaCopied'                 => __( 'Code copied to clipboard!', 'seo-magico' ),
+			'errorGeneratingFAQ'           => __( 'Error generating FAQs: {message}', 'seo-magico' ),
+			'regenerateWithAI'             => __( 'Regenerate with AI', 'seo-magico' ),
+			'createImage'                  => __( 'Create Image', 'seo-magico' ),
+			'idea1'                        => __( 'Idea 1', 'seo-magico' ),
+			'idea2'                        => __( 'Idea 2', 'seo-magico' ),
+			'idea3'                        => __( 'Idea 3', 'seo-magico' ),
+			'imageSubjectLabel'            => __( 'What should be the subject of the image?', 'seo-magico' ),
+			'imageStyleLabel'              => __( 'Choose an artistic style', 'seo-magico' ),
+			'stylePhotorealistic'          => __( 'Photorealistic', 'seo-magico' ),
+			'styleAnime'                   => __( 'Anime / Manga', 'seo-magico' ),
+			'styleWatercolor'              => __( 'Watercolor', 'seo-magico' ),
+			'styleDigitalArt'              => __( 'Digital Art', 'seo-magico' ),
+			'style3DRender'                => __( '3D Render', 'seo-magico' ),
+			'styleVintage'                 => __( 'Vintage Illustration', 'seo-magico' ),
+			'generatingIdeas'              => __( 'Generating ideas...', 'seo-magico' ),
+			'createPromptIdeas'            => __( 'Generate Prompt Ideas', 'seo-magico' ),
+			'generateFinalImage'           => __( 'Generate Final Image', 'seo-magico' ),
+			'close'                        => __( 'Close', 'seo-magico' ),
+			'insertImage'                  => __( 'Insert Image', 'seo-magico' ),
+			'imageInserted'                => __( 'Image inserted into the editor.', 'seo-magico' ),
+			'errorInsertingImage'          => __( 'Error inserting image.', 'seo-magico' ),
+			'loadingStats'                 => __( 'Loading statistics...', 'seo-magico' ),
+			'noStatsAvailable'             => __( 'No statistics available yet.', 'seo-magico' ),
+			'loadingActivity'              => __( 'Loading activity...', 'seo-magico' ),
+			'noActivityFound'              => __( 'No recent activity found.', 'seo-magico' ),
+			'loadingErrors'                => __( 'Loading errors...', 'seo-magico' ),
+			'noErrorsFound'                => __( 'No recent errors found.', 'seo-magico' ),
+			'loadingAudit'                 => __( 'Running audit...', 'seo-magico' ),
+			'auditCompleted'               => __( 'Audit completed.', 'seo-magico' ),
+			'errorRunningAudit'            => __( 'Error running audit.', 'seo-magico' ),
+			'loadingBacklinks'             => __( 'Loading backlinks...', 'seo-magico' ),
+			'noBacklinksFound'             => __( 'No backlinks found.', 'seo-magico' ),
+			'errorLoadingBacklinks'        => __( 'Error loading backlinks.', 'seo-magico' ),
+			'connectGoogle'                => __( 'Connect to Google', 'seo-magico' ),
+			'disconnectGoogle'             => __( 'Disconnect Google', 'seo-magico' ),
+			'connected'                    => __( 'Connected', 'seo-magico' ),
+			'disconnected'                 => __( 'Disconnected', 'seo-magico' ),
+			'confirmDisconnect'            => __( 'Are you sure you want to disconnect Google Search Console?', 'seo-magico' ),
+			'removeRule'                   => __( 'Remove rule', 'seo-magico' ),
+			'noRulesDefined'               => __( 'No rules defined.', 'seo-magico' ),
 			'contentType'                  => __( 'Content Type', 'seo-magico' ),
 			'category'                     => __( 'Category', 'seo-magico' ),
 			'tag'                          => __( 'Tag', 'seo-magico' ),
-			'geminiFlash'                  => __( 'Gemini Flash', 'seo-magico' ),
-			'geminiPro'                    => __( 'Gemini Pro', 'seo-magico' ),
-			'noRulesDefined'               => __( 'No rules defined.', 'seo-magico' ),
+			'model'                        => __( 'AI Model', 'seo-magico' ),
+			'gemini25Flash'                => __( 'Gemini 2.5 Flash (Stable fallback)', 'seo-magico' ),
+			'gemini25FlashLite'            => __( 'Gemini 2.5 Flash-Lite (Stable budget fallback)', 'seo-magico' ),
+			'gemini3FlashPreview'          => __( 'Gemini 3 Flash Preview (Better quality - Lower free daily quota)', 'seo-magico' ),
+			'gemini31FlashLitePreview'     => __( 'Gemini 3.1 Flash-Lite Preview (Recommended - Free tier / High daily quota)', 'seo-magico' ),
+			'gemini25Pro'                  => __( 'Gemini 2.5 Pro (Higher quality, may require billing)', 'seo-magico' ),
+			'gemini31ProPreview'           => __( 'Gemini 3.1 Pro Preview (Billing required)', 'seo-magico' ),
+			'selectValue'                  => __( 'Select a value...', 'seo-magico' ),
+			'addRule'                      => __( 'Add Rule', 'seo-magico' ),
+			'loadingRuleValues'            => __( 'Loading values...', 'seo-magico' ),
+			'noValuesFound'                => __( 'No values found.', 'seo-magico' ),
+			'errorLoadingRuleValues'       => __( 'Error loading rule values.', 'seo-magico' ),
+
+			// Assistant extras
+			'addFaqsToPost'               => __( 'Add FAQs to Post', 'seo-magico' ),
+			'faqTitle'                    => __( 'Frequently Asked Questions', 'seo-magico' ),
+			'faqsAdded'                   => __( 'FAQs Added', 'seo-magico' ),
+			'faqsAddedToContent'          => __( 'FAQs added to the content.', 'seo-magico' ),
+			'noFaqDataToAdd'              => __( 'No FAQ data available to add.', 'seo-magico' ),
+			'fieldRequired'               => __( 'This field is required.', 'seo-magico' ),
+			'keywordSuggested'            => __( 'Keyword suggested successfully.', 'seo-magico' ),
+			'keywordSuggestionInfo'       => __( 'Add more content before requesting a keyword suggestion.', 'seo-magico' ),
+			'previewDesktop'              => __( 'Desktop Preview', 'seo-magico' ),
+			'previewMobile'               => __( 'Mobile Preview', 'seo-magico' ),
+			'wordCountSuccess'            => __( 'Word count updated successfully.', 'seo-magico' ),
 		],
 	];
 
 	wp_localize_script( 'smg-module-ui-helpers', 'smg_main_ajax', $ajax_data );
 
-	// ================================
-	// Link Assistant (NO en productos)
-	// ================================
-	$is_editor = in_array( $hook, [ 'post.php', 'post-new.php' ], true );
+	if ( wp_script_is( 'smg-assistant-linking', 'enqueued' ) ) {
+		wp_localize_script(
+			'smg-assistant-linking',
+			'smg_link_assistant',
+			[
+				'ajax_url' => admin_url( 'admin-ajax.php' ),
+				'nonce'    => wp_create_nonce( 'smg_link_assistant_nonce' ),
+				'i18n'     => [
+					'error'               => __( 'Error', 'seo-magico' ),
+					'communicationError'  => __( 'Communication error.', 'seo-magico' ),
+					'errorLoadingContent' => __( 'Error loading content.', 'seo-magico' ),
+					'editorNotFound'      => __( 'Editor not found.', 'seo-magico' ),
+					'analyze'             => __( 'Analyze Links', 'seo-magico' ),
+					'analyzingLinks'      => __( 'Analyzing...', 'seo-magico' ),
+					'insert'              => __( 'Insert', 'seo-magico' ),
+					'inserting'           => __( 'Inserting...', 'seo-magico' ),
+					'inserted'            => __( 'Inserted', 'seo-magico' ),
+					'retry'               => __( 'Retry', 'seo-magico' ),
+					'linkPhrase'          => __( 'Link phrase:', 'seo-magico' ),
+					'suggestions'         => __( 'Suggestions', 'seo-magico' ),
+					'noLinkOpportunities' => __( 'No suggestions found.', 'seo-magico' ),
+					'linkSuccess'         => __( 'Link inserted!', 'seo-magico' ),
+					'linkError'           => __( 'Could not insert link. Phrase not found or already linked.', 'seo-magico' ),
+					'customUrlPlaceholder'=> __( 'Paste a custom URL (https://...)', 'seo-magico' ),
+				],
+			]
+		);
+	}
 
-	if ( ( $is_editor && ! $is_product_page ) || 'seo-magic_page_smg-assistant' === $screen->id ) {
-		$la_js = SMG_PLUGIN_PATH . 'assets/js/assistant-linking.js';
-		if ( file_exists( $la_js ) ) {
-			$ver = filemtime( $la_js );
-			wp_enqueue_script( 'smg-assistant-linking', SMG_PLUGIN_URL . 'assets/js/assistant-linking.js', [ 'jquery' ], $ver, true );
-			wp_localize_script(
-				'smg-assistant-linking',
-				'smg_link_assistant',
-				[
-					'ajax_url' => admin_url( 'admin-ajax.php' ),
-					'i18n'     => [
-						'internal' => __( 'Internal', 'seo-magico' ),
-						'external' => __( 'External', 'seo-magico' ),
-						'insert'   => __( 'Insert', 'seo-magico' ),
-						'no_sug'   => __( 'No link suggestions for this content.', 'seo-magico' ),
-						'error'    => __( 'Unexpected error, please try again.', 'seo-magico' ),
-					],
-				]
-			);
-		}
+	if ( $is_assistant_editor || 'seo-magico_page_smg-assistant' === $screen->id ) {
+		$fallback_handle = wp_script_is( 'smg-assistant-linking', 'enqueued' ) ? 'smg-assistant-linking' : 'smg-module-ui-helpers';
+		$fallback_js     = <<<'JS'
+(function(window, $) {
+    'use strict';
 
-		$la_css_path = SMG_PLUGIN_PATH . 'assets/css/assistant-linking.css';
-		if ( file_exists( $la_css_path ) ) {
-			wp_enqueue_style(
-				'smg-assistant-linking-css',
-				SMG_PLUGIN_URL . 'assets/css/assistant-linking.css',
-				[ 'smg-admin-main-css' ],
-				filemtime( $la_css_path )
-			);
-		}
+    if (!window || !$) {
+        return;
+    }
+
+    function getI18n() {
+        var mainAjax = window.smg_main_ajax || {};
+        var linkAssistant = window.smg_link_assistant || {};
+
+        return $.extend(
+            {
+                error: 'Error',
+                communicationError: 'Communication error.',
+                editorNotFound: 'Editor not found.',
+                analyze: 'Analyze Links',
+                analyzingLinks: 'Analyzing...',
+                insert: 'Insert',
+                inserting: 'Inserting...',
+                inserted: 'Inserted',
+                retry: 'Retry',
+                linkPhrase: 'Link phrase:',
+                noLinkOpportunities: 'No suggestions found.',
+                linkSuccess: 'Link inserted!',
+                linkError: 'Could not insert link. Phrase not found or already linked.',
+                customUrlPlaceholder: 'Paste a custom URL (https://...)',
+                externalLabel: 'External'
+            },
+            mainAjax.i18n || {},
+            linkAssistant.i18n || {}
+        );
+    }
+
+    function getWidget(button) {
+        return $(button).closest('[data-smg-link-assistant], #smg-link-assistant');
+    }
+
+    function getNonce($widget) {
+        var linkAssistant = window.smg_link_assistant || {};
+        var mainAjax = window.smg_main_ajax || {};
+
+        return $widget.data('nonce') || linkAssistant.nonce || mainAjax.nonce || '';
+    }
+
+    function getAjaxUrl() {
+        var linkAssistant = window.smg_link_assistant || {};
+        var mainAjax = window.smg_main_ajax || {};
+
+        return linkAssistant.ajax_url || mainAjax.ajax_url || window.ajaxurl || '';
+    }
+
+    function showNotification(message, type) {
+        if (window.smgShowNotification) {
+            window.smgShowNotification(message, type);
+        }
+    }
+
+    function isValidHttpUrl(url) {
+        try {
+            var parsed = new URL(url);
+            return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+        } catch (error) {
+            return false;
+        }
+    }
+
+    function getEditorContext($widget) {
+        if (window.tinymce && typeof window.tinymce.triggerSave === 'function') {
+            window.tinymce.triggerSave();
+        }
+
+        if (window.tinymce) {
+            var assistantEditor = window.tinymce.get('smg-assistant-content');
+            if (assistantEditor) {
+                return {
+                    getContent: function() {
+                        return assistantEditor.getContent();
+                    },
+                    setContent: function(content) {
+                        assistantEditor.setContent(content);
+                    },
+                    getPostId: function() {
+                        return window.currentPostId || parseInt($widget.data('post-id'), 10) || 0;
+                    }
+                };
+            }
+
+            var classicEditor = window.tinymce.get('content');
+            if (classicEditor) {
+                return {
+                    getContent: function() {
+                        return classicEditor.getContent();
+                    },
+                    setContent: function(content) {
+                        classicEditor.setContent(content);
+                        $('#content').val(content);
+                    },
+                    getPostId: function() {
+                        return parseInt($widget.data('post-id'), 10) || 0;
+                    }
+                };
+            }
+        }
+
+        if ($('#smg-assistant-content').length) {
+            return {
+                getContent: function() {
+                    return $('#smg-assistant-content').val() || '';
+                },
+                setContent: function(content) {
+                    $('#smg-assistant-content').val(content);
+                },
+                getPostId: function() {
+                    return window.currentPostId || parseInt($widget.data('post-id'), 10) || 0;
+                }
+            };
+        }
+
+        if (
+            window.wp &&
+            window.wp.data &&
+            window.wp.data.select &&
+            window.wp.data.dispatch &&
+            window.wp.data.select('core/editor')
+        ) {
+            return {
+                getContent: function() {
+                    return window.wp.data.select('core/editor').getEditedPostContent() || '';
+                },
+                setContent: function(content) {
+                    window.wp.data.dispatch('core/editor').editPost({ content: content });
+                },
+                getPostId: function() {
+                    return window.wp.data.select('core/editor').getCurrentPostId() || parseInt($widget.data('post-id'), 10) || 0;
+                }
+            };
+        }
+
+        if ($('#content').length) {
+            return {
+                getContent: function() {
+                    return $('#content').val() || '';
+                },
+                setContent: function(content) {
+                    $('#content').val(content);
+                },
+                getPostId: function() {
+                    return parseInt($widget.data('post-id'), 10) || 0;
+                }
+            };
+        }
+
+        return null;
+    }
+
+    function replaceFirstPlainTextOccurrence(content, anchor, linkHtml) {
+        var tokens = String(content || '').split(/(<a\b[^>]*>[\s\S]*?<\/a>|<[^>]+>)/i);
+        var escapedAnchor = String(anchor || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        var wordPattern = new RegExp('\\b' + escapedAnchor + '\\b');
+        var loosePattern = new RegExp(escapedAnchor);
+        var replaced = false;
+
+        $.each(tokens, function(index, token) {
+            if (replaced || !token || token.charAt(0) === '<') {
+                return;
+            }
+
+            if (wordPattern.test(token)) {
+                tokens[index] = token.replace(wordPattern, linkHtml);
+                replaced = true;
+                return false;
+            }
+
+            if (loosePattern.test(token)) {
+                tokens[index] = token.replace(loosePattern, linkHtml);
+                replaced = true;
+                return false;
+            }
+        });
+
+        return replaced ? tokens.join('') : content;
+    }
+
+    function renderSuggestions($widget, suggestions, i18n, warningMessage) {
+        var $results = $widget.find('.smg-la-results');
+
+        $results.empty();
+
+        if (warningMessage) {
+            $results.append(
+                $('<p class="smg-warning-text smg-la-warning"></p>').text(warningMessage)
+            );
+        }
+
+        if (!suggestions || !suggestions.length) {
+            $results.append(
+                $('<p class="smg-la-no-results"></p>').text(i18n.noLinkOpportunities || 'No suggestions found.')
+            );
+            return;
+        }
+
+        $.each(suggestions, function(index, suggestion) {
+            var anchor = suggestion.anchor || '';
+            var $group = $('<div class="smg-la-group"></div>');
+            var $title = $('<div class="smg-la-title"></div>').text((i18n.linkPhrase || 'Link phrase:') + ' "' + anchor + '"');
+            var $list = $('<div class="smg-la-list"></div>');
+
+            $group.append($title);
+
+            $.each(suggestion.targets || [], function(targetIndex, target) {
+                var isExternal = target.type === 'external';
+                var $item = $('<div class="smg-item"></div>');
+                var $link = $('<a></a>', {
+                    href: target.link || '#',
+                    target: '_blank',
+                    rel: 'noopener noreferrer'
+                }).text(target.title || target.link || '');
+                var $button = $('<button type="button" class="smg-insert-btn smg-insert-suggestion-btn"></button>')
+                    .text(i18n.insert || 'Insert')
+                    .attr('onclick', 'return window.smgInsertLinkAssistantSuggestion ? window.smgInsertLinkAssistantSuggestion(this) : false;')
+                    .attr('data-anchor', anchor)
+                    .attr('data-url', target.link || '')
+                    .attr('data-is-external', isExternal ? '1' : '0');
+
+                if (isExternal) {
+                    $link.prepend(
+                        $('<span class="dashicons dashicons-external"></span>').attr('title', i18n.externalLabel || 'External')
+                    );
+                }
+
+                $item.append($link).append($button);
+                $list.append($item);
+            });
+
+            var $customItem = $('<div class="smg-item smg-target-item--custom smg-la-custom-item"></div>');
+            var $customInput = $('<input type="url" class="smg-custom-link-input large-text">').attr('placeholder', i18n.customUrlPlaceholder || 'Paste a custom URL (https://...)');
+            var $customButton = $('<button type="button" class="smg-insert-btn smg-insert-custom-link-button" disabled></button>')
+                .text(i18n.insert || 'Insert')
+                .attr('onclick', 'return window.smgInsertLinkAssistantSuggestion ? window.smgInsertLinkAssistantSuggestion(this) : false;')
+                .attr('data-anchor', anchor)
+                .attr('data-is-external', '1');
+
+            $customItem.append($customInput).append($customButton);
+            $list.append($customItem);
+
+            $group.append($list);
+            $results.append($group);
+        });
+
+        $results.off('input.smgLinkAssistantFallback keyup.smgLinkAssistantFallback', '.smg-custom-link-input');
+        $results.on('input.smgLinkAssistantFallback keyup.smgLinkAssistantFallback', '.smg-custom-link-input', function() {
+            var $input = $(this);
+            var $button = $input.next('.smg-insert-custom-link-button');
+            $button.prop('disabled', !isValidHttpUrl(($input.val() || '').trim()));
+        });
+    }
+
+    window.smgAnalyzeLinkAssistant = function(button, event) {
+        var $button = $(button);
+        var $widget = getWidget($button);
+        var i18n = getI18n();
+        var editorContext;
+        var nonce;
+        var ajaxUrl;
+        var $loader;
+        var $results;
+
+        if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+
+        if (!$widget.length || $button.is(':disabled')) {
+            return false;
+        }
+
+        editorContext = getEditorContext($widget);
+        if (!editorContext) {
+            showNotification(i18n.editorNotFound || 'Editor not found.', 'error');
+            return false;
+        }
+
+        nonce = getNonce($widget);
+        ajaxUrl = getAjaxUrl();
+        $loader = $widget.find('.smg-la-loader');
+        $results = $widget.find('.smg-la-results');
+
+        if (!nonce || !ajaxUrl) {
+            showNotification(i18n.communicationError || 'Communication error.', 'error');
+            return false;
+        }
+
+        $button.prop('disabled', true).text(i18n.analyzingLinks || 'Analyzing...');
+        $loader.show();
+        $results.empty().hide();
+
+        $.ajax({
+            url: ajaxUrl,
+            type: 'POST',
+            data: {
+                action: 'smg_get_linking_suggestions',
+                nonce: nonce,
+                post_id: editorContext.getPostId(),
+                content: editorContext.getContent(),
+                prefer_local: parseInt($widget.data('prefer-local'), 10) || 0
+            },
+            success: function(response) {
+                if (response && response.success) {
+                    renderSuggestions($widget, response.data && response.data.suggestions ? response.data.suggestions : [], i18n, response.data && response.data.warning ? response.data.warning : '');
+                } else {
+                    var message = response && response.data && response.data.message ? response.data.message : (i18n.error || 'Error');
+                    showNotification(message, 'error');
+                    $results.html('<p class="smg-error-text smg-la-no-results">' + $('<div>').text(message).html() + '</p>');
+                }
+            },
+            error: function(jqXHR) {
+                var message = i18n.communicationError || 'Communication error.';
+                if (jqXHR && jqXHR.responseJSON && jqXHR.responseJSON.data && jqXHR.responseJSON.data.message) {
+                    message = jqXHR.responseJSON.data.message;
+                }
+                showNotification(message, 'error');
+                $results.html('<p class="smg-error-text smg-la-no-results">' + $('<div>').text(message).html() + '</p>');
+            },
+            complete: function() {
+                $button.prop('disabled', false).text(i18n.analyze || 'Analyze Links');
+                $loader.hide();
+                $results.show();
+            }
+        });
+
+        return false;
+    };
+
+    window.smgInsertLinkAssistantSuggestion = function(button, event) {
+        var $button = $(button);
+        var $widget = getWidget($button);
+        var i18n = getI18n();
+        var editorContext;
+        var anchor;
+        var url;
+        var isExternal;
+        var content;
+        var rel;
+        var linkHtml;
+        var updatedContent;
+
+        if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+
+        editorContext = getEditorContext($widget);
+        if (!editorContext) {
+            showNotification(i18n.editorNotFound || 'Editor not found.', 'error');
+            return false;
+        }
+
+        anchor = $button.attr('data-anchor') || '';
+        url = $button.hasClass('smg-insert-custom-link-button')
+            ? (($button.prev('.smg-custom-link-input').val() || '').trim())
+            : ($button.attr('data-url') || '');
+
+        if (!isValidHttpUrl(url)) {
+            showNotification(i18n.linkError || 'Could not insert link. Phrase not found or already linked.', 'error');
+            $button.text(i18n.retry || 'Retry').prop('disabled', false);
+            return false;
+        }
+
+        isExternal = $button.attr('data-is-external') === '1';
+        content = editorContext.getContent();
+        rel = isExternal ? ' rel="noopener noreferrer nofollow"' : '';
+        linkHtml = '<a href="' + url + '"' + rel + '>' + anchor + '</a>';
+        updatedContent = replaceFirstPlainTextOccurrence(content, anchor, linkHtml);
+
+        if (updatedContent === content) {
+            showNotification(i18n.linkError || 'Could not insert link. Phrase not found or already linked.', 'error');
+            $button.text(i18n.retry || 'Retry').prop('disabled', false);
+            return false;
+        }
+
+        editorContext.setContent(updatedContent);
+        showNotification(i18n.linkSuccess || 'Link inserted!', 'success');
+
+        $button.closest('.smg-la-list').find('.smg-insert-btn').text(i18n.inserted || 'Inserted').prop('disabled', true);
+
+        if (window.runAssistantAnalysis) {
+            window.runAssistantAnalysis();
+        }
+
+        return false;
+    };
+})(window, window.jQuery);
+JS;
+
+		wp_add_inline_script( $fallback_handle, $fallback_js, 'after' );
 	}
 }

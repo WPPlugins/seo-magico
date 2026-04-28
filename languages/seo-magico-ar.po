@@ -510,7 +510,7 @@ msgid "Briefly describe your site's main topic. This will provide crucial contex
 msgstr "صِف موضوع موقعك الرئيسي باختصار. سيوفر هذا سياقاً مهماً للذكاء الاصطناعي لتوليد بيانات وصفية أكثر صلة وتخصصاً."
 
 #: includes/admin/settings-api.php:91
-msgid "e.g., breaking news about technology, medical research summaries, or beginner crochet patterns."
+msgid "e.g., technology updates, medical research summaries, or small business marketing tips."
 msgstr "على سبيل المثال: أخبار عاجلة عن التكنولوجيا، ملخصات الأبحاث الطبية، أو أنماط الكروشيه للمبتدئين."
 
 #. translators: %s is the URL to Google AI Studio.
@@ -984,3 +984,32 @@ msgstr "https://calliope.com.ar/seo-magic-user-admin-guide/"
 #: includes/admin/menu.php:57
 msgid "SEO Magic"
 msgstr "SEO Magic"
+msgid "Set up your Gemini API key first"
+msgstr "قم بإعداد مفتاح Gemini API أولاً"
+
+msgid "Before using SEO Magic, add your Google Gemini API key. This activates the plugin features."
+msgstr "قبل استخدام SEO Magic، أضف مفتاح Google Gemini API الخاص بك. هذا يفعّل ميزات الإضافة."
+
+msgid "This Gemini API key is not valid yet"
+msgstr "مفتاح Gemini API هذا غير صالح بعد"
+
+msgid "We could not validate your Gemini API key yet"
+msgstr "لم نتمكن من التحقق من مفتاح Gemini API الخاص بك بعد"
+
+msgid "Gemini API key = key for AI features. SEO Magic license = commercial license. They are not the same, and pasting the license here does not activate Gemini."
+msgstr "مفتاح Gemini API = المفتاح لاستخدام ميزات الذكاء الاصطناعي. ترخيص SEO Magic = الترخيص التجاري. ليسا الشيء نفسه، ولصق الترخيص هنا لا يفعّل Gemini."
+
+msgid "How to get your Gemini API"
+msgstr "كيفية الحصول على مفتاح Gemini API الخاص بك"
+
+msgid "Save Gemini API Key"
+msgstr "حفظ مفتاح Gemini API"
+
+msgid "Paste a custom URL (https://...)"
+msgstr "ألصق رابط URL مخصصًا (https://...)"
+
+msgid "Leave a 5-star review"
+msgstr "اترك تقييمًا بخمس نجوم"
+
+msgid "plugin desactivado"
+msgstr "تم تعطيل الإضافة"

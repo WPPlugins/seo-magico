@@ -28,7 +28,7 @@ if ( ! class_exists( 'SMG_Ajax_Woo_Handler' ) ) :
 			return [
 				'lang'  => $opt['language'] ?? 'es',
 				// Usamos el modelo que tenga el usuario configurado (ej: 2.5-flash)
-				'model' => $opt['model_selection'] ?? 'gemini-1.5-flash',
+				'model' => $opt['model_selection'] ?? 'gemini-3.1-flash-lite-preview',
 			];
 		}
 
@@ -110,6 +110,15 @@ if ( ! class_exists( 'SMG_Ajax_Woo_Handler' ) ) :
 			$title = trim( $response['title'] ?? '' );
 			if ( empty( $title ) ) wp_send_json_error( [ 'message' => 'Empty title from AI' ] );
 
+			// Log recent activity.
+			if ( function_exists( 'smg_add_to_generation_log' ) ) {
+				$log_data = [
+					'summary' => 'WooCommerce: Product Title',
+					'title'   => $title,
+				];
+				smg_add_to_generation_log( $product->get_id(), 'woo_title', $log_data );
+			}
+
 			wp_send_json_success([ 'title' => $title, 'best' => $title ]);
 		}
 
@@ -156,6 +165,18 @@ if ( ! class_exists( 'SMG_Ajax_Woo_Handler' ) ) :
 			$html = trim( preg_replace( '/^```[a-zA-Z0-9]*\s*/', '', $html ) );
 			$html = preg_replace( '/```$/', '', $html );
 
+			// Log recent activity (store only a short snippet, not full HTML).
+			if ( function_exists( 'smg_add_to_generation_log' ) ) {
+				$plain = wp_strip_all_tags( $html );
+				$log_data = [
+					'summary'    => 'WooCommerce: Description',
+					'word_count' => $word_count,
+					'chars'      => strlen( $plain ),
+					'snippet'    => function_exists( 'mb_substr' ) ? mb_substr( $plain, 0, 140 ) : substr( $plain, 0, 140 ),
+				];
+				smg_add_to_generation_log( $product->get_id(), 'woo_description', $log_data );
+			}
+
 			wp_send_json_success( [ 'description' => $html ] );
 		}
 
@@ -193,6 +214,17 @@ if ( ! class_exists( 'SMG_Ajax_Woo_Handler' ) ) :
 				$html = '<p>' . wp_kses_post( $html ) . '</p>';
 			}
 
+			// Log recent activity (store only a short snippet, not full HTML).
+			if ( function_exists( 'smg_add_to_generation_log' ) ) {
+				$plain = wp_strip_all_tags( $html );
+				$log_data = [
+					'summary' => 'WooCommerce: Short Description',
+					'chars'   => strlen( $plain ),
+					'snippet' => function_exists( 'mb_substr' ) ? mb_substr( $plain, 0, 140 ) : substr( $plain, 0, 140 ),
+				];
+				smg_add_to_generation_log( $product->get_id(), 'woo_short_desc', $log_data );
+			}
+
 			wp_send_json_success( [ 'short_description' => $html ] );
 		}
 
@@ -228,6 +260,15 @@ if ( ! class_exists( 'SMG_Ajax_Woo_Handler' ) ) :
 			// Limpieza
 			$tags = trim( preg_replace( '/^```[a-zA-Z0-9]*\s*/', '', $tags ) );
 			$tags = preg_replace( '/```$/', '', $tags );
+
+			// Log recent activity.
+			if ( function_exists( 'smg_add_to_generation_log' ) ) {
+				$log_data = [
+					'summary' => 'WooCommerce: Tag Suggestions',
+					'tags'    => $tags,
+				];
+				smg_add_to_generation_log( $product->get_id(), 'woo_tags', $log_data );
+			}
 
 			wp_send_json_success( [ 'tags' => $tags ] );
 		}

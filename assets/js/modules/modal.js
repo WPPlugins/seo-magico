@@ -13,6 +13,12 @@
         var currentAttachmentId = 0;
         // --- INICIO DE LA MODIFICACIÓN (E-commerce) ---
         var currentProductId = 0;
+
+        function notifyProductModalUnavailable() {
+            if (window.smgShowNotification) {
+                window.smgShowNotification('Product metadata modal is not available in this version.', 'error');
+            }
+        }
         // --- FIN DE LA MODIFICACIÓN ---
 
         $modal.on('click', '.smg-modal-close, .smg-modal-cancel', function(e) {
@@ -41,10 +47,9 @@
                 };
             // --- INICIO DE LA MODIFICACIÓN (E-commerce) ---
             } else if (context === 'product') {
-                 data = {
-                    action: 'smg_save_product_meta', nonce: smg_main_ajax.nonce, post_id: currentProductId,
-                    metadata: fields
-                };
+                notifyProductModalUnavailable();
+                $saveButton.text(smg_main_ajax.i18n.saveChanges).prop('disabled', false);
+                return;
             // --- FIN DE LA MODIFICACIÓN ---
             } else if (context === 'image') {
                 data = {
@@ -168,33 +173,7 @@
         // --- Función para abrir el modal de PRODUCTOS ---
         function openAndPopulateProductModal(productId, productTitle) {
             currentProductId = productId;
-            $modal.data('context', 'product');
-            $('#smg-modal-title').text(smg_main_ajax.i18n.editing.replace('{title}', productTitle));
-            $modal.show();
-            $('#smg-modal-body').html('<p class="smg-loading-indicator">' + smg_main_ajax.i18n.loadingData + '</p>');
-            
-            $.ajax({
-                url: smg_main_ajax.ajax_url, 
-                type: 'POST', 
-                data: { action: 'smg_get_product_meta', nonce: smg_main_ajax.nonce, post_id: currentProductId },
-                success: function(response) {
-                    if(response.success) {
-                        var formHtml = getPostFieldsHtml(response.data); // Reutilizar el mismo formulario
-                        $('#smg-modal-body').html(formHtml);
-                        $('#smg-modal-body').find('input.large-text, textarea.large-text').each(function() {
-                            var rules = { min: $(this).data('min'), max: $(this).data('max') };
-                            updateCharCounter($(this), rules);
-                        });
-                    } else { 
-                        // FIX: Removed inline style, added class
-                        $('#smg-modal-body').html('<p class="smg-error-text">' + smg_main_ajax.i18n.errorLoadingMetadata + '</p>'); 
-                    }
-                },
-                error: function() { 
-                    // FIX: Removed inline style, added class
-                    $('#smg-modal-body').html('<p class="smg-error-text">' + smg_main_ajax.i18n.communicationError + '</p>'); 
-                }
-            });
+            notifyProductModalUnavailable();
         }
         // Registrar el clic para el botón de editar de Woo
         $('body').on('click', '.smg-woo-edit-button', function(e) { 
@@ -207,6 +186,10 @@
             // --- INICIO DE LA MODIFICACIÓN (E-commerce) ---
             var context = $modal.data('context');
             if (context !== 'post' && context !== 'product') return; // Salir si no es post o producto
+            if (context === 'product') {
+                notifyProductModalUnavailable();
+                return;
+            }
             var id_to_send = (context === 'product') ? currentProductId : currentPostId;
             var ajax_action = (context === 'product') ? 'smg_generate_from_ui' : 'smg_generate_in_modal'; // WIP: Reutilizar 'generate_from_ui' por ahora
             // --- FIN DE LA MODIFICACIÓN ---

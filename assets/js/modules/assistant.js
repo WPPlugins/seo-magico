@@ -17,58 +17,58 @@
 
     // --- Estas funciones se quedan por si las re-activamos, pero no se llaman ---
     function checkParagraphLength(contentHTML) {
-    const $content = $('<div>').html(contentHTML);
-    let longParagraphs = 0;
-    $content.find('p').each(function() {
-        const paragraphText = $(this).text();
-        const wordCount = paragraphText.trim().split(/\s+/).filter(Boolean).length;
-        if (wordCount > 150) {
-            longParagraphs++;
-        }
-    });
-    updateChecklistItem('#check-paragraph-length', longParagraphs === 0);
-}
-
-function checkSentenceLength(contentText) {
-    const sentences = contentText.match(/[^.!?]+[.!?]+/g) || [];
-    if (sentences.length === 0) {
-        updateChecklistItem('#check-sentence-length', true);
-        return;
-    }
-    let longSentences = 0;
-    sentences.forEach(sentence => {
-        const wordCount = sentence.trim().split(/\s+/).filter(Boolean).length;
-        if (wordCount > 20) {
-            longSentences++;
-        }
-    });
-    const percentage = (longSentences / sentences.length) * 100;
-    updateChecklistItem('#check-sentence-length', percentage <= 25);
-}
-
-function checkPassiveVoice(contentText) {
-    // Patrones de voz pasiva en español: (ser/estar conjugado) + (participio)
-    const passivePatterns = [
-        /\b(es|son|fue|fueron|ha sido|han sido|será|serán)\s+\w+d[oa](s)?\b/gi,
-        /\b(está|están)\s+siendo\s+\w+d[oa](s)?\b/gi
-    ];
-    const sentences = contentText.match(/[^.!?]+[.!?]+/g) || [];
-    if (sentences.length === 0) {
-        updateChecklistItem('#check-passive-voice', true);
-        return;
-    }
-    let passiveSentences = 0;
-    sentences.forEach(sentence => {
-        for (const pattern of passivePatterns) {
-            if (pattern.test(sentence)) {
-                passiveSentences++;
-                break; // Contar la oración solo una vez
+        const $content = $('<div>').html(contentHTML);
+        let longParagraphs = 0;
+        $content.find('p').each(function() {
+            const paragraphText = $(this).text();
+            const wordCount = paragraphText.trim().split(/\s+/).filter(Boolean).length;
+            if (wordCount > 150) {
+                longParagraphs++;
             }
+        });
+        updateChecklistItem('#check-paragraph-length', longParagraphs === 0);
+    }
+
+    function checkSentenceLength(contentText) {
+        const sentences = contentText.match(/[^.!?]+[.!?]+/g) || [];
+        if (sentences.length === 0) {
+            updateChecklistItem('#check-sentence-length', true);
+            return;
         }
-    });
-    const percentage = (passiveSentences / sentences.length) * 100;
-    updateChecklistItem('#check-passive-voice', percentage <= 10);
-}
+        let longSentences = 0;
+        sentences.forEach(sentence => {
+            const wordCount = sentence.trim().split(/\s+/).filter(Boolean).length;
+            if (wordCount > 20) {
+                longSentences++;
+            }
+        });
+        const percentage = (longSentences / sentences.length) * 100;
+        updateChecklistItem('#check-sentence-length', percentage <= 25);
+    }
+
+    function checkPassiveVoice(contentText) {
+        // Patrones de voz pasiva en español: (ser/estar conjugado) + (participio)
+        const passivePatterns = [
+            /\b(es|son|fue|fueron|ha sido|han sido|será|serán)\s+\w+d[oa](s)?\b/gi,
+            /\b(está|están)\s+siendo\s+\w+d[oa](s)?\b/gi
+        ];
+        const sentences = contentText.match(/[^.!?]+[.!?]+/g) || [];
+        if (sentences.length === 0) {
+            updateChecklistItem('#check-passive-voice', true);
+            return;
+        }
+        let passiveSentences = 0;
+        sentences.forEach(sentence => {
+            for (const pattern of passivePatterns) {
+                if (pattern.test(sentence)) {
+                    passiveSentences++;
+                    break; // Contar la oración solo una vez
+                }
+            }
+        });
+        const percentage = (passiveSentences / sentences.length) * 100;
+        updateChecklistItem('#check-passive-voice', percentage <= 10);
+    }
     // --- Fin funciones de legibilidad ---
 
 
@@ -127,7 +127,7 @@ function checkPassiveVoice(contentText) {
     }
 
     function checkExternalLinks(contentHTML) {
-        const siteUrl = smg_main_ajax.site_url.replace(/httpsT?:\/\//, '');
+        const siteUrl = smg_main_ajax.site_url.replace(/https?:\/\//, '');
         const $content = $('<div>').html(contentHTML);
         let hasExternalLink = false;
         $content.find('a[href]').each(function() {
@@ -161,8 +161,8 @@ function checkPassiveVoice(contentText) {
 
     function checkTitleContentCoherence(title, contentText) {
         // Usar stopwords globales
-        const stopwords = (smg_main_ajax && smg_main_ajax.stopwords) 
-            ? smg_main_ajax.stopwords 
+        const stopwords = (smg_main_ajax && smg_main_ajax.stopwords)
+            ? smg_main_ajax.stopwords
             : ['a', 'un', 'una', 'el', 'la', 'los', 'las', 'de', 'del', 'en', 'y', 'o', 'con', 'por', 'para', 'su', 'sus', 'que', 'se', 'es', 'no', 'al', 'lo', 'como', 'más', 'pero', 'le', 'ya', 'este', 'esta', 'estos', 'estas', 'and', 'the', 'is', 'in', 'of', 'to', 'for', 'on', 'with', 'an', 'at', 'it', 'my', 'me', 'what', 'who', 'when', 'where', 'why', 'how', 'are', 'was']; // Fallback
 
         if (!title.trim() || !contentText.trim()) {
@@ -175,7 +175,7 @@ function checkPassiveVoice(contentText) {
             .filter(word => word.length > 2 && !stopwords.includes(word));
 
         if (titleWords.length === 0) {
-            updateChecklistItem('#check-title-content-coherence', true); 
+            updateChecklistItem('#check-title-content-coherence', true);
             return;
         }
 
@@ -201,12 +201,12 @@ function checkPassiveVoice(contentText) {
         updateWordCount(editorContentText);
         checkContentLength(editorContentText);
         checkInternalLinks(editorContentHTML);
-        
+
         // --- LLAMADAS DE LEGIBILIDAD ELIMINADAS ---
         // checkParagraphLength(editorContentHTML);
         // checkSentenceLength(editorContentText);
         // checkPassiveVoice(editorContentText);
-        
+
         checkExternalLinks(editorContentHTML);
         checkSubheadingDistribution(editorContentHTML);
         checkTitleContentCoherence(titleText, editorContentText);
@@ -221,22 +221,22 @@ function checkPassiveVoice(contentText) {
         checkFirstParagraph(keyword, editorContentText, '#check-content-start');
         checkHeadings(keyword, editorContentHTML, '#check-headings');
     };
-    
+
     function checkFirstParagraph(keyword, contentText, targetId) {
         // Aumentar el rango de búsqueda a los primeros 300 caracteres
-        const firstPart = contentText.trim().substring(0, 300); 
+        const firstPart = contentText.trim().substring(0, 300);
         checkPresence(keyword, firstPart, targetId);
     }
-    
+
     function checkHeadings(keyword, contentHTML, targetId) {
         const $content = $('<div>').html(contentHTML);
         let found = false;
-        
+
         const keywords = keyword.toLowerCase().split(/[\s-]+/); // Divide por espacio o guion
 
         $content.find('h2, h3, h4, h5, h6').each(function() {
             const headingText = $(this).text().toLowerCase();
-            
+
             // --- INICIO DE la MODIFICACIÓN: Chequeo flexible ---
             // 1. Chequear si la frase exacta está
             if (headingText.includes(keyword)) {
@@ -252,25 +252,25 @@ function checkPassiveVoice(contentText) {
                     break;
                 }
             }
-            
+
             if (allWordsFound && keywords.length > 0) {
-                 found = true;
-                 return false; // Salir del bucle .each()
+                found = true;
+                return false; // Salir del bucle .each()
             }
             // --- FIN DE la MODIFICACIÓN ---
         });
         updateChecklistItem(targetId, found);
     }
-    
+
     function checkPresence(keyword, text, targetId) {
         const $target = $(targetId);
         if (!text || !keyword) {
             $target.removeClass('valid').addClass('invalid');
             return;
         }
-        
+
         const textToCheck = text.toLowerCase();
-        
+
         // --- INICIO DE LA MODIFICACIÓN: Chequeo flexible ---
         // Dividir la palabra clave en palabras individuales
         const keywords = keyword.toLowerCase().split(/[\s-]+/); // Divide por espacio o guion
@@ -283,7 +283,7 @@ function checkPassiveVoice(contentText) {
                 break;
             }
         }
-        
+
         // Damos por bueno si la frase exacta está, O si todas las palabras individuales están
         updateChecklistItem(targetId, textToCheck.includes(keyword) || allWordsFound);
         // --- FIN DE LA MODIFICACIÓN ---
@@ -312,6 +312,143 @@ function checkPassiveVoice(contentText) {
             $feedback.text(message).addClass('smg-warning-text').removeClass('smg-success-text').show();
             $checkItem.removeClass('valid').addClass('invalid');
         }
+    };
+
+    function getAssistantLinkContent() {
+        if (typeof tinymce !== 'undefined' && typeof tinymce.triggerSave === 'function') {
+            tinymce.triggerSave();
+        }
+
+        if (contentEditor && typeof contentEditor.getContent === 'function') {
+            return contentEditor.getContent();
+        }
+
+        if (typeof tinymce !== 'undefined' && tinymce.get('smg-assistant-content')) {
+            return tinymce.get('smg-assistant-content').getContent();
+        }
+
+        return $('#smg-assistant-content').val() || '';
+    }
+
+    function setAssistantLinkContent(content) {
+        if (contentEditor && typeof contentEditor.setContent === 'function') {
+            contentEditor.setContent(content);
+            return;
+        }
+
+        if (typeof tinymce !== 'undefined' && tinymce.get('smg-assistant-content')) {
+            tinymce.get('smg-assistant-content').setContent(content);
+            return;
+        }
+
+        $('#smg-assistant-content').val(content);
+    }
+
+    function replaceFirstAssistantPlainTextOccurrence(content, anchor, linkHtml) {
+        var tokens = String(content || '').split(/(<a\b[^>]*>[\s\S]*?<\/a>|<[^>]+>)/i);
+        var escapedAnchor = String(anchor || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        var wordPattern = new RegExp('\\b' + escapedAnchor + '\\b');
+        var loosePattern = new RegExp(escapedAnchor);
+        var replaced = false;
+
+        $.each(tokens, function(index, token) {
+            if (replaced || !token || token.charAt(0) === '<') {
+                return;
+            }
+
+            if (wordPattern.test(token)) {
+                tokens[index] = token.replace(wordPattern, linkHtml);
+                replaced = true;
+                return false;
+            }
+
+            if (loosePattern.test(token)) {
+                tokens[index] = token.replace(loosePattern, linkHtml);
+                replaced = true;
+                return false;
+            }
+        });
+
+        return replaced ? tokens.join('') : content;
+    }
+
+    function isValidAssistantHttpUrl(url) {
+        try {
+            var parsedUrl = new URL(url);
+            return parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:';
+        } catch (error) {
+            return false;
+        }
+    }
+
+    function renderAssistantLinkSuggestions($widget, suggestions, warningMessage) {
+        var $results = $widget.find('.smg-la-results');
+
+        $results.empty();
+
+        if (warningMessage) {
+            $results.append(
+                $('<p class="smg-warning-text smg-la-warning"></p>').text(warningMessage)
+            );
+        }
+
+        if (!suggestions || !suggestions.length) {
+            $results.append(
+                $('<p class="smg-la-no-results"></p>').text(smg_main_ajax.i18n.noLinkOpportunities || 'No suggestions found.')
+            );
+            return;
+        }
+
+        $.each(suggestions, function(index, suggestion) {
+            var anchor = suggestion.anchor || '';
+            var $group = $('<div class="smg-la-group"></div>');
+            var $title = $('<div class="smg-la-title"></div>').text((smg_main_ajax.i18n.linkPhrase || 'Link phrase:') + ' "' + anchor + '"');
+            var $list = $('<div class="smg-la-list"></div>');
+
+            $group.append($title);
+
+            $.each(suggestion.targets || [], function(targetIndex, target) {
+                var isExternal = target.type === 'external';
+                var itemClass = isExternal ? 'smg-item smg-item--external' : 'smg-item smg-item--internal';
+                var $item = $('<div></div>').addClass(itemClass);
+                var $link = $('<a></a>', {
+                    href: target.link || '#',
+                    target: '_blank',
+                    rel: 'noopener noreferrer'
+                });
+                var $button = $('<button type="button" class="smg-insert-btn smg-insert-suggestion-btn"></button>');
+
+                if (isExternal) {
+                    $link.append(
+                        $('<span class="dashicons dashicons-external smg-link-icon"></span>').attr('title', smg_main_ajax.i18n.externalLabel || 'External')
+                    );
+                }
+
+                $link.append(document.createTextNode(target.title || target.link || ''));
+
+                $button
+                    .attr('data-anchor', anchor)
+                    .attr('data-url', target.link || '')
+                    .attr('data-is-external', isExternal ? '1' : '0')
+                    .text(smg_main_ajax.i18n.insert || 'Insert');
+
+                $item.append($link).append($button);
+                $list.append($item);
+            });
+
+            var $customItem = $('<div class="smg-item smg-target-item--custom smg-la-custom-item"></div>');
+            var $customInput = $('<input type="url" class="smg-custom-link-input large-text">').attr('placeholder', smg_main_ajax.i18n.customUrlPlaceholder || 'Paste a custom URL (https://...)');
+            var $customButton = $('<button type="button" class="smg-insert-btn smg-insert-custom-link-button" disabled></button>')
+                .attr('data-anchor', anchor)
+                .attr('data-is-external', '1')
+                .text(smg_main_ajax.i18n.insert || 'Insert');
+
+            $customItem.append($customInput).append($customButton);
+            $list.append($customItem);
+
+            $group.append($list);
+            $results.append($group);
+        });
     }
 
     // =========================================================================
@@ -343,8 +480,125 @@ function checkPassiveVoice(contentText) {
             orderBy: 'title',
             order: 'ASC',
             searchTerm: '',
-            postType: 'all'
+            postType: 'all',
+            postStatus: 'all'
         };
+
+        $assistantPage.on('click', '.smg-la-analyze', function(e) {
+            var $btn = $(this);
+            var $widget = $btn.closest('#smg-link-assistant');
+            var $loader = $widget.find('.smg-la-loader');
+            var $results = $widget.find('.smg-la-results');
+            var content = getAssistantLinkContent();
+            var currentAssistantPostId = window.currentPostId || parseInt($widget.data('post-id'), 10) || 0;
+            var requestData;
+
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            if (!$widget.length || $btn.is(':disabled')) {
+                return false;
+            }
+
+            if (!currentAssistantPostId && !String(content || '').trim()) {
+                window.smgShowNotification(smg_main_ajax.i18n.errorLoadingContent || 'Error loading content.', 'error');
+                return false;
+            }
+
+            requestData = {
+                action: 'smg_get_linking_suggestions',
+                nonce: smg_main_ajax.nonce,
+                post_id: currentAssistantPostId
+            };
+
+            // Match Auto-Linking behavior when a saved post is loaded.
+            // Only fall back to live editor content for brand new drafts.
+            if (!currentAssistantPostId) {
+                requestData.content = content;
+            }
+
+            $btn.prop('disabled', true).text(smg_main_ajax.i18n.analyzingLinks || 'Analyzing...');
+            $loader.show();
+            $results.empty().hide();
+
+            $.ajax({
+                url: smg_main_ajax.ajax_url,
+                type: 'POST',
+                data: requestData,
+                success: function(response) {
+                    if (response && response.success) {
+                        renderAssistantLinkSuggestions($widget, response.data && response.data.suggestions ? response.data.suggestions : [], response.data && response.data.warning ? response.data.warning : '');
+                    } else {
+                        var message = response && response.data && response.data.message ? response.data.message : (smg_main_ajax.i18n.error || 'Error');
+                        window.smgShowNotification(message, 'error');
+                        $results.html('<p class="smg-error-text smg-la-no-results">' + $('<div>').text(message).html() + '</p>');
+                    }
+                },
+                error: function(jqXHR) {
+                    var message = smg_main_ajax.i18n.communicationError || 'Communication error.';
+                    if (jqXHR && jqXHR.responseJSON && jqXHR.responseJSON.data && jqXHR.responseJSON.data.message) {
+                        message = jqXHR.responseJSON.data.message;
+                    }
+                    window.smgShowNotification(message, 'error');
+                    $results.html('<p class="smg-error-text smg-la-no-results">' + $('<div>').text(message).html() + '</p>');
+                },
+                complete: function() {
+                    $btn.prop('disabled', false).text(smg_main_ajax.i18n.analyze || 'Analyze Links');
+                    $loader.hide();
+                    $results.show();
+                }
+            });
+
+            return false;
+        });
+
+        $assistantPage.on('input keyup', '.smg-custom-link-input', function() {
+            var $input = $(this);
+            var $button = $input.next('.smg-insert-custom-link-button');
+
+            $button.prop('disabled', !isValidAssistantHttpUrl(($input.val() || '').trim()));
+        });
+
+        $assistantPage.on('click', '.smg-insert-suggestion-btn, .smg-insert-custom-link-button', function(e) {
+            var $btn = $(this);
+            var anchor = $btn.attr('data-anchor') || '';
+            var url = $btn.hasClass('smg-insert-custom-link-button')
+                ? (($btn.prev('.smg-custom-link-input').val() || '').trim())
+                : ($btn.attr('data-url') || '');
+            var isExternal = $btn.attr('data-is-external') === '1';
+            var content = getAssistantLinkContent();
+            var rel = isExternal ? ' rel="noopener noreferrer nofollow"' : '';
+            var linkHtml = '<a href="' + url + '"' + rel + '>' + anchor + '</a>';
+            var updatedContent;
+
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            if (!isValidAssistantHttpUrl(url)) {
+                window.smgShowNotification(smg_main_ajax.i18n.linkError || 'Could not insert link. Phrase not found or already linked.', 'error');
+                $btn.text(smg_main_ajax.i18n.retry || 'Retry').prop('disabled', false);
+                return false;
+            }
+
+            updatedContent = replaceFirstAssistantPlainTextOccurrence(content, anchor, linkHtml);
+
+            if (updatedContent === content) {
+                window.smgShowNotification(smg_main_ajax.i18n.linkError || 'Could not insert link. Phrase not found or already linked.', 'error');
+                $btn.text(smg_main_ajax.i18n.retry || 'Retry').prop('disabled', false);
+                return false;
+            }
+
+            setAssistantLinkContent(updatedContent);
+            window.smgShowNotification(smg_main_ajax.i18n.linkSuccess || 'Link inserted!', 'success');
+
+            $btn.closest('.smg-la-list').find('.smg-insert-btn').text(smg_main_ajax.i18n.inserted || 'Inserted').prop('disabled', true);
+
+            if (window.runAssistantAnalysis) {
+                window.runAssistantAnalysis();
+            }
+
+            return false;
+        });
 
         function updateCharProgressBar($field) {
             var length = $field.val().length;
@@ -369,15 +623,13 @@ function checkPassiveVoice(contentText) {
             $progressBar.removeClass('good warn bad').addClass(status).css('width', progress + '%');
         }
 
-        // --- INICIO DE LA MODIFICACIÓN: Esta es la función que faltaba ---
         function loadPostsForEditing() {
-            // Asegurarse de que los selectores ($searchInput, $tableBody, $pagination) estén definidos
-            // (Ya lo están, unas líneas más arriba en el $(document).ready)
-            if (!$tableBody.length) return; // Salir si la tabla no existe en esta página
+            if (!$tableBody.length) return;
 
             tableState.searchTerm = $searchInput.val();
             $tableBody.html('<tr><td colspan="3" class="smg-table-loading">' + smg_main_ajax.i18n.loadingContent + '</td></tr>');
             $pagination.empty();
+
             $.ajax({
                 url: smg_main_ajax.ajax_url,
                 type: 'POST',
@@ -388,7 +640,8 @@ function checkPassiveVoice(contentText) {
                     orderBy: tableState.orderBy,
                     order: tableState.order,
                     search_term: tableState.searchTerm,
-                    post_type: tableState.postType
+                    post_type: tableState.postType,
+                    post_status: tableState.postStatus
                 },
                 success: function(response) {
                     if (response.success && response.data.posts.length > 0) {
@@ -403,6 +656,7 @@ function checkPassiveVoice(contentText) {
                             </tr>`;
                             $tableBody.append(row);
                         });
+
                         if (window.smgRenderPagination) {
                             window.smgRenderPagination($pagination, response.data.totalPages, response.data.currentPage, response.data.totalItems);
                         }
@@ -417,20 +671,43 @@ function checkPassiveVoice(contentText) {
             });
         }
 
-        // --- Y esta es la llamada inicial que faltaba ---
         loadPostsForEditing();
-        // --- FIN DE LA MODIFICACIÓN ---
 
-        $pagination.on('click', 'a.page-numbers', function(e) { e.preventDefault(); tableState.currentPage = $(this).data('page'); loadPostsForEditing(); });
+        $pagination.on('click', 'a.page-numbers', function(e) {
+            e.preventDefault();
+            tableState.currentPage = $(this).data('page');
+            loadPostsForEditing();
+        });
+
         var searchTimeout;
-        $searchInput.on('keyup', function() { clearTimeout(searchTimeout); searchTimeout = setTimeout(function() { tableState.currentPage = 1; loadPostsForEditing(); }, 500); });
+        $searchInput.on('keyup', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(function() {
+                tableState.currentPage = 1;
+                loadPostsForEditing();
+            }, 500);
+        });
 
-        $('#smg-assistant-toolbar .smg-filter-button').on('click', function() {
+        $('#smg-assistant-toolbar').on('click', '.smg-filter-button[data-post-type]', function() {
             var $button = $(this);
             if ($button.hasClass('active')) return;
-            $('#smg-assistant-toolbar .smg-filter-button').removeClass('active');
+
+            $button.closest('.smg-filter-buttons').find('.smg-filter-button[data-post-type]').removeClass('active');
             $button.addClass('active');
-            tableState.postType = $button.data('post-type');
+
+            tableState.postType = $button.data('post-type') || 'all';
+            tableState.currentPage = 1;
+            loadPostsForEditing();
+        });
+
+        $('#smg-assistant-toolbar').on('click', '.smg-filter-button[data-post-status]', function() {
+            var $button = $(this);
+            if ($button.hasClass('active')) return;
+
+            $button.closest('.smg-filter-buttons').find('.smg-filter-button[data-post-status]').removeClass('active');
+            $button.addClass('active');
+
+            tableState.postStatus = $button.data('post-status') || 'all';
             tableState.currentPage = 1;
             loadPostsForEditing();
         });
@@ -439,8 +716,12 @@ function checkPassiveVoice(contentText) {
             e.preventDefault();
             var $th = $(this).closest('th');
             var newOrderBy = $th.data('sort-by');
-            if (tableState.orderBy === newOrderBy) { tableState.order = (tableState.order === 'ASC') ? 'DESC' : 'ASC'; }
-            else { tableState.orderBy = newOrderBy; tableState.order = 'ASC'; }
+            if (tableState.orderBy === newOrderBy) {
+                tableState.order = (tableState.order === 'ASC') ? 'DESC' : 'ASC';
+            } else {
+                tableState.orderBy = newOrderBy;
+                tableState.order = 'ASC';
+            }
             $table.find('th.sortable').removeClass('sorted asc desc');
             $th.addClass('sorted').addClass(tableState.order.toLowerCase());
             tableState.currentPage = 1;
@@ -454,7 +735,7 @@ function checkPassiveVoice(contentText) {
 
             schemaGraphs = [];
             $('#smg-ai-tools-results').empty();
-            
+
             // --- Resetear botones al cargar post ---
             $('#smg-generate-schema-btn').prop('disabled', false).find('.dashicons').removeClass('dashicons-yes-alt dashicons-clock smg-spin').addClass('dashicons-media-text');
             $('#smg-generate-faq-btn').prop('disabled', false).find('.dashicons').removeClass('dashicons-yes-alt dashicons-clock smg-spin').addClass('dashicons-format-chat');
@@ -515,7 +796,10 @@ function checkPassiveVoice(contentText) {
 
         $imagePreviewWrapper.on('click', '#smg-assistant-select-image', function(e) {
             e.preventDefault();
-            if (mediaFrame) { mediaFrame.open(); return; }
+            if (mediaFrame) {
+                mediaFrame.open();
+                return;
+            }
             mediaFrame = wp.media({ title: 'Select Featured Image', button: { text: 'Use this image' }, multiple: false, library: { type: 'image' } });
             mediaFrame.on('select', function() {
                 var attachment = mediaFrame.state().get('selection').first().toJSON();
@@ -709,7 +993,7 @@ function checkPassiveVoice(contentText) {
                         window.smgShowNotification(smg_main_ajax.i18n.error + ': ' + (response.data ? response.data.message : 'Unknown error'), 'error');
                     }
                 },
-                complete: function(){
+                complete: function() {
                     $card.removeClass('is-processing');
                 }
             });
@@ -913,6 +1197,7 @@ function checkPassiveVoice(contentText) {
                 data: {
                     action: 'smg_assistant_generate_smart_schema',
                     nonce: smg_main_ajax.nonce,
+                    post_id: currentPostId,
                     content: editorContent,
                     schema_type: selectedSchemaType
                 },
@@ -928,7 +1213,7 @@ function checkPassiveVoice(contentText) {
                             </div>`;
                         $aiToolsContainer.append(schemaHtml);
                         window.smgShowNotification('Smart Schema added to the collection!', 'success');
-                        
+
                         // Éxito: Deshabilitar botón y mostrar check
                         $btn.prop('disabled', true);
                         $icon.removeClass('smg-spin').addClass('dashicons-yes-alt'); // Ícono de check
@@ -983,6 +1268,7 @@ function checkPassiveVoice(contentText) {
                 data: {
                     action: 'smg_assistant_generate_faq',
                     nonce: smg_main_ajax.nonce,
+                    post_id: currentPostId,
                     content: editorContent
                 },
                 success: function(response) {
@@ -1009,7 +1295,7 @@ function checkPassiveVoice(contentText) {
                         $btn.prop('disabled', true);
                         $icon.removeClass('smg-spin').addClass('dashicons-yes-alt'); // Ícono de check
                         $btn.contents().filter(function() { return this.nodeType === 3; }).last().replaceWith(' FAQs Generated');
-                
+
                     } else {
                         // Error de API (ej. Límite de RPM)
                         var msg = (response.data && response.data.message) || 'Unknown error';
@@ -1089,14 +1375,15 @@ function checkPassiveVoice(contentText) {
                 data: {
                     action: 'smg_assistant_suggest_keyword',
                     nonce: smg_main_ajax.nonce,
+                    post_id: currentPostId,
                     content: editorContent
                 },
                 success: function(response) {
                     if (response.success) {
-                        
+
                         $('#smg_focus_keyword').val(response.data.primary_keyword).trigger('keyup');
                         window.smgShowNotification(smg_main_ajax.i18n.keywordSuggested, 'success');
-                        
+
                         var $container = $('#smg-secondary-keywords-container');
                         var $list = $('#smg-secondary-keywords-list');
                         $list.empty();
@@ -1122,9 +1409,9 @@ function checkPassiveVoice(contentText) {
                         // Lógica de error (incluyendo reintento por límite de RPM)
                         var msg = (response.data && response.data.message) || 'Unknown error';
                         if (msg.includes('limit') || msg.includes('exceeded') || msg.includes('429')) {
-                            window.smgShowNotification(msg, 'warn'); 
-                            $icon.removeClass('smg-spin').addClass('dashicons-clock'); 
-                            $btn.prop('disabled', true); 
+                            window.smgShowNotification(msg, 'warn');
+                            $icon.removeClass('smg-spin').addClass('dashicons-clock');
+                            $btn.prop('disabled', true);
                             setTimeout(function() {
                                 $btn.trigger('click'); // Reintentar
                             }, 65000); // 65 segundos
@@ -1144,90 +1431,70 @@ function checkPassiveVoice(contentText) {
             });
         });
         // --- FIN MODIFICACIÓN ---
-         
-      // --- INICIO DE LA MODIFICACIÓN: Carga directa del post si hay ID en la URL ---
 
-// Primero, define la función para cargar el post (reutilizando la lógica del botón)
-function loadPostIntoAssistant(postId) {
-    // Mostrar algún indicador de carga si es necesario
-    // $('#smg-assistant-title').val('Loading post ' + postId + '...');
-    // ... (puedes añadir un spinner o mensaje)
+        // --- INICIO DE LA MODIFICACIÓN: Carga directa del post si hay ID en la URL ---
 
-    schemaGraphs = []; // Limpiar schemas previos
-    $('#smg-ai-tools-results').empty(); // Limpiar resultados de IA previos
+        function loadPostIntoAssistant(postId) {
+            schemaGraphs = [];
+            $('#smg-ai-tools-results').empty();
 
-    $.ajax({
-        url: smg_main_ajax.ajax_url,
-        type: 'POST',
-        data: {
-            action: 'smg_get_full_post_content',
-            nonce: smg_main_ajax.nonce,
-            post_id: postId
-        },
-        success: function(response) {
-            if (response.success) {
-                currentPostId = postId; // Asegúrate de que currentPostId esté definido globalmente en este archivo
+            $.ajax({
+                url: smg_main_ajax.ajax_url,
+                type: 'POST',
+                data: {
+                    action: 'smg_get_full_post_content',
+                    nonce: smg_main_ajax.nonce,
+                    post_id: postId
+                },
+                success: function(response) {
+                    if (response.success) {
+                        currentPostId = postId;
 
-                // Actualizar texto del botón Guardar/Actualizar
-                var saveButtonText = currentPostId > 0 ? 'Update Post & Continue' : 'Save as Draft & Continue';
-                 $('#smg-assistant-save-button').text(saveButtonText); // Asegúrate que este ID exista
+                        var saveButtonText = currentPostId > 0 ? 'Update Post & Continue' : 'Save as Draft & Continue';
+                        $('#smg-assistant-save-button').text(saveButtonText);
 
-                // Cargar título y contenido
-                $('#smg-assistant-title').val(response.data.title);
-                if (typeof tinymce !== 'undefined' && tinymce.get('smg-assistant-content')) {
-                    tinymce.get('smg-assistant-content').setContent(response.data.content);
-                } else {
-                    $('#smg-assistant-content').val(response.data.content); // Fallback si TinyMCE no está listo
+                        $('#smg-assistant-title').val(response.data.title);
+                        if (typeof tinymce !== 'undefined' && tinymce.get('smg-assistant-content')) {
+                            tinymce.get('smg-assistant-content').setContent(response.data.content);
+                        } else {
+                            $('#smg-assistant-content').val(response.data.content);
+                        }
+
+                        if (response.data.image_id) {
+                            $imageIdInput.val(response.data.image_id);
+                            $imagePreview.html(`<img src="${response.data.image_url}" alt="Preview" class="smg-assistant-preview-image">`);
+                            if (window.updateImageFeedback) updateImageFeedback(response.data.image_width);
+                            $selectImageButton.hide();
+                            $removeImageButton.show();
+                        } else {
+                            $imageIdInput.val('');
+                            $imagePreview.empty();
+                            if (window.updateImageFeedback) updateImageFeedback(0);
+                            $selectImageButton.show();
+                            $removeImageButton.hide();
+                        }
+
+                        $('html, body').animate({ scrollTop: 0 }, 'slow');
+                        if (window.runAssistantAnalysis) runAssistantAnalysis();
+
+                    } else {
+                        window.smgShowNotification(smg_main_ajax.i18n.error + ': ' + response.data.message, 'error');
+                    }
+                },
+                error: function() {
+                    window.smgShowNotification(smg_main_ajax.i18n.communicationError, 'error');
                 }
-
-                // Cargar imagen destacada
-                if (response.data.image_id) {
-                    $imageIdInput.val(response.data.image_id); // Usa la variable $imageIdInput definida arriba en el archivo
-                    $imagePreview.html(`<img src="${response.data.image_url}" alt="Preview" class="smg-assistant-preview-image">`); // Usa $imagePreview
-                    if(window.updateImageFeedback) updateImageFeedback(response.data.image_width); // Llama a la función global si existe
-                    $selectImageButton.hide(); // Usa $selectImageButton
-                    $removeImageButton.show(); // Usa $removeImageButton
-                } else {
-                    $imageIdInput.val('');
-                    $imagePreview.empty();
-                    if(window.updateImageFeedback) updateImageFeedback(0);
-                    $selectImageButton.show();
-                    $removeImageButton.hide();
-                }
-
-                // Hacer scroll y análisis inicial
-                $('html, body').animate({ scrollTop: 0 }, 'slow');
-                if (window.runAssistantAnalysis) runAssistantAnalysis(); // Llama a la función global
-
-                // Opcional: Ocultar la tabla de abajo si no es necesaria al cargar directamente
-                // $('#smg-posts-table-assistant').closest('.smg-card').hide();
-
-            } else {
-                window.smgShowNotification(smg_main_ajax.i18n.error + ': ' + response.data.message, 'error');
-            }
-        },
-        error: function() {
-             window.smgShowNotification(smg_main_ajax.i18n.communicationError, 'error');
-        },
-        complete: function() {
-            // Ocultar indicador de carga si lo añadiste
+            });
         }
-    });
-}
 
-// Ahora, usa la función si el ID está presente en la URL
-if (smg_main_ajax.load_post_id && smg_main_ajax.load_post_id > 0) {
-    // Espera un poco para asegurar que TinyMCE esté listo (si lo usas)
-    setTimeout(function() {
-        loadPostIntoAssistant(smg_main_ajax.load_post_id);
-    }, 500); // 500ms de espera
-}
+        if (smg_main_ajax.load_post_id && smg_main_ajax.load_post_id > 0) {
+            setTimeout(function() {
+                loadPostIntoAssistant(smg_main_ajax.load_post_id);
+            }, 500);
+        }
 
-// --- FIN DE LA MODIFICACIÓN ---
+        initializeAnalyzer();
 
-// ya existe en tu archivo:
-initializeAnalyzer();
-        
     });
 
 })(jQuery);

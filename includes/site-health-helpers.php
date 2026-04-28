@@ -87,8 +87,7 @@ function smg_sh_collect_urls() {
 	$post_ids_query = new WP_Query( $query_args );
 	$post_ids       = $post_ids_query->posts;
 
-	$options     = get_option( 'smg_settings', [] );
-	$integration = $options['integration'] ?? 'yoast';
+	$integration = function_exists( 'smg_get_active_seo_integration' ) ? smg_get_active_seo_integration() : 'yoast';
 
 	if ( function_exists( 'smg_is_post_noindex' ) ) {
 		foreach ( $post_ids as $post_id ) {
@@ -165,8 +164,7 @@ function smg_sh_process_one( $url, array &$job, array &$delta ) {
  */
 function smg_sh_get_internal_score( $post_id ) {
 	global $wpdb;
-	$options     = get_option( 'smg_settings', [] );
-	$integration = $options['integration'] ?? 'yoast';
+	$integration = function_exists( 'smg_get_active_seo_integration' ) ? smg_get_active_seo_integration() : 'yoast';
 	$post_score  = 0;
 
 	// (1) Metadata Coverage (30)

@@ -1,10 +1,10 @@
 === SEO Magic – AI SEO Assistant ===
-Contributors: mairaforesto
+Contributors: Maira Foresto
 Tags: seo, ai, content, metadata, images, schema, woocommerce, links, backlinks, page-speed
 Requires at least: 6.3
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.7
+Stable tag: 1.4.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,13 +30,13 @@ Everything is integrated into the WordPress admin UI so you keep full control of
 > **Note:** SEO Magic requires a Google Gemini API key to generate AI-based content.
 The plugin includes a guided setup to help you connect your key and start using the free or paid Gemini tiers.
 
-SEO Magic lets you choose between multiple Gemini models (such as **gemini-2.5-flash**, **gemini-2.5-flash-lite**, **gemini-2.5-pro** and optional Gemini 3.x models like **gemini-3-pro-preview**).
-By default, the plugin uses **Gemini 2.5 Flash**, which is optimized for the current free tier in Google AI Studio for most accounts.
-Gemini **3.x** models (for example `gemini-3-pro-preview`) **always require billing to be enabled** in your Google Cloud project.
+SEO Magic lets you choose between multiple Gemini models (such as **gemini-3.1-flash-lite-preview**, **gemini-3-flash-preview**, **gemini-2.5-flash**, **gemini-2.5-flash-lite** and Pro options such as **gemini-3.1-pro-preview**).
+By default, the plugin uses **Gemini 3.1 Flash-Lite Preview**, which is recommended for free-tier friendly, high-volume SEO generation.
+Pro models such as `gemini-3.1-pro-preview` may require billing to be enabled in your Google Cloud project.
 
 **Plugin website:** https://seomagic.click/  
-**Documentation:** https://seomagic.click/documentation/  
-**PRO license & pricing:** https://seomagic.click/pricing/
+**Documentation:** https://seomagic.click/
+**PRO license & pricing:** https://seomagic.click/
 
 
 = Main Features (Free) =
@@ -107,7 +107,7 @@ You can turn Autopilot off at any time if you prefer a fully manual workflow.
 
 = PRO Features (optional upgrade) =
 
-The PRO license unlocks advanced automation and analysis features inside the same plugin (no separate download):
+An optional PRO add-on unlocks advanced automation and analysis features. The free plugin stays focused and easy to understand, while advanced tools can be added later from https://seomagic.click/.
 
 **1. WooCommerce Assistant – inline AI for product copy**
 
@@ -185,8 +185,8 @@ These tools give more control to power users managing large or complex sites.
 2. Activate the plugin through the **Plugins** menu in WordPress.
 3. Click **Settings** in the plugin row on the **Plugins** screen, or go to **SEO Magic → Settings** in the admin menu.
 4. Paste your Google Gemini API key and save.
-5. (Optional) Purchase and activate a **PRO license** from https://seomagic.click/pricing/ to unlock Autolinking, Backlink Audit, Site Health Audit and advanced settings.
-6. Open a post, page, product or media item and start using the Metadata, Content, WooCommerce and Multimedia tools.
+5. (Optional) Install the **SEO Magic Pro add-on** from https://seomagic.click/ if you want advanced tools such as Auto-Linking, Backlink Audit, Site Health Audit and license-based PRO features.
+6. Open a post, page or media item and start using the free Metadata, Content Assistant and Multimedia tools.
 
 You can deactivate the plugin at any time. Data stored in your posts (titles, descriptions, alt text, etc.) remains in WordPress.
 
@@ -201,10 +201,10 @@ The plugin does not provide or resell API keys.
 = Is the Gemini API free to use? =
 
 Google currently offers a free tier for the Gemini API with a limited number of requests per day, plus paid tiers for heavier usage.
-SEO Magic is configured by default to use **Gemini 2.5 Flash**, which is compatible with the current free tier for most Google AI Studio accounts.
+SEO Magic is configured by default to use **Gemini 3.1 Flash-Lite Preview**, selected for a better free-tier daily request allowance on SEO generation tasks.
 However, exact limits, eligible models and prices are managed by Google and may change over time;
 please check your Google account and the official documentation for up-to-date details.
-Gemini **3.x** models (such as `gemini-3-pro-preview`) are only available when billing is enabled in your Google Cloud project.
+Pro models such as `gemini-3.1-pro-preview` may require billing to be enabled in your Google Cloud project.
 
 = What data does the plugin send to Google Gemini? =
 
@@ -227,10 +227,10 @@ Each external service may retain request and response data according to its own 
 = How does the PRO license work? =
 
 The free features work without a license key.
-When you purchase a PRO license at https://seomagic.click/pricing/, you receive a license key that you can activate inside **SEO Magic → License Activation**.
-The plugin sends your domain and license key to our license server to validate and manage activations.
+When you purchase a PRO license at https://seomagic.click/, you install the SEO Magic Pro add-on and activate your license there.
+The add-on sends your domain and license key to our license server to validate and manage activations.
 You can deactivate your license from inside WordPress or by contacting support.
-The same plugin file is used for Free and PRO; activating the license simply unlocks the additional features.
+The free plugin does not require a license and keeps the main setup focused on the Gemini API key.
 
 = Can I use SEO Magic together with other SEO plugins? =
 
@@ -256,6 +256,81 @@ We recommend testing on a staging site if you have heavy customizations or multi
 
 == Changelog ==
 
+= 1.4.5 =
+
+* Updated the recommended/default Gemini model to **gemini-3.1-flash-lite-preview** for higher free-tier daily request allowance on SEO tasks.
+* Added a one-time admin migration from the old **gemini-2.5-flash** default to the new recommended model, while keeping manual model selection available.
+* Reordered model selectors to show Gemini 3.1 Flash-Lite first and clarified labels for stable fallbacks and billing-required Pro models.
+* Updated local request-per-minute throttling per model to better match the current free-tier limits.
+
+= 1.4.4 =
+* Content Assistant: Locked the Link Assistant card correctly in the free plugin so the Analyze Links button cannot be clicked without the Pro add-on.
+* UI: Kept the "See SEO Magic Pro" calls to action fully visible and in the foreground inside locked cards.
+* Editor: Aligned the Link Assistant metabox with the same Pro lock behavior used in the main assistant.
+
+= 1.4.2 =
+* UX: Changed free "More information" links to point to the main SEO Magic website instead of documentation.
+* UI: Improved the visual style of PRO upsell links in the dashboard, Content Assistant and locked settings areas.
+
+= 1.4.1 =
+* Fixed a fatal error on admin screens when the free plugin was used without the Pro add-on.
+* Kept the Gemini API setup flow focused on Google AI Studio.
+
+= 1.4 =
+
+* Free / PRO split: Removed PRO license screens and locked PRO menu items from the free plugin so the first-run experience is simpler and less confusing.
+* Onboarding: Updated the Gemini API help button to open Google AI Studio API keys directly: https://aistudio.google.com/api-keys
+* Readme: Clarified that advanced features are available through the SEO Magic Pro add-on from https://seomagic.click/.
+* Packaging: Bumped the free plugin version to 1.4 for the new add-on-ready structure.
+
+= 1.2.2 =
+
+* Content Assistant: Fixed the Link Assistant button inside the assistant so it responds reliably again and follows the same suggestion flow as the Auto-Linking Assistant when a saved post is loaded.
+* Link Assistant: Restored clearer visual differentiation between internal and external suggestions, including the external icon and plugin color styling.
+* Auto-Linking / External links: Improved Google Custom Search error messaging so missing API access is explained more clearly from the plugin side.
+* Google Search Console: Unified the OAuth redirect URI used by the plugin to reduce redirect mismatch issues during account connection.
+* UX / Stability: Polished onboarding, documentation links and assistant interactions based on the latest production fixes.
+
+= 1.2 =
+
+* Onboarding: Improved the initial Gemini API setup flow with clearer guidance, better validation and a stronger distinction between the Gemini API key and the SEO Magic license.
+* Onboarding: Locked the main plugin screens until a valid Gemini API key is configured, while keeping documentation and settings accessible.
+* Documentation: Updated documentation buttons and setup links to point to the Gemini API guide and the main documentation page consistently.
+* Content Assistant: Improved HTML cleanup, protected complex blocks more safely and reduced invalid wrappers when moving content between the classic editor and Gutenberg.
+* Link Assistant: Fixed loading, labels and action states in the assistant and Auto-Linking UI.
+* AIOSEO compatibility: Fixed metadata coverage and related reads so existing AIOSEO data is detected correctly again, including sites that store values in the AIOSEO table.
+* Stability: Hardened license activation/deactivation permissions and removed a possible fatal path in the legacy Gemini compatibility route.
+
+= 1.1.2 =
+
+* Content Assistant: Improved HTML cleanup before AI requests and before saving content.
+* Content Assistant: Added stronger protection for complex structures such as figures, tables, embeds, media, links, code blocks, details and shortcodes.
+* Content Assistant: Improved compatibility when moving content between the classic editor and Gutenberg.
+* Content Assistant: Added safer normalization to reduce invalid wrappers around protected blocks and complex HTML.
+* Stability: Hardened license activation and deactivation permission checks.
+* Stability: Removed a possible fatal path from the legacy Gemini compatibility function.
+
+= 1.1 =
+
+* Updated all Google Cloud Run proxy URLs to the new endpoints for Assistant, Audit, Linking, Media, Metadata, Schema and WooCommerce.
+* Updated the plugin documentation and model references to use current Gemini models.
+* Replaced outdated Gemini 3 Pro preview references with **gemini-3.1-pro-preview** where applicable.
+* Kept Gemini model settings compatible with the available default and fallback models.
+* Clarified that Gemini 3.x preview models require billing to be enabled in your Google Cloud project.
+
+= 1.0.8 =
+
+* Dashboard: Removed the local usage counter.
+* Dashboard: Recent Activity now includes all SEO Magic tools.
+* Dashboard: Error Log now reports errors from all modules.
+* Site Health Audit: Added a content type filter dropdown.
+* Deactivation feedback: Added a “Quick Feedback” modal on deactivation (like popular plugins).
+* Deactivation feedback: When users click “Submit & Deactivate”, their reason is emailed to seo.magico.click@gmail.com with subject tag "DESACTIVACION DE PLUGIN".
+* Deactivation feedback: “Skip & Deactivate” sends nothing.
+* Licensing: PRO checks now rely on the plugin's first-party license flow.
+* UI: All commercial CTAs now point to https://seomagic.click/.
+
+
 = 1.0.7 =
 
 * Content Assistant: Added support for the “Main Site Topic” setting so rewrites can better follow the overall theme and positioning of the website.
@@ -265,7 +340,7 @@ We recommend testing on a staging site if you have heavy customizations or multi
 
 
 = 1.0.6 =
-* Added support for the Gemini 3 Pro (Preview) model in Default AI Model and AI Model Rules.
+* Added support for Gemini 3.x preview models in Default AI Model and AI Model Rules.
 * Updated Content Assistant timeout to improve stability on long-running generations and reduce timeout errors.
 * Note: Gemini 3.x preview models require billing to be enabled in your Google Cloud project.
 
@@ -289,7 +364,7 @@ We recommend testing on a staging site if you have heavy customizations or multi
 * Updated default Gemini model to **gemini-2.5-flash** and added new model options (**gemini-2.5-flash-lite**, **gemini-2.5-pro**) aligned with Google AI Studio’s current free tier.
 * Updated the Content Assistant and other tools to use the selected model instead of forcing **gemini-2.5-pro**.
 * Added a **Settings** link in the WordPress Plugins screen for quicker access to the main configuration panel.
-* Updated documentation to clarify that Gemini **3.x** models (for example `gemini-3-pro-preview`) require billing to be enabled in your Google Cloud project.
+* Updated documentation to clarify that Gemini **3.x** models (for example `gemini-3.1-pro-preview`) require billing to be enabled in your Google Cloud project.
 
 = 1.0.3 =
 

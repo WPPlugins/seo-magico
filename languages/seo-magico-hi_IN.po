@@ -506,7 +506,7 @@ msgid "Briefly describe your site's main topic. This will provide crucial contex
 msgstr "अपनी साइट के मुख्य विषय का संक्षेप में वर्णन करें। यह अधिक प्रासंगिक और विशिष्ट मेटाडेटा उत्पन्न करने के लिए AI को महत्वपूर्ण संदर्भ प्रदान करेगा।"
 
 #: includes/admin/settings-api.php:91
-msgid "e.g., breaking news about technology, medical research summaries, or beginner crochet patterns."
+msgid "e.g., technology updates, medical research summaries, or small business marketing tips."
 msgstr "जैसे, प्रौद्योगिकी के बारे में ताज़ा ख़बरें, चिकित्सा अनुसंधान सारांश, या शुरुआती लोगों के लिए क्रोशिया पैटर्न।"
 
 #. translators: %s is the URL to Google AI Studio.
@@ -980,3 +980,32 @@ msgstr "https://calliope.com.ar/seo-magic-user-admin-guide/"
 #: includes/admin/menu.php:57
 msgid "SEO Magic"
 msgstr "SEO Magic"
+msgid "Set up your Gemini API key first"
+msgstr "पहले अपनी Gemini API key सेट करें"
+
+msgid "Before using SEO Magic, add your Google Gemini API key. This activates the plugin features."
+msgstr "SEO Magic का उपयोग करने से पहले अपनी Google Gemini API key जोड़ें। इससे प्लगइन की सुविधाएं सक्रिय हो जाती हैं।"
+
+msgid "This Gemini API key is not valid yet"
+msgstr "यह Gemini API key अभी मान्य नहीं है"
+
+msgid "We could not validate your Gemini API key yet"
+msgstr "हम अभी आपकी Gemini API key सत्यापित नहीं कर सके"
+
+msgid "Gemini API key = key for AI features. SEO Magic license = commercial license. They are not the same, and pasting the license here does not activate Gemini."
+msgstr "Gemini API key = AI फीचर्स के लिए key। SEO Magic license = व्यावसायिक license। ये एक ही चीज़ नहीं हैं, और यहां license पेस्ट करने से Gemini सक्रिय नहीं होता।"
+
+msgid "How to get your Gemini API"
+msgstr "अपनी Gemini API key कैसे प्राप्त करें"
+
+msgid "Save Gemini API Key"
+msgstr "Gemini API key सहेजें"
+
+msgid "Paste a custom URL (https://...)"
+msgstr "कस्टम URL पेस्ट करें (https://...)"
+
+msgid "Leave a 5-star review"
+msgstr "5-स्टार समीक्षा दें"
+
+msgid "plugin desactivado"
+msgstr "प्लगइन निष्क्रिय किया गया"

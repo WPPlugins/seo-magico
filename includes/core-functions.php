@@ -5,10 +5,71 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 
-function smg_is_pro_version_active() {
-	return true;
+if ( ! defined( 'SMG_STATUS_OPTION_NAME' ) ) {
+	define( 'SMG_STATUS_OPTION_NAME', 'smg_core_data_hash' );
 }
 
+if ( ! defined( 'SMG_VALID_HASH' ) ) {
+	define( 'SMG_VALID_HASH', 'e2a9f2a6b5c29f3' );
+}
+
+if ( ! function_exists( 'smg_is_pro_active' ) ) {
+	function smg_is_pro_active() {
+		$status    = get_option( SMG_STATUS_OPTION_NAME, 'invalid' );
+		$is_active = ( $status === SMG_VALID_HASH );
+
+		return (bool) apply_filters( 'smg_is_pro_active', $is_active );
+	}
+}
+
+
+function smg_is_pro_version_active() {
+	// Unified PRO check: use the secure license handler if available.
+	if ( function_exists( 'smg_is_pro_active' ) ) {
+		return (bool) smg_is_pro_active();
+	}
+	return false;
+}
+
+/**
+ * Returns the canonical SEO Magic website URL used for documentation and commercial CTAs.
+ *
+ * @return string
+ */
+if ( ! function_exists( 'smg_get_pro_upgrade_url' ) ) {
+	function smg_get_pro_upgrade_url() {
+		return 'https://seomagic.click/';
+	}
+}
+
+if ( ! function_exists( 'smg_get_documentation_url' ) ) {
+	function smg_get_documentation_url() {
+		return 'https://seomagic.click/';
+	}
+}
+
+if ( ! function_exists( 'smg_get_gemini_api_documentation_url' ) ) {
+	function smg_get_gemini_api_documentation_url() {
+		return 'https://aistudio.google.com/api-keys';
+	}
+}
+
+if ( ! function_exists( 'smg_is_gemini_api_configured' ) ) {
+	function smg_is_gemini_api_configured() {
+		if ( function_exists( 'smg_get_gemini_api_validation_state' ) ) {
+			$validation_state = smg_get_gemini_api_validation_state();
+			return isset( $validation_state['status'] ) && 'valid' === $validation_state['status'];
+		}
+
+		return false;
+	}
+}
+
+if ( ! function_exists( 'smg_get_settings_page_url' ) ) {
+	function smg_get_settings_page_url() {
+		return admin_url( 'admin.php?page=smg-settings' );
+	}
+}
 
 function smg_add_to_generation_log( $item_id, $item_type, $generated_data ) {
 	$log = get_option( 'smg_generation_log', [] );
@@ -95,6 +156,171 @@ function smg_get_raster_image_mime_types() {
 	return empty( $image_mimes ) ? [ 'image/jpeg', 'image/png', 'image/webp' ] : $image_mimes;
 }
 
+if ( ! function_exists( 'smg_get_supported_seo_plugins' ) ) {
+	function smg_get_supported_seo_plugins() {
+		return [
+			'yoast'    => [ 'wordpress-seo/wp-seo.php', 'wordpress-seo-premium/wp-seo-premium.php' ],
+			'rankmath' => [ 'seo-by-rank-math/rank-math.php' ],
+			'aioseo'   => [ 'all-in-one-seo-pack/all_in_one_seo_pack.php' ],
+		];
+	}
+}
+
+if ( ! function_exists( 'smg_get_active_seo_integrations' ) ) {
+	function smg_get_active_seo_integrations() {
+		if ( ! function_exists( 'is_plugin_active' ) ) {
+			include_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		if ( ! function_exists( 'is_plugin_active' ) ) {
+			return [];
+		}
+
+		$active_integrations = [];
+		foreach ( smg_get_supported_seo_plugins() as $slug => $plugin_paths ) {
+			foreach ( $plugin_paths as $plugin_path ) {
+				if ( is_plugin_active( $plugin_path ) ) {
+					$active_integrations[] = $slug;
+					break;
+				}
+			}
+		}
+
+		return array_values( array_unique( $active_integrations ) );
+	}
+}
+
+if ( ! function_exists( 'smg_get_active_seo_integration' ) ) {
+	function smg_get_active_seo_integration() {
+		$options            = get_option( 'smg_settings', [] );
+		$allowed_integrations = [ 'yoast', 'rankmath', 'aioseo' ];
+		$saved_integration  = isset( $options['integration'] ) && in_array( $options['integration'], $allowed_integrations, true )
+			? $options['integration']
+			: '';
+		$active_integrations = smg_get_active_seo_integrations();
+
+		if ( $saved_integration && in_array( $saved_integration, $active_integrations, true ) ) {
+			return $saved_integration;
+		}
+
+		if ( 1 === count( $active_integrations ) ) {
+			return $active_integrations[0];
+		}
+
+		if ( $saved_integration ) {
+			return $saved_integration;
+		}
+
+		return 'yoast';
+	}
+}
+
+if ( ! function_exists( 'smg_get_aioseo_column_mapping' ) ) {
+	function smg_get_aioseo_column_mapping() {
+		return [
+			'meta_title'          => 'title',
+			'meta_description'    => 'description',
+			'og_title'            => 'og_title',
+			'og_description'      => 'og_description',
+			'twitter_title'       => 'twitter_title',
+			'twitter_description' => 'twitter_description',
+		];
+	}
+}
+
+if ( ! function_exists( 'smg_get_aioseo_row_for_post' ) ) {
+	function smg_get_aioseo_row_for_post( $post_id ) {
+		global $wpdb;
+
+		static $table_exists = null;
+		static $rows_cache = [];
+
+		$post_id = (int) $post_id;
+		if ( $post_id <= 0 ) {
+			return [];
+		}
+
+		if ( null === $table_exists ) {
+			$table_name   = $wpdb->prefix . 'aioseo_posts';
+			$table_exists = ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table_name ) ) ) === $table_name );
+		}
+
+		if ( ! $table_exists ) {
+			return [];
+		}
+
+		if ( array_key_exists( $post_id, $rows_cache ) ) {
+			return $rows_cache[ $post_id ];
+		}
+
+		$table_name = $wpdb->prefix . 'aioseo_posts';
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT title, description, og_title, og_description, twitter_title, twitter_description FROM {$table_name} WHERE post_id = %d", $post_id ), ARRAY_A );
+		$rows_cache[ $post_id ] = is_array( $row ) ? $row : [];
+
+		return $rows_cache[ $post_id ];
+	}
+}
+
+if ( ! function_exists( 'smg_get_seo_meta_value' ) ) {
+	function smg_get_seo_meta_value( $post_id, $clean_name, $integration = null ) {
+		$integration = $integration ?: smg_get_active_seo_integration();
+		$meta_keys   = smg_get_seo_meta_keys( $integration );
+
+		if ( ! isset( $meta_keys[ $clean_name ] ) ) {
+			return '';
+		}
+
+		$meta_value = get_post_meta( $post_id, $meta_keys[ $clean_name ], true );
+		if ( is_string( $meta_value ) && '' !== trim( $meta_value ) ) {
+			return $meta_value;
+		}
+
+		if ( 'aioseo' !== $integration ) {
+			return is_string( $meta_value ) ? $meta_value : '';
+		}
+
+		$column_mapping = smg_get_aioseo_column_mapping();
+		if ( ! isset( $column_mapping[ $clean_name ] ) ) {
+			return is_string( $meta_value ) ? $meta_value : '';
+		}
+
+		$aioseo_row = smg_get_aioseo_row_for_post( $post_id );
+		$column     = $column_mapping[ $clean_name ];
+
+		if ( isset( $aioseo_row[ $column ] ) && null !== $aioseo_row[ $column ] ) {
+			return (string) $aioseo_row[ $column ];
+		}
+
+		return is_string( $meta_value ) ? $meta_value : '';
+	}
+}
+
+if ( ! function_exists( 'smg_normalize_seo_fields_to_check' ) ) {
+	function smg_normalize_seo_fields_to_check( $keys, $integration ) {
+		$meta_keys   = smg_get_seo_meta_keys( $integration );
+		$normalized  = [];
+
+		if ( is_null( $keys ) ) {
+			return $meta_keys;
+		}
+
+		foreach ( (array) $keys as $maybe_clean_name => $maybe_db_key ) {
+			if ( is_string( $maybe_clean_name ) && isset( $meta_keys[ $maybe_clean_name ] ) ) {
+				$normalized[ $maybe_clean_name ] = $meta_keys[ $maybe_clean_name ];
+				continue;
+			}
+
+			$clean_name = array_search( $maybe_db_key, $meta_keys, true );
+			if ( false !== $clean_name ) {
+				$normalized[ $clean_name ] = $maybe_db_key;
+			}
+		}
+
+		return $normalized;
+	}
+}
+
 function smg_get_seo_meta_keys( $integration ) {
 	if ( 'yoast' === $integration ) {
 		return [
@@ -128,8 +354,8 @@ function smg_get_seo_meta_keys( $integration ) {
 }
 
 function smg_get_seo_analysis_results() {
-	$options   = get_option( 'smg_settings' );
-	$meta_keys = smg_get_seo_meta_keys( $options['integration'] ?? 'yoast' );
+	$integration = smg_get_active_seo_integration();
+	$meta_keys   = smg_get_seo_meta_keys( $integration );
 	if ( empty( $meta_keys ) ) {
 		return [
 			'coverage_percentage' => 0,
@@ -171,9 +397,9 @@ function smg_get_seo_analysis_results() {
 	$posts_counted_for_issues = [];
 
 	foreach ( $posts_to_check as $post ) {
-		foreach ( array_values( $meta_keys ) as $db_key ) {
+		foreach ( $meta_keys as $clean_name => $db_key ) {
 			$total_fields++;
-			$meta_value = get_post_meta( $post->ID, $db_key, true );
+			$meta_value = smg_get_seo_meta_value( $post->ID, $clean_name, $integration );
 			if ( ! empty( trim( $meta_value ) ) ) {
 				$filled_fields++;
 			} else {
@@ -252,18 +478,15 @@ function smg_get_image_seo_analysis() {
 }
 
 function smg_calculate_coverage_for_post_id( $post_id, $keys = null ) {
-	if ( is_null( $keys ) ) {
-		$options     = get_option( 'smg_settings' );
-		$integration = $options['integration'] ?? 'yoast';
-		$keys        = array_values( smg_get_seo_meta_keys( $integration ) );
-	}
-	$total_fields = count( $keys );
+	$integration = smg_get_active_seo_integration();
+	$fields      = smg_normalize_seo_fields_to_check( $keys, $integration );
+	$total_fields = count( $fields );
 	if ( 0 === $total_fields ) {
 		return 100;
 	}
 	$filled_fields = 0;
-	foreach ( $keys as $key ) {
-		$meta_value = get_post_meta( $post_id, $key, true );
+	foreach ( $fields as $clean_name => $db_key ) {
+		$meta_value = smg_get_seo_meta_value( $post_id, $clean_name, $integration );
 		if ( ! empty( trim( $meta_value ) ) ) {
 			$filled_fields++;
 		}
@@ -287,20 +510,18 @@ function smg_calculate_coverage_for_image_id( $attachment_id ) {
 }
 
 function smg_get_metadata_for_post_id( $post_id ) {
-	$options     = get_option( 'smg_settings' );
-	$integration = $options['integration'] ?? 'yoast';
+	$integration = smg_get_active_seo_integration();
 	$keys        = smg_get_seo_meta_keys( $integration );
 	$metadata    = [];
 	foreach ( $keys as $clean_name => $db_key ) {
-		$metadata[ $clean_name ] = get_post_meta( $post_id, $db_key, true );
+		$metadata[ $clean_name ] = smg_get_seo_meta_value( $post_id, $clean_name, $integration );
 	}
 	return $metadata;
 }
 
 function smg_save_metadata_for_post_id( $post_id, $metadata ) {
 	global $wpdb;
-	$options     = get_option( 'smg_settings' );
-	$integration = $options['integration'] ?? 'yoast';
+	$integration = smg_get_active_seo_integration();
 	$meta_keys   = smg_get_seo_meta_keys( $integration );
 
 	if ( empty( $meta_keys ) ) {
@@ -410,8 +631,7 @@ function smg_get_image_context( $attachment_id ) {
 		$parent_post = get_post( $parent_id );
 		if ( $parent_post ) {
 			$context['post_title'] = $parent_post->post_title;
-			$options               = get_option( 'smg_settings' );
-			$integration           = $options['integration'] ?? 'yoast';
+			$integration           = smg_get_active_seo_integration();
 			if ( 'yoast' === $integration && get_post_meta( $parent_id, '_yoast_wpseo_focuskw', true ) ) {
 				$context['seo_keywords'] = get_post_meta( $parent_id, '_yoast_wpseo_focuskw', true );
 			} elseif ( 'rankmath' === $integration && get_post_meta( $parent_id, 'rank_math_focus_keyword', true ) ) {
@@ -450,8 +670,7 @@ add_action( 'plugins_loaded', 'smg_setup_integrations' );
  * Detects the active SEO plugin and adds the corresponding filters for the schema.
  */
 function smg_setup_integrations() {
-	$options     = get_option( 'smg_settings', [] );
-	$integration = $options['integration'] ?? 'yoast';
+	$integration = smg_get_active_seo_integration();
 
 	switch ( $integration ) {
 		case 'yoast':
@@ -664,8 +883,7 @@ function smg_get_seo_quality_analysis( $force_recalc = false ) {
 	}
 	// If no cache or forced recalculation, calculate everything again...
 	global $wpdb;
-	$options             = get_option( 'smg_settings', [] );
-	$integration         = $options['integration'] ?? 'yoast';
+	$integration         = smg_get_active_seo_integration();
 	$post_types_to_check = smg_get_active_post_types();
 
 	if ( empty( $post_types_to_check ) ) {
@@ -1128,6 +1346,7 @@ function smg_autopilot_handle_image_upload( $attachment_id ) {
 		return;
 	}
 
+	update_post_meta( $attachment_id, '_smg_autopilot_processed', true );
 	smg_save_metadata_for_image_id( $attachment_id, $result );
 	smg_log_to_file( "Autopilot: Metadata successfully generated and saved for ID {$attachment_id}.", 'Autopilot Upload Success' );
 }
@@ -1434,8 +1653,7 @@ if ( ! function_exists( 'smg_get_stopwords_for_language' ) ) {
  */
 if ( ! function_exists( 'smg_get_noindex_meta_query' ) ) {
 	function smg_get_noindex_meta_query() {
-		$options     = get_option( 'smg_settings', [] );
-		$integration = $options['integration'] ?? 'yoast';
+		$integration = smg_get_active_seo_integration();
 
 		$key     = '_yoast_wpseo_meta-robots-noindex'; // Default for Yoast
 		$value   = '1';

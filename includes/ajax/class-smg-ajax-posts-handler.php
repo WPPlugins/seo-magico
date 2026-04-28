@@ -23,15 +23,25 @@ class SMG_Ajax_Posts_Handler {
 		$paged       = isset( $_POST['paged'] ) ? intval( wp_unslash( $_POST['paged'] ) ) : 1;
 		$search_term = isset( $_POST['search_term'] ) ? sanitize_text_field( wp_unslash( $_POST['search_term'] ) ) : '';
 		$post_type   = isset( $_POST['post_type'] ) ? sanitize_key( wp_unslash( $_POST['post_type'] ) ) : 'all';
+		$post_status = isset( $_POST['post_status'] ) ? sanitize_key( wp_unslash( $_POST['post_status'] ) ) : 'all';
 		$order_by    = isset( $_POST['orderBy'] ) && in_array( wp_unslash( $_POST['orderBy'] ), [ 'title', 'coverage', 'word_count', 'internal_link_count', 'external_link_count' ], true ) ? sanitize_text_field( wp_unslash( $_POST['orderBy'] ) ) : 'title';
 		$order       = isset( $_POST['order'] ) && in_array( strtoupper( wp_unslash( $_POST['order'] ) ), [ 'ASC', 'DESC' ], true ) ? strtoupper( sanitize_text_field( wp_unslash( $_POST['order'] ) ) ) : 'ASC';
 
 		$post_types_to_query = ( 'all' === $post_type ) ? smg_get_active_post_types() : [ $post_type ];
 
+		$allowed_statuses = [ 'publish', 'draft', 'pending', 'future', 'private' ];
+		if ( 'all' === $post_status ) {
+			$post_statuses_to_query = $allowed_statuses;
+		} elseif ( in_array( $post_status, $allowed_statuses, true ) ) {
+			$post_statuses_to_query = [ $post_status ];
+		} else {
+			$post_statuses_to_query = $allowed_statuses;
+		}
+
 		$query_args = [
 			'post_type'      => $post_types_to_query,
 			'posts_per_page' => 20,
-			'post_status'    => [ 'publish', 'draft', 'pending' ],
+			'post_status'    => $post_statuses_to_query,
 			'paged'          => $paged,
 			's'              => $search_term,
 			'order'          => $order,

@@ -329,7 +329,7 @@ msgid "Briefly describe your site's main topic. This will provide crucial contex
 msgstr "Beschreibe kurz das Hauptthema deiner Website. Dies liefert der KI entscheidenden Kontext für die Generierung relevanterer und spezialisierterer Metadaten."
 
 #: includes/admin/settings-api.php:91
-msgid "e.g., breaking news about technology, medical research summaries, or beginner crochet patterns."
+msgid "e.g., technology updates, medical research summaries, or small business marketing tips."
 msgstr "z. B. Eilmeldungen über Technologie, Zusammenfassungen medizinischer Forschung oder Häkelanleitungen für Anfänger."
 
 #. translators: %s is the URL to Google AI Studio.
@@ -587,3 +587,32 @@ msgstr "Generiere SEO-Metadaten mit der Gemini-API über eine erweiterte Verwalt
 #: seo-magic.php
 msgid "https://calliope.com.ar/seo-magic-user-admin-guide/"
 msgstr "https://calliope.com.ar/seo-magic-user-admin-guide/"
+msgid "Set up your Gemini API key first"
+msgstr "Richte zuerst deinen Gemini-API-Schlüssel ein"
+
+msgid "Before using SEO Magic, add your Google Gemini API key. This activates the plugin features."
+msgstr "Bevor du SEO Magic verwendest, füge deinen Google-Gemini-API-Schlüssel hinzu. Dadurch werden die Funktionen des Plugins aktiviert."
+
+msgid "This Gemini API key is not valid yet"
+msgstr "Dieser Gemini-API-Schlüssel ist noch nicht gültig"
+
+msgid "We could not validate your Gemini API key yet"
+msgstr "Wir konnten deinen Gemini-API-Schlüssel noch nicht validieren"
+
+msgid "Gemini API key = key for AI features. SEO Magic license = commercial license. They are not the same, and pasting the license here does not activate Gemini."
+msgstr "Gemini-API-Schlüssel = Schlüssel für KI-Funktionen. SEO-Magic-Lizenz = kommerzielle Lizenz. Sie sind nicht dasselbe, und das Einfügen der Lizenz hier aktiviert Gemini nicht."
+
+msgid "How to get your Gemini API"
+msgstr "So erhältst du deinen Gemini-API-Schlüssel"
+
+msgid "Save Gemini API Key"
+msgstr "Gemini-API-Schlüssel speichern"
+
+msgid "Paste a custom URL (https://...)"
+msgstr "Füge eine benutzerdefinierte URL ein (https://...)"
+
+msgid "Leave a 5-star review"
+msgstr "Eine 5-Sterne-Bewertung abgeben"
+
+msgid "plugin desactivado"
+msgstr "Plugin deaktiviert"

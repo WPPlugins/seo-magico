@@ -24,6 +24,14 @@ function smg_handle_save_api_key() {
         if (current_user_can('manage_options')) {
             $sanitized_key = sanitize_text_field(wp_unslash($_POST['smg_gemini_api_key']));
             update_option('smg_gemini_api_key', $sanitized_key, 'no');
+            if ( function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {
+                smg_validate_and_store_gemini_api_key( $sanitized_key );
+            }
+
+            if ( isset( $_POST['smg_inline_gemini_setup'] ) ) {
+                wp_safe_redirect( admin_url( 'admin.php?page=smg-settings&settings-updated=true' ) );
+                exit;
+            }
         }
     }
 }
@@ -98,7 +106,13 @@ function smg_handle_settings_import() {
     }
 
     if ( isset( $settings['smg_gemini_api_key'] ) ) {
-        update_option( 'smg_gemini_api_key', sanitize_text_field( $settings['smg_gemini_api_key'] ) );
+        $sanitized_key = sanitize_text_field( $settings['smg_gemini_api_key'] );
+        update_option( 'smg_gemini_api_key', $sanitized_key );
+        if ( function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {
+            smg_validate_and_store_gemini_api_key( $sanitized_key );
+        }
+    } elseif ( function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {
+        smg_validate_and_store_gemini_api_key( '' );
     }
 
     wp_safe_redirect( admin_url( 'admin.php?page=smg-settings&smg_import_success=1' ) );

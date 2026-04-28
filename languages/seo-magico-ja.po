@@ -969,7 +969,7 @@ msgid "The Client Secret for your OAuth 2.0 credentials."
 msgstr "OAuth 2.0認証情報のクライアントシークレット。"
 
 #: includes/admin/settings-api.php:173
-msgid "e.g., breaking news about technology, medical research summaries, or beginner crochet patterns."
+msgid "e.g., technology updates, medical research summaries, or small business marketing tips."
 msgstr "例：テクノロジーに関する速報ニュース、医学研究の要約、初心者向けのかぎ針編みパターンなど。"
 
 #: includes/admin/settings-api.php:175
@@ -2096,3 +2096,32 @@ msgstr "Maira Foresto"
 #. Author URI of the plugin/theme
 msgid "https://calliope.com.ar/"
 msgstr "https://calliope.com.ar/"
+msgid "Set up your Gemini API key first"
+msgstr "最初にGemini APIキーを設定してください"
+
+msgid "Before using SEO Magic, add your Google Gemini API key. This activates the plugin features."
+msgstr "SEO Magic を使う前に、Google Gemini API キーを追加してください。これによりプラグインの機能が有効になります。"
+
+msgid "This Gemini API key is not valid yet"
+msgstr "この Gemini API キーはまだ有効ではありません"
+
+msgid "We could not validate your Gemini API key yet"
+msgstr "Gemini API キーをまだ検証できませんでした"
+
+msgid "Gemini API key = key for AI features. SEO Magic license = commercial license. They are not the same, and pasting the license here does not activate Gemini."
+msgstr "Gemini API キー = AI 機能を使うためのキー。SEO Magic ライセンス = 商用ライセンス。これらは同じものではなく、ここにライセンスを貼り付けても Gemini は有効になりません。"
+
+msgid "How to get your Gemini API"
+msgstr "Gemini API キーの取得方法"
+
+msgid "Save Gemini API Key"
+msgstr "Gemini API キーを保存"
+
+msgid "Paste a custom URL (https://...)"
+msgstr "カスタム URL を貼り付け (https://...)"
+
+msgid "Leave a 5-star review"
+msgstr "5つ星レビューを投稿する"
+
+msgid "plugin desactivado"
+msgstr "プラグインが無効化されました"

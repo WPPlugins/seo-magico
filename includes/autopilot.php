@@ -10,11 +10,61 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 add_action( 'smg_autopilot_cron_event', 'smg_run_autopilot_scan' );
 
+function smg_autopilot_is_enabled( $options ) {
+	return ! empty( $options['autopilot_enabled'] ) && 'on' === $options['autopilot_enabled'];
+}
+
+function smg_autopilot_is_image_generation_enabled( $options ) {
+	return smg_autopilot_is_enabled( $options ) && ! empty( $options['autopilot_image_upload_generation'] ) && 'on' === $options['autopilot_image_upload_generation'];
+}
+
+function smg_autopilot_get_missing_post_fields( $post_id, $existing_metadata, $options ) {
+	$missing_fields = [];
+	$field_keys     = [
+		'meta_title',
+		'meta_description',
+		'og_title',
+		'og_description',
+		'twitter_title',
+		'twitter_description',
+	];
+
+	foreach ( $field_keys as $field_key ) {
+		$is_field_enabled = ! empty( $options[ 'autopilot_posts_' . $field_key ] ) && 'on' === $options[ 'autopilot_posts_' . $field_key ];
+		$current_value    = isset( $existing_metadata[ $field_key ] ) ? $existing_metadata[ $field_key ] : '';
+		if ( $is_field_enabled && '' === trim( (string) $current_value ) ) {
+			$missing_fields[] = $field_key;
+		}
+	}
+
+	return $missing_fields;
+}
+
+function smg_autopilot_get_missing_attachment_fields( $attachment_id, $attachment_post, $options ) {
+	$existing_data = [
+		'title'       => is_object( $attachment_post ) ? (string) $attachment_post->post_title : '',
+		'alt_text'    => (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ),
+		'caption'     => is_object( $attachment_post ) ? (string) $attachment_post->post_excerpt : '',
+		'description' => is_object( $attachment_post ) ? (string) $attachment_post->post_content : '',
+	];
+	$missing_data  = [];
+
+	foreach ( $existing_data as $field_key => $current_value ) {
+		$is_field_enabled = ! empty( $options[ 'autopilot_media_' . $field_key ] ) && 'on' === $options[ 'autopilot_media_' . $field_key ];
+		if ( $is_field_enabled && '' === trim( $current_value ) ) {
+			$missing_data[ $field_key ] = $current_value;
+		}
+	}
+
+	return $missing_data;
+}
+
 function smg_run_autopilot_scan() {
 	$options = get_option( 'smg_settings', [] );
-	if ( empty( $options['autopilot_enabled'] ) || 'on' !== $options['autopilot_enabled'] ) {
+	if ( ! smg_autopilot_is_enabled( $options ) ) {
 		return;
 	}
+
 	smg_autopilot_process_posts_batch( $options );
 	smg_autopilot_process_images_batch( $options );
 }
@@ -22,7 +72,7 @@ function smg_run_autopilot_scan() {
 function smg_autopilot_process_posts_batch( $options ) {
 	$is_any_post_field_active = false;
 	foreach ( $options as $key => $value ) {
-		if ( strpos( $key, 'autopilot_posts_' ) === 0 && 'on' === $value ) {
+		if ( 0 === strpos( $key, 'autopilot_posts_' ) && 'on' === $value ) {
 			$is_any_post_field_active = true;
 			break;
 		}
@@ -55,9 +105,13 @@ function smg_autopilot_process_posts_batch( $options ) {
 }
 
 function smg_autopilot_process_images_batch( $options ) {
+	if ( ! smg_autopilot_is_image_generation_enabled( $options ) ) {
+		return;
+	}
+
 	$is_any_media_field_active = false;
 	foreach ( $options as $key => $value ) {
-		if ( strpos( $key, 'autopilot_media_' ) === 0 && 'on' === $value ) {
+		if ( 0 === strpos( $key, 'autopilot_media_' ) && 'on' === $value ) {
 			$is_any_media_field_active = true;
 			break;
 		}
@@ -70,31 +124,31 @@ function smg_autopilot_process_images_batch( $options ) {
 		'post_type'      => 'attachment',
 		'post_status'    => 'inherit',
 		'post_mime_type' => smg_get_raster_image_mime_types(),
-		'posts_per_page' => 5,
-		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-		'meta_query'     => [
-			'relation' => 'OR',
-			[
-				'key'     => '_wp_attachment_image_alt',
-				'compare' => 'NOT EXISTS',
-			],
-			[
-				'key'     => '_wp_attachment_image_alt',
-				'value'   => '',
-				'compare' => '=',
-			],
-		],
+		'posts_per_page' => 25,
+		'orderby'        => 'date',
+		'order'          => 'DESC',
 	];
 
 	$images_to_fix_query = new WP_Query( $args );
+	$processed_images    = 0;
 
 	if ( $images_to_fix_query->have_posts() ) {
 		foreach ( $images_to_fix_query->posts as $image ) {
+			if ( $processed_images >= 5 ) {
+				break;
+			}
+
 			$path = get_attached_file( $image->ID );
 			if ( ! $path || ! file_exists( $path ) ) {
 				continue;
 			}
+
+			if ( empty( smg_autopilot_get_missing_attachment_fields( $image->ID, $image, $options ) ) ) {
+				continue;
+			}
+
 			smg_autopilot_fill_missing_fields_for_attachment( $image->ID );
+			++$processed_images;
 			sleep( 5 );
 		}
 	}
@@ -106,22 +160,11 @@ function smg_execute_async_post_processing( $post_id ) {
 	smg_autopilot_fill_missing_fields_for_post( $post_id );
 }
 
-add_action( 'smg_async_process_attachment', 'smg_execute_async_attachment_processing' );
-function smg_execute_async_attachment_processing( $attachment_id ) {
-	// Check for global lock
-	global $smg_is_manual_saving;
-	if ( ! empty( $smg_is_manual_saving ) && true === $smg_is_manual_saving ) {
-		return; // Do nothing if a manual save is in progress
-	}
-	smg_autopilot_fill_missing_fields_for_attachment( $attachment_id );
-}
-
 add_action( 'save_post', 'smg_schedule_async_post_save', 20, 2 );
 function smg_schedule_async_post_save( $post_id, $post ) {
-	// Check for global lock
 	global $smg_is_manual_saving;
 	if ( ! empty( $smg_is_manual_saving ) && true === $smg_is_manual_saving ) {
-		return; // Do nothing if a manual save is in progress
+		return;
 	}
 
 	if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $post_id ) || ! in_array( $post->post_type, smg_get_active_post_types(), true ) ) {
@@ -130,25 +173,13 @@ function smg_schedule_async_post_save( $post_id, $post ) {
 	wp_schedule_single_event( time(), 'smg_async_process_post', [ $post_id ] );
 }
 
-add_action( 'add_attachment', 'smg_schedule_async_attachment_save', 10, 1 );
-function smg_schedule_async_attachment_save( $attachment_id ) {
-	// Check for global lock
-	global $smg_is_manual_saving;
-	if ( ! empty( $smg_is_manual_saving ) && true === $smg_is_manual_saving ) {
-		return; // Do nothing if a manual save is in progress
-	}
-	wp_schedule_single_event( time(), 'smg_async_process_attachment', [ $attachment_id ] );
-}
-
-add_action( 'edit_attachment', 'smg_execute_async_attachment_processing', 10, 1 );
-
 function smg_autopilot_fill_missing_fields_for_post( $post_id, $post = null ) {
 	if ( ! $post ) {
 		$post = get_post( $post_id );
 	}
 
 	$options = get_option( 'smg_settings', [] );
-	if ( empty( $options['autopilot_enabled'] ) || 'on' !== $options['autopilot_enabled'] ) {
+	if ( ! smg_autopilot_is_enabled( $options ) || ! $post ) {
 		return;
 	}
 
@@ -159,9 +190,15 @@ function smg_autopilot_fill_missing_fields_for_post( $post_id, $post = null ) {
 		return;
 	}
 
-	$existing_metadata  = smg_get_metadata_for_post_id( $post_id );
-	$generated_metadata = smg_generate_metadata_for_post( $post_id );
+	$existing_metadata = smg_get_metadata_for_post_id( $post_id );
+	$missing_fields    = smg_autopilot_get_missing_post_fields( $post_id, $existing_metadata, $options );
 
+	if ( empty( $missing_fields ) ) {
+		update_post_meta( $post_id, '_smg_optimized', '1' );
+		return;
+	}
+
+	$generated_metadata = smg_generate_metadata_for_post( $post_id );
 	if ( is_wp_error( $generated_metadata ) ) {
 		update_post_meta( $post_id, '_smg_optimized', 'error' );
 		return;
@@ -169,12 +206,11 @@ function smg_autopilot_fill_missing_fields_for_post( $post_id, $post = null ) {
 
 	$metadata_to_save = $existing_metadata;
 	$has_changed      = false;
-	foreach ( $generated_metadata as $key => $value ) {
-		$is_field_enabled = ! empty( $options[ 'autopilot_posts_' . $key ] ) && 'on' === $options[ 'autopilot_posts_' . $key ];
-		$is_field_empty   = empty( trim( $existing_metadata[ $key ] ) );
-		if ( $is_field_enabled && $is_field_empty ) {
-			$metadata_to_save[ $key ] = $value;
-			$has_changed              = true;
+
+	foreach ( $missing_fields as $field_key ) {
+		if ( isset( $generated_metadata[ $field_key ] ) ) {
+			$metadata_to_save[ $field_key ] = $generated_metadata[ $field_key ];
+			$has_changed                    = true;
 		}
 	}
 
@@ -186,7 +222,7 @@ function smg_autopilot_fill_missing_fields_for_post( $post_id, $post = null ) {
 
 function smg_autopilot_fill_missing_fields_for_attachment( $attachment_id ) {
 	$options = get_option( 'smg_settings', [] );
-	if ( empty( $options['autopilot_enabled'] ) || 'on' !== $options['autopilot_enabled'] ) {
+	if ( ! smg_autopilot_is_image_generation_enabled( $options ) ) {
 		return;
 	}
 	if ( ! wp_attachment_is_image( $attachment_id ) ) {
@@ -197,27 +233,36 @@ function smg_autopilot_fill_missing_fields_for_attachment( $attachment_id ) {
 	}
 
 	$attachment_post = get_post( $attachment_id );
-	$existing_data   = [
+	if ( ! $attachment_post ) {
+		return;
+	}
+
+	$missing_fields = smg_autopilot_get_missing_attachment_fields( $attachment_id, $attachment_post, $options );
+	if ( empty( $missing_fields ) ) {
+		return;
+	}
+
+	$existing_data = [
 		'title'       => $attachment_post->post_title,
 		'alt_text'    => get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ),
 		'caption'     => $attachment_post->post_excerpt,
 		'description' => $attachment_post->post_content,
 	];
-	$generated_data  = smg_generate_metadata_for_image( $attachment_id );
+	$generated_data = smg_generate_metadata_for_image( $attachment_id );
 	if ( is_wp_error( $generated_data ) ) {
 		return;
 	}
 
 	$final_data       = $existing_data;
 	$data_has_changed = false;
-	foreach ( $generated_data as $key => $value ) {
-		$is_field_enabled = ! empty( $options[ 'autopilot_media_' . $key ] ) && 'on' === $options[ 'autopilot_media_' . $key ];
-		$is_field_empty   = empty( trim( $existing_data[ $key ] ) );
-		if ( $is_field_enabled && $is_field_empty ) {
-			$final_data[ $key ] = $value;
-			$data_has_changed   = true;
+
+	foreach ( array_keys( $missing_fields ) as $field_key ) {
+		if ( isset( $generated_data[ $field_key ] ) ) {
+			$final_data[ $field_key ] = $generated_data[ $field_key ];
+			$data_has_changed         = true;
 		}
 	}
+
 	if ( $data_has_changed ) {
 		smg_save_metadata_for_image_id( $attachment_id, $final_data );
 	}
@@ -244,8 +289,8 @@ function smg_run_recalculation_worker() {
 		$remaining_posts = array_slice( $posts_queue, $batch_size );
 		update_option( 'smg_recalc_posts_queue', $remaining_posts, 'no' );
 
-		$progress                = get_option( 'smg_recalc_progress', [] );
-		$progress['processed']   = ( $progress['total_posts'] - count( $remaining_posts ) );
+		$progress                 = get_option( 'smg_recalc_progress', [] );
+		$progress['processed']    = ( $progress['total_posts'] - count( $remaining_posts ) );
 		$progress['current_step'] = 'posts';
 		update_option( 'smg_recalc_progress', $progress, 'no' );
 		return;
@@ -263,8 +308,8 @@ function smg_run_recalculation_worker() {
 		$remaining_images = array_slice( $images_queue, $batch_size );
 		update_option( 'smg_recalc_images_queue', $remaining_images, 'no' );
 
-		$progress                = get_option( 'smg_recalc_progress', [] );
-		$progress['processed']   = ( $progress['total_images'] - count( $remaining_images ) );
+		$progress                 = get_option( 'smg_recalc_progress', [] );
+		$progress['processed']    = ( $progress['total_images'] - count( $remaining_images ) );
 		$progress['current_step'] = 'images';
 		update_option( 'smg_recalc_progress', $progress, 'no' );
 		return;

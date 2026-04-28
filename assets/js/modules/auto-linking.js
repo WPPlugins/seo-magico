@@ -5,7 +5,30 @@
 (function($) {
     'use strict';
 
+    function getLinkI18n() {
+        var localized = (window.smg_main_ajax && smg_main_ajax.i18n) ? smg_main_ajax.i18n : {};
+
+        return $.extend({}, {
+            analyze: 'Analyze Links',
+            analyzingLinks: 'Analyzing...',
+            insert: 'Insert',
+            inserting: 'Inserting...',
+            inserted: 'Inserted',
+            retry: 'Retry',
+            linkPhrase: 'Link phrase:',
+            suggestions: 'Suggestions',
+            noLinkOpportunities: 'No suggestions found.',
+            customUrlPlaceholder: 'Paste a custom URL (https://...)',
+            noPostsFound: 'No posts found.',
+            noContentFound: 'No content of this type found.',
+            errorLoadingContent: 'Error loading content.',
+            loadingContent: 'Loading content...',
+            communicationError: 'Communication error.'
+        }, localized);
+    }
+
     function loadAutoLinkingPosts() {
+        var linkI18n = getLinkI18n();
         var $tableBody = $('#smg-autolinking-table-body');
         if (!$tableBody.length) return;
 
@@ -16,7 +39,7 @@
         var searchTerm = $('#smg-autolinking-search-input').val() || '';
 
         // FIX: Replaced inline style with class
-        $tableBody.html('<tr><td colspan="5" class="smg-table-loading">' + smg_main_ajax.i18n.loadingContent + '</td></tr>');
+        $tableBody.html('<tr><td colspan="5" class="smg-table-loading">' + linkI18n.loadingContent + '</td></tr>');
         $('#smg-autolinking-pagination').empty();
 
         $.ajax({
@@ -42,7 +65,7 @@
                                 <td class="smg-cell-center">${post.internal_link_count}</td>
                                 <td class="smg-cell-center">${post.external_link_count}</td>
                                 <td class="smg-actions-cell">
-                                    <button class="button button-primary smg-analyze-links-button" data-id="${post.id}">${smg_main_ajax.i18n.analyze}</button>
+                                    <button class="button button-primary smg-analyze-links-button" data-id="${post.id}">${linkI18n.analyze}</button>
                                 </td>
                             </tr>`;
                             $tableBody.append(row);
@@ -51,18 +74,18 @@
                             window.smgRenderPagination($('#smg-autolinking-pagination'), response.data.totalPages, response.data.currentPage, response.data.totalItems);
                         }
                     } else {
-                         var noResultsText = searchTerm ? smg_main_ajax.i18n.noPostsFound : smg_main_ajax.i18n.noContentFound;
+                         var noResultsText = searchTerm ? linkI18n.noPostsFound : linkI18n.noContentFound;
                         // FIX: Replaced inline style with class
                         $tableBody.html('<tr><td colspan="5" class="smg-table-no-results">' + noResultsText + '</td></tr>');
                     }
                 } else {
                     // FIX: Replaced inline style with class
-                    $tableBody.html('<tr><td colspan="5" class="smg-table-no-results smg-error-text">' + smg_main_ajax.i18n.errorLoadingContent + '</td></tr>');
+                    $tableBody.html('<tr><td colspan="5" class="smg-table-no-results smg-error-text">' + linkI18n.errorLoadingContent + '</td></tr>');
                 }
             },
             error: function() {
                 // FIX: Replaced inline style with class
-                $tableBody.html('<tr><td colspan="5" class="smg-table-no-results smg-error-text">' + smg_main_ajax.i18n.communicationError + '</td></tr>');
+                $tableBody.html('<tr><td colspan="5" class="smg-table-no-results smg-error-text">' + linkI18n.communicationError + '</td></tr>');
             }
         });
     }
@@ -125,15 +148,16 @@
         });
 
         $tableBody.on('click', '.smg-analyze-links-button', function() {
+            var linkI18n = getLinkI18n();
             var $btn = $(this);
             var $row = $btn.closest('tr');
             var postId = $btn.data('id');
 
             if ($btn.hasClass('is-analyzing')) return;
             $('.smg-suggestions-row').remove();
-            $('.smg-analyze-links-button').text(smg_main_ajax.i18n.analyze).prop('disabled', false).removeClass('is-analyzing');
+            $('.smg-analyze-links-button').text(linkI18n.analyze).prop('disabled', false).removeClass('is-analyzing');
 
-            $btn.addClass('is-analyzing').text(smg_main_ajax.i18n.analyzing).prop('disabled', true);
+            $btn.addClass('is-analyzing').text(linkI18n.analyzingLinks).prop('disabled', true);
 
             $.ajax({
                 url: smg_main_ajax.ajax_url,
@@ -141,14 +165,19 @@
                 data: { action: 'smg_get_linking_suggestions', nonce: smg_main_ajax.nonce, post_id: postId },
                 success: function(response) {
                     var colspanValue = 5;
+                    var warningMessage = response && response.data && response.data.warning ? response.data.warning : '';
 
                     if (response.success) {
                         if (response.data.suggestions.length > 0) {
-                            var suggestionsHtml = '<ul class="smg-suggestions-list">';
+                            var suggestionsHtml = '';
+                            if (warningMessage) {
+                                suggestionsHtml += '<p class="smg-warning-text smg-la-warning">' + $('<div>').text(warningMessage).html() + '</p>';
+                            }
+                            suggestionsHtml += '<ul class="smg-suggestions-list">';
                             $.each(response.data.suggestions, function(i, suggestion) {
                                 suggestionsHtml += '<li>';
-                                suggestionsHtml += '<div class="smg-suggestion-anchor">' + smg_main_ajax.i18n.linkPhrase + ' <strong>"' + suggestion.anchor + '"</strong></div>';
-                                suggestionsHtml += '<div class="smg-suggestion-targets"><span>' + smg_main_ajax.i18n.suggestions + '</span>';
+                                suggestionsHtml += '<div class="smg-suggestion-anchor">' + linkI18n.linkPhrase + ' <strong>"' + suggestion.anchor + '"</strong></div>';
+                                suggestionsHtml += '<div class="smg-suggestion-targets"><span>' + linkI18n.suggestions + '</span>';
 
                                 $.each(suggestion.targets, function(j, target) {
                                     var buttonData = `data-original-post-id="${postId}" data-anchor="${suggestion.anchor}"`;
@@ -167,7 +196,7 @@
 
                                     suggestionsHtml += `<div class="smg-target-item ${itemClass}">
                                         <a href="${target.link}" target="_blank">${linkIcon}${target.title}</a>
-                                        <button class="button button-small smg-insert-link-button" ${buttonData}>${smg_main_ajax.i18n.insert}</button>
+                                        <button class="button button-small smg-insert-link-button" ${buttonData}>${linkI18n.insert}</button>
                                     </div>`;
                                 });
 
@@ -176,12 +205,12 @@
                                 // --- AÑADIR CAMPO PERSONALIZADO (FIX: Removed inline styles) ---
                                 suggestionsHtml += `
                                     <div class="smg-target-item smg-target-item--custom smg-la-custom-item">
-                                        <input type="url" class="smg-custom-link-input" placeholder="Pegá una URL personalizada (https://...)">
+                                        <input type="url" class="smg-custom-link-input" placeholder="${linkI18n.customUrlPlaceholder}">
                                         <button class="button button-small smg-insert-custom-link-button" 
                                                 data-original-post-id="${postId}" 
                                                 data-anchor="${suggestion.anchor}" 
                                                 disabled>
-                                            ${smg_main_ajax.i18n.insert}
+                                            ${linkI18n.insert}
                                         </button>
                                     </div>
                                 `;
@@ -193,14 +222,23 @@
                             $row.after(`<tr class="smg-suggestions-row"><td colspan="${colspanValue}">` + suggestionsHtml + '</td></tr>');
                         } else {
                             // FIX: Removed inline style, added class
-                            $row.after(`<tr class="smg-suggestions-row"><td colspan="${colspanValue}" class="smg-table-no-results smg-table-no-results--padded">` + smg_main_ajax.i18n.noLinkOpportunities + '</td></tr>');
+                            var emptyHtml = '';
+                            if (warningMessage) {
+                                emptyHtml += '<p class="smg-warning-text smg-la-warning">' + $('<div>').text(warningMessage).html() + '</p>';
+                            }
+                            emptyHtml += linkI18n.noLinkOpportunities;
+                            $row.after(`<tr class="smg-suggestions-row"><td colspan="${colspanValue}" class="smg-table-no-results smg-table-no-results--padded">` + emptyHtml + '</td></tr>');
+                        }
+
+                        if (warningMessage) {
+                            window.smgShowNotification(warningMessage, 'warn');
                         }
                     } else {
                          window.smgShowNotification('Error: ' + response.data.message, 'error');
                     }
                 },
                 error: function(jqXHR) {
-                    var errorMessage = smg_main_ajax.i18n.communicationError;
+                    var errorMessage = linkI18n.communicationError;
                     if (jqXHR.responseJSON && jqXHR.responseJSON.data) {
                         if (jqXHR.responseJSON.data.reason === 'quota_exceeded') {
                             errorMessage = 'API Quota Exceeded: ' + jqXHR.responseJSON.data.message;
@@ -217,7 +255,7 @@
                 },
                 // FIX: Added a complete() block to re-enable the button on success OR error
                 complete: function() {
-                    $btn.removeClass('is-analyzing').text(smg_main_ajax.i18n.analyze).prop('disabled', false);
+                    $btn.removeClass('is-analyzing').text(linkI18n.analyze).prop('disabled', false);
                 }
             });
         });
@@ -236,6 +274,7 @@
         });
 
         $tableBody.on('click', '.smg-insert-custom-link-button', function() {
+            var linkI18n = getLinkI18n();
             var $btn = $(this);
             var $input = $btn.prev('.smg-custom-link-input');
             
@@ -243,7 +282,7 @@
             var targetUrl = $input.val();
             var anchor = $btn.data('anchor');
 
-            $btn.text(smg_main_ajax.i18n.inserting).prop('disabled', true);
+            $btn.text(linkI18n.inserting).prop('disabled', true);
             $input.prop('disabled', true);
 
             $.ajax({
@@ -261,7 +300,7 @@
                     if (response.success) {
                         window.smgShowNotification(response.data.message, 'success');
                         // FIX: Removed inline .css(), added class
-                        $btn.text(smg_main_ajax.i18n.inserted).addClass('is-inserted');
+                        $btn.text(linkI18n.inserted).addClass('is-inserted');
                         
                         var $dataRow = $btn.closest('tr.smg-suggestions-row').prev('tr.smg-link-row');
                         function updateCountInCell($cell) {
@@ -273,13 +312,13 @@
                         updateCountInCell($dataRow.find('td:nth-child(4)'));
                     } else {
                         window.smgShowNotification('Error: ' + response.data.message, 'error');
-                        $btn.text(smg_main_ajax.i18n.retry).prop('disabled', false);
+                        $btn.text(linkI18n.retry).prop('disabled', false);
                         $input.prop('disabled', false);
                     }
                 },
                 error: function() {
-                    window.smgShowNotification(smg_main_ajax.i18n.communicationError, 'error');
-                    $btn.text(smg_main_ajax.i18n.retry).prop('disabled', false);
+                    window.smgShowNotification(linkI18n.communicationError, 'error');
+                    $btn.text(linkI18n.retry).prop('disabled', false);
                     $input.prop('disabled', false);
                 }
             });
@@ -287,13 +326,14 @@
         // --- FIN ---
 
         $tableBody.on('click', '.smg-insert-link-button', function() {
+            var linkI18n = getLinkI18n();
             var $btn = $(this);
             var sourcePostId = $btn.data('original-post-id');
             var targetPostId = $btn.data('target-post-id') || 0;
             var targetUrl = $btn.data('target-url') || '';
             var anchor = $btn.data('anchor');
 
-            $btn.text(smg_main_ajax.i18n.inserting).prop('disabled', true);
+            $btn.text(linkI18n.inserting).prop('disabled', true);
 
             $.ajax({
                 url: smg_main_ajax.ajax_url,
@@ -310,7 +350,7 @@
                     if (response.success) {
                         window.smgShowNotification(response.data.message, 'success');
                         // FIX: Removed inline .css(), added class
-                        $btn.text(smg_main_ajax.i18n.inserted).addClass('is-inserted').prop('disabled', true);
+                        $btn.text(linkI18n.inserted).addClass('is-inserted').prop('disabled', true);
 
                         var $dataRow = $btn.closest('tr.smg-suggestions-row').prev('tr.smg-link-row');
                         function updateCountInCell($cell) {
@@ -327,12 +367,12 @@
                         }
                     } else {
                         window.smgShowNotification('Error: ' + response.data.message, 'error');
-                        $btn.text(smg_main_ajax.i18n.retry).prop('disabled', false);
+                        $btn.text(linkI18n.retry).prop('disabled', false);
                     }
                 },
                 error: function() {
-                    window.smgShowNotification(smg_main_ajax.i18n.communicationError, 'error');
-                    $btn.text(smg_main_ajax.i18n.retry).prop('disabled', false);
+                    window.smgShowNotification(linkI18n.communicationError, 'error');
+                    $btn.text(linkI18n.retry).prop('disabled', false);
                 }
             });
         });

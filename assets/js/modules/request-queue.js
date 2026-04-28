@@ -158,9 +158,11 @@
                         $buttons.prop('disabled', false).find('.dashicons').removeClass('dashicons-clock').addClass('dashicons-superhero-alt');
                         
                         // --- INICIO MODIFICACIÓN: Delay dinámico y "castigo" por error ---
-                        // El valor RPM ahora vendrá correctamente (12) desde smg_main_ajax gracias al Fix 1
-                        const rpm = smg_main_ajax.rpm_limits[smg_main_ajax.current_model] || 12; // Fallback a 12
-                        let delay = (60 / rpm) * 1000 + 300; // Delay base (aprox 5300ms)
+                        // El valor RPM viene desde smg_main_ajax según el modelo activo.
+                        const queueModelKey = (itemType === 'image') ? 'image' : 'meta';
+                        const queueModel = (smg_main_ajax.current_models && smg_main_ajax.current_models[queueModelKey]) ? smg_main_ajax.current_models[queueModelKey] : smg_main_ajax.current_model;
+                        const rpm = smg_main_ajax.rpm_limits[queueModel] || 5; // Fallback conservador
+                        let delay = (60 / rpm) * 1000 + 300; // Delay base según RPM del modelo activo
 
                         if (isError) {
                             // Si la llamada falló (ej. 429), añadir un "castigo" de 5 segundos

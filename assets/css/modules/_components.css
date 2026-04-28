@@ -415,6 +415,14 @@ th.sortable.asc .sorting-indicator { transform: rotate(180deg); }
 
 
 /* Botón del Link Assistant con estilo del plugin */
+#smg-link-assistant,
+.smg-link-assistant-widget,
+.smg-link-assistant-widget .smg-la-analyze {
+  position: relative;
+  z-index: 200 !important;
+  pointer-events: auto;
+}
+
 #smg-link-assistant .smg-la-analyze {
   display: inline-flex;
   align-items: center;
@@ -427,9 +435,26 @@ th.sortable.asc .sorting-indicator { transform: rotate(180deg); }
   border: none;
   color: #fff;
   box-shadow: 0 8px 30px rgba(255,77,109,.25);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 #smg-link-assistant .smg-la-analyze:hover {
   filter: brightness(1.03);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px -3px rgba(247, 52, 94, 0.55);
+}
+#smg-link-assistant .smg-la-analyze:disabled,
+#smg-link-assistant .smg-la-analyze[disabled] {
+  background: #d6dbe3 !important;
+  color: #7d8794 !important;
+  box-shadow: none !important;
+  cursor: not-allowed !important;
+  filter: none !important;
+}
+#smg-link-assistant .smg-la-loader {
+  display: none;
+  margin-top: 10px;
+  color: var(--smg-text-secondary);
 }
 
 /* Asegurar que la grilla del Assistant fluya y no deje hueco enorme */
@@ -466,7 +491,8 @@ th.sortable.asc .sorting-indicator { transform: rotate(180deg); }
     flex: 2 1 60% !important; /* flex-grow, flex-shrink, flex-basis */
     min-width: 350px; /* Ancho mínimo razonable */
     order: 1 !important; /* Primera columna */
-    position: static !important; /* Resetear posicionamiento si algo interfiere */
+    position: relative !important;
+    z-index: 1;
 }
 
 #smg-assistant-main-card .smg-assistant-sidebar-column {
@@ -476,6 +502,20 @@ th.sortable.asc .sorting-indicator { transform: rotate(180deg); }
     position: sticky !important; /* Mantener sticky si es posible */
     top: 50px;
     align-self: flex-start;
+    z-index: 150 !important;
+}
+
+#smg-assistant-main-card #smg-main-editor-container,
+#smg-assistant-main-card #wp-smg-assistant-content-wrap,
+#smg-assistant-main-card .tox.tox-tinymce {
+    position: relative;
+    z-index: 1;
+}
+
+#smg-assistant-main-card .smg-link-assistant-wrapper-card {
+    position: relative;
+    z-index: 25 !important;
+    isolation: isolate;
 }
 
 
@@ -555,6 +595,22 @@ th.sortable.asc .sorting-indicator { transform: rotate(180deg); }
     color: var(--smg-accent-blue);
     flex-grow: 1; /* Ocupa el espacio disponible */
     word-break: break-word; /* Evita desbordes */
+}
+#smg-link-assistant .smg-item.smg-item--internal a {
+    color: var(--smg-accent-blue) !important;
+}
+#smg-link-assistant .smg-item.smg-item--external a {
+    color: var(--smg-accent-fuchsia) !important;
+}
+#smg-link-assistant .smg-link-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    vertical-align: text-bottom;
+}
+#smg-link-assistant .smg-item.smg-item--external .smg-link-icon {
+    color: var(--smg-accent-fuchsia) !important;
 }
 #smg-link-assistant .smg-item a:hover {
     text-decoration: underline;

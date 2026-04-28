@@ -19,6 +19,8 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 $options_to_delete = [
 	'smg_settings',
 	'smg_gemini_api_key',
+	'smg_gemini_lock_pro',
+	'smg_gemini_lock_flash',
 	'smg_recalc_posts_queue',
 	'smg_recalc_images_queue',
 	'smg_recalc_progress',
@@ -29,6 +31,8 @@ $options_to_delete = [
 	'smg_license_key',
 	'smg_license_status',
 	'smg_license_error_message',
+	'smg_core_data_hash',
+	'smg_active_product_id',
 ];
 
 foreach ( $options_to_delete as $option_name ) {
@@ -38,9 +42,12 @@ foreach ( $options_to_delete as $option_name ) {
 // 2. Delete Transients
 $transients_to_delete = [
 	'smg_api_errors',
+	'smg_deactivation_feedback_log',
 	'smg_flash_requests_today',
 	'smg_pro_requests_today',
 	'smg_gemini_rpm_count',
+	'smg_gemini_rpm_pro_count',
+	'smg_gemini_rpm_flash_count',
 ];
 
 foreach ( $transients_to_delete as $transient_name ) {

@@ -506,7 +506,7 @@ msgid "Briefly describe your site's main topic. This will provide crucial contex
 msgstr "Descreva brevemente o tópico principal do seu site. Isso fornecerá um contexto crucial para a IA gerar metadados mais relevantes e especializados."
 
 #: includes/admin/settings-api.php:91
-msgid "e.g., breaking news about technology, medical research summaries, or beginner crochet patterns."
+msgid "e.g., technology updates, medical research summaries, or small business marketing tips."
 msgstr "ex: notícias de última hora sobre tecnologia, resumos de pesquisas médicas ou padrões de crochê para iniciantes."
 
 #. translators: %s is the URL to Google AI Studio.
@@ -980,3 +980,32 @@ msgstr "https://calliope.com.ar/seo-magic-user-admin-guide/"
 #: includes/admin/menu.php:57
 msgid "SEO Magic"
 msgstr "SEO Magic"
+msgid "Set up your Gemini API key first"
+msgstr "Configure primeiro sua chave de API do Gemini"
+
+msgid "Before using SEO Magic, add your Google Gemini API key. This activates the plugin features."
+msgstr "Antes de usar o SEO Magic, adicione sua chave de API do Google Gemini. Isso ativa os recursos do plugin."
+
+msgid "This Gemini API key is not valid yet"
+msgstr "Esta chave de API do Gemini ainda não é válida"
+
+msgid "We could not validate your Gemini API key yet"
+msgstr "Ainda não foi possível validar sua chave de API do Gemini"
+
+msgid "Gemini API key = key for AI features. SEO Magic license = commercial license. They are not the same, and pasting the license here does not activate Gemini."
+msgstr "Chave de API do Gemini = chave para usar os recursos de IA. Licença do SEO Magic = licença comercial. Não são a mesma coisa, e colar a licença aqui não ativa o Gemini."
+
+msgid "How to get your Gemini API"
+msgstr "Como obter sua API do Gemini"
+
+msgid "Save Gemini API Key"
+msgstr "Salvar chave de API do Gemini"
+
+msgid "Paste a custom URL (https://...)"
+msgstr "Cole uma URL personalizada (https://...)"
+
+msgid "Leave a 5-star review"
+msgstr "Deixar uma avaliação de 5 estrelas"
+
+msgid "plugin desactivado"
+msgstr "plugin desativado"

@@ -86,8 +86,7 @@ class SMG_Ajax_Dashboard_Handler {
 		$batch_size = (int) apply_filters( 'smg_recalc_batch_size', 120 );
 		$progress   = get_option( 'smg_recalc_progress', [] );
 
-		$options     = get_option( 'smg_settings', [] );
-		$integration = $options['integration'] ?? 'yoast';
+		$integration = function_exists( 'smg_get_active_seo_integration' ) ? smg_get_active_seo_integration() : 'yoast';
 		$meta_keys   = array_values( smg_get_seo_meta_keys( $integration ) );
 
 		if ( function_exists( 'wp_suspend_cache_addition' ) ) {
@@ -100,7 +99,7 @@ class SMG_Ajax_Dashboard_Handler {
 
 			foreach ( $items_to_process as $post_id ) {
 				$post = get_post( $post_id );
-				if ( $post ) {
+				if ( $post && current_user_can( 'edit_post', $post_id ) ) {
 					$score = smg_calculate_coverage_for_post_id( $post_id, $meta_keys );
 					update_post_meta( $post_id, '_smg_coverage_score', $score );
 
@@ -135,8 +134,10 @@ class SMG_Ajax_Dashboard_Handler {
 			$items_to_process = array_slice( $images_queue, 0, $batch_size );
 
 			foreach ( $items_to_process as $image_id ) {
-				$score = smg_calculate_coverage_for_image_id( $image_id );
-				update_post_meta( $image_id, '_smg_coverage_score', $score );
+				if ( current_user_can( 'edit_post', $image_id ) ) {
+					$score = smg_calculate_coverage_for_image_id( $image_id );
+					update_post_meta( $image_id, '_smg_coverage_score', $score );
+				}
 			}
 
 			$remaining_images = array_slice( $images_queue, $batch_size );

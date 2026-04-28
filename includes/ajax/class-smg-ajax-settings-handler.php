@@ -30,24 +30,31 @@ class SMG_Ajax_Settings_Handler {
         }
 
         $api_key = isset($_POST['api_key']) ? sanitize_text_field(wp_unslash($_POST['api_key'])) : '';
-        
+
+        if ( function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {
+            $validation_state = smg_validate_and_store_gemini_api_key( $api_key );
+
+            if ( isset( $validation_state['status'] ) && 'valid' === $validation_state['status'] ) {
+                wp_send_json_success(
+                    [
+                        'status'  => 'success',
+                        'message' => $validation_state['message'] ?? __( 'Connection with the Gemini API was successful.', 'seo-magico' ),
+                    ]
+                );
+            }
+
+            wp_send_json_error(
+                [
+                    'message' => $validation_state['message'] ?? __( 'We could not validate this Gemini API key.', 'seo-magico' ),
+                ]
+            );
+        }
+
         $result = smg_test_gemini_api($api_key);
 
         if (is_wp_error($result)) {
             wp_send_json_error(['message' => $result->get_error_message()]);
         } else {
-            // --- INICIO DE LA MODIFICACIÓN ---
-            $flash_option = get_option('smg_flash_requests_today', []);
-            $pro_option = get_option('smg_pro_requests_today', []);
-
-            $flash_usage = (is_array($flash_option) && isset($flash_option['count'])) ? $flash_option['count'] : 0;
-            $pro_usage = (is_array($pro_option) && isset($pro_option['count'])) ? $pro_option['count'] : 0;
-            // --- FIN DE LA MODIFICACIÓN ---
-
-            $result['quota'] = [
-                'flash' => (int) $flash_usage,
-                'pro'   => (int) $pro_usage,
-            ];
             wp_send_json_success($result);
         }
     }

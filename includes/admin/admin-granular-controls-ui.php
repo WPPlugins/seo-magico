@@ -10,6 +10,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function smg_render_granular_controls_ui() {
     $options = get_option('smg_settings');
     $rules = $options['granular_models'] ?? [];
+    $available_models = function_exists( 'smg_get_available_gemini_models' ) ? smg_get_available_gemini_models() : [
+        'gemini-3.1-flash-lite-preview' => __( 'Gemini 3.1 Flash-Lite Preview (Recommended - Free tier / High daily quota)', 'seo-magico' ),
+        'gemini-3-flash-preview'        => __( 'Gemini 3 Flash Preview (Better quality - Lower free daily quota)', 'seo-magico' ),
+        'gemini-2.5-flash'              => __( 'Gemini 2.5 Flash (Stable fallback)', 'seo-magico' ),
+        'gemini-2.5-flash-lite'         => __( 'Gemini 2.5 Flash-Lite (Stable budget fallback)', 'seo-magico' ),
+    ];
     ?>
     <div id="smg-granular-controls-wrapper">
         <p class="description">
@@ -34,7 +40,11 @@ function smg_render_granular_controls_ui() {
                 <?php else : ?>
                     <?php foreach ($rules as $index => $rule) : 
                         $rule_type = $rule['type'] ?? 'post_type';
-                        $rule_model = $rule['model'] ?? 'gemini-2.0-flash';
+                        $rule_model = $rule['model'] ?? 'gemini-3.1-flash-lite-preview';
+
+                        if ( function_exists( 'smg_normalize_gemini_model' ) ) {
+                            $rule_model = smg_normalize_gemini_model( $rule_model );
+                        }
                     ?>
                         <tr class="smg-rule-row">
                             <td class="smg-rule-sort-handle">
@@ -52,12 +62,11 @@ function smg_render_granular_controls_ui() {
                             </td>
                             <td>
                                 <select name="smg_settings[granular_models][<?php echo esc_attr($index); ?>][model]">
-                                    <option value="gemini-2.0-flash" <?php selected($rule_model, 'gemini-2.0-flash'); ?>><?php esc_html_e('Gemini 2.0 Flash', 'seo-magico'); ?></option>
-                                    <option value="gemini-2.5-pro" <?php selected($rule_model, 'gemini-2.5-pro'); ?>><?php esc_html_e('Gemini 2.5 Pro', 'seo-magico'); ?></option>
-									    <option value="gemini-3-pro-preview" <?php selected( $rule['model'], 'gemini-3-pro-preview' ); ?>>
-        <?php esc_html_e( 'Gemini 3 Pro (Preview – Billing required)', 'seo-magico' ); ?>
-    </option>
-
+                                    <?php foreach ( $available_models as $model_value => $model_label ) : ?>
+                                        <option value="<?php echo esc_attr( $model_value ); ?>" <?php selected( $rule_model, $model_value ); ?>>
+                                            <?php echo esc_html( $model_label ); ?>
+                                        </option>
+                                    <?php endforeach; ?>
                                 </select>
                             </td>
                             <td class="smg-rule-actions">

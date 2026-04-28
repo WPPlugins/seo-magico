@@ -271,3 +271,32 @@ msgstr "Genera metadatos SEO utilizando la API de Gemini a través de una interf
 #: seo-magic.php
 msgid "https://calliope.com.ar/seo-magic-user-admin-guide/"
 msgstr "https://calliope.com.ar/seo-magic-user-admin-guide/"
+msgid "Set up your Gemini API key first"
+msgstr "Configura primero tu clave API de Gemini"
+
+msgid "Before using SEO Magic, add your Google Gemini API key. This activates the plugin features."
+msgstr "Antes de usar SEO Magic, agrega tu clave API de Google Gemini. Esto activa las funciones del plugin."
+
+msgid "This Gemini API key is not valid yet"
+msgstr "Esta clave API de Gemini todavía no es válida"
+
+msgid "We could not validate your Gemini API key yet"
+msgstr "Todavía no pudimos validar tu clave API de Gemini"
+
+msgid "Gemini API key = key for AI features. SEO Magic license = commercial license. They are not the same, and pasting the license here does not activate Gemini."
+msgstr "Clave API de Gemini = clave para usar las funciones de IA. Licencia de SEO Magic = licencia comercial. No son lo mismo, y pegar la licencia aquí no activa Gemini."
+
+msgid "How to get your Gemini API"
+msgstr "Cómo obtener tu API de Gemini"
+
+msgid "Save Gemini API Key"
+msgstr "Guardar clave API de Gemini"
+
+msgid "Paste a custom URL (https://...)"
+msgstr "Pega una URL personalizada (https://...)"
+
+msgid "Leave a 5-star review"
+msgstr "Dejar una reseña de 5 estrellas"
+
+msgid "plugin desactivado"
+msgstr "plugin desactivado"
