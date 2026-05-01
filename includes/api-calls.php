@@ -439,6 +439,18 @@ if ( ! function_exists( 'smg_resolve_ai_model_for_task' ) ) {
 
 function smg_call_gemini_api( $model, $payload, $context_for_logging = '' ) {
     $api_key = get_option( 'smg_gemini_api_key' );
+
+    if ( empty( $api_key ) ) {
+        $options = get_option( 'smg_settings' );
+        if ( is_array( $options ) && ! empty( $options['smg_gemini_api_key'] ) ) {
+            $api_key = $options['smg_gemini_api_key'];
+        } elseif ( is_array( $options ) && ! empty( $options['google_api_key'] ) ) {
+            $api_key = $options['google_api_key'];
+        }
+    }
+
+    $api_key = trim( (string) $api_key );
+
     if ( empty( $api_key ) ) {
         return new WP_Error(
             'missing_api_key',

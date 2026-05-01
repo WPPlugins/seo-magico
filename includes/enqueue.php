@@ -155,13 +155,13 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 					'nonce'   => wp_create_nonce( 'smg_woo_nonce' ),
 					'i18n'    => [
 						'genTitle'  => __( 'AI Title', 'seo-magico' ),
-						'genDesc'   => __( 'AI Description', 'seo-magico' ),
+						'genDesc'   => __( 'AI Long Description', 'seo-magico' ),
 						'genShort'  => __( 'AI Short Description', 'seo-magico' ),
 						'genTags'   => __( 'AI Tags', 'seo-magico' ),
 						'applied'   => __( 'Applied', 'seo-magico' ),
 						'noTitle'   => __( 'No title returned', 'seo-magico' ),
 						'noTags'    => __( 'No tags were generated', 'seo-magico' ),
-						'apiError'  => __( 'API Error (from server)', 'seo-magico' ),
+						'apiError'  => __( 'AI generation error', 'seo-magico' ),
 						'ajaxError' => __( 'AJAX Communication Error', 'seo-magico' ),
 					],
 				]

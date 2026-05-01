@@ -3,7 +3,7 @@
  * Plugin Name:       SEO Magic
  * Plugin URI:        https://seomagic.click/
  * Description:       Generate SEO metadata using Gemini through an advanced WordPress management interface.
- * Version:           1.4.5
+ * Version:           1.4.6
  * Author:            CalliopeWP
  * Author URI:        https://seomagic.click/
  * License:           GPL v2 or later
@@ -20,7 +20,7 @@ define( 'SMG_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'SMG_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
 
 if ( ! defined( 'SMG_PLUGIN_VERSION' ) ) {
-	define( 'SMG_PLUGIN_VERSION', '1.4.5' );
+	define( 'SMG_PLUGIN_VERSION', '1.4.6' );
 }
 
 // =============================================================================

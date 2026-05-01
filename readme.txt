@@ -4,7 +4,7 @@ Tags: seo, ai, content, metadata, images, schema, woocommerce, links, backlinks,
 Requires at least: 6.3
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.5
+Stable tag: 1.4.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -255,6 +255,13 @@ We recommend testing on a staging site if you have heavy customizations or multi
 8. Site Health Audit (PRO) showing the overall site SEO score, PageSpeed Insights data and technical SEO checks.
 
 == Changelog ==
+
+= 1.4.6 =
+
+* WooCommerce PRO: Reworked product short and long description generation to use a cautious direct Gemini prompt that avoids unsupported claims.
+* WooCommerce PRO: Added optional external product research through the configured Google Custom Search API, using only search result snippets as supporting context.
+* WooCommerce PRO: Sends current unsaved title, SKU, price and editor content to the generator so title-and-price-only products produce safer descriptions.
+* WooCommerce PRO: Cleaned the product editor inline buttons script and fixed the long-description label.
 
 = 1.4.5 =
 
