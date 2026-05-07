@@ -22,15 +22,19 @@ let smgInitialTechData = null; // NUEVO
 
         function updateProgressUI(progressData) {
             if (!progressData || !$('#smg-recalculation-wrapper').length) return;
-            var totalPosts = progressData.total_posts;
-            var totalImages = progressData.total_images;
-            var totalItems = totalPosts + totalImages;
+            var totalPosts = progressData.total_posts || 0;
+            var totalArchives = progressData.total_archives || 0;
+            var totalImages = progressData.total_images || 0;
+            var totalItems = totalPosts + totalArchives + totalImages;
             var processedPosts = progressData.processed_posts || 0;
+            var processedArchives = progressData.processed_archives || 0;
             var processedImages = progressData.processed_images || 0;
-            var processedItems = processedPosts + processedImages;
+            var processedItems = processedPosts + processedArchives + processedImages;
             var statusText = '';
             if (progressData.current_step === 'posts' && totalPosts > 0) {
                 statusText = (smg_main_ajax.i18n.processingContent || 'Processing content... ({processed} of {total})').replace('{processed}', processedPosts).replace('{total}', totalPosts);
+            } else if (progressData.current_step === 'archives' && totalArchives > 0) {
+                statusText = (smg_main_ajax.i18n.processingArchives || 'Processing taxonomies and archives... ({processed} of {total})').replace('{processed}', processedArchives).replace('{total}', totalArchives);
             } else if (totalImages > 0) {
                 statusText = (smg_main_ajax.i18n.processingImages || 'Processing images... ({processed} of {total})').replace('{processed}', processedImages).replace('{total}', totalImages);
             }

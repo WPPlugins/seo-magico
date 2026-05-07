@@ -4,7 +4,7 @@ Tags: seo, ai, content, metadata, images, schema, woocommerce, links, backlinks,
 Requires at least: 6.3
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.6
+Stable tag: 1.4.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -255,6 +255,18 @@ We recommend testing on a staging site if you have heavy customizations or multi
 8. Site Health Audit (PRO) showing the overall site SEO score, PageSpeed Insights data and technical SEO checks.
 
 == Changelog ==
+
+= 1.4.8 =
+
+* Metadata SEO: Added support for category, tag, public taxonomy and author archive meta descriptions.
+* Dashboard: Included taxonomy and author archives in coverage recalculation.
+* UX: New and updated content is scanned automatically so it appears in Metadata SEO without a manual recalculation.
+
+= 1.4.7 =
+
+* Content Assistant: Added clearer validation messages when the post title or content is missing.
+* Content Assistant: Added a dedicated Publish button in the review step and improved AJAX error handling when saving posts.
+* UI: Styled the new Publish button to match the plugin design and improved review footer responsiveness.
 
 = 1.4.6 =
 

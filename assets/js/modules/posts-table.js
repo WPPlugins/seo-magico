@@ -3,7 +3,16 @@
  * @description Manages the "Metadata SEO" table.
  */
 (function($) {
-    'useB strict';
+    'use strict';
+
+    function escapeAttr(value) {
+        return String(value || '')
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
     
     window.smgLoadPosts = function() {
         var $postsTableBody = $('#smg-posts-table-body');
@@ -38,17 +47,26 @@
                     if (response.data.posts.length > 0) {
                         $.each(response.data.posts, function(index, post) {
                             var progressBar = `<div class="smg-progress-bar-container"><div class="smg-progress-bar" style="width:${post.coverage}%;"><span>${post.coverage}%</span></div></div>`;
-                            
-                        var row = `<tr data-id="${post.id}" data-title="${post.title}">
-                                <th class="check-column"><input type="checkbox" name="post[]" value="${post.id}"></th>
+                            var itemType = post.item_type || 'post';
+                            var uid = post.uid || (itemType + '-' + post.id);
+                            var archiveType = post.archive_type || '';
+                            var taxonomy = post.taxonomy || '';
+                            var editClass = itemType === 'archive' ? 'smg-archive-edit-button' : 'smg-edit-button';
+                            var titleAttr = escapeAttr(post.title);
+                            var titleCell = post.link
+                                ? `<a href="${escapeAttr(post.link)}" target="_blank">${post.title}</a>`
+                                : post.title;
+                             
+                        var row = `<tr data-id="${post.id}" data-uid="${escapeAttr(uid)}" data-item-type="${escapeAttr(itemType)}" data-archive-type="${escapeAttr(archiveType)}" data-taxonomy="${escapeAttr(taxonomy)}" data-title="${titleAttr}">
+                                <th class="check-column"><input type="checkbox" name="post[]" value="${post.id}" data-item-type="${escapeAttr(itemType)}" data-archive-type="${escapeAttr(archiveType)}" data-uid="${escapeAttr(uid)}"></th>
                                 <td>${post.id}</td>
-                                <td><a href="${post.link}" target="_blank">${post.title}</a></td>
+                                <td>${titleCell}</td>
                                 <td>${progressBar}</td>
                                 <td class="smg-actions-cell">
-                                    <button class="smg-action-button-gradient smg-generate-button" title="Generate SEO with AI" data-id="${post.id}">
+                                    <button class="smg-action-button-gradient smg-generate-button" title="Generate SEO with AI" data-id="${post.id}" data-item-type="${escapeAttr(itemType)}" data-archive-type="${escapeAttr(archiveType)}" data-uid="${escapeAttr(uid)}">
                                         <img src="${smg_main_ajax.icon_urls.icon_white}" alt="Icon" style="width:18px; height:18px; vertical-align:middle; fill:currentColor;">
                                     </button>
-                                    <button class="button icon smg-edit-button smg-action-button-neutral" title="Edit Manually" data-id="${post.id}" data-title="${post.title}"><span class="dashicons dashicons-edit"></span></button>
+                                    <button class="button icon ${editClass} smg-action-button-neutral" title="Edit Manually" data-id="${post.id}" data-title="${titleAttr}" data-archive-type="${escapeAttr(archiveType)}" data-uid="${escapeAttr(uid)}"><span class="dashicons dashicons-edit"></span></button>
                                 </td>
                             </tr>`;
 
@@ -122,6 +140,25 @@
             $th.addClass('sorted').addClass($postsTableBody.data('order').toLowerCase()); 
             $postsTableBody.data('currentPage', 1); 
             window.smgLoadPosts(); 
+        });
+
+        function canAutoRefreshPostsTable() {
+            if (document.hidden) return false;
+            if ($('#smg-modal-editor:visible').length) return false;
+            if (window.SMG_Queue && (window.SMG_Queue.isBulkMode || window.SMG_Queue.isProcessing || window.SMG_Queue.isPaused)) return false;
+            return true;
+        }
+
+        setInterval(function() {
+            if (canAutoRefreshPostsTable()) {
+                window.smgLoadPosts();
+            }
+        }, 60000);
+
+        $(window).on('focus', function() {
+            if (canAutoRefreshPostsTable()) {
+                window.smgLoadPosts();
+            }
         });
     });
 

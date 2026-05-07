@@ -145,6 +145,420 @@ function smg_get_active_post_types() {
 	return array_diff( $active_post_types, [ 'attachment' ] );
 }
 
+function smg_get_active_archive_options() {
+	$options  = get_option( 'smg_settings', [] );
+	$defaults = [ 'category', 'post_tag', 'custom_taxonomies', 'author' ];
+
+	if ( isset( $options['archives_to_scan'] ) && is_array( $options['archives_to_scan'] ) ) {
+		return array_values( array_intersect( array_map( 'sanitize_key', $options['archives_to_scan'] ), $defaults ) );
+	}
+
+	return $defaults;
+}
+
+function smg_get_active_archive_taxonomies() {
+	$archive_options = smg_get_active_archive_options();
+	$taxonomies      = [];
+
+	if ( in_array( 'category', $archive_options, true ) ) {
+		$taxonomies[] = 'category';
+	}
+
+	if ( in_array( 'post_tag', $archive_options, true ) ) {
+		$taxonomies[] = 'post_tag';
+	}
+
+	if ( in_array( 'custom_taxonomies', $archive_options, true ) ) {
+		$custom_taxonomies = get_taxonomies( [ 'public' => true ], 'names' );
+		foreach ( $custom_taxonomies as $taxonomy ) {
+			if ( ! in_array( $taxonomy, [ 'category', 'post_tag', 'post_format' ], true ) ) {
+				$taxonomies[] = $taxonomy;
+			}
+		}
+	}
+
+	return array_values( array_unique( $taxonomies ) );
+}
+
+function smg_sanitize_meta_description( $description, $max_length = 160 ) {
+	$description = strip_shortcodes( (string) $description );
+	$description = wp_strip_all_tags( $description, true );
+	$description = preg_replace( '/\s+/', ' ', $description );
+	$description = sanitize_text_field( trim( (string) $description ) );
+
+	if ( '' === $description ) {
+		return '';
+	}
+
+	$text_length = function_exists( 'mb_strlen' ) ? mb_strlen( $description ) : strlen( $description );
+	if ( $text_length <= $max_length ) {
+		return $description;
+	}
+
+	$trimmed = function_exists( 'mb_substr' ) ? mb_substr( $description, 0, $max_length ) : substr( $description, 0, $max_length );
+	$space   = function_exists( 'mb_strrpos' ) ? mb_strrpos( $trimmed, ' ' ) : strrpos( $trimmed, ' ' );
+	if ( false !== $space && $space > 120 ) {
+		$trimmed = function_exists( 'mb_substr' ) ? mb_substr( $trimmed, 0, $space ) : substr( $trimmed, 0, $space );
+	}
+
+	return rtrim( $trimmed, " \t\n\r\0\x0B.,;:-" );
+}
+
+function smg_generate_term_meta_description( $term ) {
+	if ( ! $term instanceof WP_Term ) {
+		return '';
+	}
+
+	$site_name = get_bloginfo( 'name' );
+	$term_name = $term->name;
+
+	if ( 'category' === $term->taxonomy ) {
+		$description = sprintf(
+			/* translators: 1: Category name. 2: Site name. */
+			__( 'Descubre patrones, tutoriales y consejos de %1$s en %2$s. Ideas paso a paso para tejer amigurumis.', 'seo-magico' ),
+			$term_name,
+			$site_name
+		);
+	} elseif ( 'post_tag' === $term->taxonomy ) {
+		$description = sprintf(
+			/* translators: 1: Tag name. 2: Site name. */
+			__( 'Explora contenido relacionado con %1$s en %2$s. Tutoriales, patrones y consejos utiles paso a paso.', 'seo-magico' ),
+			$term_name,
+			$site_name
+		);
+	} else {
+		$description = sprintf(
+			/* translators: 1: Term name. 2: Site name. */
+			__( 'Encuentra publicaciones sobre %1$s en %2$s. Contenido organizado, claro y util para los lectores.', 'seo-magico' ),
+			$term_name,
+			$site_name
+		);
+	}
+
+	return smg_sanitize_meta_description( $description );
+}
+
+function smg_get_term_meta_description( $term_id ) {
+	$description = get_term_meta( (int) $term_id, '_smg_meta_description', true );
+
+	return smg_sanitize_meta_description( $description );
+}
+
+function smg_save_term_meta_description( $term_id, $description ) {
+	$description = smg_sanitize_meta_description( $description );
+	if ( '' === $description ) {
+		return false;
+	}
+
+	return update_term_meta( (int) $term_id, '_smg_meta_description', $description );
+}
+
+function smg_generate_author_meta_description( $author_id ) {
+	$author_id   = (int) $author_id;
+	$site_name   = get_bloginfo( 'name' );
+	$author_name = get_the_author_meta( 'display_name', $author_id );
+	$bio         = get_the_author_meta( 'description', $author_id );
+
+	if ( '' !== trim( (string) $bio ) ) {
+		$description = $bio;
+	} else {
+		$description = sprintf(
+			/* translators: 1: Author display name. 2: Site name. */
+			__( 'Lee publicaciones de %1$s en %2$s: guias, tutoriales y contenido util organizado paso a paso.', 'seo-magico' ),
+			$author_name,
+			$site_name
+		);
+	}
+
+	$description = smg_sanitize_meta_description( $description );
+
+	if ( '' === $description ) {
+		$description = smg_sanitize_meta_description(
+			sprintf(
+				/* translators: 1: Author display name. 2: Site name. */
+				__( 'Lee publicaciones de %1$s en %2$s: guias, tutoriales y contenido util organizado paso a paso.', 'seo-magico' ),
+				$author_name,
+				$site_name
+			)
+		);
+	}
+
+	return $description;
+}
+
+function smg_get_author_meta_description( $author_id ) {
+	$description = get_user_meta( (int) $author_id, '_smg_meta_description', true );
+
+	return smg_sanitize_meta_description( $description );
+}
+
+function smg_save_author_meta_description( $author_id, $description ) {
+	$description = smg_sanitize_meta_description( $description );
+	if ( '' === $description ) {
+		return false;
+	}
+
+	return update_user_meta( (int) $author_id, '_smg_meta_description', $description );
+}
+
+function smg_get_current_archive_meta_description( $persist_fallback = false ) {
+	if ( is_category() || is_tag() || is_tax() ) {
+		$term = get_queried_object();
+		if ( ! $term instanceof WP_Term ) {
+			return '';
+		}
+
+		if ( ! in_array( $term->taxonomy, smg_get_active_archive_taxonomies(), true ) ) {
+			return '';
+		}
+
+		$description = smg_get_term_meta_description( $term->term_id );
+		if ( '' !== $description ) {
+			return $description;
+		}
+
+		$description = smg_generate_term_meta_description( $term );
+		if ( $persist_fallback && '' !== $description ) {
+			smg_save_term_meta_description( $term->term_id, $description );
+		}
+
+		return $description;
+	}
+
+	if ( is_author() ) {
+		if ( ! in_array( 'author', smg_get_active_archive_options(), true ) ) {
+			return '';
+		}
+
+		$author = get_queried_object();
+		if ( ! $author || empty( $author->ID ) ) {
+			return '';
+		}
+
+		$author_id   = (int) $author->ID;
+		$description = smg_get_author_meta_description( $author_id );
+		if ( '' !== $description ) {
+			return $description;
+		}
+
+		$description = smg_generate_author_meta_description( $author_id );
+		if ( $persist_fallback && '' !== $description ) {
+			smg_save_author_meta_description( $author_id, $description );
+		}
+
+		return $description;
+	}
+
+	return '';
+}
+
+function smg_calculate_coverage_for_term_id( $term_id ) {
+	return '' !== smg_get_term_meta_description( $term_id ) ? 100 : 0;
+}
+
+function smg_calculate_coverage_for_author_id( $author_id ) {
+	return '' !== smg_get_author_meta_description( $author_id ) ? 100 : 0;
+}
+
+function smg_get_metadata_for_archive_item( $archive_id, $archive_type ) {
+	$archive_id   = (int) $archive_id;
+	$archive_type = sanitize_key( (string) $archive_type );
+
+	if ( 'term' === $archive_type ) {
+		return [
+			'meta_description' => smg_get_term_meta_description( $archive_id ),
+		];
+	}
+
+	if ( 'author' === $archive_type ) {
+		return [
+			'meta_description' => smg_get_author_meta_description( $archive_id ),
+		];
+	}
+
+	return [ 'meta_description' => '' ];
+}
+
+function smg_save_metadata_for_archive_item( $archive_id, $archive_type, $metadata ) {
+	$archive_id   = (int) $archive_id;
+	$archive_type = sanitize_key( (string) $archive_type );
+	$description  = is_array( $metadata ) ? ( $metadata['meta_description'] ?? '' ) : '';
+
+	if ( 'term' === $archive_type ) {
+		smg_save_term_meta_description( $archive_id, $description );
+		return smg_calculate_coverage_for_term_id( $archive_id );
+	}
+
+	if ( 'author' === $archive_type ) {
+		smg_save_author_meta_description( $archive_id, $description );
+		return smg_calculate_coverage_for_author_id( $archive_id );
+	}
+
+	return 0;
+}
+
+function smg_generate_metadata_for_archive_item( $archive_id, $archive_type ) {
+	$archive_id   = (int) $archive_id;
+	$archive_type = sanitize_key( (string) $archive_type );
+
+	if ( 'term' === $archive_type ) {
+		$term = get_term( $archive_id );
+		if ( ! $term || is_wp_error( $term ) || ! $term instanceof WP_Term ) {
+			return new WP_Error( 'invalid_term', __( 'Could not find the taxonomy term.', 'seo-magico' ) );
+		}
+
+		return [
+			'meta_description' => smg_generate_term_meta_description( $term ),
+		];
+	}
+
+	if ( 'author' === $archive_type ) {
+		$author = get_user_by( 'id', $archive_id );
+		if ( ! $author ) {
+			return new WP_Error( 'invalid_author', __( 'Could not find the author.', 'seo-magico' ) );
+		}
+
+		return [
+			'meta_description' => smg_generate_author_meta_description( $archive_id ),
+		];
+	}
+
+	return new WP_Error( 'invalid_archive_type', __( 'Invalid archive type.', 'seo-magico' ) );
+}
+
+function smg_get_archive_items_for_admin( $archive_filter = 'archives', $search_term = '' ) {
+	$archive_filter = sanitize_key( (string) $archive_filter );
+	$search_term    = trim( (string) $search_term );
+	$items          = [];
+
+	$active_taxonomies = smg_get_active_archive_taxonomies();
+	$taxonomies        = [];
+
+	if ( in_array( $archive_filter, [ 'all', 'archives', 'archive_all' ], true ) ) {
+		$taxonomies = $active_taxonomies;
+	} elseif ( 'archive_category' === $archive_filter && in_array( 'category', $active_taxonomies, true ) ) {
+		$taxonomies = [ 'category' ];
+	} elseif ( 'archive_post_tag' === $archive_filter && in_array( 'post_tag', $active_taxonomies, true ) ) {
+		$taxonomies = [ 'post_tag' ];
+	} elseif ( 'archive_taxonomies' === $archive_filter ) {
+		$taxonomies = array_values( array_diff( $active_taxonomies, [ 'category', 'post_tag' ] ) );
+	}
+
+	if ( ! empty( $taxonomies ) ) {
+		$terms = get_terms( [
+			'taxonomy'   => $taxonomies,
+			'hide_empty' => false,
+		] );
+
+		if ( ! is_wp_error( $terms ) && ! empty( $terms ) ) {
+			foreach ( $terms as $term ) {
+				if ( ! $term instanceof WP_Term ) {
+					continue;
+				}
+
+				$taxonomy_object = get_taxonomy( $term->taxonomy );
+				$taxonomy_label  = $taxonomy_object && ! empty( $taxonomy_object->labels->singular_name ) ? $taxonomy_object->labels->singular_name : $term->taxonomy;
+				$title           = sprintf(
+					/* translators: 1: Taxonomy label. 2: Term name. */
+					__( '%1$s: %2$s', 'seo-magico' ),
+					$taxonomy_label,
+					$term->name
+				);
+
+				if ( '' !== $search_term && false === stripos( $title, $search_term ) ) {
+					continue;
+				}
+
+				$items[] = [
+					'id'           => (int) $term->term_id,
+					'uid'          => 'term-' . (int) $term->term_id,
+					'item_type'    => 'archive',
+					'archive_type' => 'term',
+					'taxonomy'     => $term->taxonomy,
+					'title'        => esc_html( $title ),
+					'link'         => esc_url( get_edit_term_link( $term->term_id, $term->taxonomy ) ),
+					'coverage'     => smg_calculate_coverage_for_term_id( $term->term_id ),
+				];
+			}
+		}
+	}
+
+	$include_authors = in_array( $archive_filter, [ 'all', 'archives', 'archive_all', 'archive_authors' ], true )
+		&& in_array( 'author', smg_get_active_archive_options(), true );
+
+	if ( $include_authors ) {
+		$authors = get_users( [
+			'has_published_posts' => true,
+			'fields'              => [ 'ID', 'display_name' ],
+		] );
+
+		foreach ( $authors as $author ) {
+			$author_id   = isset( $author->ID ) ? (int) $author->ID : 0;
+			$author_name = isset( $author->display_name ) ? $author->display_name : '';
+			if ( $author_id <= 0 || '' === $author_name ) {
+				continue;
+			}
+
+			$title = sprintf(
+				/* translators: %s: Author display name. */
+				__( 'Author: %s', 'seo-magico' ),
+				$author_name
+			);
+
+			if ( '' !== $search_term && false === stripos( $title, $search_term ) ) {
+				continue;
+			}
+
+			$items[] = [
+				'id'           => $author_id,
+				'uid'          => 'author-' . $author_id,
+				'item_type'    => 'archive',
+				'archive_type' => 'author',
+				'taxonomy'     => '',
+				'title'        => esc_html( $title ),
+				'link'         => esc_url( get_edit_user_link( $author_id ) ),
+				'coverage'     => smg_calculate_coverage_for_author_id( $author_id ),
+			];
+		}
+	}
+
+	return $items;
+}
+
+function smg_get_archive_recalculation_items() {
+	return array_map(
+		function ( $item ) {
+			return [
+				'id'           => (int) $item['id'],
+				'archive_type' => sanitize_key( $item['archive_type'] ?? '' ),
+			];
+		},
+		smg_get_archive_items_for_admin( 'archives' )
+	);
+}
+
+function smg_get_archive_seo_analysis_results() {
+	$items             = smg_get_archive_items_for_admin( 'archives' );
+	$total_items       = count( $items );
+	$items_with_issues = 0;
+	$filled_fields     = 0;
+
+	foreach ( $items as $item ) {
+		if ( ! empty( $item['coverage'] ) ) {
+			++$filled_fields;
+		} else {
+			++$items_with_issues;
+		}
+	}
+
+	return [
+		'total_fields'        => $total_items,
+		'filled_fields'       => $filled_fields,
+		'items_with_issues'   => $items_with_issues,
+		'total_archive_items' => $total_items,
+	];
+}
+
 function smg_get_raster_image_mime_types() {
 	$mimes       = get_allowed_mime_types();
 	$image_mimes = [];
@@ -356,20 +770,30 @@ function smg_get_seo_meta_keys( $integration ) {
 function smg_get_seo_analysis_results() {
 	$integration = smg_get_active_seo_integration();
 	$meta_keys   = smg_get_seo_meta_keys( $integration );
+	$archive_results = function_exists( 'smg_get_archive_seo_analysis_results' ) ? smg_get_archive_seo_analysis_results() : [
+		'total_fields'        => 0,
+		'filled_fields'       => 0,
+		'items_with_issues'   => 0,
+		'total_archive_items' => 0,
+	];
 	if ( empty( $meta_keys ) ) {
+		$archive_total_fields = (int) $archive_results['total_fields'];
+		$archive_filled       = (int) $archive_results['filled_fields'];
 		return [
-			'coverage_percentage' => 0,
-			'posts_with_issues'   => 0,
-			'total_posts'         => 0,
+			'coverage_percentage' => $archive_total_fields > 0 ? round( ( $archive_filled / $archive_total_fields ) * 100 ) : 0,
+			'posts_with_issues'   => (int) $archive_results['items_with_issues'],
+			'total_posts'         => (int) $archive_results['total_archive_items'],
 		];
 	}
 
 	$post_types_to_check = smg_get_active_post_types();
 	if ( empty( $post_types_to_check ) ) {
+		$archive_total_fields = (int) $archive_results['total_fields'];
+		$archive_filled       = (int) $archive_results['filled_fields'];
 		return [
-			'coverage_percentage' => 100,
-			'posts_with_issues'   => 0,
-			'total_posts'         => 0,
+			'coverage_percentage' => $archive_total_fields > 0 ? round( ( $archive_filled / $archive_total_fields ) * 100 ) : 100,
+			'posts_with_issues'   => (int) $archive_results['items_with_issues'],
+			'total_posts'         => (int) $archive_results['total_archive_items'],
 		];
 	}
 
@@ -384,10 +808,12 @@ function smg_get_seo_analysis_results() {
 	$total_posts = count( $posts_to_check );
 
 	if ( empty( $posts_to_check ) ) {
+		$archive_total_fields = (int) $archive_results['total_fields'];
+		$archive_filled       = (int) $archive_results['filled_fields'];
 		return [
-			'coverage_percentage' => 100,
-			'posts_with_issues'   => 0,
-			'total_posts'         => 0,
+			'coverage_percentage' => $archive_total_fields > 0 ? round( ( $archive_filled / $archive_total_fields ) * 100 ) : 100,
+			'posts_with_issues'   => (int) $archive_results['items_with_issues'],
+			'total_posts'         => (int) $archive_results['total_archive_items'],
 		];
 	}
 
@@ -410,6 +836,11 @@ function smg_get_seo_analysis_results() {
 			}
 		}
 	}
+	$total_fields      += (int) $archive_results['total_fields'];
+	$filled_fields     += (int) $archive_results['filled_fields'];
+	$posts_with_issues += (int) $archive_results['items_with_issues'];
+	$total_posts       += (int) $archive_results['total_archive_items'];
+
 	$coverage_percentage = ( $total_fields > 0 ) ? round( ( $filled_fields / $total_fields ) * 100 ) : 100;
 	return [
 		'coverage_percentage' => $coverage_percentage,
@@ -674,20 +1105,59 @@ function smg_setup_integrations() {
 
 	switch ( $integration ) {
 		case 'yoast':
+			add_filter( 'wpseo_metadesc', 'smg_filter_archive_meta_description', 20, 1 );
 			add_filter( 'wpseo_schema_graph', 'smg_modify_yoast_schema_graph', 99, 2 );
 			add_filter( 'wpseo_opengraph_image', 'smg_custom_og_image_for_yoast', 20, 1 );
 			break;
 		case 'rankmath':
+			add_filter( 'rank_math/frontend/description', 'smg_filter_archive_meta_description', 20, 1 );
 			add_filter( 'rank_math/json_ld', 'smg_modify_rank_math_schema', 99, 2 );
 			add_filter( 'rank_math/opengraph/facebook/image', 'smg_custom_og_image_for_rank_math', 20, 2 );
 			break;
 		case 'aioseo':
+			add_filter( 'aioseo_description', 'smg_filter_archive_meta_description', 20, 1 );
+			add_filter( 'aioseo_meta_description', 'smg_filter_archive_meta_description', 20, 1 );
+			add_filter( 'aioseo_frontend_description', 'smg_filter_archive_meta_description', 20, 1 );
 			// Disable AIOSEO schema if we have a custom one (already exists)
 			add_filter( 'aioseo_schema_graphs', 'smg_modify_aioseo_schema_graph', 99, 1 );
 			add_action( 'wp_head', 'smg_output_custom_og_image_tag', 5 );
 			break;
 	}
 }
+
+function smg_filter_archive_meta_description( $description ) {
+	$archive_description = smg_get_current_archive_meta_description( false );
+	if ( '' === $archive_description ) {
+		return $description;
+	}
+
+	return $archive_description;
+}
+
+function smg_output_archive_meta_description() {
+	if ( is_admin() ) {
+		return;
+	}
+
+	$active_integrations = function_exists( 'smg_get_active_seo_integrations' ) ? smg_get_active_seo_integrations() : [];
+	if ( ! empty( $active_integrations ) ) {
+		return;
+	}
+
+	static $printed = false;
+	if ( $printed ) {
+		return;
+	}
+
+	$description = smg_get_current_archive_meta_description( false );
+	if ( '' === $description ) {
+		return;
+	}
+
+	$printed = true;
+	echo "\n" . '<meta name="description" content="' . esc_attr( $description ) . '">' . "\n";
+}
+add_action( 'wp_head', 'smg_output_archive_meta_description', 1 );
 
 
 function smg_modify_yoast_schema_graph( $graph_pieces, $context ) {
@@ -863,6 +1333,85 @@ function smg_update_link_counts_meta( $post_id, $post ) {
 	update_post_meta( $post_id, '_smg_external_link_count', $link_counts['external'] );
 }
 add_action( 'save_post', 'smg_update_link_counts_meta', 10, 2 );
+
+/**
+ * Keeps SEO Magic's internal coverage data current whenever content changes.
+ *
+ * This makes new or edited content appear in the Metadata SEO screen without
+ * requiring a manual "Analyze and Recalculate" run.
+ */
+function smg_update_content_scan_meta_on_save( $post_id, $post ) {
+	if ( wp_is_post_revision( $post_id ) || ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) ) {
+		return;
+	}
+
+	if ( ! $post || ! in_array( $post->post_type, smg_get_active_post_types(), true ) ) {
+		return;
+	}
+
+	if ( in_array( $post->post_status, [ 'auto-draft', 'trash' ], true ) ) {
+		return;
+	}
+
+	$coverage_score = smg_calculate_coverage_for_post_id( $post_id );
+	update_post_meta( $post_id, '_smg_coverage_score', $coverage_score );
+
+	$word_count = str_word_count( wp_strip_all_tags( $post->post_content ) );
+	update_post_meta( $post_id, '_smg_word_count', $word_count );
+
+	$link_counts = smg_count_links_in_content( $post->post_content );
+	update_post_meta( $post_id, '_smg_internal_link_count', $link_counts['internal'] );
+	update_post_meta( $post_id, '_smg_external_link_count', $link_counts['external'] );
+
+	$author_id = (int) $post->post_author;
+	if ( $author_id > 0 && in_array( 'author', smg_get_active_archive_options(), true ) ) {
+		update_user_meta( $author_id, '_smg_coverage_score', smg_calculate_coverage_for_author_id( $author_id ) );
+	}
+}
+add_action( 'save_post', 'smg_update_content_scan_meta_on_save', 25, 2 );
+
+function smg_update_term_scan_meta_on_change( $term_id, $tt_id = 0, $taxonomy = '' ) {
+	$taxonomy = sanitize_key( (string) $taxonomy );
+	if ( '' === $taxonomy || ! in_array( $taxonomy, smg_get_active_archive_taxonomies(), true ) ) {
+		return;
+	}
+
+	update_term_meta( (int) $term_id, '_smg_coverage_score', smg_calculate_coverage_for_term_id( $term_id ) );
+}
+add_action( 'created_term', 'smg_update_term_scan_meta_on_change', 10, 3 );
+add_action( 'edited_term', 'smg_update_term_scan_meta_on_change', 10, 3 );
+
+function smg_update_author_scan_meta_on_change( $user_id ) {
+	if ( ! in_array( 'author', smg_get_active_archive_options(), true ) ) {
+		return;
+	}
+
+	update_user_meta( (int) $user_id, '_smg_coverage_score', smg_calculate_coverage_for_author_id( $user_id ) );
+}
+add_action( 'user_register', 'smg_update_author_scan_meta_on_change', 10, 1 );
+add_action( 'profile_update', 'smg_update_author_scan_meta_on_change', 10, 1 );
+
+function smg_update_image_scan_meta_on_change( $attachment_id ) {
+	$attachment_id = (int) $attachment_id;
+	if ( $attachment_id <= 0 || 'attachment' !== get_post_type( $attachment_id ) ) {
+		return;
+	}
+
+	$mime_type = get_post_mime_type( $attachment_id );
+	if ( ! $mime_type || ! in_array( $mime_type, smg_get_raster_image_mime_types(), true ) ) {
+		return;
+	}
+
+	update_post_meta( $attachment_id, '_smg_coverage_score', smg_calculate_coverage_for_image_id( $attachment_id ) );
+}
+add_action( 'add_attachment', 'smg_update_image_scan_meta_on_change', 20, 1 );
+add_action( 'edit_attachment', 'smg_update_image_scan_meta_on_change', 20, 1 );
+
+function smg_update_image_scan_meta_after_metadata_generation( $metadata, $attachment_id ) {
+	smg_update_image_scan_meta_on_change( $attachment_id );
+	return $metadata;
+}
+add_filter( 'wp_update_attachment_metadata', 'smg_update_image_scan_meta_after_metadata_generation', 120, 2 );
 
 
 /**

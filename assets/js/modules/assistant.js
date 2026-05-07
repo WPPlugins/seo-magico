@@ -474,7 +474,66 @@
 
         var mediaFrame;
         var originalContent = '';
-        window.currentPostId = 0; // Make currentPostId global to this module
+        window.currentPostId = parseInt((smg_main_ajax && smg_main_ajax.load_post_id) || 0, 10) || 0;
+        window.currentPostStatus = '';
+
+        function setCurrentPostContext(postId, postStatus) {
+            window.currentPostId = parseInt(postId, 10) || 0;
+            window.currentPostStatus = postStatus || window.currentPostStatus || '';
+        }
+
+        function getCurrentPostId() {
+            return parseInt(window.currentPostId, 10) || 0;
+        }
+
+        function getReviewSaveButtonText() {
+            return getCurrentPostId() > 0
+                ? (smg_main_ajax.i18n.updatePost || 'Update Post')
+                : smg_main_ajax.i18n.saveAsDraft;
+        }
+
+        function extractAjaxErrorMessage(jqXHR, fallbackMessage) {
+            if (jqXHR && jqXHR.responseJSON && jqXHR.responseJSON.data && jqXHR.responseJSON.data.message) {
+                return jqXHR.responseJSON.data.message;
+            }
+
+            if (jqXHR && jqXHR.responseText) {
+                try {
+                    var parsed = JSON.parse(jqXHR.responseText);
+                    if (parsed && parsed.data && parsed.data.message) {
+                        return parsed.data.message;
+                    }
+                } catch (e) {}
+            }
+
+            return fallbackMessage;
+        }
+
+        function isRateLimitMessage(message) {
+            var normalizedMessage = String(message || '').toLowerCase();
+
+            return normalizedMessage.includes('rate limit') ||
+                normalizedMessage.includes('requests per minute') ||
+                normalizedMessage.includes('rpm') ||
+                normalizedMessage.includes('quota') ||
+                normalizedMessage.includes('resource_exhausted') ||
+                normalizedMessage.includes('too many requests') ||
+                normalizedMessage.includes('429');
+        }
+
+        function resetAssistantActionButton($btn, $icon, defaultIconClass) {
+            $btn.prop('disabled', false);
+            $icon.removeClass('smg-spin dashicons-clock dashicons-yes-alt').addClass(defaultIconClass);
+        }
+
+        function handleAssistantRateLimit($btn, $icon, defaultIconClass, message) {
+            window.smgShowNotification(
+                message || 'Rate limit reached. Please wait a few seconds and try again.',
+                'warn'
+            );
+            resetAssistantActionButton($btn, $icon, defaultIconClass);
+        }
+
         var tableState = {
             currentPage: 1,
             orderBy: 'title',
@@ -490,7 +549,7 @@
             var $loader = $widget.find('.smg-la-loader');
             var $results = $widget.find('.smg-la-results');
             var content = getAssistantLinkContent();
-            var currentAssistantPostId = window.currentPostId || parseInt($widget.data('post-id'), 10) || 0;
+            var currentAssistantPostId = getCurrentPostId() || parseInt($widget.data('post-id'), 10) || 0;
             var requestData;
 
             e.preventDefault();
@@ -756,9 +815,9 @@
                 data: { action: 'smg_get_full_post_content', nonce: smg_main_ajax.nonce, post_id: postId },
                 success: function(response) {
                     if (response.success) {
-                        currentPostId = postId;
+                        setCurrentPostContext(postId, response.data.post_status);
 
-                        var saveButtonText = currentPostId > 0 ? 'Update Post & Continue' : 'Save as Draft & Continue';
+                        var saveButtonText = getCurrentPostId() > 0 ? 'Update Post & Continue' : 'Save as Draft & Continue';
                         $('#smg-assistant-save-button').text(saveButtonText);
 
                         $('#smg-assistant-title').val(response.data.title);
@@ -831,8 +890,13 @@
             var focusKeyword = $('#smg_focus_keyword').val();
             var promptContext = $('#smg_prompt_context').val();
 
-            if (!title.trim() || !content.trim()) {
-                window.smgShowNotification(smg_main_ajax.i18n.fieldRequired, 'error');
+            if (!title.trim()) {
+                window.smgShowNotification(smg_main_ajax.i18n.titleRequired || 'Title cannot be empty.', 'error');
+                return;
+            }
+
+            if (!content.trim()) {
+                window.smgShowNotification(smg_main_ajax.i18n.contentRequired || 'Content cannot be empty.', 'error');
                 return;
             }
 
@@ -844,7 +908,7 @@
                 data: {
                     action: 'smg_assistant_optimize_content',
                     nonce: smg_main_ajax.nonce,
-                    post_id: currentPostId,
+                    post_id: getCurrentPostId(),
                     title: title,
                     content: content,
                     image_id: imageId,
@@ -854,7 +918,7 @@
                 success: function(response) {
                     if (response.success) {
                         var data = response.data;
-                        var saveButtonText = currentPostId > 0 ? 'Update Post' : smg_main_ajax.i18n.saveAsDraft;
+                        var saveButtonText = getReviewSaveButtonText();
                         var postTitleValue = data.post_title || $('#smg-assistant-title').val();
 
                         // --- HTML para la Vista Previa de Google ---
@@ -971,6 +1035,7 @@
                             <div class="smg-review-footer-actions">
                                 <button id="smg-back-to-edit" class="button">${smg_main_ajax.i18n.backToEdit}</button>
                                 <button id="smg-save-post-button" class="smg-button-gradient">${saveButtonText}</button>
+                                <button id="smg-publish-post-button" class="button smg-review-publish-button">${smg_main_ajax.i18n.publishPost || 'Publish Post'}</button>
                             </div>
                         </div>`;
 
@@ -1086,21 +1151,34 @@
             updateCharProgressBar($(this));
         });
 
-        $step2Fields.on('click', '#smg-save-post-button', function() {
-            var $draftBtn = $(this);
-            var buttonText = currentPostId > 0 ? 'Updating Post...' : smg_main_ajax.i18n.creatingDraft;
-            var finalButtonText = currentPostId > 0 ? 'Update Post' : smg_main_ajax.i18n.saveAsDraft;
+        function submitReviewedPost($button, targetStatus) {
+            var isPublishing = targetStatus === 'publish';
             var editorContent = tinymce.get('smg-assistant-content') ? tinymce.get('smg-assistant-content').getContent() : '';
+            var currentId = getCurrentPostId();
+            var reviewTitle = $('#review-post-title').val();
+            var buttonText = isPublishing
+                ? (smg_main_ajax.i18n.publishingPost || 'Publishing post...')
+                : (currentId > 0 ? (smg_main_ajax.i18n.updatingPost || 'Updating post...') : smg_main_ajax.i18n.creatingDraft);
+            var finalButtonText = isPublishing
+                ? (smg_main_ajax.i18n.publishPost || 'Publish Post')
+                : getReviewSaveButtonText();
 
-            $draftBtn.prop('disabled', true).text(buttonText);
+            if (!String(reviewTitle || '').trim()) {
+                window.smgShowNotification(smg_main_ajax.i18n.titleRequired || 'Title cannot be empty.', 'error');
+                return;
+            }
+
+            $('#smg-save-post-button, #smg-publish-post-button').prop('disabled', true);
+            $button.text(buttonText);
+
             $.ajax({
                 url: smg_main_ajax.ajax_url,
                 type: 'POST',
                 data: {
                     action: 'smg_assistant_save_post',
                     nonce: smg_main_ajax.nonce,
-                    post_id: currentPostId,
-                    post_title: $('#review-post-title').val(),
+                    post_id: currentId,
+                    post_title: reviewTitle,
                     content: editorContent,
                     image_id: $imageIdInput.val(),
                     seo_title: $('#review-seo-title').val(),
@@ -1111,23 +1189,49 @@
                     og_image_id: $('#review-og-image-id').val(),
                     alt_text: $('#review-alt-text').val(),
                     tags: $('#review-etiquetas').val(),
-                    schema_data: JSON.stringify(schemaGraphs)
+                    schema_data: JSON.stringify(schemaGraphs),
+                    target_status: targetStatus || ''
                 },
                 success: function(response) {
                     if (response.success) {
-                        var successMessage = currentPostId > 0 ? 'Post updated! Redirecting...' : smg_main_ajax.i18n.draftCreated;
-                        window.smgShowNotification(successMessage, 'success');
+                        setCurrentPostContext(response.data.post_id, response.data.post_status);
+                        window.smgShowNotification(
+                            isPublishing
+                                ? (smg_main_ajax.i18n.postPublished || 'Post published! Redirecting...')
+                                : (currentId > 0 ? (smg_main_ajax.i18n.postUpdated || 'Post updated! Redirecting...') : smg_main_ajax.i18n.draftCreated),
+                            'success'
+                        );
                         window.location.href = response.data.edit_url;
                     } else {
-                        window.smgShowNotification(smg_main_ajax.i18n.errorCreatingDraft.replace('{message}', response.data.message), 'error');
-                        $draftBtn.prop('disabled', false).text(finalButtonText);
+                        var saveErrorMessage = response.data && response.data.message ? response.data.message : (smg_main_ajax.i18n.unknownError || 'Unknown error');
+                        window.smgShowNotification(
+                            isPublishing
+                                ? ('Error publishing post: ' + saveErrorMessage)
+                                : smg_main_ajax.i18n.errorCreatingDraft.replace('{message}', saveErrorMessage),
+                            'error'
+                        );
+                        $('#smg-save-post-button').prop('disabled', false).text(getReviewSaveButtonText());
+                        $('#smg-publish-post-button').prop('disabled', false).text(smg_main_ajax.i18n.publishPost || 'Publish Post');
                     }
                 },
-                error: function() {
-                    window.smgShowNotification(smg_main_ajax.i18n.communicationError, 'error');
-                    $draftBtn.prop('disabled', false).text(finalButtonText);
+                error: function(jqXHR) {
+                    window.smgShowNotification(
+                        extractAjaxErrorMessage(jqXHR, smg_main_ajax.i18n.communicationError),
+                        'error'
+                    );
+                    $('#smg-save-post-button').prop('disabled', false).text(getReviewSaveButtonText());
+                    $('#smg-publish-post-button').prop('disabled', false).text(smg_main_ajax.i18n.publishPost || 'Publish Post');
+                    $button.text(finalButtonText);
                 }
             });
+        }
+
+        $step2Fields.on('click', '#smg-save-post-button', function() {
+            submitReviewedPost($(this), getCurrentPostId() > 0 ? '' : 'draft');
+        });
+
+        $step2Fields.on('click', '#smg-publish-post-button', function() {
+            submitReviewedPost($(this), 'publish');
         });
 
         $('body').on('click', '#smg-assistant-save-button', function() {
@@ -1139,7 +1243,7 @@
             var imageId = $imageIdInput.val();
 
             if (!title.trim()) {
-                window.smgShowNotification(smg_main_ajax.i18n.fieldRequired, 'error');
+                window.smgShowNotification(smg_main_ajax.i18n.titleRequired || 'Title cannot be empty.', 'error');
                 return;
             }
 
@@ -1151,7 +1255,7 @@
                 data: {
                     action: 'smg_assistant_direct_save_post',
                     nonce: smg_main_ajax.nonce,
-                    post_id: currentPostId,
+                    post_id: getCurrentPostId(),
                     post_title: title,
                     content: content,
                     image_id: imageId,
@@ -1159,6 +1263,7 @@
                 },
                 success: function(response) {
                     if (response.success) {
+                        setCurrentPostContext(response.data.post_id, response.data.post_status);
                         window.smgShowNotification('Post saved! Redirecting to the editor...', 'success');
                         window.location.href = response.data.edit_url;
                     } else {
@@ -1166,8 +1271,11 @@
                         $btn.prop('disabled', false).text(originalText);
                     }
                 },
-                error: function() {
-                    window.smgShowNotification(smg_main_ajax.i18n.communicationError, 'error');
+                error: function(jqXHR) {
+                    window.smgShowNotification(
+                        extractAjaxErrorMessage(jqXHR, smg_main_ajax.i18n.communicationError),
+                        'error'
+                    );
                     $btn.prop('disabled', false).text(originalText);
                 }
             });
@@ -1176,7 +1284,7 @@
         var $aiToolsContainer = $('#smg-ai-tools-results');
 
         // --- INICIO MODIFICACIÓN: Botón Schema ---
-        $('#smg-generate-schema-btn').on('click', function(e) {
+        $('#smg-generate-schema-btn').off('click.smgSchema').on('click.smgSchema', function(e) {
             e.preventDefault();
             var $btn = $(this);
             var $icon = $btn.find('.dashicons'); // Cachear el ícono
@@ -1197,7 +1305,7 @@
                 data: {
                     action: 'smg_assistant_generate_smart_schema',
                     nonce: smg_main_ajax.nonce,
-                    post_id: currentPostId,
+                    post_id: getCurrentPostId(),
                     content: editorContent,
                     schema_type: selectedSchemaType
                 },
@@ -1222,8 +1330,9 @@
                     } else {
                         // Error de API (ej. Límite de RPM)
                         var msg = (response.data && response.data.message) || 'Unknown error';
-                        if (msg.includes('limit') || msg.includes('exceeded') || msg.includes('429')) {
-                            window.smgShowNotification(msg, 'warn'); // <-- AVISO NARANJA
+                        if (isRateLimitMessage(msg)) {
+                            handleAssistantRateLimit($btn, $icon, 'dashicons-media-text', msg);
+                            return;
                             $icon.removeClass('smg-spin').addClass('dashicons-clock'); // Ícono de reloj
                             $btn.prop('disabled', true); // Mantener deshabilitado
                             setTimeout(function() {
@@ -1248,7 +1357,7 @@
         // --- FIN MODIFICACIÓN ---
 
         // --- INICIO MODIFICACIÓN: Botón FAQs ---
-        $('#smg-generate-faq-btn').on('click', function(e) {
+        $('#smg-generate-faq-btn').off('click.smgFaq').on('click.smgFaq', function(e) {
             e.preventDefault();
             var $btn = $(this);
             var $icon = $btn.find('.dashicons'); // Cachear el ícono
@@ -1268,7 +1377,7 @@
                 data: {
                     action: 'smg_assistant_generate_faq',
                     nonce: smg_main_ajax.nonce,
-                    post_id: currentPostId,
+                    post_id: getCurrentPostId(),
                     content: editorContent
                 },
                 success: function(response) {
@@ -1299,8 +1408,9 @@
                     } else {
                         // Error de API (ej. Límite de RPM)
                         var msg = (response.data && response.data.message) || 'Unknown error';
-                        if (msg.includes('limit') || msg.includes('exceeded') || msg.includes('429')) {
-                            window.smgShowNotification(msg, 'warn'); // <-- AVISO NARANJA
+                        if (isRateLimitMessage(msg)) {
+                            handleAssistantRateLimit($btn, $icon, 'dashicons-format-chat', msg);
+                            return;
                             $icon.removeClass('smg-spin').addClass('dashicons-clock'); // Ícono de reloj
                             $btn.prop('disabled', true); // Mantener deshabilitado
                             setTimeout(function() {
@@ -1356,7 +1466,8 @@
         });
 
         // --- INICIO MODIFICACIÓN: Botón Suggest Keyword ---
-        $('#smg-suggest-keyword-btn').on('click', function() {
+        $('#smg-suggest-keyword-btn').off('click.smgKeyword').on('click.smgKeyword', function(e) {
+            e.preventDefault();
             const $btn = $(this);
             const $icon = $btn.find('.dashicons');
             const editorContent = contentEditor ? contentEditor.getContent({ format: 'text' }) : '';
@@ -1375,7 +1486,7 @@
                 data: {
                     action: 'smg_assistant_suggest_keyword',
                     nonce: smg_main_ajax.nonce,
-                    post_id: currentPostId,
+                    post_id: getCurrentPostId(),
                     content: editorContent
                 },
                 success: function(response) {
@@ -1408,8 +1519,9 @@
                     } else {
                         // Lógica de error (incluyendo reintento por límite de RPM)
                         var msg = (response.data && response.data.message) || 'Unknown error';
-                        if (msg.includes('limit') || msg.includes('exceeded') || msg.includes('429')) {
-                            window.smgShowNotification(msg, 'warn');
+                        if (isRateLimitMessage(msg)) {
+                            handleAssistantRateLimit($btn, $icon, 'dashicons-superhero-alt', msg);
+                            return;
                             $icon.removeClass('smg-spin').addClass('dashicons-clock');
                             $btn.prop('disabled', true);
                             setTimeout(function() {
@@ -1448,9 +1560,9 @@
                 },
                 success: function(response) {
                     if (response.success) {
-                        currentPostId = postId;
+                        setCurrentPostContext(postId, response.data.post_status);
 
-                        var saveButtonText = currentPostId > 0 ? 'Update Post & Continue' : 'Save as Draft & Continue';
+                        var saveButtonText = getCurrentPostId() > 0 ? 'Update Post & Continue' : 'Save as Draft & Continue';
                         $('#smg-assistant-save-button').text(saveButtonText);
 
                         $('#smg-assistant-title').val(response.data.title);

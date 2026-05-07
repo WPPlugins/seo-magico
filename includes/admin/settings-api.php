@@ -20,6 +20,7 @@ function smg_register_settings() {
 	add_settings_field( 'smg_language', __( 'Generation Language', 'seo-magico' ), 'smg_language_field_callback', 'smg_settings_page', 'smg_general_section' );
 	add_settings_field( 'smg_integration', __( 'SEO Plugin Integration', 'seo-magico' ), 'smg_integration_field_callback', 'smg_settings_page', 'smg_general_section' );
 	add_settings_field( 'smg_post_types_to_scan', __( 'Scan Content Types', 'seo-magico' ), 'smg_post_types_to_scan_callback', 'smg_settings_page', 'smg_general_section' );
+	add_settings_field( 'smg_archives_to_scan', __( 'Scan Taxonomies and Archives', 'seo-magico' ), 'smg_archives_to_scan_callback', 'smg_settings_page', 'smg_general_section' );
 	add_settings_field( 'smg_delete_on_deactivation', __( 'Data Cleanup', 'seo-magico' ), 'smg_delete_on_deactivation_callback', 'smg_settings_page', 'smg_general_section' );
 
 	// --- SECCIÓN DE APIS DE GOOGLE (PRO) ---
@@ -317,6 +318,33 @@ function smg_post_types_to_scan_callback() {
 	}
 	echo '</fieldset>';
 	echo '<p class="description">' . esc_html__( 'Select the content types you want the plugin to manage.', 'seo-magico' ) . '</p>';
+}
+
+function smg_archives_to_scan_callback() {
+	$options        = get_option( 'smg_settings', [] );
+	$saved_archives = isset( $options['archives_to_scan'] ) && is_array( $options['archives_to_scan'] )
+		? $options['archives_to_scan']
+		: [ 'category', 'post_tag', 'custom_taxonomies', 'author' ];
+
+	$archive_options = [
+		'category'          => __( 'Categories', 'seo-magico' ),
+		'post_tag'          => __( 'Tags', 'seo-magico' ),
+		'custom_taxonomies' => __( 'Public custom taxonomies', 'seo-magico' ),
+		'author'            => __( 'Authors', 'seo-magico' ),
+	];
+
+	echo '<fieldset class="smg-checkbox-group">';
+	foreach ( $archive_options as $archive_key => $archive_label ) {
+		$is_checked = in_array( $archive_key, $saved_archives, true );
+		?>
+		<label>
+			<input type="checkbox" name="smg_settings[archives_to_scan][]" value="<?php echo esc_attr( $archive_key ); ?>" <?php checked( $is_checked ); ?>>
+			<?php echo esc_html( $archive_label ); ?>
+		</label>
+		<?php
+	}
+	echo '</fieldset>';
+	echo '<p class="description">' . esc_html__( 'Select the taxonomy and author archive pages you want SEO Magic to manage separately from content types.', 'seo-magico' ) . '</p>';
 }
 
 function smg_acf_fields_selection_callback() {
@@ -631,6 +659,13 @@ function smg_sanitize_options( $input ) {
 		$new_options['post_types_to_scan'] = array_map( 'sanitize_key', $input['post_types_to_scan'] );
 	} else {
 		$new_options['post_types_to_scan'] = $old_options['post_types_to_scan'] ?? [ 'post', 'page' ];
+	}
+
+	$allowed_archives = [ 'category', 'post_tag', 'custom_taxonomies', 'author' ];
+	if ( isset( $input['archives_to_scan'] ) && is_array( $input['archives_to_scan'] ) ) {
+		$new_options['archives_to_scan'] = array_values( array_intersect( array_map( 'sanitize_key', $input['archives_to_scan'] ), $allowed_archives ) );
+	} else {
+		$new_options['archives_to_scan'] = $old_options['archives_to_scan'] ?? [ 'category', 'post_tag', 'custom_taxonomies', 'author' ];
 	}
 
 	$checkbox_fields = [

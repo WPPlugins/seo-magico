@@ -213,7 +213,7 @@ function smg_gemini_rate_limiter( $model ) {
 					'rate_limit_exceeded',
 					sprintf(
 						/* translators: 1: The RPM limit. 2: The AI model name. */
-						__( 'Requests per minute limit (%1$d RPM) reached for model %2$s. Waiting to retry...', 'seo-magico' ),
+						__( 'Requests per minute limit (%1$d RPM) reached for model %2$s. Please wait a few seconds and try again.', 'seo-magico' ),
 						$limit,
 						$model
 					)

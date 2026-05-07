@@ -45,6 +45,7 @@ function smg_check_for_force_reset() {
         wp_verify_nonce( sanitize_key( wp_unslash( $_GET['smg_reset_nonce'] ) ), 'smg_force_reset_action' )
     ) {
         delete_option('smg_recalc_posts_queue');
+        delete_option('smg_recalc_archives_queue');
         delete_option('smg_recalc_images_queue');
         delete_option('smg_recalc_progress');
         

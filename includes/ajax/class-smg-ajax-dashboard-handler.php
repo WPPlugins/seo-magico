@@ -24,6 +24,7 @@ class SMG_Ajax_Dashboard_Handler {
 		// Clean up previous processes
 		wp_clear_scheduled_hook( 'smg_recalculation_cron_hook' );
 		delete_option( 'smg_recalc_posts_queue' );
+		delete_option( 'smg_recalc_archives_queue' );
 		delete_option( 'smg_recalc_images_queue' );
 		delete_option( 'smg_recalc_progress' );
 
@@ -55,16 +56,21 @@ class SMG_Ajax_Dashboard_Handler {
 			}
 		}
 
+		$archive_items = function_exists( 'smg_get_archive_recalculation_items' ) ? smg_get_archive_recalculation_items() : [];
+
 		update_option( 'smg_recalc_posts_queue', $post_ids, 'no' );
+		update_option( 'smg_recalc_archives_queue', $archive_items, 'no' );
 		update_option( 'smg_recalc_images_queue', $valid_image_ids, 'no' );
 
 		// Initialize progress tracker
 		$progress = [
-			'total_posts'      => count( $post_ids ),
-			'total_images'     => count( $valid_image_ids ),
-			'processed_posts'  => 0,
-			'processed_images' => 0,
-			'current_step'     => 'posts',
+			'total_posts'       => count( $post_ids ),
+			'total_archives'    => count( $archive_items ),
+			'total_images'      => count( $valid_image_ids ),
+			'processed_posts'   => 0,
+			'processed_archives' => 0,
+			'processed_images'  => 0,
+			'current_step'      => 'posts',
 		];
 		update_option( 'smg_recalc_progress', $progress, 'no' );
 
@@ -128,6 +134,41 @@ class SMG_Ajax_Dashboard_Handler {
 			return;
 		}
 
+		// Process taxonomy and author archive queue after posts
+		$archives_queue = get_option( 'smg_recalc_archives_queue', [] );
+		if ( ! empty( $archives_queue ) ) {
+			$items_to_process = array_slice( $archives_queue, 0, $batch_size );
+
+			foreach ( $items_to_process as $archive_item ) {
+				$archive_id   = isset( $archive_item['id'] ) ? (int) $archive_item['id'] : 0;
+				$archive_type = isset( $archive_item['archive_type'] ) ? sanitize_key( $archive_item['archive_type'] ) : '';
+
+				if ( 'term' === $archive_type && $archive_id > 0 ) {
+					$score = smg_calculate_coverage_for_term_id( $archive_id );
+					update_term_meta( $archive_id, '_smg_coverage_score', $score );
+				} elseif ( 'author' === $archive_type && $archive_id > 0 ) {
+					$score = smg_calculate_coverage_for_author_id( $archive_id );
+					update_user_meta( $archive_id, '_smg_coverage_score', $score );
+				}
+			}
+
+			$remaining_archives = array_slice( $archives_queue, $batch_size );
+			update_option( 'smg_recalc_archives_queue', $remaining_archives, 'no' );
+
+			$total_archives = isset( $progress['total_archives'] ) ? (int) $progress['total_archives'] : count( $archives_queue );
+			$progress['processed_archives'] = ( $total_archives - count( $remaining_archives ) );
+			$progress['current_step']       = 'archives';
+			update_option( 'smg_recalc_progress', $progress, 'no' );
+
+			if ( function_exists( 'wp_suspend_cache_addition' ) ) {
+				wp_suspend_cache_addition( false ); }
+			wp_send_json_success( [
+				'status'   => 'running',
+				'progress' => $progress,
+			] );
+			return;
+		}
+
 		// Process images queue after posts
 		$images_queue = get_option( 'smg_recalc_images_queue', [] );
 		if ( ! empty( $images_queue ) ) {
@@ -157,6 +198,7 @@ class SMG_Ajax_Dashboard_Handler {
 		}
 
 		delete_option( 'smg_recalc_posts_queue' );
+		delete_option( 'smg_recalc_archives_queue' );
 		delete_option( 'smg_recalc_images_queue' );
 		delete_option( 'smg_recalc_progress' );
 		wp_clear_scheduled_hook( 'smg_recalculation_cron_hook' );

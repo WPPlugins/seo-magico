@@ -22,6 +22,7 @@ $options_to_delete = [
 	'smg_gemini_lock_pro',
 	'smg_gemini_lock_flash',
 	'smg_recalc_posts_queue',
+	'smg_recalc_archives_queue',
 	'smg_recalc_images_queue',
 	'smg_recalc_progress',
 	'smg_needs_initial_scan',
@@ -78,13 +79,30 @@ $wpdb->query(
 	)
 );
 
-// 4. Delete User Meta
+// 4. Delete Term Meta
+$term_meta_keys_to_delete = [
+	'_smg_meta_description',
+	'_smg_coverage_score',
+];
+$term_placeholders = implode( ',', array_fill( 0, count( $term_meta_keys_to_delete ), '%s' ) );
+
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+$wpdb->query(
+	$wpdb->prepare(
+		"DELETE FROM $wpdb->termmeta WHERE meta_key IN ($term_placeholders)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$term_meta_keys_to_delete
+	)
+);
+
+// 5. Delete User Meta
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 $wpdb->query(
 	$wpdb->prepare(
-		"DELETE FROM $wpdb->usermeta WHERE meta_key IN (%s, %s)",
+		"DELETE FROM $wpdb->usermeta WHERE meta_key IN (%s, %s, %s, %s)",
 		'_smg_review_notice_dismissed',
-		'smg_admin_theme'
+		'smg_admin_theme',
+		'_smg_meta_description',
+		'_smg_coverage_score'
 	)
 );
 

@@ -37,6 +37,32 @@ class SMG_Ajax_Assistant_Handler {
 		}
 	}
 
+	private function start_ajax_output_buffer() {
+		$buffer_level = ob_get_level();
+		ob_start();
+		return $buffer_level;
+	}
+
+	private function clear_ajax_output_buffer( $buffer_level ) {
+		while ( ob_get_level() > $buffer_level ) {
+			ob_end_clean();
+		}
+	}
+
+	private function send_buffered_json_success( $buffer_level, $data ) {
+		$this->clear_ajax_output_buffer( $buffer_level );
+		wp_send_json_success( $data );
+	}
+
+	private function send_buffered_json_error( $buffer_level, $data, $status_code = null ) {
+		$this->clear_ajax_output_buffer( $buffer_level );
+		if ( null === $status_code ) {
+			wp_send_json_error( $data );
+		}
+
+		wp_send_json_error( $data, $status_code );
+	}
+
 	private function get_default_optimize_prompt() {
 		return <<<'SMGOPT'
 You are an SEO content assistant.
@@ -464,6 +490,7 @@ SMGOPT;
 			'image_id'    => $image_id,
 			'image_url'   => $image_url,
 			'image_width' => $image_width,
+			'post_status' => $post->post_status,
 		]);
 	}
 
@@ -686,13 +713,17 @@ SMGOPT;
 
 	// --- LÓGICA DE GUARDADO MEJORADA (CON DEDUPLICACIÓN) ---
 	public function save_post() {
+		$buffer_level = $this->start_ajax_output_buffer();
 		check_ajax_referer( 'smg_main_nonce', 'nonce' );
-		$post_id = $this->get_requested_post_id();
-		$this->require_assistant_access( $post_id );
+
+		try {
+			$post_id = $this->get_requested_post_id();
+			$this->require_assistant_access( $post_id );
 
 		$post_title       = isset( $_POST['post_title'] ) ? sanitize_text_field( wp_unslash( $_POST['post_title'] ) ) : '';
 		$content_html     = isset( $_POST['content'] ) ? (string) wp_unslash( $_POST['content'] ) : '';
 		$image_id         = isset( $_POST['image_id'] ) ? intval( wp_unslash( $_POST['image_id'] ) ) : 0;
+		$target_status    = isset( $_POST['target_status'] ) ? sanitize_key( wp_unslash( $_POST['target_status'] ) ) : '';
 
 		$seo_title        = isset( $_POST['seo_title'] ) ? sanitize_text_field( wp_unslash( $_POST['seo_title'] ) ) : '';
 		$url_slug         = isset( $_POST['url_slug'] ) ? sanitize_title( wp_unslash( $_POST['url_slug'] ) ) : '';
@@ -704,7 +735,13 @@ SMGOPT;
 		$tags_string      = isset( $_POST['tags'] ) ? sanitize_text_field( wp_unslash( $_POST['tags'] ) ) : '';
 		$schema_data_json = isset( $_POST['schema_data'] ) ? wp_unslash( $_POST['schema_data'] ) : '';
 
-		if ( empty( $post_title ) ) wp_send_json_error( [ 'message' => 'Title required' ] );
+		if ( ! in_array( $target_status, [ 'draft', 'publish', 'pending', 'private', 'future' ], true ) ) {
+			$target_status = '';
+		}
+
+		if ( empty( $post_title ) ) {
+			$this->send_buffered_json_error( $buffer_level, [ 'message' => __( 'Title cannot be empty.', 'seo-magico' ) ] );
+		}
 
 		$normalized_content = $this->normalize_assistant_content_for_save( $content_html );
 		$content_to_save    = $normalized_content;
@@ -724,12 +761,15 @@ SMGOPT;
 		if ( $post_id > 0 ) {
 			$post_data['ID'] = $post_id;
 			$status          = get_post_status( $post_id );
+			if ( ! empty( $target_status ) && $target_status !== $status ) {
+				$post_data['post_status'] = $target_status;
+			}
 			if ( ! empty( $url_slug ) && 'publish' !== $status ) {
 				$post_data['post_name'] = $url_slug;
 			}
 			$update_result = wp_update_post( $post_data, true );
 		} else {
-			$post_data['post_status'] = 'draft';
+			$post_data['post_status'] = $target_status ? $target_status : 'draft';
 			$post_data['post_author'] = get_current_user_id();
 			if ( ! empty( $url_slug ) ) {
 				$post_data['post_name'] = $url_slug;
@@ -741,7 +781,7 @@ SMGOPT;
 		}
 
 		if ( is_wp_error( $update_result ) ) {
-			wp_send_json_error( [ 'message' => 'Error saving post: ' . $update_result->get_error_message() ] );
+			$this->send_buffered_json_error( $buffer_level, [ 'message' => 'Error saving post: ' . $update_result->get_error_message() ] );
 		}
 
 		if ( function_exists( 'smg_elementor_sync_content' ) ) {
@@ -796,10 +836,23 @@ SMGOPT;
 		}
 
 		if ( function_exists( 'smg_update_link_counts_meta' ) ) {
-			smg_update_link_counts_meta( $post_id, get_post( $post_id ) );
+			$post = get_post( $post_id );
+			if ( $post ) {
+				smg_update_link_counts_meta( $post_id, $post );
+			}
 		}
 
-		wp_send_json_success( [ 'edit_url' => get_edit_post_link( $post_id, 'raw' ) ] );
+		$this->send_buffered_json_success(
+			$buffer_level,
+			[
+				'edit_url'    => get_edit_post_link( $post_id, 'raw' ),
+				'post_id'     => (int) $post_id,
+				'post_status' => get_post_status( $post_id ),
+			]
+		);
+		} catch ( \Throwable $e ) {
+			$this->send_buffered_json_error( $buffer_level, [ 'message' => $e->getMessage() ], 500 );
+		}
 	}
 
 	public function direct_save_post() {

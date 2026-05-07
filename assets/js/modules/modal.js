@@ -10,6 +10,8 @@
         if (!$modal.length) return;
 
         var currentPostId = 0;
+        var currentArchiveId = 0;
+        var currentArchiveType = '';
         var currentAttachmentId = 0;
         // --- INICIO DE LA MODIFICACIÓN (E-commerce) ---
         var currentProductId = 0;
@@ -45,6 +47,11 @@
                     action: 'smg_save_post_meta', nonce: smg_main_ajax.nonce, post_id: currentPostId,
                     metadata: fields
                 };
+            } else if (context === 'archive') {
+                data = {
+                    action: 'smg_save_archive_meta', nonce: smg_main_ajax.nonce, archive_id: currentArchiveId, archive_type: currentArchiveType,
+                    metadata: { 'meta_description': $('#smg-meta-description').val() }
+                };
             // --- INICIO DE LA MODIFICACIÓN (E-commerce) ---
             } else if (context === 'product') {
                 notifyProductModalUnavailable();
@@ -69,7 +76,7 @@
                         if (window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.dataSavedSuccess, 'success');
                         
                         // Recargar la tabla correspondiente
-                        if (context === 'post' && window.smgLoadPosts) { 
+                        if ((context === 'post' || context === 'archive') && window.smgLoadPosts) { 
                             window.smgLoadPosts(); 
                         } else if (context === 'image' && window.smgLoadMedia) {
                             window.smgLoadMedia();
@@ -111,7 +118,7 @@
 
         $('body').on('keyup', '#smg-modal-body input.large-text, #smg-modal-body textarea.large-text', function() {
             var context = $modal.data('context');
-            if (context === 'post' || context === 'product') { // <-- MODIFICADO
+            if (context === 'post' || context === 'product' || context === 'archive') { // <-- MODIFICADO
                 var rules = { min: $(this).data('min'), max: $(this).data('max') };
                 updateCharCounter($(this), rules);
             }
@@ -137,6 +144,18 @@
                 
                 '</div>';
             return formHtml;
+        }
+
+        function getArchiveFieldsHtml(meta) {
+            meta = meta || {};
+            Object.keys(meta).forEach(function(key) { meta[key] = $('<div/>').text(meta[key]).html(); });
+            return '<div class="smg-modal-generate-all">' +
+                '<button class="smg-button-gradient smg-generate-all-button" data-field="all">' + smg_main_ajax.i18n.generateAll + '</button>' +
+                '<button class="button smg-regenerate-button" data-field="all"><span class="dashicons dashicons-update"></span> ' + smg_main_ajax.i18n.regenerate + '</button>' +
+                '</div>' +
+                '<div class="smg-modal-form-fields">' +
+                '<div class="smg-field-group"><label for="smg-meta-description">Meta Description</label><div class="smg-input-wrapper"><textarea id="smg-meta-description" rows="3" class="large-text" data-min="120" data-max="160">' + (meta.meta_description || '') + '</textarea><button class="button icon smg-generate-in-modal-button" title="Generate" data-field="meta_description"><img src="' + smg_main_ajax.icon_urls.icon_white + '" style="width:16px; height:16px; vertical-align:middle;"></button></div><div class="char-counter"></div></div>' +
+                '</div>';
         }
         
         // --- Función para abrir el modal de POSTS ---
@@ -168,6 +187,38 @@
             });
         }
         $('body').on('click', '.smg-edit-button', function(e) { e.preventDefault(); openAndPopulatePostModal($(this).data('id'), $(this).data('title')); });
+
+        function openAndPopulateArchiveModal(archiveId, archiveType, archiveTitle) {
+            currentArchiveId = archiveId;
+            currentArchiveType = archiveType;
+            $modal.data('context', 'archive');
+            $('#smg-modal-title').text(smg_main_ajax.i18n.editing.replace('{title}', archiveTitle));
+            $modal.show();
+            $('#smg-modal-body').html('<p class="smg-loading-indicator">' + smg_main_ajax.i18n.loadingData + '</p>');
+            $.ajax({
+                url: smg_main_ajax.ajax_url,
+                type: 'POST',
+                data: { action: 'smg_get_archive_meta', nonce: smg_main_ajax.nonce, archive_id: currentArchiveId, archive_type: currentArchiveType },
+                success: function(response) {
+                    if(response.success) {
+                        $('#smg-modal-body').html(getArchiveFieldsHtml(response.data));
+                        $('#smg-modal-body').find('textarea.large-text').each(function() {
+                            var rules = { min: $(this).data('min'), max: $(this).data('max') };
+                            updateCharCounter($(this), rules);
+                        });
+                    } else {
+                        $('#smg-modal-body').html('<p class="smg-error-text">' + smg_main_ajax.i18n.errorLoadingMetadata + '</p>');
+                    }
+                },
+                error: function() {
+                    $('#smg-modal-body').html('<p class="smg-error-text">' + smg_main_ajax.i18n.communicationError + '</p>');
+                }
+            });
+        }
+        $('body').on('click', '.smg-archive-edit-button', function(e) {
+            e.preventDefault();
+            openAndPopulateArchiveModal($(this).data('id'), $(this).data('archiveType'), $(this).data('title'));
+        });
         
         // --- INICIO DE LA MODIFICACIÓN (E-commerce) ---
         // --- Función para abrir el modal de PRODUCTOS ---
@@ -185,13 +236,13 @@
         $modal.on('click', '.smg-generate-in-modal-button, .smg-generate-all-button, .smg-regenerate-button', function() {
             // --- INICIO DE LA MODIFICACIÓN (E-commerce) ---
             var context = $modal.data('context');
-            if (context !== 'post' && context !== 'product') return; // Salir si no es post o producto
+            if (context !== 'post' && context !== 'product' && context !== 'archive') return; // Salir si no es post, producto o archivo
             if (context === 'product') {
                 notifyProductModalUnavailable();
                 return;
             }
-            var id_to_send = (context === 'product') ? currentProductId : currentPostId;
-            var ajax_action = (context === 'product') ? 'smg_generate_from_ui' : 'smg_generate_in_modal'; // WIP: Reutilizar 'generate_from_ui' por ahora
+            var id_to_send = (context === 'archive') ? currentArchiveId : ((context === 'product') ? currentProductId : currentPostId);
+            var ajax_action = (context === 'archive') ? 'smg_generate_archive_in_modal' : ((context === 'product') ? 'smg_generate_from_ui' : 'smg_generate_in_modal'); // WIP: Reutilizar 'generate_from_ui' por ahora
             // --- FIN DE LA MODIFICACIÓN ---
             
             var $btn = $(this),
@@ -213,6 +264,8 @@
                     action: ajax_action, // <-- MODIFICADO
                     nonce: smg_main_ajax.nonce, 
                     post_id: id_to_send, // <-- MODIFICADO
+                    archive_id: id_to_send,
+                    archive_type: currentArchiveType,
                     field_id: fieldId 
                 },
                success: function(response) {
@@ -241,6 +294,7 @@
 
                         // Recargar tablas de fondo (sin molestar)
                         if (context === 'post' && window.smgLoadPosts) window.smgLoadPosts(); 
+                        else if (context === 'archive' && window.smgLoadPosts) window.smgLoadPosts();
                         else if (context === 'product' && window.smgLoadWooProducts) window.smgLoadWooProducts();
                         
                     } else { 

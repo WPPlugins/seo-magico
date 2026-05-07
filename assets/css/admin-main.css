@@ -17,7 +17,7 @@
 
 /* 4. Módulos Específicos por Página */
 @import url('modules/_dashboard.css');
-@import url('modules/_assistant.css');
+@import url('modules/_assistant.css?v=20260501');
 @import url('modules/_auto-linking.css');
 @import url('modules/_backlink-audit.css');
 @import url('modules/_site-health-audit.css');

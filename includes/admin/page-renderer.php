@@ -184,7 +184,7 @@ function smg_render_dashboard_page() {
 				<div class="smg-card smg-summary-card">
 					<div class="summary-card-percentage" id="smg-summary-percentage-posts"><?php echo esc_html( $post_analysis_results['coverage_percentage'] ); ?>%</div>
 					<h3 class="summary-card-title"><?php esc_html_e( 'Content Fields Coverage', 'seo-magico' ); ?></h3>
-					<p class="summary-card-description"><?php esc_html_e( 'Percentage of completed SEO fields in your posts and pages.', 'seo-magico' ); ?></p>
+					<p class="summary-card-description"><?php esc_html_e( 'Percentage of completed SEO fields in content, taxonomies and author archives.', 'seo-magico' ); ?></p>
 					<div class="summary-card-stats">
 						<span id="smg-posts-with-issues-count"><?php echo esc_html( $post_analysis_results['posts_with_issues'] ); ?></span> <?php esc_html_e( 'content items require attention.', 'seo-magico' ); ?>
 					</div>
@@ -356,6 +356,7 @@ function smg_render_dashboard_page() {
 // ==========================================================
 function smg_render_posts_page() {
 	$active_post_types_slugs = function_exists( 'smg_get_active_post_types' ) ? smg_get_active_post_types() : [ 'post', 'page' ];
+	$active_archive_options  = function_exists( 'smg_get_active_archive_options' ) ? smg_get_active_archive_options() : [];
 	$theme                   = get_user_meta( get_current_user_id(), 'smg_admin_theme', true );
 	$theme_class             = 'dark' === $theme ? 'smg-dark-theme' : 'smg-light-theme';
 	$is_gemini_ready         = function_exists( 'smg_is_gemini_api_configured' ) ? smg_is_gemini_api_configured() : false;
@@ -414,6 +415,18 @@ function smg_render_posts_page() {
 						endforeach;
 					}
 					?>
+					<?php if ( in_array( 'category', $active_archive_options, true ) ) : ?>
+						<button class="smg-filter-button" data-post-type="archive_category"><?php esc_html_e( 'Categories', 'seo-magico' ); ?></button>
+					<?php endif; ?>
+					<?php if ( in_array( 'post_tag', $active_archive_options, true ) ) : ?>
+						<button class="smg-filter-button" data-post-type="archive_post_tag"><?php esc_html_e( 'Tags', 'seo-magico' ); ?></button>
+					<?php endif; ?>
+					<?php if ( in_array( 'custom_taxonomies', $active_archive_options, true ) ) : ?>
+						<button class="smg-filter-button" data-post-type="archive_taxonomies"><?php esc_html_e( 'Taxonomies', 'seo-magico' ); ?></button>
+					<?php endif; ?>
+					<?php if ( in_array( 'author', $active_archive_options, true ) ) : ?>
+						<button class="smg-filter-button" data-post-type="archive_authors"><?php esc_html_e( 'Authors', 'seo-magico' ); ?></button>
+					<?php endif; ?>
 				</div>
 			</div>
 

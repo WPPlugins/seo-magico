@@ -705,6 +705,52 @@ ul#smg-seo-checklist li#check-paragraph-length { /* O el selector del primer ít
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.smg-review-footer-actions .smg-button-gradient,
+.smg-review-footer-actions .button {
+    min-height: 44px;
+}
+
+#smg-publish-post-button.smg-review-publish-button {
+    background: linear-gradient(135deg, var(--smg-accent-dark-blue) 0%, #243a63 100%) !important;
+    border: none !important;
+    border-radius: var(--smg-border-radius);
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    padding: 10px 22px !important;
+    box-shadow: 0 8px 20px -8px rgba(25, 30, 45, 0.55) !important;
+    text-shadow: none !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+#smg-publish-post-button.smg-review-publish-button:hover,
+#smg-publish-post-button.smg-review-publish-button:focus {
+    background: linear-gradient(135deg, #243a63 0%, #2f4a7e 100%) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -10px rgba(25, 30, 45, 0.65) !important;
+}
+
+#smg-publish-post-button.smg-review-publish-button[disabled] {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none !important;
+}
+
+@media (max-width: 782px) {
+    .smg-review-footer-actions {
+        justify-content: flex-start;
+    }
+
+    .smg-review-footer-actions .button,
+    .smg-review-footer-actions .smg-button-gradient {
+        width: 100%;
+        justify-content: center;
+    }
 }
 
 /* --- AI Tools (Schema & FAQ) --- */

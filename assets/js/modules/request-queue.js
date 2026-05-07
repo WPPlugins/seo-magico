@@ -80,7 +80,8 @@
         generateSeo: function(currentItem) {
             const itemId = currentItem.id;
             const itemType = currentItem.type;
-            const $row = $('tr[data-id="' + itemId + '"]');
+            const rowSelector = currentItem.uid ? 'tr[data-uid="' + currentItem.uid + '"]' : 'tr[data-id="' + itemId + '"]';
+            const $row = $(rowSelector);
             const $progressBar = $row.find('.smg-progress-bar');
             const $buttons = $row.find('button');
             
@@ -89,10 +90,13 @@
             // FIX: Removed inline styles, added class
             $progressBar.removeClass('is-on-hold is-error').addClass('is-generating').css('width', '100%').find('span').text(smg_main_ajax.i18n.generating);
 
-            const ajaxAction = (itemType === 'image') ? 'smg_generate_image_seo' : 'smg_generate_from_ui';
+            const ajaxAction = (itemType === 'image') ? 'smg_generate_image_seo' : (itemType === 'archive' ? 'smg_generate_archive_from_ui' : 'smg_generate_from_ui');
             const ajaxData = { action: ajaxAction, nonce: smg_main_ajax.nonce };
             if (itemType === 'image') {
                 ajaxData.attachment_id = itemId;
+            } else if (itemType === 'archive') {
+                ajaxData.archive_id = itemId;
+                ajaxData.archive_type = currentItem.archiveType || '';
             } else {
                 ajaxData.post_id = itemId;
             }
@@ -231,17 +235,19 @@
         }
     };
 
-    $(document).ready(function() {
+        $(document).ready(function() {
         $('body').on('click', '.smg-generate-button, .smg-generate-image-seo-button', function() {
             var $btn = $(this);
             var $row = $btn.closest('tr');
             var itemId = $row.data('id');
-            var itemType = $btn.hasClass('smg-generate-image-seo-button') ? 'image' : 'post';
+            var itemType = $btn.hasClass('smg-generate-image-seo-button') ? 'image' : ($row.data('itemType') || 'post');
+            var archiveType = $row.data('archiveType') || '';
+            var uid = $row.data('uid') || '';
 
             $btn.find('.dashicons').removeClass('dashicons-superhero-alt').addClass('dashicons-clock');
             $btn.prop('disabled', true);
-            
-            window.SMG_Queue.add({ id: itemId, type: itemType });
+             
+            window.SMG_Queue.add({ id: itemId, type: itemType, archiveType: archiveType, uid: uid });
         });
 
         $('#smg-doaction').on('click', function(e) {
@@ -257,14 +263,14 @@
             }
 
             var $checkedBoxes;
-            var itemType = '';
-            
+            var tableItemType = '';
+             
             if ($('#smg-posts-table').is(':visible')) {
                 $checkedBoxes = $('#smg-posts-table').find('tbody .check-column input[type="checkbox"]:checked');
-                itemType = 'post';
+                tableItemType = 'post';
             } else if ($('#smg-media-table').is(':visible')) {
                 $checkedBoxes = $('#smg-media-table').find('tbody .check-column input[type="checkbox"]:checked');
-                itemType = 'image';
+                tableItemType = 'image';
             }
 
             if (!$checkedBoxes || $checkedBoxes.length === 0) {
@@ -281,12 +287,15 @@
                 var itemId = $(this).val();
                 var $row = $(this).closest('tr');
                 var $btn = $row.find('.smg-generate-button, .smg-generate-image-seo-button');
-                
+                var itemType = $row.data('itemType') || tableItemType;
+                var archiveType = $row.data('archiveType') || '';
+                var uid = $row.data('uid') || '';
+                 
                 $row.addClass('smg-in-queue');
 
                 $btn.find('.dashicons').removeClass('dashicons-superhero-alt').addClass('dashicons-clock');
                 $btn.prop('disabled', true);
-                window.SMG_Queue.add({ id: itemId, type: itemType });
+                window.SMG_Queue.add({ id: itemId, type: itemType, archiveType: archiveType, uid: uid });
             });
         });
 
