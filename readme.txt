@@ -4,7 +4,7 @@ Tags: seo, ai, content, metadata, images, schema, woocommerce, links, backlinks,
 Requires at least: 6.3
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.4.8
+Stable tag: 1.4.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -255,6 +255,13 @@ We recommend testing on a staging site if you have heavy customizations or multi
 8. Site Health Audit (PRO) showing the overall site SEO score, PageSpeed Insights data and technical SEO checks.
 
 == Changelog ==
+
+= 1.4.9 =
+
+* Settings: Fixed archive scan options so deselecting Categories saves an empty selection instead of restoring the previous value.
+* Content Assistant: Expanded the Schema selector with Auto-Detect Type, Article, BlogPosting, NewsArticle, FAQPage, HowTo, Recipe, Product, Person and LocalBusiness.
+* Schema: Normalized requested schema types before sending them to the AI proxy, so variants such as howto, How To and HowTo are handled consistently as HowTo.
+* Schema: Improved schema_type sanitization in the assistant AJAX handler to preserve valid camel case values.
 
 = 1.4.8 =
 

@@ -864,7 +864,7 @@ SMGOPT;
 		$this->require_assistant_access( $this->get_requested_post_id() );
 
 		$content     = isset( $_POST['content'] ) ? $this->normalize_assistant_content_for_editor( wp_unslash( $_POST['content'] ) ) : '';
-		$schema_type = isset( $_POST['schema_type'] ) ? sanitize_key( wp_unslash( $_POST['schema_type'] ) ) : 'auto';
+		$schema_type = isset( $_POST['schema_type'] ) ? sanitize_text_field( wp_unslash( $_POST['schema_type'] ) ) : 'auto';
 
 		$result = smg_generate_schema_for_post_content( $content, $schema_type );
 

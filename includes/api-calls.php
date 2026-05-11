@@ -1073,6 +1073,21 @@ function smg_generate_schema_for_post_content( $post_content, $requested_type = 
 		return new WP_Error( 'no_content', __( 'No content provided.', 'seo-magico' ) );
 	}
 
+	$schema_type_map = [
+		'auto'          => 'auto',
+		'article'       => 'Article',
+		'blogposting'   => 'BlogPosting',
+		'newsarticle'   => 'NewsArticle',
+		'faqpage'       => 'FAQPage',
+		'howto'         => 'HowTo',
+		'recipe'        => 'Recipe',
+		'product'       => 'Product',
+		'person'        => 'Person',
+		'localbusiness' => 'LocalBusiness',
+	];
+	$schema_type_key = strtolower( preg_replace( '/[\s\-_]/', '', (string) $requested_type ) );
+	$requested_type  = $schema_type_map[ $schema_type_key ] ?? 'auto';
+
 	// 1. Preparar datos para el Proxy (SIN PROMPT)
 	$proxy_data = [
 		'content_body' => $post_content, 

@@ -724,9 +724,14 @@ function smg_render_assistant_page() {
 							<select id="smg-schema-type-selector" class="large-text" <?php echo esc_attr( $disabled_attr ); ?>>
 								<option value="auto"><?php esc_html_e( 'Auto-Detect Type', 'seo-magico' ); ?></option>
 								<option value="Article"><?php esc_html_e( 'Article', 'seo-magico' ); ?></option>
+								<option value="BlogPosting"><?php esc_html_e( 'BlogPosting', 'seo-magico' ); ?></option>
+								<option value="NewsArticle"><?php esc_html_e( 'NewsArticle', 'seo-magico' ); ?></option>
+								<option value="FAQPage"><?php esc_html_e( 'FAQPage', 'seo-magico' ); ?></option>
+								<option value="HowTo"><?php esc_html_e( 'HowTo', 'seo-magico' ); ?></option>
 								<option value="Recipe"><?php esc_html_e( 'Recipe', 'seo-magico' ); ?></option>
+								<option value="Product"><?php esc_html_e( 'Product', 'seo-magico' ); ?></option>
 								<option value="Person"><?php esc_html_e( 'Person (Biography)', 'seo-magico' ); ?></option>
-								<option value="FAQPage"><?php esc_html_e( 'FAQ', 'seo-magico' ); ?></option>
+								<option value="LocalBusiness"><?php esc_html_e( 'LocalBusiness', 'seo-magico' ); ?></option>
 							</select>
 						</div>
 

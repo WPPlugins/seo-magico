@@ -303,6 +303,7 @@ function smg_post_types_to_scan_callback() {
 	$options          = get_option( 'smg_settings' );
 	$all_post_types   = get_post_types( [ 'public' => true ], 'objects' );
 	$saved_post_types = $options['post_types_to_scan'] ?? [ 'post', 'page' ];
+	echo '<input type="hidden" name="smg_settings[archives_to_scan_present]" value="1">';
 	echo '<fieldset class="smg-checkbox-group">';
 	foreach ( $all_post_types as $post_type ) {
 		if ( 'attachment' === $post_type->name ) {
@@ -664,6 +665,8 @@ function smg_sanitize_options( $input ) {
 	$allowed_archives = [ 'category', 'post_tag', 'custom_taxonomies', 'author' ];
 	if ( isset( $input['archives_to_scan'] ) && is_array( $input['archives_to_scan'] ) ) {
 		$new_options['archives_to_scan'] = array_values( array_intersect( array_map( 'sanitize_key', $input['archives_to_scan'] ), $allowed_archives ) );
+	} elseif ( isset( $input['archives_to_scan_present'] ) ) {
+		$new_options['archives_to_scan'] = [];
 	} else {
 		$new_options['archives_to_scan'] = $old_options['archives_to_scan'] ?? [ 'category', 'post_tag', 'custom_taxonomies', 'author' ];
 	}
