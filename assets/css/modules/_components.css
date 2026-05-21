@@ -15,6 +15,26 @@
 .smg-card p, .smg-card .description, .smg-card .form-table th, .smg-card .form-table label { color: var(--smg-text-secondary); }
 .smg-card .form-table td, .smg-card .form-table strong { color: var(--smg-text-primary); }
 
+.smg-pro-locked-setting {
+    opacity: 0.6;
+}
+
+.smg-pro-locked-setting select[disabled] {
+    background: var(--smg-bg-primary);
+    color: var(--smg-text-secondary);
+    border-color: var(--smg-border-color);
+    cursor: not-allowed;
+}
+
+.smg-pro-locked-setting-note {
+    display: block;
+    margin-top: 6px;
+}
+
+.smg-pro-locked-settings-summary {
+    margin-top: 8px;
+}
+
 /* --- Barra de Progreso --- */
 .smg-progress-bar-container {
     background-color: var(--smg-bg-primary);

@@ -3,7 +3,7 @@
  * Plugin Name:       SEO Magic
  * Plugin URI:        https://seomagic.click/
  * Description:       Generate SEO metadata using Gemini through an advanced WordPress management interface.
- * Version:           1.4.9
+ * Version:           1.5
  * Author:            CalliopeWP
  * Author URI:        https://seomagic.click/
  * License:           GPL v2 or later
@@ -20,7 +20,7 @@ define( 'SMG_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'SMG_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
 
 if ( ! defined( 'SMG_PLUGIN_VERSION' ) ) {
-	define( 'SMG_PLUGIN_VERSION', '1.4.9' );
+	define( 'SMG_PLUGIN_VERSION', '1.5' );
 }
 
 // =============================================================================
@@ -168,18 +168,23 @@ function smg_enqueue_pro_lock_assets( $hook ) {
 		return;
 	}
 
+	$pro_lock_css_path = SMG_PLUGIN_PATH . 'assets/css/modules/_pro-lock.css';
+	$pro_lock_js_path  = SMG_PLUGIN_PATH . 'assets/js/pro-lock.js';
+	$pro_lock_css_ver  = file_exists( $pro_lock_css_path ) ? filemtime( $pro_lock_css_path ) : SMG_PLUGIN_VERSION;
+	$pro_lock_js_ver   = file_exists( $pro_lock_js_path ) ? filemtime( $pro_lock_js_path ) : SMG_PLUGIN_VERSION;
+
 	wp_enqueue_style(
 		'smg-pro-lock-style',
 		SMG_PLUGIN_URL . 'assets/css/modules/_pro-lock.css',
 		[],
-		'1.0.2'
+		$pro_lock_css_ver
 	);
 
 	wp_enqueue_script(
 		'smg-pro-lock-script',
 		SMG_PLUGIN_URL . 'assets/js/pro-lock.js',
 		[],
-		'1.0.2',
+		$pro_lock_js_ver,
 		false
 	);
 

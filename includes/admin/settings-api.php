@@ -245,7 +245,7 @@ function smg_action_models_callback() {
 			$selected_model = isset( $action_models[ $action_key ] ) ? smg_normalize_gemini_model( $action_models[ $action_key ] ) : '';
 			$is_locked      = ( ! $is_pro && in_array( $action_key, $pro_only_actions, true ) );
 			?>
-			<p class="<?php echo $is_locked ? 'smg-pro-locked-setting' : ''; ?>">
+			<p class="<?php echo esc_attr( $is_locked ? 'smg-pro-locked-setting' : '' ); ?>">
 				<label for="smg_action_model_<?php echo esc_attr( $action_key ); ?>"><strong><?php echo esc_html( $action_label ); ?></strong></label><br>
 				<select name="smg_settings[action_models][<?php echo esc_attr( $action_key ); ?>]" id="smg_action_model_<?php echo esc_attr( $action_key ); ?>" class="regular-text" <?php disabled( $is_locked ); ?>>
 					<option value=""><?php esc_html_e( 'Use default model', 'seo-magico' ); ?></option>
@@ -277,12 +277,6 @@ function smg_action_models_callback() {
 			<?php esc_html_e( 'FAQ, Schema and Interlinking model selection unlock with the Pro add-on.', 'seo-magico' ); ?>
 		</p>
 	<?php endif; ?>
-	<style>
-		.smg-pro-locked-setting { opacity: 0.6; }
-		.smg-pro-locked-setting select[disabled] { background: #f3f4f6; color: #6b7280; border-color: #d0d5dd; cursor: not-allowed; }
-		.smg-pro-locked-setting-note { display: block; margin-top: 6px; }
-		.smg-pro-locked-settings-summary { margin-top: 8px; }
-	</style>
 	<?php
 }
 
