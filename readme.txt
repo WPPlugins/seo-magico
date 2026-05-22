@@ -1,14 +1,14 @@
 === SEO Magic – AI SEO Assistant ===
-Contributors: Maira Foresto
-Tags: seo, ai, content, metadata, images, schema, woocommerce, links, backlinks, page-speed
+Contributors: mairaforesto
+Tags: seo, ai, metadata, content, images
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.5
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-SEO Magic is an AI-powered SEO assistant that helps you write high-quality metadata, optimize content, improve image SEO and analyze your site’s technical health directly from the WordPress dashboard.
+Generate SEO metadata, improve content and optimize image SEO with Google Gemini AI inside WordPress.
 The plugin uses the Google Gemini API to generate titles, meta descriptions, social metadata, schema and more.
 You bring your API key; SEO Magic connects it with WordPress in a safe, transparent way.
 
@@ -255,6 +255,10 @@ We recommend testing on a staging site if you have heavy customizations or multi
 8. Site Health Audit (PRO) showing the overall site SEO score, PageSpeed Insights data and technical SEO checks.
 
 == Changelog ==
+
+= 1.5.1 =
+
+* Maintenance: Updated WordPress.org metadata to keep tags, contributors and short description within directory limits.
 
 = 1.5 =
 
