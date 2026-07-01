@@ -208,8 +208,8 @@ function smg_autopilot_process_term_archives_batch() {
 			continue;
 		}
 
-		$description = smg_generate_term_meta_description( $term );
-		if ( '' === $description ) {
+		$description = function_exists( 'smg_generate_term_meta_description_with_ai' ) ? smg_generate_term_meta_description_with_ai( $term ) : smg_generate_term_meta_description( $term );
+		if ( is_wp_error( $description ) || '' === $description ) {
 			continue;
 		}
 
@@ -257,8 +257,8 @@ function smg_autopilot_process_author_archives_batch() {
 			continue;
 		}
 
-		$description = smg_generate_author_meta_description( $author_id );
-		if ( '' === $description ) {
+		$description = function_exists( 'smg_generate_author_meta_description_with_ai' ) ? smg_generate_author_meta_description_with_ai( $author_id ) : smg_generate_author_meta_description( $author_id );
+		if ( is_wp_error( $description ) || '' === $description ) {
 			continue;
 		}
 

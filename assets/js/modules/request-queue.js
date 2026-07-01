@@ -121,6 +121,13 @@
                             // FIX: Removed inline styles, added class
                             $progressBar.removeClass('is-generating is-error').addClass('is-on-hold').css('width', '100%').find('span').text(smg_main_ajax.i18n.onHold);
                         
+                        } else if (response.data.status === 'needs_content') {
+                            isError = true;
+                            const label = response.data.label || smg_main_ajax.i18n.needsContent || 'Needs content';
+                            const message = response.data.message || smg_main_ajax.i18n.needsMoreContent || label;
+                            $progressBar.removeClass('is-generating is-on-hold').addClass('is-error').css('width', '100%').find('span').text(label);
+                            if(window.smgShowNotification) window.smgShowNotification(message, 'warn');
+
                         } else if (response.data.status === 'ok') {
                             if (itemType === 'image') {
                                 $row.find('.smg-title-cell strong').text(response.data.title);

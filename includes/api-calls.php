@@ -784,8 +784,34 @@ function smg_generate_metadata_for_post( $post_or_id ) {
 		$content_for_analysis .= "\n\n" . $acf_content;
 	}
 
-	if ( empty( trim( $content_for_analysis ) ) ) {
-		return new WP_Error( 'no_content', __( 'No content to analyze.', 'seo-magico' ) );
+	$post_body    = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( strip_shortcodes( (string) $post->post_content ), true ) ) );
+	$post_excerpt = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( strip_shortcodes( (string) $post->post_excerpt ), true ) ) );
+
+	$content_parts = [ $post->post_title ];
+	if ( '' !== $post_excerpt ) {
+		$content_parts[] = 'Excerpt: ' . $post_excerpt;
+	}
+	if ( '' !== $post_body ) {
+		$content_parts[] = $post_body;
+	}
+	if ( ! empty( $acf_content ) ) {
+		$content_parts[] = $acf_content;
+	}
+
+	$content_for_analysis = implode( "\n\n", array_filter( $content_parts, static function( $part ) {
+		return '' !== trim( (string) $part );
+	} ) );
+
+	$has_useful_content = '' !== $post_body || '' !== $post_excerpt || ! empty( $acf_content );
+	if ( ! $has_useful_content ) {
+		return new WP_Error(
+			'no_content',
+			sprintf(
+				/* translators: %s: Post title. */
+				__( 'SEO Magic needs more content before generating metadata for "%s". Add post content, an excerpt, or configured ACF text fields, then try again. No Gemini request was sent.', 'seo-magico' ),
+				get_the_title( $post )
+			)
+		);
 	}
 
 	// 3. Empaquetar para el Proxy

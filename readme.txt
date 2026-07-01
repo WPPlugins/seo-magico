@@ -4,13 +4,11 @@ Tags: seo, ai, metadata, content, images
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.5.1
+Stable tag: 1.5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Generate SEO metadata, improve content and optimize image SEO with Google Gemini AI inside WordPress.
-The plugin uses the Google Gemini API to generate titles, meta descriptions, social metadata, schema and more.
-You bring your API key; SEO Magic connects it with WordPress in a safe, transparent way.
+Generate SEO metadata, social tags, schema and image SEO with Google Gemini AI directly inside WordPress.
 
 == Description ==
 
@@ -255,6 +253,14 @@ We recommend testing on a staging site if you have heavy customizations or multi
 8. Site Health Audit (PRO) showing the overall site SEO score, PageSpeed Insights data and technical SEO checks.
 
 == Changelog ==
+
+= 1.5.2 =
+
+* Fix: Improved metadata generation for categories, tags, brands and public taxonomy archives.
+* Fix: Removed generic Spanish fallback descriptions from taxonomy and author archive metadata.
+* Improvement: Added clear “Needs content” handling when an archive, post or page does not have enough context for AI metadata generation.
+* Improvement: Skips empty or low-context items during bulk metadata generation without sending unnecessary Gemini requests.
+* Maintenance: Kept the WordPress.org short description within the 150-character directory limit.
 
 = 1.5.1 =
 

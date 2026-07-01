@@ -399,6 +399,8 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 			'saveChanges'                  => __( 'Save Changes', 'seo-magico' ),
 			'processCompleted'             => __( 'Process completed!', 'seo-magico' ),
 			'generating'                   => __( 'Generating...', 'seo-magico' ),
+			'needsContent'                 => __( 'Needs content', 'seo-magico' ),
+			'needsMoreContent'             => __( 'SEO Magic needs more content before generating metadata. Add content, a description, or related published items, then try again.', 'seo-magico' ),
 			'onHold'                       => __( 'On Hold...', 'seo-magico' ),
 			'processingOf'                 => __( 'Processing {current} of {total}...', 'seo-magico' ),
 			'communicationErrorGenerating' => __( 'Communication error while generating.', 'seo-magico' ),

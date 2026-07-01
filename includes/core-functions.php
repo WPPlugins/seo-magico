@@ -204,38 +204,326 @@ function smg_sanitize_meta_description( $description, $max_length = 160 ) {
 	return rtrim( $trimmed, " \t\n\r\0\x0B.,;:-" );
 }
 
+function smg_get_archive_language_code() {
+	$options  = get_option( 'smg_settings', [] );
+	$language = is_array( $options ) ? ( $options['language'] ?? 'en' ) : 'en';
+	$language = sanitize_key( (string) $language );
+
+	$allowed_languages = [ 'es', 'en', 'fr', 'de', 'it', 'pt', 'zh', 'ja', 'ru', 'hi', 'ar' ];
+
+	return in_array( $language, $allowed_languages, true ) ? $language : 'en';
+}
+
+function smg_get_archive_language_name( $language = '' ) {
+	$language = sanitize_key( (string) $language );
+	$names    = [
+		'es' => 'Spanish',
+		'en' => 'English',
+		'fr' => 'French',
+		'de' => 'German',
+		'it' => 'Italian',
+		'pt' => 'Portuguese',
+		'zh' => 'Chinese',
+		'ja' => 'Japanese',
+		'ru' => 'Russian',
+		'hi' => 'Hindi',
+		'ar' => 'Arabic',
+	];
+
+	return $names[ $language ] ?? 'English';
+}
+
+function smg_get_contextual_archive_fallback_template( $language = 'en' ) {
+	$language  = sanitize_key( (string) $language );
+	$templates = [
+		'es' => 'Explora contenido sobre %1$s en %2$s. Encuentra recursos, publicaciones y novedades organizadas para consultar fácilmente.',
+		'en' => 'Explore content about %1$s on %2$s. Find organized resources, posts and updates for this topic in one place.',
+		'fr' => 'Explorez les contenus sur %1$s sur %2$s. Retrouvez des ressources, articles et nouveautés organisés clairement.',
+		'de' => 'Entdecken Sie Inhalte zu %1$s auf %2$s. Finden Sie übersichtlich organisierte Beiträge, Ressourcen und Neuigkeiten.',
+		'it' => 'Esplora i contenuti su %1$s in %2$s. Trova risorse, articoli e aggiornamenti organizzati in modo chiaro.',
+		'pt' => 'Explore conteúdos sobre %1$s em %2$s. Encontre recursos, publicações e novidades organizadas em um só lugar.',
+		'zh' => '在 %2$s 探索有关 %1$s 的内容。查找清晰整理的资源、文章和最新信息。',
+		'ja' => '%2$s で %1$s に関するコンテンツを探せます。整理された記事、リソース、最新情報を確認できます。',
+		'ru' => 'Изучайте материалы о %1$s на %2$s. Находите удобно организованные публикации, ресурсы и обновления.',
+		'hi' => '%2$s पर %1$s से जुड़ी सामग्री देखें। व्यवस्थित लेख, संसाधन और अपडेट एक ही जगह पाएं।',
+		'ar' => 'استكشف محتوى حول %1$s على %2$s. اعثر على موارد ومنشورات وتحديثات منظمة بوضوح.',
+	];
+
+	return $templates[ $language ] ?? $templates['en'];
+}
+
+function smg_get_contextual_author_fallback_template( $language = 'en' ) {
+	$language  = sanitize_key( (string) $language );
+	$templates = [
+		'es' => 'Lee publicaciones de %1$s en %2$s. Encuentra artículos, recursos y novedades organizadas por autor.',
+		'en' => 'Read posts by %1$s on %2$s. Find articles, resources and updates organized by author.',
+		'fr' => 'Lisez les publications de %1$s sur %2$s. Retrouvez des articles, ressources et nouveautés par auteur.',
+		'de' => 'Lesen Sie Beiträge von %1$s auf %2$s. Finden Sie Artikel, Ressourcen und Neuigkeiten nach Autor.',
+		'it' => 'Leggi i contenuti di %1$s su %2$s. Trova articoli, risorse e aggiornamenti organizzati per autore.',
+		'pt' => 'Leia publicações de %1$s em %2$s. Encontre artigos, recursos e novidades organizados por autor.',
+		'zh' => '阅读 %1$s 在 %2$s 发布的内容。查找按作者整理的文章、资源和最新信息。',
+		'ja' => '%2$s の %1$s による投稿を読めます。著者別の記事、リソース、最新情報を確認できます。',
+		'ru' => 'Читайте публикации автора %1$s на %2$s. Находите статьи, ресурсы и обновления по автору.',
+		'hi' => '%2$s पर %1$s की पोस्ट पढ़ें। लेखक के अनुसार व्यवस्थित लेख, संसाधन और अपडेट पाएं।',
+		'ar' => 'اقرأ منشورات %1$s على %2$s. اعثر على مقالات وموارد وتحديثات منظمة حسب الكاتب.',
+	];
+
+	return $templates[ $language ] ?? $templates['en'];
+}
+
+function smg_get_sample_titles_for_term( $term, $limit = 8 ) {
+	if ( ! $term instanceof WP_Term ) {
+		return [];
+	}
+
+	$limit      = max( 1, min( 12, (int) $limit ) );
+	$post_types = get_post_types( [ 'public' => true ], 'names' );
+	$post_types = array_values( array_diff( $post_types, [ 'attachment' ] ) );
+
+	if ( empty( $post_types ) ) {
+		$post_types = [ 'post' ];
+	}
+
+	$posts = get_posts( [
+		'post_type'              => $post_types,
+		'post_status'            => 'publish',
+		'posts_per_page'         => $limit,
+		'orderby'                => 'date',
+		'order'                  => 'DESC',
+		'no_found_rows'          => true,
+		'update_post_meta_cache' => false,
+		'update_post_term_cache' => false,
+		'tax_query'              => [
+			[
+				'taxonomy' => $term->taxonomy,
+				'field'    => 'term_id',
+				'terms'    => [ (int) $term->term_id ],
+			],
+		],
+	] );
+
+	$titles = [];
+	foreach ( $posts as $post ) {
+		$title = trim( wp_strip_all_tags( get_the_title( $post ) ) );
+		if ( '' !== $title ) {
+			$titles[] = $title;
+		}
+	}
+
+	return array_values( array_unique( $titles ) );
+}
+
+
+function smg_get_term_archive_context_status( $term, $sample_titles = null ) {
+	if ( ! $term instanceof WP_Term ) {
+		return [
+			'has_context' => false,
+			'message'     => __( 'SEO Magic could not read this taxonomy term.', 'seo-magico' ),
+		];
+	}
+
+	$term_description = smg_sanitize_meta_description( term_description( $term->term_id, $term->taxonomy ), 260 );
+	if ( null === $sample_titles ) {
+		$sample_titles = smg_get_sample_titles_for_term( $term, 8 );
+	}
+
+	$has_description = '' !== trim( (string) $term_description );
+	$has_items       = is_array( $sample_titles ) && ! empty( $sample_titles );
+
+	if ( $has_description || $has_items ) {
+		return [
+			'has_context'      => true,
+			'term_description' => $term_description,
+			'sample_titles'    => $sample_titles,
+			'message'          => '',
+		];
+	}
+
+	return [
+		'has_context'      => false,
+		'term_description' => $term_description,
+		'sample_titles'    => [],
+		'message'          => sprintf(
+			/* translators: %s: Archive term name. */
+			__( 'SEO Magic needs more content before generating metadata for "%s". Add a term description or assign published content to this archive, then try again. No Gemini request was sent.', 'seo-magico' ),
+			$term->name
+		),
+	];
+}
+
+function smg_get_author_archive_context_status( $author_id, $sample_titles = null ) {
+	$author_id = (int) $author_id;
+	$author    = get_user_by( 'id', $author_id );
+
+	if ( ! $author ) {
+		return [
+			'has_context' => false,
+			'message'     => __( 'SEO Magic could not read this author archive.', 'seo-magico' ),
+		];
+	}
+
+	$bio = smg_sanitize_meta_description( get_the_author_meta( 'description', $author_id ), 260 );
+	if ( null === $sample_titles ) {
+		$sample_titles = smg_get_sample_titles_for_author( $author_id, 8 );
+	}
+
+	$has_bio   = '' !== trim( (string) $bio );
+	$has_posts = is_array( $sample_titles ) && ! empty( $sample_titles );
+
+	if ( $has_bio || $has_posts ) {
+		return [
+			'has_context'   => true,
+			'author_bio'    => $bio,
+			'sample_titles' => $sample_titles,
+			'message'       => '',
+		];
+	}
+
+	$author_name = get_the_author_meta( 'display_name', $author_id );
+
+	return [
+		'has_context'   => false,
+		'author_bio'    => $bio,
+		'sample_titles' => [],
+		'message'       => sprintf(
+			/* translators: %s: Author display name. */
+			__( 'SEO Magic needs more content before generating metadata for author archive "%s". Add an author bio or publish content for this author, then try again. No Gemini request was sent.', 'seo-magico' ),
+			$author_name
+		),
+	];
+}
+
+function smg_get_sample_titles_for_author( $author_id, $limit = 8 ) {
+	$author_id = (int) $author_id;
+	if ( $author_id <= 0 ) {
+		return [];
+	}
+
+	$limit      = max( 1, min( 12, (int) $limit ) );
+	$post_types = get_post_types( [ 'public' => true ], 'names' );
+	$post_types = array_values( array_diff( $post_types, [ 'attachment' ] ) );
+
+	if ( empty( $post_types ) ) {
+		$post_types = [ 'post' ];
+	}
+
+	$posts = get_posts( [
+		'author'                 => $author_id,
+		'post_type'              => $post_types,
+		'post_status'            => 'publish',
+		'posts_per_page'         => $limit,
+		'orderby'                => 'date',
+		'order'                  => 'DESC',
+		'no_found_rows'          => true,
+		'update_post_meta_cache' => false,
+		'update_post_term_cache' => false,
+	] );
+
+	$titles = [];
+	foreach ( $posts as $post ) {
+		$title = trim( wp_strip_all_tags( get_the_title( $post ) ) );
+		if ( '' !== $title ) {
+			$titles[] = $title;
+		}
+	}
+
+	return array_values( array_unique( $titles ) );
+}
+
 function smg_generate_term_meta_description( $term ) {
 	if ( ! $term instanceof WP_Term ) {
 		return '';
 	}
 
-	$site_name = get_bloginfo( 'name' );
-	$term_name = $term->name;
+	$term_description = term_description( $term->term_id, $term->taxonomy );
+	$term_description = smg_sanitize_meta_description( $term_description );
 
-	if ( 'category' === $term->taxonomy ) {
-		$description = sprintf(
-			/* translators: 1: Category name. 2: Site name. */
-			__( 'Descubre patrones, tutoriales y consejos de %1$s en %2$s. Ideas paso a paso para tejer amigurumis.', 'seo-magico' ),
-			$term_name,
-			$site_name
-		);
-	} elseif ( 'post_tag' === $term->taxonomy ) {
-		$description = sprintf(
-			/* translators: 1: Tag name. 2: Site name. */
-			__( 'Explora contenido relacionado con %1$s en %2$s. Tutoriales, patrones y consejos utiles paso a paso.', 'seo-magico' ),
-			$term_name,
-			$site_name
-		);
-	} else {
-		$description = sprintf(
-			/* translators: 1: Term name. 2: Site name. */
-			__( 'Encuentra publicaciones sobre %1$s en %2$s. Contenido organizado, claro y util para los lectores.', 'seo-magico' ),
-			$term_name,
-			$site_name
-		);
+	if ( '' !== $term_description ) {
+		return $term_description;
 	}
 
+	$language    = smg_get_archive_language_code();
+	$site_name   = get_bloginfo( 'name' );
+	$term_name   = $term->name;
+	$template    = smg_get_contextual_archive_fallback_template( $language );
+	$description = sprintf( $template, $term_name, $site_name );
+
 	return smg_sanitize_meta_description( $description );
+}
+
+function smg_generate_term_meta_description_with_ai( $term ) {
+	if ( ! $term instanceof WP_Term ) {
+		return '';
+	}
+
+	$language       = smg_get_archive_language_code();
+	$language_name  = smg_get_archive_language_name( $language );
+	$options        = get_option( 'smg_settings', [] );
+	$options        = is_array( $options ) ? $options : [];
+	$site_topic     = sanitize_text_field( (string) ( $options['site_topic'] ?? '' ) );
+	$model          = function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'meta' ) : ( $options['model_selection'] ?? '' );
+	$site_name      = get_bloginfo( 'name' );
+	$taxonomy       = get_taxonomy( $term->taxonomy );
+	$taxonomy_label = $taxonomy && ! empty( $taxonomy->labels->singular_name ) ? $taxonomy->labels->singular_name : $term->taxonomy;
+	$term_url       = get_term_link( $term );
+	$term_url       = is_wp_error( $term_url ) ? '' : $term_url;
+	$sample_titles  = smg_get_sample_titles_for_term( $term, 8 );
+	$context_status = smg_get_term_archive_context_status( $term, $sample_titles );
+	if ( empty( $context_status['has_context'] ) ) {
+		return new WP_Error( 'smg_insufficient_archive_context', $context_status['message'] );
+	}
+
+	$term_desc = $context_status['term_description'] ?? '';
+
+	$context_lines = [
+		'Create SEO metadata for a WordPress archive page, not for a single article.',
+		'Return a natural meta description for the archive in the requested language.',
+		'Do not use generic filler. Do not mention that the content is organized unless the provided context supports it.',
+		'Do not translate names, brands, product names, locations, or proper nouns.',
+		'Preferred meta description length: 120 to 155 characters.',
+		'Site name: ' . $site_name,
+		'Site topic: ' . $site_topic,
+		'Archive type: ' . $taxonomy_label,
+		'Taxonomy slug: ' . $term->taxonomy,
+		'Term name: ' . $term->name,
+		'Term URL: ' . $term_url,
+		'Term description: ' . $term_desc,
+	];
+
+	if ( ! empty( $sample_titles ) ) {
+		$context_lines[] = 'Recent items in this archive:';
+		foreach ( $sample_titles as $title ) {
+			$context_lines[] = '- ' . $title;
+		}
+	}
+
+	$context_lines[] = 'Language: ' . $language_name . ' (' . $language . ')';
+
+	$proxy_data = [
+		'content'    => implode( "\n", array_filter( $context_lines, static function( $line ) { return '' !== trim( (string) $line ); } ) ),
+		'language'   => $language,
+		'site_topic' => $site_topic,
+	];
+
+	if ( function_exists( 'smg_call_ai_proxy' ) ) {
+		$json_data = smg_call_ai_proxy( 'post_metadata', $proxy_data, $model );
+		if ( is_wp_error( $json_data ) ) {
+			return $json_data;
+		}
+
+		if ( is_array( $json_data ) ) {
+			$description = smg_clean_ai_label( $json_data['meta_description'] ?? '' );
+			$description = smg_sanitize_meta_description( $description );
+			if ( '' !== $description ) {
+				return $description;
+			}
+		}
+	}
+
+	return new WP_Error(
+		'smg_empty_ai_archive_response',
+		__( 'The AI did not return a usable meta description for this archive. Add more context and try again.', 'seo-magico' )
+	);
 }
 
 function smg_get_term_meta_description( $term_id ) {
@@ -262,28 +550,84 @@ function smg_generate_author_meta_description( $author_id ) {
 	if ( '' !== trim( (string) $bio ) ) {
 		$description = $bio;
 	} else {
-		$description = sprintf(
-			/* translators: 1: Author display name. 2: Site name. */
-			__( 'Lee publicaciones de %1$s en %2$s: guias, tutoriales y contenido util organizado paso a paso.', 'seo-magico' ),
-			$author_name,
-			$site_name
-		);
+		$language    = smg_get_archive_language_code();
+		$template    = smg_get_contextual_author_fallback_template( $language );
+		$description = sprintf( $template, $author_name, $site_name );
 	}
 
-	$description = smg_sanitize_meta_description( $description );
+	return smg_sanitize_meta_description( $description );
+}
 
-	if ( '' === $description ) {
-		$description = smg_sanitize_meta_description(
-			sprintf(
-				/* translators: 1: Author display name. 2: Site name. */
-				__( 'Lee publicaciones de %1$s en %2$s: guias, tutoriales y contenido util organizado paso a paso.', 'seo-magico' ),
-				$author_name,
-				$site_name
-			)
-		);
+function smg_generate_author_meta_description_with_ai( $author_id ) {
+	$author_id = (int) $author_id;
+	$author    = get_user_by( 'id', $author_id );
+
+	if ( ! $author ) {
+		return '';
 	}
 
-	return $description;
+	$language      = smg_get_archive_language_code();
+	$language_name = smg_get_archive_language_name( $language );
+	$options       = get_option( 'smg_settings', [] );
+	$options       = is_array( $options ) ? $options : [];
+	$site_topic    = sanitize_text_field( (string) ( $options['site_topic'] ?? '' ) );
+	$model         = function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'meta' ) : ( $options['model_selection'] ?? '' );
+	$site_name     = get_bloginfo( 'name' );
+	$author_name   = get_the_author_meta( 'display_name', $author_id );
+	$sample_titles  = smg_get_sample_titles_for_author( $author_id, 8 );
+	$context_status = smg_get_author_archive_context_status( $author_id, $sample_titles );
+	if ( empty( $context_status['has_context'] ) ) {
+		return new WP_Error( 'smg_insufficient_archive_context', $context_status['message'] );
+	}
+
+	$bio = $context_status['author_bio'] ?? '';
+
+	$context_lines = [
+		'Create SEO metadata for a WordPress author archive page, not for a single article.',
+		'Return a natural meta description for the author archive in the requested language.',
+		'Do not use generic filler. Do not invent expertise, credentials, locations, or claims.',
+		'Do not translate names, brands, product names, locations, or proper nouns.',
+		'Preferred meta description length: 120 to 155 characters.',
+		'Site name: ' . $site_name,
+		'Site topic: ' . $site_topic,
+		'Author name: ' . $author_name,
+		'Author bio: ' . $bio,
+	];
+
+	if ( ! empty( $sample_titles ) ) {
+		$context_lines[] = 'Recent posts by this author:';
+		foreach ( $sample_titles as $title ) {
+			$context_lines[] = '- ' . $title;
+		}
+	}
+
+	$context_lines[] = 'Language: ' . $language_name . ' (' . $language . ')';
+
+	$proxy_data = [
+		'content'    => implode( "\n", array_filter( $context_lines, static function( $line ) { return '' !== trim( (string) $line ); } ) ),
+		'language'   => $language,
+		'site_topic' => $site_topic,
+	];
+
+	if ( function_exists( 'smg_call_ai_proxy' ) ) {
+		$json_data = smg_call_ai_proxy( 'post_metadata', $proxy_data, $model );
+		if ( is_wp_error( $json_data ) ) {
+			return $json_data;
+		}
+
+		if ( is_array( $json_data ) ) {
+			$description = smg_clean_ai_label( $json_data['meta_description'] ?? '' );
+			$description = smg_sanitize_meta_description( $description );
+			if ( '' !== $description ) {
+				return $description;
+			}
+		}
+	}
+
+	return new WP_Error(
+		'smg_empty_ai_archive_response',
+		__( 'The AI did not return a usable meta description for this author archive. Add more context and try again.', 'seo-magico' )
+	);
 }
 
 function smg_get_author_meta_description( $author_id ) {
@@ -407,8 +751,13 @@ function smg_generate_metadata_for_archive_item( $archive_id, $archive_type ) {
 			return new WP_Error( 'invalid_term', __( 'Could not find the taxonomy term.', 'seo-magico' ) );
 		}
 
+		$description = smg_generate_term_meta_description_with_ai( $term );
+		if ( is_wp_error( $description ) ) {
+			return $description;
+		}
+
 		return [
-			'meta_description' => smg_generate_term_meta_description( $term ),
+			'meta_description' => $description,
 		];
 	}
 
@@ -418,8 +767,13 @@ function smg_generate_metadata_for_archive_item( $archive_id, $archive_type ) {
 			return new WP_Error( 'invalid_author', __( 'Could not find the author.', 'seo-magico' ) );
 		}
 
+		$description = smg_generate_author_meta_description_with_ai( $archive_id );
+		if ( is_wp_error( $description ) ) {
+			return $description;
+		}
+
 		return [
-			'meta_description' => smg_generate_author_meta_description( $archive_id ),
+			'meta_description' => $description,
 		];
 	}
 

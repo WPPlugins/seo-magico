@@ -150,6 +150,12 @@ class SMG_Ajax_Posts_Handler {
 					'status'  => 'rate_limited',
 					'message' => $result->get_error_message(),
 				] );
+			} elseif ( 'no_content' === $result->get_error_code() ) {
+				wp_send_json_success( [
+					'status'  => 'needs_content',
+					'label'   => __( 'Needs content', 'seo-magico' ),
+					'message' => $result->get_error_message(),
+				] );
 			} else {
 				wp_send_json_error( [ 'message' => $result->get_error_message() ] );
 			}
@@ -250,6 +256,14 @@ class SMG_Ajax_Posts_Handler {
 
 		$result = smg_generate_metadata_for_archive_item( $archive_id, $archive_type );
 		if ( is_wp_error( $result ) ) {
+			if ( 'smg_insufficient_archive_context' === $result->get_error_code() ) {
+				wp_send_json_success( [
+					'status'  => 'needs_content',
+					'label'   => __( 'Needs content', 'seo-magico' ),
+					'message' => $result->get_error_message(),
+				] );
+			}
+
 			wp_send_json_error( [ 'message' => $result->get_error_message() ] );
 		}
 
