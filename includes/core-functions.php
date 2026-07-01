@@ -204,31 +204,145 @@ function smg_sanitize_meta_description( $description, $max_length = 160 ) {
 	return rtrim( $trimmed, " \t\n\r\0\x0B.,;:-" );
 }
 
+
+if ( ! function_exists( 'smg_get_supported_generation_languages' ) ) {
+	function smg_get_supported_generation_languages() {
+		return [
+		'af' => 'Afrikaans',
+		'sq' => 'Albanian',
+		'am' => 'Amharic',
+		'ar' => 'Arabic',
+		'hy' => 'Armenian',
+		'az' => 'Azerbaijani',
+		'eu' => 'Basque',
+		'be' => 'Belarusian',
+		'bn' => 'Bengali',
+		'bs' => 'Bosnian',
+		'bg' => 'Bulgarian',
+		'ca' => 'Catalan',
+		'ceb' => 'Cebuano',
+		'zh' => 'Chinese',
+		'zh-cn' => 'Chinese (Simplified)',
+		'zh-tw' => 'Chinese (Traditional)',
+		'co' => 'Corsican',
+		'hr' => 'Croatian',
+		'cs' => 'Czech',
+		'da' => 'Danish',
+		'nl' => 'Dutch',
+		'en' => 'English',
+		'eo' => 'Esperanto',
+		'et' => 'Estonian',
+		'fi' => 'Finnish',
+		'fr' => 'French',
+		'fy' => 'Frisian',
+		'gl' => 'Galician',
+		'ka' => 'Georgian',
+		'de' => 'German',
+		'el' => 'Greek',
+		'gu' => 'Gujarati',
+		'ht' => 'Haitian Creole',
+		'ha' => 'Hausa',
+		'haw' => 'Hawaiian',
+		'he' => 'Hebrew',
+		'hi' => 'Hindi',
+		'hmn' => 'Hmong',
+		'hu' => 'Hungarian',
+		'is' => 'Icelandic',
+		'ig' => 'Igbo',
+		'id' => 'Indonesian',
+		'ga' => 'Irish',
+		'it' => 'Italian',
+		'ja' => 'Japanese',
+		'jv' => 'Javanese',
+		'kn' => 'Kannada',
+		'kk' => 'Kazakh',
+		'km' => 'Khmer',
+		'rw' => 'Kinyarwanda',
+		'ko' => 'Korean',
+		'ku' => 'Kurdish',
+		'ky' => 'Kyrgyz',
+		'lo' => 'Lao',
+		'la' => 'Latin',
+		'lv' => 'Latvian',
+		'lt' => 'Lithuanian',
+		'lb' => 'Luxembourgish',
+		'mk' => 'Macedonian',
+		'mg' => 'Malagasy',
+		'ms' => 'Malay',
+		'ml' => 'Malayalam',
+		'mt' => 'Maltese',
+		'mi' => 'Māori',
+		'mr' => 'Marathi',
+		'mn' => 'Mongolian',
+		'my' => 'Myanmar (Burmese)',
+		'ne' => 'Nepali',
+		'no' => 'Norwegian',
+		'ny' => 'Nyanja',
+		'or' => 'Odia',
+		'ps' => 'Pashto',
+		'fa' => 'Persian',
+		'pl' => 'Polish',
+		'pt' => 'Portuguese',
+		'pt-br' => 'Portuguese (Brazil)',
+		'pt-pt' => 'Portuguese (Portugal)',
+		'pa' => 'Punjabi',
+		'ro' => 'Romanian',
+		'ru' => 'Russian',
+		'sm' => 'Samoan',
+		'gd' => 'Scottish Gaelic',
+		'sr' => 'Serbian',
+		'st' => 'Sesotho',
+		'sn' => 'Shona',
+		'sd' => 'Sindhi',
+		'si' => 'Sinhala',
+		'sk' => 'Slovak',
+		'sl' => 'Slovenian',
+		'so' => 'Somali',
+		'es' => 'Spanish',
+		'su' => 'Sundanese',
+		'sw' => 'Swahili',
+		'sv' => 'Swedish',
+		'tl' => 'Tagalog',
+		'tg' => 'Tajik',
+		'ta' => 'Tamil',
+		'tt' => 'Tatar',
+		'te' => 'Telugu',
+		'th' => 'Thai',
+		'tr' => 'Turkish',
+		'tk' => 'Turkmen',
+		'uk' => 'Ukrainian',
+		'ur' => 'Urdu',
+		'ug' => 'Uyghur',
+		'uz' => 'Uzbek',
+		'vi' => 'Vietnamese',
+		'cy' => 'Welsh',
+		'xh' => 'Xhosa',
+		'yi' => 'Yiddish',
+		'yo' => 'Yoruba',
+		'zu' => 'Zulu',
+	];
+	}
+}
+
+if ( ! function_exists( 'smg_get_supported_generation_language_codes' ) ) {
+	function smg_get_supported_generation_language_codes() {
+		return array_keys( smg_get_supported_generation_languages() );
+	}
+}
+
 function smg_get_archive_language_code() {
 	$options  = get_option( 'smg_settings', [] );
 	$language = is_array( $options ) ? ( $options['language'] ?? 'en' ) : 'en';
 	$language = sanitize_key( (string) $language );
 
-	$allowed_languages = [ 'es', 'en', 'fr', 'de', 'it', 'pt', 'zh', 'ja', 'ru', 'hi', 'ar' ];
+	$allowed_languages = function_exists( 'smg_get_supported_generation_language_codes' ) ? smg_get_supported_generation_language_codes() : [ 'en' ];
 
 	return in_array( $language, $allowed_languages, true ) ? $language : 'en';
 }
 
 function smg_get_archive_language_name( $language = '' ) {
 	$language = sanitize_key( (string) $language );
-	$names    = [
-		'es' => 'Spanish',
-		'en' => 'English',
-		'fr' => 'French',
-		'de' => 'German',
-		'it' => 'Italian',
-		'pt' => 'Portuguese',
-		'zh' => 'Chinese',
-		'ja' => 'Japanese',
-		'ru' => 'Russian',
-		'hi' => 'Hindi',
-		'ar' => 'Arabic',
-	];
+	$names    = function_exists( 'smg_get_supported_generation_languages' ) ? smg_get_supported_generation_languages() : [ 'en' => 'English' ];
 
 	return $names[ $language ] ?? 'English';
 }
@@ -240,16 +354,21 @@ function smg_get_contextual_archive_fallback_template( $language = 'en' ) {
 		'en' => 'Explore content about %1$s on %2$s. Find organized resources, posts and updates for this topic in one place.',
 		'fr' => 'Explorez les contenus sur %1$s sur %2$s. Retrouvez des ressources, articles et nouveautés organisés clairement.',
 		'de' => 'Entdecken Sie Inhalte zu %1$s auf %2$s. Finden Sie übersichtlich organisierte Beiträge, Ressourcen und Neuigkeiten.',
+		'hr' => 'Istražite sadržaj o %1$s na %2$s. Pronađite organizirane objave, resurse i novosti na jednom mjestu.',
 		'it' => 'Esplora i contenuti su %1$s in %2$s. Trova risorse, articoli e aggiornamenti organizzati in modo chiaro.',
 		'pt' => 'Explore conteúdos sobre %1$s em %2$s. Encontre recursos, publicações e novidades organizadas em um só lugar.',
+		'pt-br' => 'Explore conteúdos sobre %1$s em %2$s. Encontre recursos, publicações e novidades organizadas em um só lugar.',
+		'pt-pt' => 'Explore conteúdos sobre %1$s em %2$s. Encontre recursos, publicações e novidades organizadas num só lugar.',
 		'zh' => '在 %2$s 探索有关 %1$s 的内容。查找清晰整理的资源、文章和最新信息。',
+		'zh-cn' => '在 %2$s 探索有关 %1$s 的内容。查找清晰整理的资源、文章和最新信息。',
+		'zh-tw' => '在 %2$s 探索有關 %1$s 的內容。查找清楚整理的資源、文章和最新資訊。',
 		'ja' => '%2$s で %1$s に関するコンテンツを探せます。整理された記事、リソース、最新情報を確認できます。',
 		'ru' => 'Изучайте материалы о %1$s на %2$s. Находите удобно организованные публикации, ресурсы и обновления.',
 		'hi' => '%2$s पर %1$s से जुड़ी सामग्री देखें। व्यवस्थित लेख, संसाधन और अपडेट एक ही जगह पाएं।',
 		'ar' => 'استكشف محتوى حول %1$s على %2$s. اعثر على موارد ومنشورات وتحديثات منظمة بوضوح.',
 	];
 
-	return $templates[ $language ] ?? $templates['en'];
+	return $templates[ $language ] ?? '%1$s - %2$s';
 }
 
 function smg_get_contextual_author_fallback_template( $language = 'en' ) {
@@ -259,16 +378,21 @@ function smg_get_contextual_author_fallback_template( $language = 'en' ) {
 		'en' => 'Read posts by %1$s on %2$s. Find articles, resources and updates organized by author.',
 		'fr' => 'Lisez les publications de %1$s sur %2$s. Retrouvez des articles, ressources et nouveautés par auteur.',
 		'de' => 'Lesen Sie Beiträge von %1$s auf %2$s. Finden Sie Artikel, Ressourcen und Neuigkeiten nach Autor.',
+		'hr' => 'Čitajte objave autora %1$s na %2$s. Pronađite članke, resurse i novosti organizirane prema autoru.',
 		'it' => 'Leggi i contenuti di %1$s su %2$s. Trova articoli, risorse e aggiornamenti organizzati per autore.',
 		'pt' => 'Leia publicações de %1$s em %2$s. Encontre artigos, recursos e novidades organizados por autor.',
+		'pt-br' => 'Leia publicações de %1$s em %2$s. Encontre artigos, recursos e novidades organizados por autor.',
+		'pt-pt' => 'Leia publicações de %1$s em %2$s. Encontre artigos, recursos e novidades organizados por autor.',
 		'zh' => '阅读 %1$s 在 %2$s 发布的内容。查找按作者整理的文章、资源和最新信息。',
+		'zh-cn' => '阅读 %1$s 在 %2$s 发布的内容。查找按作者整理的文章、资源和最新信息。',
+		'zh-tw' => '閱讀 %1$s 在 %2$s 發布的內容。查找按作者整理的文章、資源和最新資訊。',
 		'ja' => '%2$s の %1$s による投稿を読めます。著者別の記事、リソース、最新情報を確認できます。',
 		'ru' => 'Читайте публикации автора %1$s на %2$s. Находите статьи, ресурсы и обновления по автору.',
 		'hi' => '%2$s पर %1$s की पोस्ट पढ़ें। लेखक के अनुसार व्यवस्थित लेख, संसाधन और अपडेट पाएं।',
 		'ar' => 'اقرأ منشورات %1$s على %2$s. اعثر على مقالات وموارد وتحديثات منظمة حسب الكاتب.',
 	];
 
-	return $templates[ $language ] ?? $templates['en'];
+	return $templates[ $language ] ?? '%1$s - %2$s';
 }
 
 function smg_get_sample_titles_for_term( $term, $limit = 8 ) {
@@ -2541,6 +2665,68 @@ if ( ! function_exists( 'smg_get_stopwords_for_language' ) ) {
 			'suas',
 			'um',
 			'uma',
+		];
+
+		// Croatian stopwords (basic)
+		$stopwords['hr'] = [
+			'a',
+			'ali',
+			'bez',
+			'bi',
+			'bio',
+			'biti',
+			'će',
+			'ćemo',
+			'ćeš',
+			'da',
+			'do',
+			'ga',
+			'ih',
+			'ili',
+			'iz',
+			'ja',
+			'je',
+			'jedan',
+			'jer',
+			'još',
+			'kao',
+			'koja',
+			'koje',
+			'koji',
+			'kroz',
+			'li',
+			'me',
+			'mi',
+			'na',
+			'nad',
+			'ne',
+			'nego',
+			'no',
+			'o',
+			'od',
+			'on',
+			'ona',
+			'oni',
+			'ovo',
+			'po',
+			'pod',
+			'prema',
+			'pri',
+			's',
+			'sa',
+			'sam',
+			'se',
+			'si',
+			'smo',
+			'su',
+			'te',
+			'to',
+			'u',
+			'uz',
+			'vam',
+			'vas',
+			'za',
+			'zbog',
 		];
 
 		// Returns the list for the requested language, or English if not found.

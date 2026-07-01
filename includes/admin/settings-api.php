@@ -476,19 +476,11 @@ function smg_integration_field_callback() {
 function smg_language_field_callback() {
 	$options   = get_option( 'smg_settings' );
 	$language  = $options['language'] ?? 'en';
-	$languages = [
-		'es' => __( 'Spanish', 'seo-magico' ),
-		'en' => __( 'English', 'seo-magico' ),
-		'fr' => __( 'French', 'seo-magico' ),
-		'de' => __( 'German', 'seo-magico' ),
-		'it' => __( 'Italian', 'seo-magico' ),
-		'pt' => __( 'Portuguese', 'seo-magico' ),
-		'zh' => __( 'Chinese (Mandarin)', 'seo-magico' ),
-		'ja' => __( 'Japanese', 'seo-magico' ),
-		'ru' => __( 'Russian', 'seo-magico' ),
-		'hi' => __( 'Hindi', 'seo-magico' ),
-		'ar' => __( 'Arabic', 'seo-magico' ),
-	];
+	$raw_languages = function_exists( 'smg_get_supported_generation_languages' ) ? smg_get_supported_generation_languages() : [ 'en' => 'English' ];
+	$languages     = [];
+	foreach ( $raw_languages as $code => $name ) {
+		$languages[ $code ] = __( $name, 'seo-magico' );
+	}
 	?>
 	<select name="smg_settings[language]">
 	<?php foreach ( $languages as $code => $name ) : ?>
@@ -636,7 +628,7 @@ function smg_sanitize_options( $input ) {
 		$new_options['model_selection'] = in_array( $legacy_model, $allowed_models, true ) ? $legacy_model : 'gemini-3.1-flash-lite-preview';
 	}
 
-	$allowed_languages = [ 'es', 'en', 'fr', 'de', 'it', 'pt', 'zh', 'ja', 'ru', 'hi', 'ar' ];
+	$allowed_languages = function_exists( 'smg_get_supported_generation_language_codes' ) ? smg_get_supported_generation_language_codes() : [ 'en' ];
 	if ( isset( $input['language'] ) && in_array( $input['language'], $allowed_languages, true ) ) {
 		$new_options['language'] = $input['language'];
 	} else {

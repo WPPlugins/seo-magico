@@ -4,7 +4,7 @@ Tags: seo, ai, metadata, content, images
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.5.2
+Stable tag: 1.5.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -253,6 +253,13 @@ We recommend testing on a staging site if you have heavy customizations or multi
 8. Site Health Audit (PRO) showing the overall site SEO score, PageSpeed Insights data and technical SEO checks.
 
 == Changelog ==
+
+= 1.5.3 =
+
+* Improvement: Expanded the AI generation language selector with a broad set of international languages, including Croatian.
+* Improvement: Centralized the supported generation language list used by settings validation and archive metadata generation.
+* Improvement: Added Croatian-aware fallback text and Croatian stopwords for taxonomy, author archive and metadata helpers.
+* Improvement: Added neutral local fallback handling for newly supported languages without a dedicated local template.
 
 = 1.5.2 =
 
