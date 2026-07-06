@@ -75,20 +75,24 @@ function smg_handle_settings_import() {
         exit;
     }
 
-    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-    $file_contents = file_get_contents( $_FILES['smg_import_file']['tmp_name'] );
-    if (false === $file_contents) {
-        wp_safe_redirect( admin_url( 'admin.php?page=smg-settings&smg_import_error=3' ) );
+    if ( ! isset($_FILES['smg_import_file']['name']) ) {
+        wp_safe_redirect( admin_url( 'admin.php?page=smg-settings&smg_import_error=2' ) );
         exit;
     }
-    
-    if ( ! isset($_FILES['smg_import_file']['name']) ) {
+    if ( ! empty( $_FILES['smg_import_file']['size'] ) && (int) $_FILES['smg_import_file']['size'] > 1024 * 1024 ) {
         wp_safe_redirect( admin_url( 'admin.php?page=smg-settings&smg_import_error=2' ) );
         exit;
     }
     $file_type = wp_check_filetype( sanitize_file_name( wp_unslash( $_FILES['smg_import_file']['name'] ) ) );
     if ( !isset($file_type['ext']) || $file_type['ext'] !== 'json' ) {
         wp_safe_redirect( admin_url( 'admin.php?page=smg-settings&smg_import_error=2' ) );
+        exit;
+    }
+
+    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+    $file_contents = file_get_contents( $_FILES['smg_import_file']['tmp_name'] );
+    if (false === $file_contents) {
+        wp_safe_redirect( admin_url( 'admin.php?page=smg-settings&smg_import_error=3' ) );
         exit;
     }
 
@@ -108,7 +112,7 @@ function smg_handle_settings_import() {
 
     if ( isset( $settings['smg_gemini_api_key'] ) ) {
         $sanitized_key = sanitize_text_field( $settings['smg_gemini_api_key'] );
-        update_option( 'smg_gemini_api_key', $sanitized_key );
+        update_option( 'smg_gemini_api_key', $sanitized_key, 'no' );
         if ( function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {
             smg_validate_and_store_gemini_api_key( $sanitized_key );
         }

@@ -82,10 +82,22 @@ class SMG_Ajax_Settings_Handler {
             wp_die( esc_html__('You do not have permission to export settings.', 'seo-magico') );
         }
 
+        $include_secrets = isset( $_GET['include_secrets'] ) && '1' === sanitize_text_field( wp_unslash( $_GET['include_secrets'] ) );
+        $plugin_settings = get_option('smg_settings', []);
+
+        if ( ! $include_secrets && is_array( $plugin_settings ) ) {
+            foreach ( [ 'google_search_api_key', 'google_oauth_client_secret' ] as $secret_field ) {
+                unset( $plugin_settings[ $secret_field ] );
+            }
+        }
+
         $settings = [
-            'smg_settings'        => get_option('smg_settings', []),
-            'smg_gemini_api_key' => get_option('smg_gemini_api_key', ''),
+            'smg_settings' => $plugin_settings,
         ];
+
+        if ( $include_secrets ) {
+            $settings['smg_gemini_api_key'] = get_option('smg_gemini_api_key', '');
+        }
 
         $filename = 'seo-magic-settings-' . gmdate('Y-m-d') . '.json';
 

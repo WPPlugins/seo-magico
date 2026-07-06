@@ -773,10 +773,14 @@ function smg_generate_metadata_for_post( $post_or_id ) {
 	}
 
 	// 2. Preparar Datos (Sin Prompt)
-	$options    = get_option( 'smg_settings' );
-	$language   = $options['language'] ?? 'en';
+	$options    = get_option( 'smg_settings', [] );
+	$options    = is_array( $options ) ? $options : [];
+	$language   = function_exists( 'smg_get_default_generation_language_code' ) ? smg_get_default_generation_language_code( $options ) : ( $options['language'] ?? 'en' );
 	$model      = function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'meta' ) : ( $options['model_selection'] ?? smg_get_recommended_gemini_model() );
 	$site_topic = $options['site_topic'] ?? '';
+	$site_name  = get_bloginfo( 'name' );
+	$post_type  = get_post_type_object( $post->post_type );
+	$type_label = $post_type && ! empty( $post_type->labels->singular_name ) ? $post_type->labels->singular_name : $post->post_type;
 
 	$content_for_analysis = $post->post_title . '. ' . strip_shortcodes( $post->post_content );
 	$acf_content          = smg_get_acf_content_for_post( $post->ID );
@@ -787,7 +791,8 @@ function smg_generate_metadata_for_post( $post_or_id ) {
 	$post_body    = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( strip_shortcodes( (string) $post->post_content ), true ) ) );
 	$post_excerpt = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( strip_shortcodes( (string) $post->post_excerpt ), true ) ) );
 
-	$content_parts = [ $post->post_title ];
+	$post_title    = trim( wp_strip_all_tags( get_the_title( $post ) ) );
+	$content_parts = [ $post_title ];
 	if ( '' !== $post_excerpt ) {
 		$content_parts[] = 'Excerpt: ' . $post_excerpt;
 	}
@@ -802,8 +807,9 @@ function smg_generate_metadata_for_post( $post_or_id ) {
 		return '' !== trim( (string) $part );
 	} ) );
 
+	$has_title          = '' !== $post_title && 0 !== strcasecmp( $post_title, 'Auto Draft' );
 	$has_useful_content = '' !== $post_body || '' !== $post_excerpt || ! empty( $acf_content );
-	if ( ! $has_useful_content ) {
+	if ( ! $has_useful_content && ! $has_title ) {
 		return new WP_Error(
 			'no_content',
 			sprintf(
@@ -812,6 +818,21 @@ function smg_generate_metadata_for_post( $post_or_id ) {
 				get_the_title( $post )
 			)
 		);
+	}
+
+	if ( ! $has_useful_content && $has_title ) {
+		$content_for_analysis = implode( "\n", array_filter( [
+			'Limited context: only the title and site context are available.',
+			'Create cautious SEO metadata based only on confirmed information.',
+			'Do not invent product details, prices, stock, offers, brands, ratings, reviews, guarantees, author claims, locations, or technical specifications.',
+			'If this is a product, do not invent benefits or specifications that are not present in the title.',
+			'Site name: ' . $site_name,
+			'Site topic: ' . $site_topic,
+			'Content type: ' . $type_label,
+			'Title: ' . $post_title,
+		], static function( $part ) {
+			return '' !== trim( (string) $part );
+		} ) );
 	}
 
 	// 3. Empaquetar para el Proxy
@@ -851,8 +872,9 @@ function smg_generate_metadata_for_post( $post_or_id ) {
 
 
 function smg_generate_metadata_for_image( $attachment_id ) {
-	$options    = get_option( 'smg_settings' );
-	$language   = $options['language'] ?? 'en';
+	$options    = get_option( 'smg_settings', [] );
+	$options    = is_array( $options ) ? $options : [];
+	$language   = function_exists( 'smg_get_default_generation_language_code' ) ? smg_get_default_generation_language_code( $options ) : ( $options['language'] ?? 'en' );
     // Aquí el plugin lee TU configuración (2.5 o la que sea) y se la pasa a la variable $model
 	$model      = function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'image' ) : ( $options['model_selection'] ?? smg_get_recommended_gemini_model() ); 
 	$site_topic = $options['site_topic'] ?? '';
@@ -1026,247 +1048,27 @@ if ( ! function_exists( 'smg_get_google_search_error_message' ) ) {
 
 
 function smg_find_external_link_for_topic( $topic ) {
-	$options   = get_option( 'smg_settings' );
-	$api_key   = $options['google_search_api_key'] ?? '';
-	$engine_id = $options['google_search_engine_id'] ?? '';
-
-	if ( empty( $api_key ) || empty( $engine_id ) ) {
-		return new WP_Error( 'api_config_missing', __( 'Google Search API Key or Engine ID is not configured.', 'seo-magico' ) );
-	}
-
-	$url = add_query_arg( [
-		'key' => $api_key,
-		'cx'  => $engine_id,
-		'q'   => $topic,
-		'num' => 1,
-	], 'https://www.googleapis.com/customsearch/v1' );
-
-	$response = wp_remote_get( $url, [ 'timeout' => 20 ] );
-
-	if ( is_wp_error( $response ) ) {
-		return $response;
-	}
-
-	$response_code = wp_remote_retrieve_response_code( $response );
-	$raw_body      = wp_remote_retrieve_body( $response );
-	$data          = json_decode( $raw_body, true );
-
-	if ( 200 === $response_code && isset( $data['items'] ) && ! empty( $data['items'][0]['link'] ) ) {
-		return [
-			'link'  => esc_url_raw( $data['items'][0]['link'] ),
-			'title' => sanitize_text_field( $data['items'][0]['title'] ),
-		];
-	}
-
-	if ( isset( $data['error'] ) ) {
-		$raw_message = $data['error']['message'] ?? '';
-		$friendly_message = smg_get_google_search_error_message( $raw_message, $response_code );
-		smg_log_api_error( 'Google Search API error: ' . ( $raw_message ? $raw_message : $friendly_message ), 'smg_find_external_link_for_topic' );
-		return new WP_Error( 'google_search_error', $friendly_message );
-	}
-
-	if ( 200 !== $response_code ) {
-		$friendly_message = smg_get_google_search_error_message( '', $response_code );
-		smg_log_api_error( sprintf( 'Google Search API HTTP %d while fetching external link for topic.', (int) $response_code ), 'smg_find_external_link_for_topic' );
-		 return new WP_Error( 'google_search_http_error', $friendly_message );
-	}
-
-	return null;
+	return new WP_Error( 'pro_required', __( 'SEO Magic Pro is required to suggest external links.', 'seo-magico' ) );
 }
 
 
 
-/**
- * Uses AI to find the most semantically relevant target post from a list of candidates.
- *
- * @param string $anchor_phrase The suggested anchor phrase.
- * @param string $source_content_summary A summary of the original post for context.
- * @param array  $candidate_posts An array of candidate posts, each with 'id' and 'title'.
- * @return int The ID of the best matching post, or 0 if none are suitable.
- */
-
-
 function smg_generate_schema_for_post_content( $post_content, $requested_type = 'auto' ) {
-	if ( ! function_exists( 'smg_is_pro_active' ) || ! smg_is_pro_active() ) {
-		return new WP_Error( 'pro_only', __( 'This feature requires the PRO version.', 'seo-magico' ) );
-	}
-
-	$options  = get_option( 'smg_settings' );
-    // Usamos el modelo configurado por el usuario
-	$model    = function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'schema' ) : ( $options['model_selection'] ?? smg_get_recommended_gemini_model() );
-
-	if ( empty( trim( $post_content ) ) ) {
-		return new WP_Error( 'no_content', __( 'No content provided.', 'seo-magico' ) );
-	}
-
-	$schema_type_map = [
-		'auto'          => 'auto',
-		'article'       => 'Article',
-		'blogposting'   => 'BlogPosting',
-		'newsarticle'   => 'NewsArticle',
-		'faqpage'       => 'FAQPage',
-		'howto'         => 'HowTo',
-		'recipe'        => 'Recipe',
-		'product'       => 'Product',
-		'person'        => 'Person',
-		'localbusiness' => 'LocalBusiness',
-	];
-	$schema_type_key = strtolower( preg_replace( '/[\s\-_]/', '', (string) $requested_type ) );
-	$requested_type  = $schema_type_map[ $schema_type_key ] ?? 'auto';
-
-	// 1. Preparar datos para el Proxy (SIN PROMPT)
-	$proxy_data = [
-		'content_body' => $post_content, 
-		'schema_type'  => $requested_type,
-		'language'     => $options['language'] ?? 'en',
-	];
-
-	// 2. Llamar al Proxy (Tarea: schema_gen)
-	$json_data = smg_call_ai_proxy( 'schema_gen', $proxy_data, $model );
-
-	if ( is_wp_error( $json_data ) ) {
-		$fallback_result = smg_call_direct_gemini_fallback( 'schema_gen', $proxy_data, $model, 'Smart Schema' );
-		if ( ! is_wp_error( $fallback_result ) && is_array( $fallback_result ) ) {
-			return $fallback_result;
-		}
-
-		return $json_data;
-	}
-
-	// 3. Devolver resultado limpio
-	return $json_data;
+	return new WP_Error( 'pro_required', __( 'SEO Magic Pro is required to generate Smart Schema.', 'seo-magico' ) );
 }
 
 /**
  * Calls the Google PageSpeed Insights API to analyze a URL.
- *
  * @param string $url_to_analyze The URL to analyze (usually the site's homepage).
  * @param string $strategy 'desktop' or 'mobile'.
  * @return array|WP_Error An array with key metrics on success, or WP_Error on failure.
  */
 function smg_get_pagespeed_insights( $url_to_analyze, $strategy = 'desktop' ) {
-	$options = get_option( 'smg_settings' );
-	$api_key = $options['google_search_api_key'] ?? '';
-
-	$probe = wp_remote_get( 'https://www.googleapis.com/generate_204', [ 'timeout' => 10 ] );
-	if ( is_wp_error( $probe ) ) {
-		return new WP_Error( 'connectivity_probe_failed', sprintf( __( 'Outbound connectivity blocked: %s', 'seo-magico' ), $probe->get_error_message() ) );
-	}
-
-	if ( empty( $api_key ) ) {
-		return new WP_Error( 'api_key_missing', __( 'Google API key is missing from settings.', 'seo-magico' ) );
-	}
-	if ( ! in_array( $strategy, [ 'desktop', 'mobile' ], true ) ) {
-		$strategy = 'desktop';
-	}
-
-	$base = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed';
-	// Do NOT use urlencode on 'url'; add_query_arg already encodes.
-	$api_url = add_query_arg( [
-		'url'      => $url_to_analyze,
-		'strategy' => $strategy,
-		'key'      => $api_key,
-	], $base );
-
-	// Valid categories (lowercase, hyphenated)
-	foreach ( [ 'performance', 'seo', 'accessibility', 'best-practices' ] as $cat ) {
-		$api_url .= '&category=' . rawurlencode( $cat );
-	}
-
-	// Register hook to force IPv4 ONLY for this request
-	add_action( 'http_api_curl', 'smg__force_ipv4_for_googleapis', 10, 3 );
-
-	$args = [
-		'timeout'     => 60,
-		'redirection' => 3,
-		'httpversion' => '1.1',
-		'sslverify'   => true,
-		'headers'     => [ 'Accept' => 'application/json' ],
-	];
-
-	$attempts     = 0;
-	$max_attempts = 3;
-	$response     = null;
-	while ( $attempts < $max_attempts ) {
-		$attempts++;
-		$response = wp_remote_get( $api_url, $args );
-
-		if ( ! is_wp_error( $response ) ) {
-			break;
-		}
-		$msg = $response->get_error_message();
-		if ( strpos( $msg, 'cURL error 28' ) !== false || strpos( strtolower( $msg ), 'timed out' ) !== false ) {
-			// small backoff: 300ms, 600ms
-			usleep( 300000 * $attempts );
-			continue;
-		} else {
-			break;
-		}
-	}
-
-	// Remove hook after this request
-	remove_action( 'http_api_curl', 'smg__force_ipv4_for_googleapis', 10 );
-	if ( is_wp_error( $response ) ) {
-		// Return the exact cURL/DNS/SSL message
-		return new WP_Error( 'pagespeed_http_error', sprintf( __( 'Connection failed: %s', 'seo-magico' ), $response->get_error_message() ) );
-	}
-
-	$code = wp_remote_retrieve_response_code( $response );
-	$body = wp_remote_retrieve_body( $response );
-
-	if ( 200 !== $code ) {
-		return new WP_Error( 'pagespeed_bad_status', sprintf( __( 'HTTP %d — %s', 'seo-magico' ), (int) $code, substr( (string) $body, 0, 400 ) ) );
-	}
-
-	$data = json_decode( $body, true );
-	if ( ! is_array( $data ) || empty( $data['lighthouseResult']['categories'] ) ) {
-		return new WP_Error( 'pagespeed_invalid_json', __( 'Invalid PageSpeed Insights response.', 'seo-magico' ) );
-	}
-
-	$cats = $data['lighthouseResult']['categories'];
-	return [
-		'scores'   => [
-			'PERFORMANCE'    => isset( $cats['performance']['score'] ) ? round( $cats['performance']['score'] * 100 ) : null,
-			'SEO'            => isset( $cats['seo']['score'] ) ? round( $cats['seo']['score'] * 100 ) : null,
-			'ACCESSIBILITY'  => isset( $cats['accessibility']['score'] ) ? round( $cats['accessibility']['score'] * 100 ) : null,
-			'BEST_PRACTICES' => isset( $cats['best-practices']['score'] ) ? round( $cats['best-practices']['score'] * 100 ) : null,
-		],
-		'raw_json' => $data,
-	];
+	return new WP_Error( 'pro_required', __( 'SEO Magic Pro is required to run PageSpeed analysis.', 'seo-magico' ) );
 }
 
 if ( ! function_exists( 'smg_fallback_external_link' ) ) {
 	function smg_fallback_external_link( $anchor, $search_query ) {
-		// Normalize anchor without quotes
-		$clean = trim( $anchor, "\"' \t\n\r\0\x0B" );
-
-		// Case 1: Netflix (official site)
-		if ( stripos( $clean, 'Netflix' ) !== false ) {
-			return [
-				'link'  => 'https://www.netflix.com/',
-				'title' => 'Netflix (official site)',
-			];
-		}
-
-		// Case 2: Official page on Netflix (search within Netflix)
-		if ( stripos( $search_query, 'página oficial en Netflix' ) !== false ) {
-			$q = rawurlencode( $clean );
-			return [
-				'link'  => "https://www.netflix.com/search?q={$q}",
-				'title' => "Search on Netflix: {$clean}",
-			];
-		}
-
-		// Case 3 (last resort): Wikipedia in Spanish
-		if ( preg_match( '/^[\p{L}0-9 .,\-"\']+$/u', $clean ) ) {
-			$q = rawurlencode( $clean );
-			return [
-				'link'  => "https://es.wikipedia.org/wiki/{$q}",
-				'title' => "{$clean} — Wikipedia",
-			];
-		}
-
-		// No fallback applicable
 		return null;
 	}
 }
@@ -1274,8 +1076,7 @@ if ( ! function_exists( 'smg_fallback_external_link' ) ) {
 
 
 /**
- * Force IPv4 for googleapis PageSpeed calls only (avoids flaky IPv6 routes).
- */
+ * Force IPv4 for googleapis PageSpeed calls only (avoids flaky IPv6 routes). */
 if ( ! function_exists( 'smg__force_ipv4_for_googleapis' ) ) {
 	function smg__force_ipv4_for_googleapis( $handle, $r, $url ) {
 		if ( strpos( $url, 'googleapis.com/pagespeedonline' ) !== false ) {
@@ -1398,6 +1199,32 @@ if ( ! function_exists( 'smg__proxy_user_message' ) ) {
 
 		// 4) Final fallback
 		return __( 'Unexpected error from the AI proxy. Please try again.', 'seo-magico' );
+	}
+}
+
+
+if ( ! function_exists( 'smg__proxy_request_id' ) ) {
+	function smg__proxy_request_id( $json_data ) {
+		if ( is_array( $json_data ) && ! empty( $json_data['request_id'] ) ) {
+			return sanitize_text_field( (string) $json_data['request_id'] );
+		}
+
+		return '';
+	}
+}
+
+if ( ! function_exists( 'smg__append_request_id_to_message' ) ) {
+	function smg__append_request_id_to_message( $message, $request_id ) {
+		if ( '' === $request_id ) {
+			return $message;
+		}
+
+		return sprintf(
+			/* translators: 1: error message, 2: support request id. */
+			__( '%1$s Request ID: %2$s', 'seo-magico' ),
+			$message,
+			$request_id
+		);
 	}
 }
 
@@ -1616,6 +1443,8 @@ function smg_call_ai_proxy( $task_type, $input_data, $model_override = '' ) {
     // 7. NON-200 HTTP STATUS: Return a friendly, translatable message
     if ( 200 !== $http_code ) {
         $user_msg = smg__proxy_user_message( $http_code, $json_data, $body_res );
+        $request_id = smg__proxy_request_id( $json_data );
+        $user_msg = smg__append_request_id_to_message( $user_msg, $request_id );
 
         if ( function_exists( 'smg_log_api_error' ) ) {
             $raw_snip = smg__proxy_body_snippet_for_logs( $body_res );
@@ -1638,7 +1467,7 @@ function smg_call_ai_proxy( $task_type, $input_data, $model_override = '' ) {
 			return $fallback_result;
 		}
 
-        return new WP_Error( 'proxy_http_error', $user_msg );
+        return new WP_Error( 'proxy_http_error', $user_msg, [ 'request_id' => $request_id ] );
     }
 
     // 8. VALIDATE JSON SHAPE
@@ -1677,6 +1506,8 @@ function smg_call_ai_proxy( $task_type, $input_data, $model_override = '' ) {
 
     // 10. AI/PROXY-LEVEL ERROR (success=false but HTTP 200)
     $user_msg = smg__proxy_user_message( 200, $json_data, $body_res );
+    $request_id = smg__proxy_request_id( $json_data );
+    $user_msg = smg__append_request_id_to_message( $user_msg, $request_id );
 
     if ( function_exists( 'smg_log_api_error' ) ) {
         smg_log_api_error( 'AI error: ' . $user_msg . ' | URL: ' . $proxy_url, $context_label );
@@ -1695,6 +1526,6 @@ function smg_call_ai_proxy( $task_type, $input_data, $model_override = '' ) {
 		return $fallback_result;
 	}
 
-    return new WP_Error( 'ai_error', $user_msg );
+    return new WP_Error( 'ai_error', $user_msg, [ 'request_id' => $request_id ] );
 
 }

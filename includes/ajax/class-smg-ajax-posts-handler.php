@@ -28,10 +28,11 @@ class SMG_Ajax_Posts_Handler {
 		$search_term = isset( $_POST['search_term'] ) ? sanitize_text_field( wp_unslash( $_POST['search_term'] ) ) : '';
 		$post_type   = isset( $_POST['post_type'] ) ? sanitize_key( wp_unslash( $_POST['post_type'] ) ) : 'all';
 		$post_status = isset( $_POST['post_status'] ) ? sanitize_key( wp_unslash( $_POST['post_status'] ) ) : 'all';
+		$context     = isset( $_POST['context'] ) ? sanitize_key( wp_unslash( $_POST['context'] ) ) : 'metadata';
 		$order_by    = isset( $_POST['orderBy'] ) && in_array( wp_unslash( $_POST['orderBy'] ), [ 'title', 'coverage', 'word_count', 'internal_link_count', 'external_link_count' ], true ) ? sanitize_text_field( wp_unslash( $_POST['orderBy'] ) ) : 'title';
 		$order       = isset( $_POST['order'] ) && in_array( strtoupper( wp_unslash( $_POST['order'] ) ), [ 'ASC', 'DESC' ], true ) ? strtoupper( sanitize_text_field( wp_unslash( $_POST['order'] ) ) ) : 'ASC';
 
-		$items = $this->get_metadata_items( $post_type, $post_status, $search_term, $order_by, $order );
+		$items = $this->get_metadata_items( $post_type, $post_status, $search_term, $order_by, $order, $context );
 
 		$total_items = count( $items );
 		$total_pages = max( 1, (int) ceil( $total_items / 20 ) );
@@ -46,12 +47,15 @@ class SMG_Ajax_Posts_Handler {
 		] );
 	}
 
-	private function get_metadata_items( $post_type, $post_status, $search_term, $order_by, $order ) {
+	private function get_metadata_items( $post_type, $post_status, $search_term, $order_by, $order, $context = 'metadata' ) {
 		$items                 = [];
-		$active_post_types     = smg_get_active_post_types();
+		$is_assistant_context  = 'assistant' === $context;
+		$active_post_types     = $is_assistant_context && function_exists( 'smg_get_assistant_allowed_post_types' )
+			? smg_get_assistant_allowed_post_types()
+			: smg_get_active_post_types();
 		$archive_filter_values = [ 'all', 'archives', 'archive_all', 'archive_category', 'archive_post_tag', 'archive_taxonomies', 'archive_authors' ];
 		$include_posts         = 'all' === $post_type || in_array( $post_type, $active_post_types, true );
-		$include_archives      = in_array( $post_type, $archive_filter_values, true );
+		$include_archives      = ! $is_assistant_context && in_array( $post_type, $archive_filter_values, true );
 
 		if ( $include_posts ) {
 			$post_types_to_query = ( 'all' === $post_type ) ? $active_post_types : [ $post_type ];
@@ -74,15 +78,21 @@ class SMG_Ajax_Posts_Handler {
 			] );
 
 			foreach ( $posts as $post ) {
+				$post_edit_link = get_edit_post_link( $post->ID, 'raw' );
+				$coverage_score = function_exists( 'smg_get_display_coverage_for_post_id' )
+					? smg_get_display_coverage_for_post_id( $post->ID )
+					: intval( get_post_meta( $post->ID, '_smg_coverage_score', true ) ?: 0 );
 				$items[] = [
 					'id'                  => (int) $post->ID,
 					'uid'                 => 'post-' . (int) $post->ID,
 					'item_type'           => 'post',
+					'post_type'           => sanitize_key( $post->post_type ),
 					'archive_type'        => '',
 					'taxonomy'            => '',
 					'title'               => esc_html( get_the_title( $post ) ),
-					'link'                => esc_url( get_edit_post_link( $post->ID ) ),
-					'coverage'            => intval( get_post_meta( $post->ID, '_smg_coverage_score', true ) ?: 0 ),
+					'link'                => esc_url_raw( $post_edit_link ),
+					'edit_url'            => esc_url_raw( $post_edit_link ),
+					'coverage'            => $coverage_score,
 					'word_count'          => intval( get_post_meta( $post->ID, '_smg_word_count', true ) ?: 0 ),
 					'internal_link_count' => intval( get_post_meta( $post->ID, '_smg_internal_link_count', true ) ?: 0 ),
 					'external_link_count' => intval( get_post_meta( $post->ID, '_smg_external_link_count', true ) ?: 0 ),

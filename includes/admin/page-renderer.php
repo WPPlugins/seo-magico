@@ -633,7 +633,7 @@ function smg_render_assistant_page() {
 						<div class="smg-editor-label-bar">
 							<label class="smg-label-strong"><?php esc_html_e( 'Post Content', 'seo-magico' ); ?></label>
 							<div id="smg-word-count-wrapper" class="smg-word-counter">
-								<span id="smg-assistant-word-count">0 words</span>
+								<span id="smg-assistant-word-count">0 <?php esc_html_e( 'words', 'seo-magico' ); ?></span>
 								<span id="smg-word-count-success"></span>
 							</div>
 						</div>
@@ -765,39 +765,36 @@ function smg_render_assistant_page() {
 
 		<div class="smg-card" id="smg-assistant-post-loader">
 	<h2><?php esc_html_e( 'Load an Existing Post to Edit', 'seo-magico' ); ?></h2>
-	<div class="smg-toolbar" id="smg-assistant-toolbar">
-		<div class="smg-assistant-toolbar-top">
-			<p class="search-box">
+	<p class="description smg-assistant-loader-note"><?php esc_html_e( 'The Content Assistant loads editable posts and pages. Categories, tags and authors are managed from Metadata SEO; products are optimized from the WooCommerce Pro tools.', 'seo-magico' ); ?></p>
+	<div class="smg-toolbar smg-assistant-loader-toolbar" id="smg-assistant-toolbar">
+		<div class="smg-assistant-loader-controls">
+			<div class="smg-assistant-search-control">
 				<label class="screen-reader-text" for="smg-assistant-search-input"><?php esc_html_e( 'Search Posts:', 'seo-magico' ); ?></label>
 				<input type="search" id="smg-assistant-search-input" name="s" value="" placeholder="<?php esc_attr_e( 'Search by title...', 'seo-magico' ); ?>">
-			</p>
+			</div>
 
 			<div class="smg-filter-group smg-filter-group-types">
+				<span class="smg-filter-group-label"><?php esc_html_e( 'Content type', 'seo-magico' ); ?></span>
 				<div class="smg-filter-buttons">
 					<button class="smg-filter-button active" data-post-type="all"><?php esc_html_e( 'All', 'seo-magico' ); ?></button>
 					<?php
-					// Tomar los tipos activos y excluir 'product' SOLO en el asistente
-					if ( function_exists( 'smg_get_active_post_types' ) ) {
-						$active_post_types_slugs = array_values( array_diff( smg_get_active_post_types(), [ 'attachment', 'product' ] ) );
-						if ( ! empty( $active_post_types_slugs ) ) {
-							foreach ( $active_post_types_slugs as $post_type_slug ) :
-								$post_type_obj = get_post_type_object( $post_type_slug );
-								if ( $post_type_obj ) :
-									?>
-									<button class="smg-filter-button" data-post-type="<?php echo esc_attr( $post_type_obj->name ); ?>">
-										<?php echo esc_html( $post_type_obj->labels->name ); ?>
-									</button>
-									<?php
-								endif;
-							endforeach;
-						}
+					$active_post_types_slugs = function_exists( 'smg_get_assistant_allowed_post_types' ) ? smg_get_assistant_allowed_post_types() : [ 'post', 'page' ];
+					if ( ! empty( $active_post_types_slugs ) ) {
+						foreach ( $active_post_types_slugs as $post_type_slug ) :
+							$post_type_obj = get_post_type_object( $post_type_slug );
+							if ( $post_type_obj ) :
+								?>
+								<button class="smg-filter-button" data-post-type="<?php echo esc_attr( $post_type_obj->name ); ?>">
+									<?php echo esc_html( $post_type_obj->labels->name ); ?>
+								</button>
+								<?php
+							endif;
+						endforeach;
 					}
 					?>
 				</div>
 			</div>
-		</div>
 
-		<div class="smg-assistant-toolbar-bottom">
 			<div class="smg-filter-group smg-filter-group-status">
 				<span class="smg-filter-group-label"><?php esc_html_e( 'Status', 'seo-magico' ); ?></span>
 				<div class="smg-filter-buttons smg-status-filter-buttons">
@@ -995,6 +992,9 @@ function smg_render_settings_page() {
 			smg_render_gemini_api_onboarding_notice( '#smg_gemini_api_key_setup', __( 'Set Up Gemini API', 'seo-magico' ), true );
 		}
 		?>
+		<div class="notice notice-info is-dismissible smg-notice-info">
+			<p><strong><?php esc_html_e( 'Privacy note:', 'seo-magico' ); ?></strong> <?php esc_html_e( 'AI requests send selected content/context to Gemini through SEO Magic proxy Workers. Secrets are not printed on the frontend or included in normal settings exports. Review AI output before publishing.', 'seo-magico' ); ?></p>
+		</div>
 		 
 		<?php if ( isset( $_GET['smg_import_success'] ) ) : ?>
 			<div class="notice notice-success is-dismissible smg-notice-success"><p><strong><?php esc_html_e( 'Settings imported successfully.', 'seo-magico' ); ?></strong></p></div>
@@ -1066,9 +1066,13 @@ function smg_render_settings_page() {
 		<div class="smg-card">
 			<h2><?php esc_html_e( 'Import / Export Settings', 'seo-magico' ); ?></h2>
 			<p class="description"><?php esc_html_e( 'Export your settings to a file for backup or to migrate them to another site.', 'seo-magico' ); ?></p>
+			<p class="description"><strong><?php esc_html_e( 'Security note:', 'seo-magico' ); ?></strong> <?php esc_html_e( 'The default export excludes API keys and OAuth secrets. Only export secrets if you need a full migration file and can store it securely.', 'seo-magico' ); ?></p>
 			<h3 class="smg-import-export-heading"><?php esc_html_e( 'Export', 'seo-magico' ); ?></h3>
 			<a href="<?php echo esc_url( admin_url( 'admin-ajax.php?action=smg_export_settings&_wpnonce=' . wp_create_nonce( 'smg_export_nonce' ) ) ); ?>" class="button button-secondary">
 				<span class="dashicons dashicons-download smg-button-icon"></span> <?php esc_html_e( 'Download Settings File', 'seo-magico' ); ?>
+			</a>
+			<a href="<?php echo esc_url( admin_url( 'admin-ajax.php?action=smg_export_settings&include_secrets=1&_wpnonce=' . wp_create_nonce( 'smg_export_nonce' ) ) ); ?>" class="button button-link-delete" onclick="return confirm('<?php echo esc_js( __( 'This export will include API keys and secrets. Store the file securely. Continue?', 'seo-magico' ) ); ?>');">
+				<?php esc_html_e( 'Export with secrets', 'seo-magico' ); ?>
 			</a>
 			<h3 class="smg-import-export-heading smg-import-heading"><?php esc_html_e( 'Import', 'seo-magico' ); ?></h3>
 			<p class="description"><?php esc_html_e( 'Import settings from a .json file. Current settings will be overwritten.', 'seo-magico' ); ?></p>
@@ -1124,7 +1128,7 @@ function smg_render_backlink_audit_page() {
 			smg_render_plugin_header_banner(); }
 		?>
 		<div class="smg-header smg-header-transparent">
-			<h1><?php esc_html_e( 'Backlink Audit', 'seo-magico' ); ?><span class="smg-pro-label">PRO</span></h1>
+			<h1><?php esc_html_e( 'Backlink Risk Signals', 'seo-magico' ); ?><span class="smg-pro-label">PRO</span></h1>
 			<div class="smg-header-controls">
 				<?php if ( $is_gsc_connected ) : ?>
 					<button id="smg-disconnect-gsc-button" class="button button-secondary">
@@ -1156,6 +1160,7 @@ function smg_render_backlink_audit_page() {
 		<li><strong>Safe Browsing API:</strong> <?php esc_html_e( 'To check domain security (uses Google Search API Key).', 'seo-magico' ); ?></li>
 	</ul>
 	<p><?php esc_html_e( 'Note: Fetching linking sites via API might not return the exact same comprehensive list as the GSC web interface export due to API limitations.', 'seo-magico' ); ?></p>
+	<p><strong><?php esc_html_e( 'Disavow caution:', 'seo-magico' ); ?></strong> <?php esc_html_e( 'Do not disavow links based only on this score. Use disavow only when you have clear evidence of spammy or artificial links at scale, or a manual action/risk. Review links manually before taking action.', 'seo-magico' ); ?></p>
 </div>
 
 		<div class="<?php echo $is_gemini_ready ? '' : 'smg-gemini-gated-content'; ?>">
@@ -1207,7 +1212,7 @@ function smg_render_backlink_audit_page() {
 					<div class="alignleft actions bulkactions">
 						<button id="smg-export-disavow-button" class="button button-secondary" disabled>
 							<span class="dashicons dashicons-download"></span>
-							<?php esc_html_e( 'Export Disavow File', 'seo-magico' ); ?>
+							<?php esc_html_e( 'Disavow Export Disabled', 'seo-magico' ); ?>
 						</button>
 						<div class="smg-disavow-help">
 	<a href="<?php echo esc_url( 'https://support.google.com/webmasters/answer/2648487' ); ?>"

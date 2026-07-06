@@ -48,25 +48,31 @@
                         $.each(response.data.posts, function(index, post) {
                             var progressBar = `<div class="smg-progress-bar-container"><div class="smg-progress-bar" style="width:${post.coverage}%;"><span>${post.coverage}%</span></div></div>`;
                             var itemType = post.item_type || 'post';
+                            var postType = post.post_type || '';
                             var uid = post.uid || (itemType + '-' + post.id);
                             var archiveType = post.archive_type || '';
                             var taxonomy = post.taxonomy || '';
                             var editClass = itemType === 'archive' ? 'smg-archive-edit-button' : 'smg-edit-button';
                             var titleAttr = escapeAttr(post.title);
-                            var titleCell = post.link
-                                ? `<a href="${escapeAttr(post.link)}" target="_blank">${post.title}</a>`
+                            var editUrl = post.edit_url || post.link || '';
+                            var generateTitle = (smg_main_ajax.i18n && smg_main_ajax.i18n.generateWithAI) || 'Generate with AI';
+                            var editTitle = (smg_main_ajax.i18n && smg_main_ajax.i18n.editManually) || 'Edit manually';
+                            var iconAlt = (smg_main_ajax.i18n && smg_main_ajax.i18n.icon) || '';
+                            var titleCell = editUrl
+                                ? `<a href="${escapeAttr(editUrl)}">${post.title}</a>`
                                 : post.title;
+                            var editControl = `<button class="button icon ${editClass} smg-action-button-neutral" title="${escapeAttr(editTitle)}" data-id="${post.id}" data-title="${titleAttr}" data-post-type="${escapeAttr(postType)}" data-archive-type="${escapeAttr(archiveType)}" data-uid="${escapeAttr(uid)}"><span class="dashicons dashicons-edit"></span></button>`;
                              
-                        var row = `<tr data-id="${post.id}" data-uid="${escapeAttr(uid)}" data-item-type="${escapeAttr(itemType)}" data-archive-type="${escapeAttr(archiveType)}" data-taxonomy="${escapeAttr(taxonomy)}" data-title="${titleAttr}">
-                                <th class="check-column"><input type="checkbox" name="post[]" value="${post.id}" data-item-type="${escapeAttr(itemType)}" data-archive-type="${escapeAttr(archiveType)}" data-uid="${escapeAttr(uid)}"></th>
+                        var row = `<tr data-id="${post.id}" data-uid="${escapeAttr(uid)}" data-item-type="${escapeAttr(itemType)}" data-post-type="${escapeAttr(postType)}" data-archive-type="${escapeAttr(archiveType)}" data-taxonomy="${escapeAttr(taxonomy)}" data-title="${titleAttr}">
+                                <th class="check-column"><input type="checkbox" name="post[]" value="${post.id}" data-item-type="${escapeAttr(itemType)}" data-post-type="${escapeAttr(postType)}" data-archive-type="${escapeAttr(archiveType)}" data-uid="${escapeAttr(uid)}"></th>
                                 <td>${post.id}</td>
                                 <td>${titleCell}</td>
                                 <td>${progressBar}</td>
                                 <td class="smg-actions-cell">
-                                    <button class="smg-action-button-gradient smg-generate-button" title="Generate SEO with AI" data-id="${post.id}" data-item-type="${escapeAttr(itemType)}" data-archive-type="${escapeAttr(archiveType)}" data-uid="${escapeAttr(uid)}">
-                                        <img src="${smg_main_ajax.icon_urls.icon_white}" alt="Icon" style="width:18px; height:18px; vertical-align:middle; fill:currentColor;">
+                                    <button class="smg-action-button-gradient smg-generate-button" title="${escapeAttr(generateTitle)}" data-id="${post.id}" data-item-type="${escapeAttr(itemType)}" data-archive-type="${escapeAttr(archiveType)}" data-uid="${escapeAttr(uid)}">
+                                        <img src="${smg_main_ajax.icon_urls.icon_white}" alt="${escapeAttr(iconAlt)}" style="width:18px; height:18px; vertical-align:middle; fill:currentColor;">
                                     </button>
-                                    <button class="button icon ${editClass} smg-action-button-neutral" title="Edit Manually" data-id="${post.id}" data-title="${titleAttr}" data-archive-type="${escapeAttr(archiveType)}" data-uid="${escapeAttr(uid)}"><span class="dashicons dashicons-edit"></span></button>
+                                    ${editControl}
                                 </td>
                             </tr>`;
 

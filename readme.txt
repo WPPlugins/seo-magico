@@ -4,7 +4,7 @@ Tags: seo, ai, metadata, content, images
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.5.3
+Stable tag: 1.5.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ SEO Magic turns your WordPress dashboard into an AI-assisted SEO control center.
 Instead of jumping between tools, you can:
 
 * Generate SEO titles, meta descriptions and Open Graph tags in bulk.
-* Ask the Content Assistant to improve your articles, add FAQs, or suggest schema.
+* Ask the Content Assistant to improve your articles, with FAQ and Smart Schema tools available in Pro.
 * Fix missing alt text and improve image SEO automatically.
 * Optimize WooCommerce products with consistent, on-brand SEO fields (PRO).
 * Run a technical SEO audit and get actionable recommendations (PRO).
@@ -134,13 +134,13 @@ All suggestions are manual – the plugin never injects links into your content 
 
 ---
 
-**3. Backlink Audit & Toxicity Analysis**
+**3. Backlink Risk Signals**
 
 * Connect to Google Search Console (via OAuth) and fetch linking domains, or upload a CSV export.
 * Group backlinks by referring domain so you can see where most links come from.
-* Use AI-assisted labels (high-authority, suspicious, etc.) to understand quality at a glance.
+* Use AI-assisted risk signals, confidence and evidence to support manual review.
 * Optionally check domains against **Google Safe Browsing** to detect potentially risky sources.
-* Export a disavow file or use the data to update your own disavow list.
+* Review backlink risk signals manually before taking action. Disavow export remains disabled pending a safer Pro workflow.
 
 ---
 
@@ -253,6 +253,69 @@ We recommend testing on a staging site if you have heavy customizations or multi
 8. Site Health Audit (PRO) showing the overall site SEO score, PageSpeed Insights data and technical SEO checks.
 
 == Changelog ==
+
+= 1.5.13 =
+
+* Fix: Metadata SEO can now generate cautious metadata for posts, products, categories, tags and author archives with limited context instead of blocking too early with "Needs content".
+* Fix: Generation language now falls back to the WordPress site locale when no valid SEO Magic language is saved.
+* Fix: Archive metadata fallbacks avoid legacy malformed characters and keep safer limited-context wording.
+
+= 1.5.12 =
+
+* UX/i18n: Expanded Spanish admin fallbacks across Settings, Google API fields, Autopilot, AI model rules and import/export controls.
+* UX: Clarified that Content Assistant loads editable posts/pages only; taxonomy archives stay in Metadata SEO and products stay in WooCommerce Pro tools.
+
+= 1.5.11 =
+
+* Fix: Content Assistant no longer lists or loads WooCommerce products; product optimization remains handled by the Pro WooCommerce tools.
+* UX: Improved the Content Assistant loader filters with a cleaner responsive layout for content type, status and search.
+* UX/i18n: Added Spanish fallbacks for Content Assistant filter labels and word-count text.
+
+= 1.5.10 =
+
+* Fix: Disabling Tags now also hides tag-like public taxonomies such as WooCommerce product tags from the Metadata SEO table.
+* Fix: Archive scan checkboxes now save their unchecked state more reliably.
+* UX/i18n: Improved Spanish admin fallbacks for Metadata SEO, Settings and related JavaScript labels.
+
+= 1.5.9 =
+
+* Fix: Product SEO coverage now recalculates from existing SEO plugin metadata when the cached SEO Magic score is missing or stale.
+* Fix: Existing product metadata saved in Yoast, Rank Math or AIOSEO is preserved and detected more reliably in the Metadata SEO table.
+* UX: Privacy notice on Settings is now shorter and dismissible.
+
+= 1.5.8 =
+
+* Fix: Product titles in Metadata SEO now link to the real WooCommerce product editor URL.
+* Fix: The blue pencil action for products now opens the SEO metadata modal, matching posts and pages.
+* Fix: Product edit URLs returned by AJAX are no longer HTML-escaped before being used by JavaScript.
+
+= 1.5.7 =
+
+* Pro hardening: Smart Schema now uses a Pro draft/approval workflow before public output.
+* Schema safety: custom schema output respects draft, approved and disabled states while preserving valid legacy schema.
+* Backlink Risk: safer wording and UI support for evidence, confidence and manual review signals.
+* Worker compatibility: prepared prompt versioning, safer schema/backlink/metadata/Woo/media/linking prompts and shared Worker hardening notes.
+* Privacy/docs: clarified that AI suggestions must be reviewed and that Pro features require a valid license.
+
+= 1.5.6 =
+
+* Security/commercial hardening: Free/Pro separation improved so premium feature execution runs from the Pro Add-on while Free keeps safe placeholders and upgrade notices.
+* Fix: Product rows in Metadata SEO now link to the product editor instead of opening the post metadata modal.
+* Hardening: Free stubs for FAQ, Smart Schema, internal linking, Backlink Risk, Google Search Console, Site Health and WooCommerce AI return `pro_required` without running premium logic.
+
+= 1.5.5 =
+
+* Fix: Linux-safe plugin packaging with POSIX paths for reliable installation on WordPress hosting.
+* Fix: Prevent early license checks from causing fatal errors when a Pro license state is active.
+* Fix: Improve AIOSEO schema compatibility by avoiding unsupported raw JSON-LD injection into AIOSEO graph filters.
+* Fix: Prevent scheduled posts from publishing without a valid future date.
+
+= 1.5.4 =
+
+* Security and stability hardening: improved server-side checks for Pro features, safer assistant saving, stricter permissions, safer schema output, safer backlink analysis, settings preservation, and improved error handling.
+* Security: Added stricter backlink domain validation and removed unsafe remote title fetching behavior.
+* Compatibility: Avoid duplicate custom schema output when Yoast SEO, Rank Math or AIOSEO integration is active.
+* Privacy: Settings export excludes secrets by default.
 
 = 1.5.3 =
 

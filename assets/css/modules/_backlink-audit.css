@@ -19,11 +19,18 @@
 .smg-risk-medium {
     background-color: var(--smg-warning-color) !important;
 }
+.smg-risk-manual-review-required {
+    background-color: #6B7280 !important;
+}
 .smg-risk-high {
     background-color: var(--smg-error-color) !important;
 }
 .smg-risk-unknown, .smg-risk-error {
     background-color: #A0AEC0 !important; /* Gris neutral */
+}
+.smg-backlink-evidence {
+    margin: 6px 0 0 16px;
+    font-size: 12px;
 }
 /* === FIN: ESTILOS BACKLINK AUDIT (Risk Labels) === */
 

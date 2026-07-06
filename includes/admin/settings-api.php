@@ -297,7 +297,7 @@ function smg_post_types_to_scan_callback() {
 	$options          = get_option( 'smg_settings' );
 	$all_post_types   = get_post_types( [ 'public' => true ], 'objects' );
 	$saved_post_types = $options['post_types_to_scan'] ?? [ 'post', 'page' ];
-	echo '<input type="hidden" name="smg_settings[archives_to_scan_present]" value="1">';
+	echo '<input type="hidden" name="smg_settings[post_types_to_scan_present]" value="1">';
 	echo '<fieldset class="smg-checkbox-group">';
 	foreach ( $all_post_types as $post_type ) {
 		if ( 'attachment' === $post_type->name ) {
@@ -324,10 +324,11 @@ function smg_archives_to_scan_callback() {
 	$archive_options = [
 		'category'          => __( 'Categories', 'seo-magico' ),
 		'post_tag'          => __( 'Tags', 'seo-magico' ),
-		'custom_taxonomies' => __( 'Public custom taxonomies', 'seo-magico' ),
+		'custom_taxonomies' => __( 'Other public taxonomies', 'seo-magico' ),
 		'author'            => __( 'Authors', 'seo-magico' ),
 	];
 
+	echo '<input type="hidden" name="smg_settings[archives_to_scan_present]" value="1">';
 	echo '<fieldset class="smg-checkbox-group">';
 	foreach ( $archive_options as $archive_key => $archive_label ) {
 		$is_checked = in_array( $archive_key, $saved_archives, true );
@@ -339,7 +340,7 @@ function smg_archives_to_scan_callback() {
 		<?php
 	}
 	echo '</fieldset>';
-	echo '<p class="description">' . esc_html__( 'Select the taxonomy and author archive pages you want SEO Magic to manage separately from content types.', 'seo-magico' ) . '</p>';
+	echo '<p class="description">' . esc_html__( 'Select the taxonomy and author archive pages you want SEO Magic to manage separately from content types. Product categories follow Categories, product tags follow Tags, and Other public taxonomies excludes category/tag-like archives.', 'seo-magico' ) . '</p>';
 }
 
 function smg_acf_fields_selection_callback() {
@@ -475,7 +476,7 @@ function smg_integration_field_callback() {
 
 function smg_language_field_callback() {
 	$options   = get_option( 'smg_settings' );
-	$language  = $options['language'] ?? 'en';
+	$language  = function_exists( 'smg_get_default_generation_language_code' ) ? smg_get_default_generation_language_code( $options ) : ( $options['language'] ?? 'en' );
 	$raw_languages = function_exists( 'smg_get_supported_generation_languages' ) ? smg_get_supported_generation_languages() : [ 'en' => 'English' ];
 	$languages     = [];
 	foreach ( $raw_languages as $code => $name ) {
@@ -587,19 +588,18 @@ function smg_sanitize_options( $input ) {
 		$new_options['site_topic'] = sanitize_textarea_field( $input['site_topic'] );
 	}
 
-	if ( isset( $input['google_search_api_key'] ) ) {
-		$new_options['google_search_api_key'] = sanitize_text_field( $input['google_search_api_key'] );
-	}
-
-	if ( isset( $input['google_search_engine_id'] ) ) {
-		$new_options['google_search_engine_id'] = sanitize_text_field( $input['google_search_engine_id'] );
-	}
-
-	if ( isset( $input['google_oauth_client_id'] ) ) {
-		$new_options['google_oauth_client_id'] = sanitize_text_field( $input['google_oauth_client_id'] );
-	}
-	if ( isset( $input['google_oauth_client_secret'] ) ) {
-		$new_options['google_oauth_client_secret'] = sanitize_text_field( $input['google_oauth_client_secret'] );
+	$preserve_sensitive_fields = [
+		'google_search_api_key',
+		'google_search_engine_id',
+		'google_oauth_client_id',
+		'google_oauth_client_secret',
+	];
+	foreach ( $preserve_sensitive_fields as $field ) {
+		if ( array_key_exists( $field, $input ) ) {
+			$new_options[ $field ] = sanitize_text_field( $input[ $field ] );
+		} elseif ( isset( $old_options[ $field ] ) ) {
+			$new_options[ $field ] = $old_options[ $field ];
+		}
 	}
 
 	$allowed_integrations = [ 'yoast', 'rankmath', 'aioseo' ];
@@ -632,7 +632,7 @@ function smg_sanitize_options( $input ) {
 	if ( isset( $input['language'] ) && in_array( $input['language'], $allowed_languages, true ) ) {
 		$new_options['language'] = $input['language'];
 	} else {
-		$new_options['language'] = $old_options['language'] ?? 'en';
+		$new_options['language'] = $old_options['language'] ?? ( function_exists( 'smg_get_default_generation_language_code' ) ? smg_get_default_generation_language_code( $old_options ) : 'en' );
 	}
 
 	$allowed_frequencies = [ 'hourly', 'twicedaily', 'daily' ];
@@ -644,6 +644,8 @@ function smg_sanitize_options( $input ) {
 
 	if ( isset( $input['post_types_to_scan'] ) && is_array( $input['post_types_to_scan'] ) ) {
 		$new_options['post_types_to_scan'] = array_map( 'sanitize_key', $input['post_types_to_scan'] );
+	} elseif ( isset( $input['post_types_to_scan_present'] ) ) {
+		$new_options['post_types_to_scan'] = [];
 	} else {
 		$new_options['post_types_to_scan'] = $old_options['post_types_to_scan'] ?? [ 'post', 'page' ];
 	}
@@ -712,7 +714,7 @@ function smg_sanitize_options( $input ) {
 		}
 		$new_options['granular_models'] = $sanitized_rules;
 	} else {
-		$new_options['granular_models'] = [];
+		$new_options['granular_models'] = isset( $old_options['granular_models'] ) && is_array( $old_options['granular_models'] ) ? $old_options['granular_models'] : [];
 	}
 
 	$new_options['action_models'] = [];
@@ -735,6 +737,8 @@ function smg_sanitize_options( $input ) {
 				$new_options['action_models'][ $action_key ] = $model_value;
 			}
 		}
+	} else {
+		$new_options['action_models'] = isset( $old_options['action_models'] ) && is_array( $old_options['action_models'] ) ? $old_options['action_models'] : [];
 	}
 
 	$new_options['acf_selected_fields'] = [];
@@ -745,6 +749,8 @@ function smg_sanitize_options( $input ) {
 				$new_options['acf_selected_fields'][ $sanitized_post_type ] = array_map( 'sanitize_text_field', $fields );
 			}
 		}
+	} else {
+		$new_options['acf_selected_fields'] = isset( $old_options['acf_selected_fields'] ) && is_array( $old_options['acf_selected_fields'] ) ? $old_options['acf_selected_fields'] : [];
 	}
 
 	return $new_options;

@@ -1,6 +1,6 @@
 /**
  * @file backlink-audit.js
- * @description Manages the Backlink Audit page, including GSC authentication, API/file analysis, and disavow export.
+ * @description Manages the Backlink Risk Signals page, including GSC authentication, API/file analysis, and manual review guidance.
  */
 (function($) {
     'use strict';
@@ -10,7 +10,7 @@
         column: 'risk',
         order: 'desc'
     };
-    const riskOrder = { 'High': 3, 'Medium': 2, 'Low': 1, 'Error': 0, 'Unknown': 0 };
+    const riskOrder = { 'High': 4, 'Manual review required': 3, 'Medium': 2, 'Review': 2, 'Low': 1, 'Error': 0, 'Unknown': 0 };
 
     function renderTable(data) {
         var $tableBody = $('#smg-backlinks-table-body');
@@ -24,24 +24,32 @@
         }
 
         $.each(data, function(i, item) {
-            var riskClass = 'smg-risk-' + (item.risk || 'unknown').toLowerCase();
-            var riskHtml = '<span class="smg-risk-label ' + riskClass + '">' + (item.risk || 'N/A') + '</span>';
+            var safeDomain = $('<div/>').text(item.domain || '').html();
+            var safeReason = $('<div/>').text(item.reason || 'N/A').html();
+            var safeRecommendation = $('<div/>').text(item.recommendation || 'Review manually').html();
+            var confidence = $('<div/>').text(item.confidence || 'low').html();
+            var evidence = Array.isArray(item.evidence) ? item.evidence : [];
+            var evidenceHtml = evidence.length
+                ? '<ul class="smg-backlink-evidence"><li>' + evidence.map(function(signal) { return $('<div/>').text(signal).html(); }).join('</li><li>') + '</li></ul>'
+                : '';
+            var riskClass = 'smg-risk-' + (item.risk || 'unknown').toLowerCase().replace(/\s+/g, '-');
+            var riskHtml = '<span class="smg-risk-label ' + riskClass + '">' + $('<div/>').text(item.risk || 'N/A').html() + '</span>';
             var titleAttr = item.title ? ' title="' + $('<div/>').text(item.title).html() + '"' : ''; // Escape title for attribute
 
             var row = '<tr>' +
-                      '<th class="check-column"><input type="checkbox" name="domain[]" value="' + item.domain + '"></th>' +
-                      '<td><a href="http://' + item.domain + '" target="_blank"' + titleAttr + '><strong>' + item.domain + '</strong></a></td>' +
+                      '<th class="check-column"><input type="checkbox" name="domain[]" value="' + safeDomain + '"></th>' +
+                      '<td><a href="https://' + safeDomain + '" target="_blank" rel="noopener noreferrer"' + titleAttr + '><strong>' + safeDomain + '</strong></a></td>' +
                       '<td>' + item.link_count + '</td>' +
                       '<td>' + riskHtml + '</td>' +
-                      '<td><small>' + (item.reason || 'N/A') + '</small></td>' +
-                      '<td>' + (item.recommendation || 'N/A') + '</td>' +
+                      '<td><small>' + safeReason + '</small><br><small><strong>Confidence:</strong> ' + confidence + '</small>' + evidenceHtml + '</td>' +
+                      '<td>' + safeRecommendation + '</td>' +
                       '</tr>';
             $tableBody.append(row);
         });
 
         // Habilitar exportación solo si hay datos en la tabla
         if (data.length > 0) {
-            $('#smg-export-disavow-button').prop('disabled', false);
+            $('#smg-export-disavow-button').prop('disabled', true);
         }
     }
 
@@ -132,7 +140,7 @@
 
         renderTable(null); // Limpiar tabla y mostrar spinner
         // FIX: Removed inline style, added class
-        $('#smg-backlinks-table-body').html('<tr><td colspan="6" class="smg-table-loading"><span class="spinner is-active smg-spinner-inline"></span> Analyzing domains with AI, this may take a few moments...</td></tr>');
+        $('#smg-backlinks-table-body').html('<tr><td colspan="6" class="smg-table-loading"><span class="spinner is-active smg-spinner-inline"></span> Reviewing backlink risk signals with AI, this may take a few moments...</td></tr>');
         $('#smg-export-disavow-button').prop('disabled', true);
 
         $.ajax({
@@ -147,7 +155,7 @@
                 if (response.success && response.data.domains) {
                     backlinkData = response.data.domains;
                     sortData(currentSort.column); // Ordenar por la columna actual
-                    window.smgShowNotification('AI analysis complete! ' + response.data.domains.length + ' domains checked.', 'success');
+                    window.smgShowNotification('Backlink risk review complete. ' + response.data.domains.length + ' domains checked.', 'success');
                 } else {
                     var msg = response.data.message || 'Error during AI analysis.';
                     renderTable(null);
@@ -264,7 +272,7 @@
             $apiErrorMessage.hide(); // Ocultar errores API si se usa CSV
             renderTable(null); // Limpiar tabla y mostrar spinner
             // FIX: Removed inline style, added class
-            $('#smg-backlinks-table-body').html('<tr><td colspan="6" class="smg-table-loading"><span class="spinner is-active smg-spinner-inline"></span> Analyzing domains from CSV with AI...</td></tr>');
+            $('#smg-backlinks-table-body').html('<tr><td colspan="6" class="smg-table-loading"><span class="spinner is-active smg-spinner-inline"></span> Reviewing backlink risk signals from CSV with AI...</td></tr>');
             $('#smg-export-disavow-button').prop('disabled', true);
 
 
@@ -282,7 +290,7 @@
                     if (response.success && response.data.domains) {
                         backlinkData = response.data.domains;
                         sortData(currentSort.column); // Sort and render
-                        window.smgShowNotification('AI analysis complete! ' + response.data.domains.length + ' domains checked from CSV.', 'success');
+                        window.smgShowNotification('Backlink risk review complete. ' + response.data.domains.length + ' domains checked from CSV.', 'success');
                     } else {
                         var msg = response.data.message || 'Could not process the CSV file or no domains were found.';
                         renderTable(null);
@@ -312,6 +320,8 @@
 
         // --- Manejador para Exportar Disavow ---
         $('body').on('click', '#smg-export-disavow-button', function() {
+            window.smgShowNotification('Disavow export is disabled. Review domains manually and use disavow only with clear evidence.', 'warn');
+            return false;
            // ... (La lógica de exportación existente permanece igual) ...
             var $checkedBoxes = $('#smg-backlinks-table-body').find('input[type="checkbox"]:checked');
             if ($checkedBoxes.length === 0) { window.smgShowNotification('Please select at least one domain to disavow.', 'warn'); return; }

@@ -13,12 +13,382 @@ if ( ! defined( 'SMG_VALID_HASH' ) ) {
 	define( 'SMG_VALID_HASH', 'e2a9f2a6b5c29f3' );
 }
 
+if ( ! defined( 'SMG_PRO_LICENSE_STATE_OPTION' ) ) {
+	define( 'SMG_PRO_LICENSE_STATE_OPTION', 'smg_pro_license_state' );
+}
+
+if ( ! function_exists( 'smg_maybe_get_spanish_admin_text' ) ) {
+	function smg_maybe_get_spanish_admin_text( $translation, $text, $domain ) {
+		if ( 'seo-magico' !== $domain || ! is_admin() ) {
+			return $translation;
+		}
+
+		$user_locale = function_exists( 'get_user_locale' ) ? get_user_locale() : get_locale();
+		$site_locale = function_exists( 'determine_locale' ) ? determine_locale() : get_locale();
+		$is_spanish  = 0 === strpos( (string) $user_locale, 'es' ) || 0 === strpos( (string) $site_locale, 'es' );
+
+		if ( ! $is_spanish ) {
+			return $translation;
+		}
+
+		$map = [
+			'Settings' => 'Ajustes',
+			'Settings saved.' => 'Ajustes guardados.',
+			'Privacy note:' => 'Nota de privacidad:',
+			'AI requests send selected content/context to Gemini through SEO Magic proxy Workers. Secrets are not printed on the frontend or included in normal settings exports. Review AI output before publishing.' => 'Las solicitudes de IA envían el contenido/contexto seleccionado a Gemini mediante los Workers proxy de SEO Magic. Las claves y tokens no se imprimen en el frontend ni se incluyen en las exportaciones normales. Revisá la salida de IA antes de publicar.',
+
+			'Google Gemini API Key' => 'Clave API de Google Gemini',
+			'Main Site Topic' => 'Tema principal del sitio',
+			'Default AI Model' => 'Modelo de IA predeterminado',
+			'Models by Action' => 'Modelos por acción',
+			'Generation Language' => 'Idioma de generación',
+			'Choose the default language for AI generations.' => 'Elegí el idioma predeterminado para las generaciones con IA.',
+			'SEO Plugin Integration' => 'Integración con plugin SEO',
+			'Choose the SEO plugin where the data will be saved. Only active plugins are selectable.' => 'Elegí el plugin SEO donde se guardarán los datos. Sólo se pueden seleccionar plugins activos.',
+			'No compatible SEO plugin detected (Yoast, Rank Math, or AIOSEO).' => 'No se detectó un plugin SEO compatible (Yoast, Rank Math o AIOSEO).',
+			'Please install and activate a compatible plugin for SEO Magic to save the generated metadata.' => 'Instalá y activá un plugin compatible para que SEO Magic pueda guardar la metadata generada.',
+			'No plugin detected' => 'No se detectó ningún plugin',
+			'We have detected and auto-selected the active SEO plugin.' => 'Detectamos y seleccionamos automáticamente el plugin SEO activo.',
+			'(Inactive)' => '(Inactivo)',
+			'Warning: More than one active SEO plugin detected. It is recommended to use only one to avoid conflicts.' => 'Advertencia: se detectó más de un plugin SEO activo. Se recomienda usar sólo uno para evitar conflictos.',
+
+			'Scan Content Types' => 'Escanear tipos de contenido',
+			'Select the content types you want the plugin to manage.' => 'Seleccioná los tipos de contenido que querés que gestione el plugin.',
+			'Scan Taxonomies and Archives' => 'Escanear taxonomías y archivos',
+			'Categories' => 'Categorías',
+			'Tags' => 'Etiquetas',
+			'Other public taxonomies' => 'Otras taxonomías públicas',
+			'Public custom taxonomies' => 'Taxonomías públicas personalizadas',
+			'Authors' => 'Autores',
+			'Select the taxonomy and author archive pages you want SEO Magic to manage separately from content types. Product categories follow Categories, product tags follow Tags, and Other public taxonomies excludes category/tag-like archives.' => 'Seleccioná las taxonomías y archivos de autor que querés que SEO Magic gestione por separado. Las categorías de producto siguen Categorías, las etiquetas de producto siguen Etiquetas, y Otras taxonomías públicas excluye archivos similares a categorías o etiquetas.',
+			'Data Cleanup' => 'Limpieza de datos',
+			'Delete all plugin data upon deactivation.' => 'Eliminar todos los datos del plugin al desactivarlo.',
+			'Warning: This action is irreversible and will remove all settings, logs, and scores.' => 'Advertencia: esta acción es irreversible y eliminará todos los ajustes, registros y puntuaciones.',
+
+			'Google API Settings' => 'Ajustes de API de Google',
+			'Centralize Google API keys for advanced features like high-authority external linking.' => 'Centralizá las claves API de Google para funciones avanzadas como enlaces externos de alta autoridad.',
+			'Google Search API Key' => 'Clave API de Google Search',
+			'Enter your Google API Key' => 'Ingresá tu clave API de Google',
+			'Required for Auto-Linking, Backlink Audit (Safe Browsing), and Site Health Audit (PageSpeed). Get one from the <a href="%s" target="_blank">Google Cloud Console</a> and ensure you have enabled the <strong>Custom Search JSON API</strong>, <strong>Safe Browsing API</strong>, and <strong>PageSpeed Insights API</strong> for the same Google project.' => 'Requerida para Auto-Linking, Backlink Audit (Safe Browsing) y Site Health Audit (PageSpeed). Obtené una en <a href="%s" target="_blank">Google Cloud Console</a> y asegurate de habilitar <strong>Custom Search JSON API</strong>, <strong>Safe Browsing API</strong> y <strong>PageSpeed Insights API</strong> en el mismo proyecto de Google.',
+			'Programmable Search Engine ID' => 'ID de Programmable Search Engine',
+			'Enter your Programmable Search Engine ID' => 'Ingresá el ID de Programmable Search Engine',
+			'Required for the Auto-Linking Assistant to find external links. Create one at <a href="%s" target="_blank">Programmable Search Engine</a> and make sure it is used with the same Google project where Custom Search JSON API is enabled.' => 'Requerido para que el asistente de Auto-Linking encuentre enlaces externos. Crealo en <a href="%s" target="_blank">Programmable Search Engine</a> y asegurate de usar el mismo proyecto de Google donde está habilitada Custom Search JSON API.',
+			'Google OAuth Client ID' => 'ID de cliente OAuth de Google',
+			'Enter your OAuth Client ID' => 'Ingresá tu ID de cliente OAuth',
+			'Required for the Backlink Audit tool. Create credentials in the <a href="%s" target="_blank">Google Cloud Console</a> and ensure you have enabled the <strong>Google Search Console API</strong>.' => 'Requerido para la herramienta Backlink Audit. Creá las credenciales en <a href="%s" target="_blank">Google Cloud Console</a> y asegurate de habilitar <strong>Google Search Console API</strong>.',
+			'You MUST add the following URL as an "Authorized redirect URI" in your Google Cloud credentials:' => 'Debés agregar la siguiente URL como "Authorized redirect URI" en tus credenciales de Google Cloud:',
+			'Google OAuth Client Secret' => 'Secreto de cliente OAuth de Google',
+			'Enter your OAuth Client Secret' => 'Ingresá tu secreto de cliente OAuth',
+			'The Client Secret for your OAuth 2.0 credentials.' => 'El secreto de cliente de tus credenciales OAuth 2.0.',
+			'(More information)' => '(Más información)',
+			'More information about this feature.' => 'Más información sobre esta función.',
+			'See SEO Magic Pro' => 'Ver SEO Magic Pro',
+
+			'Autopilot' => 'Autopilot',
+			'Autopilot (Automatic Generation)' => 'Autopilot (generación automática)',
+			'Autopilot Icon' => 'Icono de Autopilot',
+			'Configure Autopilot' => 'Configurar Autopilot',
+			'Autopilot has not been configured yet. Enable it in the settings to start optimizing content automatically.' => 'Autopilot todavía no está configurado. Activá la función en los ajustes para empezar a optimizar contenido automáticamente.',
+			'Autopilot is configured to manage specific fields automatically.' => 'Autopilot está configurado para gestionar campos específicos automáticamente.',
+			'Use the main switch to enable or disable the feature. When active, select which specific fields you want the AI to generate automatically.' => 'Usá el interruptor principal para activar o desactivar la función. Cuando esté activa, seleccioná qué campos específicos querés que genere la IA automáticamente.',
+			'Enable Autopilot' => 'Activar Autopilot',
+			'Enabled' => 'Activado',
+			'Master switch for all Autopilot functionality.' => 'Interruptor principal para toda la funcionalidad de Autopilot.',
+			'Scan Frequency' => 'Frecuencia de escaneo',
+			'Hourly' => 'Cada hora',
+			'Every 12 hours' => 'Cada 12 horas',
+			'Once a day' => 'Una vez por día',
+			'How often Autopilot will scan for new content to optimize.' => 'Cada cuánto Autopilot escaneará contenido nuevo para optimizar.',
+			'On Image Upload' => 'Al subir imágenes',
+			'Generate metadata (Alt Text, Title, etc.) automatically when a new image is uploaded.' => 'Generar metadata (texto alternativo, título, etc.) automáticamente cuando se sube una imagen nueva.',
+			'This feature will process any new image added to the Media Library.' => 'Esta función procesará cualquier imagen nueva agregada a la Biblioteca de medios.',
+			'Content Fields' => 'Campos de contenido',
+			'Image Fields' => 'Campos de imagen',
+			'Meta Title' => 'Título meta',
+			'Meta Description' => 'Meta description',
+			'Facebook Title' => 'Título de Facebook',
+			'Facebook Description' => 'Descripción de Facebook',
+			'Twitter Title' => 'Título de Twitter',
+			'Twitter Description' => 'Descripción de Twitter',
+			'Alt Text' => 'Texto alternativo',
+			'Caption' => 'Leyenda',
+			'Description' => 'Descripción',
+
+			'AI Model Rules (Advanced)' => 'Reglas de modelo IA (avanzado)',
+			'Define rules to use a specific AI model based on content type or category. Rules are applied in order of priority (the first one that matches will be used). If no rule matches, the default model will be used.' => 'Definí reglas para usar un modelo de IA específico según el tipo de contenido o la categoría. Las reglas se aplican por orden de prioridad; se usará la primera que coincida. Si no coincide ninguna, se usará el modelo predeterminado.',
+			'Condition' => 'Condición',
+			'Value' => 'Valor',
+			'AI Model' => 'Modelo de IA',
+			'No rules defined.' => 'No hay reglas definidas.',
+			'Add Rule' => 'Agregar regla',
+			'Content Type' => 'Tipo de contenido',
+			'Category' => 'Categoría',
+			'Tag' => 'Etiqueta',
+			'Use default model' => 'Usar modelo predeterminado',
+			'Assign a specific model to each action. If you leave an action empty, SEO Magic will use the default model.' => 'Asigná un modelo específico a cada acción. Si dejás una acción vacía, SEO Magic usará el modelo predeterminado.',
+			'FAQ, Schema and Interlinking model selection unlock with the Pro add-on.' => 'La selección de modelo para FAQ, Schema e Interlinking se desbloquea con el Add-on Pro.',
+			'Available with the Pro add-on. <a href="%s" target="_blank" rel="noopener noreferrer">Learn more</a>.' => 'Disponible con el Add-on Pro. <a href="%s" target="_blank" rel="noopener noreferrer">Más información</a>.',
+
+			'Import / Export Settings' => 'Importar / exportar ajustes',
+			'Export your settings to a file for backup or to migrate them to another site.' => 'Exportá tus ajustes a un archivo para backup o para migrarlos a otro sitio.',
+			'Security note:' => 'Nota de seguridad:',
+			'The default export excludes API keys and OAuth secrets. Only export secrets if you need a full migration file and can store it securely.' => 'La exportación predeterminada excluye API keys y secretos OAuth. Exportá secretos sólo si necesitás un archivo de migración completo y podés guardarlo de forma segura.',
+			'Download Settings File' => 'Descargar archivo de ajustes',
+			'Export with secrets' => 'Exportar con secretos',
+			'Import' => 'Importar',
+			'Export' => 'Exportar',
+			'Import settings from a .json file. Current settings will be overwritten.' => 'Importá ajustes desde un archivo .json. Los ajustes actuales se sobrescribirán.',
+			'Import Settings' => 'Importar ajustes',
+			'If you like our plugin, a' => 'Si te gusta nuestro plugin, una',
+			'will help us a lot, thanks in advance!' => 'nos ayuda muchísimo. ¡Gracias de antemano!',
+
+			'Content Fields Coverage' => 'Cobertura de campos de contenido',
+			'Percentage of completed SEO fields in content, taxonomies and author archives.' => 'Porcentaje de campos SEO completos en contenidos, taxonomías y archivos de autor.',
+			'Image SEO Coverage' => 'Cobertura SEO de imágenes',
+			'Bulk actions' => 'Acciones en lote',
+			'Generate SEO with AI' => 'Generar SEO con IA',
+			'Apply' => 'Aplicar',
+			'Search by title...' => 'Buscar por título...',
+			'All' => 'Todos',
+			'Taxonomies' => 'Taxonomías',
+			'Title' => 'Título',
+			'File Title' => 'Título del archivo',
+			'SEO Coverage' => 'Cobertura SEO',
+			'Actions' => 'Acciones',
+			'Loading content...' => 'Cargando contenido...',
+			'No content of this type found.' => 'No se encontró contenido de este tipo.',
+			'No posts found.' => 'No se encontraron entradas.',
+			'Error loading content.' => 'Error al cargar contenido.',
+			'Communication error.' => 'Error de comunicación.',
+			'Edit manually' => 'Editar manualmente',
+			'Generate with AI' => 'Generar con IA',
+			'Icon' => 'Icono',
+			'Save Changes' => 'Guardar cambios',
+			'Cancel' => 'Cancelar',
+			'Loading...' => 'Cargando...',
+			'Saving...' => 'Guardando...',
+			'Error' => 'Error',
+			'Needs content' => 'Necesita contenido',
+			'SEO Magic will generate cautious metadata from the archive name and site context only.' => 'SEO Magic va a generar metadata prudente usando solo el nombre del archivo y el contexto del sitio.',
+			'SEO Magic will generate cautious metadata from the author name and site context only.' => 'SEO Magic va a generar metadata prudente usando solo el nombre del autor y el contexto del sitio.',
+			'SEO Magic needs more content before generating metadata for "%s". Add post content, an excerpt, or configured ACF text fields, then try again. No Gemini request was sent.' => 'SEO Magic necesita mas contenido antes de generar metadata para "%s". Agrega contenido, un extracto o campos ACF configurados y volve a intentarlo. No se envio ninguna solicitud a Gemini.',
+			'SEO Magic needs more content before generating metadata for "%s". Add a term description or assign published content to this archive, then try again. No Gemini request was sent.' => 'SEO Magic necesita mas contenido antes de generar metadata para "%s". Agrega una descripcion o asigna contenido publicado a este archivo y volve a intentarlo. No se envio ninguna solicitud a Gemini.',
+			'SEO Magic needs more content before generating metadata for author archive "%s". Add an author bio or publish content for this author, then try again. No Gemini request was sent.' => 'SEO Magic necesita mas contenido antes de generar metadata para el archivo de autor "%s". Agrega una biografia o publica contenido de este autor y volve a intentarlo. No se envio ninguna solicitud a Gemini.',
+			'The AI did not return a usable meta description for this archive.' => 'La IA no devolvio una meta description util para este archivo.',
+			'The AI did not return a usable meta description for this author archive.' => 'La IA no devolvio una meta description util para este archivo de autor.',
+			'Search Posts:' => 'Buscar contenidos:',
+			'Toggle Theme' => 'Cambiar tema',
+			'Metadata SEO' => 'Metadata SEO',
+			'AI Content Assistant' => 'Asistente de contenido IA',
+			'Write new content or load an existing post. Use the panel on the right to analyze and optimize it in real-time.' => 'Escribí contenido nuevo o cargá una entrada existente. Usá el panel derecho para analizarlo y optimizarlo en tiempo real.',
+			'Post Title' => 'Título de la entrada',
+			'Update Post & Continue' => 'Actualizar entrada y continuar',
+			'Save as Draft & Continue' => 'Guardar borrador y continuar',
+			'Optimize Content & Review Metadata' => 'Optimizar contenido y revisar metadata',
+			'Load an Existing Post to Edit' => 'Cargar contenido existente para editar',
+			'Content type' => 'Tipo de contenido',
+			'Status' => 'Estado',
+			'All statuses' => 'Todos los estados',
+			'Published' => 'Publicado',
+			'Draft' => 'Borrador',
+			'Pending' => 'Pendiente',
+			'Scheduled' => 'Programado',
+			'Private' => 'Privado',
+			'Words' => 'Palabras',
+			'Title words in content' => 'Palabras del título en el contenido',
+			'Load for Editing' => 'Cargar para editar',
+			'The Content Assistant loads editable posts and pages. Categories, tags and authors are managed from Metadata SEO; products are optimized from the WooCommerce Pro tools.' => 'El Asistente de contenido carga entradas y páginas editables. Las categorías, etiquetas y autores se gestionan desde Metadata SEO; los productos se optimizan desde las herramientas WooCommerce Pro.',
+			'Products are optimized from the WooCommerce Pro tools, not from the free Content Assistant.' => 'Los productos se optimizan desde las herramientas WooCommerce Pro, no desde el asistente de contenido Free.',
+			'word' => 'palabra',
+			'words' => 'palabras',
+		];
+
+		if ( isset( $map[ $text ] ) ) {
+			return $map[ $text ];
+		}
+
+		return $translation;
+	}
+
+	add_filter( 'gettext', 'smg_maybe_get_spanish_admin_text', 20, 3 );
+}
+
+if ( ! function_exists( 'smg_get_current_license_domain' ) ) {
+	function smg_get_current_license_domain() {
+		$host = wp_parse_url( home_url( '/' ), PHP_URL_HOST );
+		$host = strtolower( trim( (string) $host ) );
+		return preg_replace( '/^www\./', '', $host );
+	}
+}
+
+if ( ! function_exists( 'smg_hash_license_key' ) ) {
+	function smg_hash_license_key( $license_key ) {
+		if ( defined( 'AUTH_KEY' ) || defined( 'AUTH_SALT' ) ) {
+			$salt = ( defined( 'AUTH_KEY' ) ? (string) AUTH_KEY : '' ) . ( defined( 'AUTH_SALT' ) ? (string) AUTH_SALT : '' );
+			return hash_hmac( 'sha256', trim( (string) $license_key ), $salt );
+		}
+
+		if ( function_exists( 'wp_salt' ) ) {
+			return hash_hmac( 'sha256', trim( (string) $license_key ), wp_salt( 'auth' ) );
+		}
+
+		$salt = defined( 'SECURE_AUTH_KEY' ) ? (string) SECURE_AUTH_KEY : ( defined( 'ABSPATH' ) ? ABSPATH : __DIR__ );
+		return hash_hmac( 'sha256', trim( (string) $license_key ), $salt );
+	}
+}
+
+if ( ! function_exists( 'smg_get_pro_license_state' ) ) {
+	function smg_get_pro_license_state() {
+		$state = get_option( SMG_PRO_LICENSE_STATE_OPTION, [] );
+		return is_array( $state ) ? $state : [];
+	}
+}
+
+if ( ! function_exists( 'smg_update_pro_license_state' ) ) {
+	function smg_update_pro_license_state( $state ) {
+		$defaults = [
+			'license_key_hash' => '',
+			'status'           => 'inactive',
+			'product'          => 'seo-magic-pro',
+			'product_id'       => '',
+			'domain'           => smg_get_current_license_domain(),
+			'expires_at'       => '',
+			'issued_at'        => '',
+			'last_checked'     => current_time( 'mysql', true ),
+			'signature'        => '',
+			'legacy_migrated'  => false,
+		];
+
+		$state = wp_parse_args( is_array( $state ) ? $state : [], $defaults );
+		unset( $state['license_key'] );
+
+		update_option( SMG_PRO_LICENSE_STATE_OPTION, $state, 'no' );
+		return $state;
+	}
+}
+
+if ( ! function_exists( 'smg_verify_pro_license_signature' ) ) {
+	function smg_verify_pro_license_signature( $state, $license_key ) {
+		$state     = is_array( $state ) ? $state : [];
+		$signature = (string) ( $state['signature'] ?? '' );
+
+		/*
+		 * Phase 2B prepares the verification point without requiring a new license
+		 * server response yet. A future server-side signer should hook this filter
+		 * and validate signature over license_key_hash, domain, product, status,
+		 * expires_at and issued_at.
+		 */
+		return (bool) apply_filters( 'smg_verify_pro_license_signature', true, $state, $license_key, $signature );
+	}
+}
+
+if ( ! function_exists( 'smg_maybe_migrate_legacy_pro_state' ) ) {
+	function smg_maybe_migrate_legacy_pro_state() {
+		$state = smg_get_pro_license_state();
+		if ( ! empty( $state ) ) {
+			return $state;
+		}
+
+		$legacy_status = get_option( SMG_STATUS_OPTION_NAME, 'invalid' );
+		$license_key   = get_option( 'smg_license_key', '' );
+
+		if ( SMG_VALID_HASH !== $legacy_status || '' === trim( (string) $license_key ) ) {
+			return [];
+		}
+
+		return smg_update_pro_license_state(
+			[
+				'license_key_hash' => smg_hash_license_key( $license_key ),
+				'status'           => 'active',
+				'product'          => 'seo-magic-pro',
+				'product_id'       => get_option( 'smg_active_product_id', 'legacy' ),
+				'domain'           => smg_get_current_license_domain(),
+				'last_checked'     => '',
+				'legacy_migrated'  => true,
+			]
+		);
+	}
+}
+
 if ( ! function_exists( 'smg_is_pro_active' ) ) {
 	function smg_is_pro_active() {
-		$status    = get_option( SMG_STATUS_OPTION_NAME, 'invalid' );
-		$is_active = ( $status === SMG_VALID_HASH );
+		$state       = smg_maybe_migrate_legacy_pro_state();
+		$license_key = get_option( 'smg_license_key', '' );
+		$is_active   = false;
 
-		return (bool) apply_filters( 'smg_is_pro_active', $is_active );
+		if ( defined( 'SMG_PRO_ADDON_VERSION' ) && is_array( $state ) && 'active' === ( $state['status'] ?? '' ) && '' !== trim( (string) $license_key ) ) {
+			$current_hash = smg_hash_license_key( $license_key );
+			$stored_hash  = (string) ( $state['license_key_hash'] ?? '' );
+			$legacy_hash  = hash( 'sha256', trim( (string) $license_key ) );
+			$domain       = (string) ( $state['domain'] ?? '' );
+			$expires_at   = (string) ( $state['expires_at'] ?? '' );
+			$product_id   = (string) ( $state['product_id'] ?? '' );
+
+			$is_active = true;
+
+			if ( '' !== $stored_hash && ! hash_equals( $stored_hash, $current_hash ) && ! hash_equals( $stored_hash, $legacy_hash ) ) {
+				$is_active = false;
+			}
+
+			if ( '' !== $domain && smg_get_current_license_domain() !== $domain ) {
+				$is_active = false;
+			}
+
+			if ( '' !== $expires_at ) {
+				$expires_ts = strtotime( $expires_at );
+				if ( $expires_ts && $expires_ts < time() ) {
+					$is_active = false;
+				}
+			}
+
+			if ( '' !== $product_id && ! in_array( $product_id, [ '71', '348', 'legacy' ], true ) ) {
+				$is_active = false;
+			}
+
+			if ( $is_active && ! smg_verify_pro_license_signature( $state, $license_key ) ) {
+				$is_active = false;
+			}
+		}
+
+		return (bool) apply_filters( 'smg_is_pro_active', $is_active, $state );
+	}
+}
+
+if ( ! function_exists( 'smg_get_pro_required_error_payload' ) ) {
+	function smg_get_pro_required_error_payload( $message = '' ) {
+		$message = $message ? $message : __( 'This feature requires SEO Magic Pro.', 'seo-magico' );
+
+		return [
+			'error_code' => 'pro_required',
+			'message'    => $message,
+			'hint'       => __( 'Please activate a valid Pro license to use this feature.', 'seo-magico' ),
+			'retryable'  => false,
+		];
+	}
+}
+
+if ( ! function_exists( 'smg_require_pro_ajax' ) ) {
+	function smg_require_pro_ajax( $message = '' ) {
+		if ( smg_is_pro_active() ) {
+			return true;
+		}
+
+		$payload = smg_get_pro_required_error_payload( $message );
+		wp_send_json(
+			array_merge(
+				[
+					'success' => false,
+					'data'    => $payload,
+				],
+				$payload
+			)
+		);
+	}
+}
+
+if ( ! function_exists( 'smg_require_pro_or_send_json_error' ) ) {
+	function smg_require_pro_or_send_json_error( $message = '' ) {
+		return smg_require_pro_ajax( $message );
 	}
 }
 
@@ -141,8 +511,35 @@ function smg_get_active_post_types() {
 		? $options['post_types_to_scan']
 		: $defaults;
 
-	// Exclude 'attachment' and 'product' from this general list.
-	return array_diff( $active_post_types, [ 'attachment' ] );
+	$active_post_types = array_values( array_filter( array_map( 'sanitize_key', (array) $active_post_types ) ) );
+
+	if ( post_type_exists( 'product' ) && ! in_array( 'product', $active_post_types, true ) ) {
+		$active_post_types[] = 'product';
+	}
+
+	return array_values( array_diff( $active_post_types, [ 'attachment' ] ) );
+}
+
+function smg_get_assistant_allowed_post_types() {
+	$options  = get_option( 'smg_settings', [] );
+	$defaults = [ 'post', 'page' ];
+
+	$post_types = isset( $options['post_types_to_scan'] ) && is_array( $options['post_types_to_scan'] )
+		? $options['post_types_to_scan']
+		: $defaults;
+
+	$post_types = array_values( array_filter( array_map( 'sanitize_key', (array) $post_types ) ) );
+	$post_types = array_values( array_diff( $post_types, [ 'attachment', 'product' ] ) );
+
+	return array_values(
+		array_filter(
+			$post_types,
+			static function( $post_type ) {
+				$post_type_object = get_post_type_object( $post_type );
+				return $post_type_object && ! empty( $post_type_object->public );
+			}
+		)
+	);
 }
 
 function smg_get_active_archive_options() {
@@ -156,28 +553,65 @@ function smg_get_active_archive_options() {
 	return $defaults;
 }
 
-function smg_get_active_archive_taxonomies() {
-	$archive_options = smg_get_active_archive_options();
-	$taxonomies      = [];
+function smg_is_category_like_taxonomy( $taxonomy ) {
+	$taxonomy = sanitize_key( (string) $taxonomy );
 
-	if ( in_array( 'category', $archive_options, true ) ) {
-		$taxonomies[] = 'category';
+	if ( in_array( $taxonomy, [ 'category', 'product_cat' ], true ) ) {
+		return true;
 	}
 
-	if ( in_array( 'post_tag', $archive_options, true ) ) {
-		$taxonomies[] = 'post_tag';
+	return '_cat' === substr( $taxonomy, -4 ) || '_category' === substr( $taxonomy, -9 );
+}
+
+function smg_is_tag_like_taxonomy( $taxonomy ) {
+	$taxonomy = sanitize_key( (string) $taxonomy );
+
+	if ( in_array( $taxonomy, [ 'post_tag', 'product_tag' ], true ) ) {
+		return true;
 	}
 
-	if ( in_array( 'custom_taxonomies', $archive_options, true ) ) {
-		$custom_taxonomies = get_taxonomies( [ 'public' => true ], 'names' );
-		foreach ( $custom_taxonomies as $taxonomy ) {
-			if ( ! in_array( $taxonomy, [ 'category', 'post_tag', 'post_format' ], true ) ) {
+	return '_tag' === substr( $taxonomy, -4 );
+}
+
+function smg_get_active_archive_taxonomies_by_group( $group = 'all' ) {
+	$group            = sanitize_key( (string) $group );
+	$archive_options  = smg_get_active_archive_options();
+	$public_taxonomies = get_taxonomies( [ 'public' => true ], 'names' );
+	$taxonomies       = [];
+
+	foreach ( $public_taxonomies as $taxonomy ) {
+		$taxonomy = sanitize_key( $taxonomy );
+		if ( '' === $taxonomy || 'post_format' === $taxonomy ) {
+			continue;
+		}
+
+		$is_category_like = smg_is_category_like_taxonomy( $taxonomy );
+		$is_tag_like      = smg_is_tag_like_taxonomy( $taxonomy );
+
+		if ( $is_category_like ) {
+			if ( in_array( 'category', $archive_options, true ) && in_array( $group, [ 'all', 'category' ], true ) ) {
 				$taxonomies[] = $taxonomy;
 			}
+			continue;
+		}
+
+		if ( $is_tag_like ) {
+			if ( in_array( 'post_tag', $archive_options, true ) && in_array( $group, [ 'all', 'post_tag' ], true ) ) {
+				$taxonomies[] = $taxonomy;
+			}
+			continue;
+		}
+
+		if ( in_array( 'custom_taxonomies', $archive_options, true ) && in_array( $group, [ 'all', 'custom_taxonomies' ], true ) ) {
+			$taxonomies[] = $taxonomy;
 		}
 	}
 
 	return array_values( array_unique( $taxonomies ) );
+}
+
+function smg_get_active_archive_taxonomies() {
+	return smg_get_active_archive_taxonomies_by_group( 'all' );
 }
 
 function smg_sanitize_meta_description( $description, $max_length = 160 ) {
@@ -330,14 +764,54 @@ if ( ! function_exists( 'smg_get_supported_generation_language_codes' ) ) {
 	}
 }
 
+if ( ! function_exists( 'smg_get_site_generation_language_code' ) ) {
+	function smg_get_site_generation_language_code() {
+		$locale = function_exists( 'determine_locale' ) ? determine_locale() : get_locale();
+		$locale = strtolower( str_replace( '_', '-', (string) $locale ) );
+		$locale = preg_replace( '/[^a-z0-9-]/', '', $locale );
+
+		if ( '' === $locale ) {
+			return 'en';
+		}
+
+		$allowed_languages = function_exists( 'smg_get_supported_generation_language_codes' ) ? smg_get_supported_generation_language_codes() : [ 'en' ];
+		$candidates        = [ $locale ];
+		$primary           = strtok( $locale, '-' );
+
+		if ( $primary && $primary !== $locale ) {
+			$candidates[] = $primary;
+		}
+
+		foreach ( $candidates as $candidate ) {
+			if ( in_array( $candidate, $allowed_languages, true ) ) {
+				return $candidate;
+			}
+		}
+
+		return 'en';
+	}
+}
+
+if ( ! function_exists( 'smg_get_default_generation_language_code' ) ) {
+	function smg_get_default_generation_language_code( $options = null ) {
+		if ( null === $options ) {
+			$options = get_option( 'smg_settings', [] );
+		}
+
+		$options           = is_array( $options ) ? $options : [];
+		$allowed_languages = function_exists( 'smg_get_supported_generation_language_codes' ) ? smg_get_supported_generation_language_codes() : [ 'en' ];
+		$language          = isset( $options['language'] ) ? sanitize_key( (string) $options['language'] ) : '';
+
+		if ( '' !== $language && in_array( $language, $allowed_languages, true ) ) {
+			return $language;
+		}
+
+		return smg_get_site_generation_language_code();
+	}
+}
+
 function smg_get_archive_language_code() {
-	$options  = get_option( 'smg_settings', [] );
-	$language = is_array( $options ) ? ( $options['language'] ?? 'en' ) : 'en';
-	$language = sanitize_key( (string) $language );
-
-	$allowed_languages = function_exists( 'smg_get_supported_generation_language_codes' ) ? smg_get_supported_generation_language_codes() : [ 'en' ];
-
-	return in_array( $language, $allowed_languages, true ) ? $language : 'en';
+	return smg_get_default_generation_language_code();
 }
 
 function smg_get_archive_language_name( $language = '' ) {
@@ -349,6 +823,21 @@ function smg_get_archive_language_name( $language = '' ) {
 
 function smg_get_contextual_archive_fallback_template( $language = 'en' ) {
 	$language  = sanitize_key( (string) $language );
+	$safe_templates = [
+		'es'    => 'Explora contenido relacionado con %1$s en %2$s. Consulta informacion relevante y actualizada desde una sola seccion.',
+		'en'    => 'Explore content related to %1$s on %2$s. Find relevant information and updates from one dedicated archive.',
+		'pt'    => 'Explore conteudo relacionado a %1$s em %2$s. Encontre informacoes relevantes e atualizadas em uma secao dedicada.',
+		'pt-br' => 'Explore conteudo relacionado a %1$s em %2$s. Encontre informacoes relevantes e atualizadas em uma secao dedicada.',
+		'pt-pt' => 'Explore conteudo relacionado com %1$s em %2$s. Encontre informacao relevante e atualizada numa secao dedicada.',
+		'fr'    => 'Explorez les contenus lies a %1$s sur %2$s. Retrouvez des informations pertinentes dans une archive dediee.',
+		'de'    => 'Entdecken Sie Inhalte zu %1$s auf %2$s. Finden Sie relevante Informationen in einem eigenen Archiv.',
+		'it'    => 'Esplora contenuti relativi a %1$s su %2$s. Trova informazioni pertinenti in un archivio dedicato.',
+	];
+
+	if ( isset( $safe_templates[ $language ] ) ) {
+		return $safe_templates[ $language ];
+	}
+
 	$templates = [
 		'es' => 'Explora contenido sobre %1$s en %2$s. Encuentra recursos, publicaciones y novedades organizadas para consultar fácilmente.',
 		'en' => 'Explore content about %1$s on %2$s. Find organized resources, posts and updates for this topic in one place.',
@@ -373,6 +862,21 @@ function smg_get_contextual_archive_fallback_template( $language = 'en' ) {
 
 function smg_get_contextual_author_fallback_template( $language = 'en' ) {
 	$language  = sanitize_key( (string) $language );
+	$safe_templates = [
+		'es'    => 'Consulta el archivo de %1$s en %2$s. Encuentra contenido publicado y referencias asociadas a este autor.',
+		'en'    => 'View the author archive for %1$s on %2$s. Find published content and related references from this author.',
+		'pt'    => 'Consulte o arquivo de %1$s em %2$s. Encontre conteudo publicado e referencias associadas a este autor.',
+		'pt-br' => 'Consulte o arquivo de %1$s em %2$s. Encontre conteudo publicado e referencias associadas a este autor.',
+		'pt-pt' => 'Consulte o arquivo de %1$s em %2$s. Encontre conteudo publicado e referencias associadas a este autor.',
+		'fr'    => 'Consultez les archives de %1$s sur %2$s. Retrouvez les contenus publies et references de cet auteur.',
+		'de'    => 'Lesen Sie das Autorenarchiv von %1$s auf %2$s. Finden Sie veroeffentlichte Inhalte und zugehoerige Hinweise.',
+		'it'    => 'Consulta l archivio autore di %1$s su %2$s. Trova contenuti pubblicati e riferimenti collegati.',
+	];
+
+	if ( isset( $safe_templates[ $language ] ) ) {
+		return $safe_templates[ $language ];
+	}
+
 	$templates = [
 		'es' => 'Lee publicaciones de %1$s en %2$s. Encuentra artículos, recursos y novedades organizadas por autor.',
 		'en' => 'Read posts by %1$s on %2$s. Find articles, resources and updates organized by author.',
@@ -457,9 +961,21 @@ function smg_get_term_archive_context_status( $term, $sample_titles = null ) {
 	if ( $has_description || $has_items ) {
 		return [
 			'has_context'      => true,
+			'context_level'    => 'full',
 			'term_description' => $term_description,
 			'sample_titles'    => $sample_titles,
 			'message'          => '',
+		];
+	}
+
+	$term_name = trim( wp_strip_all_tags( (string) $term->name ) );
+	if ( '' !== $term_name ) {
+		return [
+			'has_context'      => true,
+			'context_level'    => 'term_name_only',
+			'term_description' => '',
+			'sample_titles'    => [],
+			'message'          => __( 'SEO Magic will generate cautious metadata from the archive name and site context only.', 'seo-magico' ),
 		];
 	}
 
@@ -497,6 +1013,7 @@ function smg_get_author_archive_context_status( $author_id, $sample_titles = nul
 	if ( $has_bio || $has_posts ) {
 		return [
 			'has_context'   => true,
+			'context_level' => 'full',
 			'author_bio'    => $bio,
 			'sample_titles' => $sample_titles,
 			'message'       => '',
@@ -504,6 +1021,15 @@ function smg_get_author_archive_context_status( $author_id, $sample_titles = nul
 	}
 
 	$author_name = get_the_author_meta( 'display_name', $author_id );
+	if ( '' !== trim( (string) $author_name ) ) {
+		return [
+			'has_context'   => true,
+			'context_level' => 'author_name_only',
+			'author_bio'    => '',
+			'sample_titles' => [],
+			'message'       => __( 'SEO Magic will generate cautious metadata from the author name and site context only.', 'seo-magico' ),
+		];
+	}
 
 	return [
 		'has_context'   => false,
@@ -597,14 +1123,17 @@ function smg_generate_term_meta_description_with_ai( $term ) {
 		return new WP_Error( 'smg_insufficient_archive_context', $context_status['message'] );
 	}
 
-	$term_desc = $context_status['term_description'] ?? '';
+	$term_desc     = $context_status['term_description'] ?? '';
+	$context_level = $context_status['context_level'] ?? 'full';
 
 	$context_lines = [
 		'Create SEO metadata for a WordPress archive page, not for a single article.',
 		'Return a natural meta description for the archive in the requested language.',
 		'Do not use generic filler. Do not mention that the content is organized unless the provided context supports it.',
 		'Do not translate names, brands, product names, locations, or proper nouns.',
+		'Use only confirmed context. Do not invent products, prices, stock, offers, brands, authors, reviews, guarantees, locations, phone numbers, or claims.',
 		'Preferred meta description length: 120 to 155 characters.',
+		'Context quality: ' . $context_level,
 		'Site name: ' . $site_name,
 		'Site topic: ' . $site_topic,
 		'Archive type: ' . $taxonomy_label,
@@ -619,6 +1148,9 @@ function smg_generate_term_meta_description_with_ai( $term ) {
 		foreach ( $sample_titles as $title ) {
 			$context_lines[] = '- ' . $title;
 		}
+	} else {
+		$context_lines[] = 'Recent items in this archive: none provided.';
+		$context_lines[] = 'If context quality is limited, write a cautious description based only on the term name, archive type, site name, and site topic.';
 	}
 
 	$context_lines[] = 'Language: ' . $language_name . ' (' . $language . ')';
@@ -644,9 +1176,14 @@ function smg_generate_term_meta_description_with_ai( $term ) {
 		}
 	}
 
+	$fallback = smg_generate_term_meta_description( $term );
+	if ( '' !== $fallback ) {
+		return $fallback;
+	}
+
 	return new WP_Error(
 		'smg_empty_ai_archive_response',
-		__( 'The AI did not return a usable meta description for this archive. Add more context and try again.', 'seo-magico' )
+		__( 'The AI did not return a usable meta description for this archive.', 'seo-magico' )
 	);
 }
 
@@ -704,14 +1241,17 @@ function smg_generate_author_meta_description_with_ai( $author_id ) {
 		return new WP_Error( 'smg_insufficient_archive_context', $context_status['message'] );
 	}
 
-	$bio = $context_status['author_bio'] ?? '';
+	$bio           = $context_status['author_bio'] ?? '';
+	$context_level = $context_status['context_level'] ?? 'full';
 
 	$context_lines = [
 		'Create SEO metadata for a WordPress author archive page, not for a single article.',
 		'Return a natural meta description for the author archive in the requested language.',
 		'Do not use generic filler. Do not invent expertise, credentials, locations, or claims.',
 		'Do not translate names, brands, product names, locations, or proper nouns.',
+		'Use only confirmed context. If only the author name is available, describe the author archive cautiously without inventing expertise or publication volume.',
 		'Preferred meta description length: 120 to 155 characters.',
+		'Context quality: ' . $context_level,
 		'Site name: ' . $site_name,
 		'Site topic: ' . $site_topic,
 		'Author name: ' . $author_name,
@@ -723,6 +1263,8 @@ function smg_generate_author_meta_description_with_ai( $author_id ) {
 		foreach ( $sample_titles as $title ) {
 			$context_lines[] = '- ' . $title;
 		}
+	} else {
+		$context_lines[] = 'Recent posts by this author: none provided.';
 	}
 
 	$context_lines[] = 'Language: ' . $language_name . ' (' . $language . ')';
@@ -748,9 +1290,14 @@ function smg_generate_author_meta_description_with_ai( $author_id ) {
 		}
 	}
 
+	$fallback = smg_generate_author_meta_description( $author_id );
+	if ( '' !== $fallback ) {
+		return $fallback;
+	}
+
 	return new WP_Error(
 		'smg_empty_ai_archive_response',
-		__( 'The AI did not return a usable meta description for this author archive. Add more context and try again.', 'seo-magico' )
+		__( 'The AI did not return a usable meta description for this author archive.', 'seo-magico' )
 	);
 }
 
@@ -909,17 +1456,16 @@ function smg_get_archive_items_for_admin( $archive_filter = 'archives', $search_
 	$search_term    = trim( (string) $search_term );
 	$items          = [];
 
-	$active_taxonomies = smg_get_active_archive_taxonomies();
-	$taxonomies        = [];
+	$taxonomies = [];
 
 	if ( in_array( $archive_filter, [ 'all', 'archives', 'archive_all' ], true ) ) {
-		$taxonomies = $active_taxonomies;
-	} elseif ( 'archive_category' === $archive_filter && in_array( 'category', $active_taxonomies, true ) ) {
-		$taxonomies = [ 'category' ];
-	} elseif ( 'archive_post_tag' === $archive_filter && in_array( 'post_tag', $active_taxonomies, true ) ) {
-		$taxonomies = [ 'post_tag' ];
+		$taxonomies = smg_get_active_archive_taxonomies_by_group( 'all' );
+	} elseif ( 'archive_category' === $archive_filter ) {
+		$taxonomies = smg_get_active_archive_taxonomies_by_group( 'category' );
+	} elseif ( 'archive_post_tag' === $archive_filter ) {
+		$taxonomies = smg_get_active_archive_taxonomies_by_group( 'post_tag' );
 	} elseif ( 'archive_taxonomies' === $archive_filter ) {
-		$taxonomies = array_values( array_diff( $active_taxonomies, [ 'category', 'post_tag' ] ) );
+		$taxonomies = smg_get_active_archive_taxonomies_by_group( 'custom_taxonomies' );
 	}
 
 	if ( ! empty( $taxonomies ) ) {
@@ -1403,6 +1949,34 @@ function smg_calculate_coverage_for_post_id( $post_id, $keys = null ) {
 	return round( ( $filled_fields / $total_fields ) * 100 );
 }
 
+function smg_get_display_coverage_for_post_id( $post_id ) {
+	$post_id = (int) $post_id;
+	if ( $post_id <= 0 ) {
+		return 0;
+	}
+
+	$cached_score = get_post_meta( $post_id, '_smg_coverage_score', true );
+	$needs_recalc = ( '' === $cached_score || null === $cached_score );
+
+	if ( ! $needs_recalc && 0 === (int) $cached_score ) {
+		$metadata = smg_get_metadata_for_post_id( $post_id );
+		foreach ( $metadata as $value ) {
+			if ( is_string( $value ) && '' !== trim( $value ) ) {
+				$needs_recalc = true;
+				break;
+			}
+		}
+	}
+
+	if ( $needs_recalc ) {
+		$live_score = smg_calculate_coverage_for_post_id( $post_id );
+		update_post_meta( $post_id, '_smg_coverage_score', $live_score );
+		return (int) $live_score;
+	}
+
+	return max( 0, min( 100, (int) $cached_score ) );
+}
+
 function smg_calculate_coverage_for_image_id( $attachment_id ) {
 	$fields_to_check = [ get_the_title( $attachment_id ), get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ), get_post_field( 'post_excerpt', $attachment_id ), get_post_field( 'post_content', $attachment_id ) ];
 	$total_fields    = count( $fields_to_check );
@@ -1574,6 +2148,149 @@ function smg_update_word_count_meta( $post_id, $post ) {
 // PLUGIN INTEGRATIONS (HOOKS & FILTERS)
 // =============================================================================
 
+function smg_get_schema_output_mode() {
+	$mode = apply_filters( 'smg_schema_output_mode', '' );
+	if ( in_array( $mode, [ 'seo_plugin_integration', 'standalone', 'disabled' ], true ) ) {
+		return $mode;
+	}
+
+	$active_integrations = function_exists( 'smg_get_active_seo_integrations' ) ? smg_get_active_seo_integrations() : [];
+	return empty( $active_integrations ) ? 'standalone' : 'seo_plugin_integration';
+}
+
+function smg_schema_type_matches( $schema, $type ) {
+	$schema_type = $schema['@type'] ?? '';
+	if ( is_array( $schema_type ) ) {
+		return in_array( $type, $schema_type, true );
+	}
+
+	return $schema_type === $type;
+}
+
+function smg_is_custom_schema_approved_for_output( $post_id ) {
+	$state = get_post_meta( $post_id, '_smg_schema_state', true );
+
+	if ( in_array( $state, [ 'draft', 'disabled' ], true ) ) {
+		return false;
+	}
+
+	if ( 'approved' === $state ) {
+		return true;
+	}
+
+	/*
+	 * Legacy compatibility: schema saved before the Pro draft/approval workflow
+	 * did not have a state meta. Keep valid legacy schema visible unless a site
+	 * opts into stricter behavior with this filter.
+	 */
+	return (bool) apply_filters( 'smg_allow_legacy_schema_without_state', true, $post_id );
+}
+
+function smg_validate_schema_node_for_output( $schema ) {
+	if ( ! is_array( $schema ) || empty( $schema['@type'] ) ) {
+		return false;
+	}
+
+	if ( smg_schema_type_matches( $schema, 'FAQPage' ) ) {
+		if ( empty( $schema['mainEntity'] ) || ! is_array( $schema['mainEntity'] ) ) {
+			return false;
+		}
+
+		foreach ( $schema['mainEntity'] as $question ) {
+			if ( empty( $question['name'] ) || empty( $question['acceptedAnswer']['text'] ) ) {
+				return false;
+			}
+		}
+	}
+
+	if ( smg_schema_type_matches( $schema, 'HowTo' ) ) {
+		if ( empty( $schema['step'] ) || ! is_array( $schema['step'] ) ) {
+			return false;
+		}
+	}
+
+	if ( smg_schema_type_matches( $schema, 'Product' ) ) {
+		if ( empty( $schema['name'] ) ) {
+			return false;
+		}
+
+		if ( empty( $schema['offers'] ) ) {
+			return false;
+		}
+
+		$offers       = isset( $schema['offers'][0] ) ? $schema['offers'] : [ $schema['offers'] ];
+		$valid_offers = [];
+		foreach ( $offers as $offer ) {
+			if ( is_array( $offer ) && ! empty( $offer['price'] ) && ! empty( $offer['priceCurrency'] ) && ! empty( $offer['availability'] ) ) {
+				$valid_offers[] = $offer;
+			}
+		}
+
+		if ( empty( $valid_offers ) ) {
+			return false;
+		}
+
+		$schema['offers'] = 1 === count( $valid_offers ) ? $valid_offers[0] : $valid_offers;
+
+		if ( isset( $schema['aggregateRating'] ) && ( empty( $schema['aggregateRating']['ratingValue'] ) || ( empty( $schema['aggregateRating']['reviewCount'] ) && empty( $schema['aggregateRating']['ratingCount'] ) ) ) ) {
+			unset( $schema['aggregateRating'] );
+		}
+
+		if ( isset( $schema['review'] ) ) {
+			$reviews       = isset( $schema['review'][0] ) ? $schema['review'] : [ $schema['review'] ];
+			$valid_reviews = [];
+			foreach ( $reviews as $review ) {
+				if ( is_array( $review ) && ! empty( $review['reviewRating']['ratingValue'] ) && ! empty( $review['author']['name'] ) ) {
+					$valid_reviews[] = $review;
+				}
+			}
+			if ( empty( $valid_reviews ) ) {
+				unset( $schema['review'] );
+			} else {
+				$schema['review'] = 1 === count( $valid_reviews ) ? $valid_reviews[0] : $valid_reviews;
+			}
+		}
+	}
+
+	return $schema;
+}
+
+function smg_validate_custom_schema_for_output( $custom_schema ) {
+	if ( empty( $custom_schema ) ) {
+		return false;
+	}
+
+	if ( is_string( $custom_schema ) ) {
+		$custom_schema = json_decode( trim( $custom_schema ), true );
+		if ( JSON_ERROR_NONE !== json_last_error() || ! is_array( $custom_schema ) ) {
+			return false;
+		}
+	}
+
+	if ( ! is_array( $custom_schema ) ) {
+		return false;
+	}
+
+	if ( isset( $custom_schema['@graph'] ) && is_array( $custom_schema['@graph'] ) ) {
+		$valid_graph = [];
+		foreach ( $custom_schema['@graph'] as $node ) {
+			$valid_node = smg_validate_schema_node_for_output( $node );
+			if ( false !== $valid_node ) {
+				$valid_graph[] = $valid_node;
+			}
+		}
+
+		if ( empty( $valid_graph ) ) {
+			return false;
+		}
+
+		$custom_schema['@graph'] = $valid_graph;
+		return $custom_schema;
+	}
+
+	return smg_validate_schema_node_for_output( $custom_schema );
+}
+
 add_action( 'plugins_loaded', 'smg_setup_integrations' );
 /**
  * Detects the active SEO plugin and adds the corresponding filters for the schema.
@@ -1596,8 +2313,7 @@ function smg_setup_integrations() {
 			add_filter( 'aioseo_description', 'smg_filter_archive_meta_description', 20, 1 );
 			add_filter( 'aioseo_meta_description', 'smg_filter_archive_meta_description', 20, 1 );
 			add_filter( 'aioseo_frontend_description', 'smg_filter_archive_meta_description', 20, 1 );
-			// Disable AIOSEO schema if we have a custom one (already exists)
-			add_filter( 'aioseo_schema_graphs', 'smg_modify_aioseo_schema_graph', 99, 1 );
+			// AIOSEO expects graph class names here, not raw JSON-LD arrays. Keep its schema untouched in this hotfix.
 			add_action( 'wp_head', 'smg_output_custom_og_image_tag', 5 );
 			break;
 	}
@@ -1643,8 +2359,12 @@ function smg_modify_yoast_schema_graph( $graph_pieces, $context ) {
 		return $graph_pieces;
 	}
 
-	$post_id       = $context->id;
-	$custom_schema = get_post_meta( $post_id, '_smg_custom_schema', true );
+	$post_id = $context->id;
+	if ( ! smg_is_custom_schema_approved_for_output( $post_id ) ) {
+		return $graph_pieces;
+	}
+
+	$custom_schema = smg_validate_custom_schema_for_output( get_post_meta( $post_id, '_smg_custom_schema', true ) );
 
 	if ( ! empty( $custom_schema ) && is_array( $custom_schema ) ) {
 		$custom_schema['@id'] = $context->canonical . '#smg-schema';
@@ -1674,7 +2394,11 @@ function smg_modify_rank_math_schema( $data, $jsonld ) {
 		return $data;
 	}
 
-	$custom_schema = get_post_meta( $post_id, '_smg_custom_schema', true );
+	if ( ! smg_is_custom_schema_approved_for_output( $post_id ) ) {
+		return $data;
+	}
+
+	$custom_schema = smg_validate_custom_schema_for_output( get_post_meta( $post_id, '_smg_custom_schema', true ) );
 
 	if ( ! empty( $custom_schema ) && is_array( $custom_schema ) ) {
 		if ( isset( $data['@graph'] ) && is_array( $data['@graph'] ) ) {
@@ -1686,6 +2410,9 @@ function smg_modify_rank_math_schema( $data, $jsonld ) {
 			}
 		}
 
+		if ( ! isset( $data['@graph'] ) || ! is_array( $data['@graph'] ) ) {
+			$data['@graph'] = [];
+		}
 		$data['@graph'][] = $custom_schema;
 	}
 
@@ -2052,17 +2779,7 @@ function smg_get_autolinking_analysis() {
  * Filters the AIOSEO schema graphs.
  */
 function smg_modify_aioseo_schema_graph( $graphs ) {
-	$post_id = get_the_ID();
-	if ( ! $post_id ) {
-		return $graphs;
-	}
-
-	$custom_schema = get_post_meta( $post_id, '_smg_custom_schema', true );
-
-	if ( ! empty( $custom_schema ) ) {
-		return [];
-	}
-
+	// AIOSEO's `aioseo_schema_graphs` filter expects graph class names. Returning JSON-LD arrays causes PHP warnings.
 	return $graphs;
 }
 
@@ -2074,26 +2791,25 @@ function smg_output_custom_schema_to_head() {
 		return;
 	}
 
+	if ( 'standalone' !== smg_get_schema_output_mode() ) {
+		return;
+	}
+
 	$post_id = get_the_ID();
 	if ( ! $post_id ) {
 		return;
 	}
 
-	$custom_schema = get_post_meta( $post_id, '_smg_custom_schema', true );
+	if ( ! smg_is_custom_schema_approved_for_output( $post_id ) ) {
+		return;
+	}
+
+	$custom_schema = smg_validate_custom_schema_for_output( get_post_meta( $post_id, '_smg_custom_schema', true ) );
 	if ( empty( $custom_schema ) ) {
 		return;
 	}
 
-	if ( is_array( $custom_schema ) ) {
-		$json_ld = wp_json_encode( $custom_schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
-	} else {
-		$decoded = json_decode( trim( $custom_schema ), true );
-		if ( JSON_ERROR_NONE === json_last_error() && is_array( $decoded ) ) {
-			$json_ld = wp_json_encode( $decoded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
-		} else {
-			$json_ld = trim( $custom_schema );
-		}
-	}
+	$json_ld = wp_json_encode( $custom_schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 
 	if ( empty( $json_ld ) ) {
 		return;

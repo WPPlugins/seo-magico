@@ -335,7 +335,7 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 		$load_post_id = intval( wp_unslash( $_GET['load_post_id'] ) );
 	}
 
-	$language = $options['language'] ?? 'en';
+	$language = function_exists( 'smg_get_default_generation_language_code' ) ? smg_get_default_generation_language_code( $options ) : ( $options['language'] ?? 'en' );
 	$nonce_action = $is_assistant_editor ? 'smg_link_assistant_nonce' : 'smg_main_nonce';
 
 	// =================================================================
@@ -441,9 +441,16 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 			'processingArchives'           => __( 'Processing taxonomies and archives... ({processed} of {total})', 'seo-magico' ),
 			'processingImages'             => __( 'Processing images... ({processed} of {total})', 'seo-magico' ),
 			'loadForEditing'               => __( 'Load for Editing', 'seo-magico' ),
+			'word'                         => __( 'word', 'seo-magico' ),
+			'words'                        => __( 'words', 'seo-magico' ),
+			'updatePostContinue'           => __( 'Update Post & Continue', 'seo-magico' ),
+			'saveDraftContinue'            => __( 'Save as Draft & Continue', 'seo-magico' ),
 			'imageFeedbackGood'            => __( '✅ Excellent quality: The image is over 1200px wide.', 'seo-magico' ),
 			'imageFeedbackWarn'            => __( '⚠️ Recommendation: For high quality, use images at least 1200px wide. This one is {width}px.', 'seo-magico' ),
 			'noPostsFound'                 => __( 'No posts found.', 'seo-magico' ),
+			'editManually'                 => __( 'Edit manually', 'seo-magico' ),
+			'generateWithAI'               => __( 'Generate with AI', 'seo-magico' ),
+			'icon'                         => __( 'Icon', 'seo-magico' ),
 			'reviewOptimizationsTitle'     => __( 'Review Optimizations', 'seo-magico' ),
 			'reviewOptimizationsDesc'      => __( 'You can edit if necessary, and then create the draft.', 'seo-magico' ),
 			'seoTitle'                     => __( 'SEO Title', 'seo-magico' ),

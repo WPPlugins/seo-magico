@@ -105,8 +105,11 @@
         const target = 300;
         const $counter = $('#smg-assistant-word-count');
         const $successMessage = $('#smg-word-count-success');
+        const wordLabel = wordCount === 1
+            ? ((smg_main_ajax.i18n && smg_main_ajax.i18n.word) || 'word')
+            : ((smg_main_ajax.i18n && smg_main_ajax.i18n.words) || 'words');
 
-        $counter.text(wordCount + ' words');
+        $counter.text(wordCount + ' ' + wordLabel);
 
         if (wordCount >= target) {
             $successMessage.text(smg_main_ajax.i18n.wordCountSuccess).show();
@@ -700,15 +703,19 @@
                     order: tableState.order,
                     search_term: tableState.searchTerm,
                     post_type: tableState.postType,
-                    post_status: tableState.postStatus
+                    post_status: tableState.postStatus,
+                    context: 'assistant'
                 },
                 success: function(response) {
                     if (response.success && response.data.posts.length > 0) {
                         $tableBody.empty();
                         $.each(response.data.posts, function(index, post) {
+                            var wordLabel = parseInt(post.word_count, 10) === 1
+                                ? (smg_main_ajax.i18n.word || 'word')
+                                : (smg_main_ajax.i18n.words || 'words');
                             var row = `<tr data-id="${post.id}">
                                 <td><a href="${post.link}" target="_blank"><strong>${post.title}</strong></a></td>
-                                <td><span class="smg-table-sub-text">${post.word_count} words</span></td>
+                                <td><span class="smg-table-sub-text">${post.word_count} ${wordLabel}</span></td>
                                 <td class="smg-actions-cell">
                                     <button class="button button-primary smg-load-post-for-editing" data-id="${post.id}">${smg_main_ajax.i18n.loadForEditing}</button>
                                 </td>
@@ -817,7 +824,9 @@
                     if (response.success) {
                         setCurrentPostContext(postId, response.data.post_status);
 
-                        var saveButtonText = getCurrentPostId() > 0 ? 'Update Post & Continue' : 'Save as Draft & Continue';
+                        var saveButtonText = getCurrentPostId() > 0
+                            ? (smg_main_ajax.i18n.updatePostContinue || 'Update Post & Continue')
+                            : (smg_main_ajax.i18n.saveDraftContinue || 'Save as Draft & Continue');
                         $('#smg-assistant-save-button').text(saveButtonText);
 
                         $('#smg-assistant-title').val(response.data.title);
@@ -1313,19 +1322,30 @@
                     if (response.success) {
                         const schemaObject = JSON.parse(response.data.schema);
                         schemaGraphs.push(schemaObject);
+                        var schemaWarnings = [];
+                        if (response.data.warnings && response.data.warnings.length) {
+                            schemaWarnings = schemaWarnings.concat(response.data.warnings);
+                        }
+                        if (response.data.errors && response.data.errors.length) {
+                            schemaWarnings = schemaWarnings.concat(response.data.errors);
+                        }
+                        var warningHtml = schemaWarnings.length
+                            ? '<p class="smg-warning-text">' + $('<div/>').text(schemaWarnings.join(' ')).html() + '</p>'
+                            : '<p class="description">Draft generated. Review and approve it in SEO Magic Pro Schema before public output.</p>';
                         var schemaHtml = `
                             <div class="smg-schema-result">
                                 <p class="smg-schema-detected-type"><strong>Detected Type:</strong> <span class="smg-detected-type">${response.data.detected_type}</span></p>
+                                ${warningHtml}
                                 <label><strong>Schema JSON-LD Code:</strong></label>
                                 <pre class="smg-schema-code">${response.data.schema}</pre>
                             </div>`;
                         $aiToolsContainer.append(schemaHtml);
-                        window.smgShowNotification('Smart Schema added to the collection!', 'success');
+                        window.smgShowNotification('Smart Schema draft generated. Review before publishing.', 'success');
 
                         // Éxito: Deshabilitar botón y mostrar check
                         $btn.prop('disabled', true);
                         $icon.removeClass('smg-spin').addClass('dashicons-yes-alt'); // Ícono de check
-                        $btn.contents().filter(function() { return this.nodeType === 3; }).last().replaceWith(' Schema Generated');
+                        $btn.contents().filter(function() { return this.nodeType === 3; }).last().replaceWith(' Schema Draft Generated');
 
                     } else {
                         // Error de API (ej. Límite de RPM)
@@ -1562,7 +1582,9 @@
                     if (response.success) {
                         setCurrentPostContext(postId, response.data.post_status);
 
-                        var saveButtonText = getCurrentPostId() > 0 ? 'Update Post & Continue' : 'Save as Draft & Continue';
+                        var saveButtonText = getCurrentPostId() > 0
+                            ? (smg_main_ajax.i18n.updatePostContinue || 'Update Post & Continue')
+                            : (smg_main_ajax.i18n.saveDraftContinue || 'Save as Draft & Continue');
                         $('#smg-assistant-save-button').text(saveButtonText);
 
                         $('#smg-assistant-title').val(response.data.title);

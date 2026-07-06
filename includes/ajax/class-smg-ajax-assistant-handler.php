@@ -15,9 +15,7 @@ class SMG_Ajax_Assistant_Handler {
 		add_action( 'wp_ajax_smg_assistant_direct_save_post', [ $this, 'direct_save_post' ] );
 		add_action( 'wp_ajax_smg_assistant_generate_faq', [ $this, 'generate_faq' ] );
 		add_action( 'wp_ajax_smg_assistant_generate_smart_schema', [ $this, 'generate_smart_schema' ] );
-		if ( smg_is_pro_version_active() ) {
-			add_action( 'wp_ajax_smg_assistant_suggest_keyword', [ $this, 'suggest_keyword' ] );
-		}
+		add_action( 'wp_ajax_smg_assistant_suggest_keyword', [ $this, 'suggest_keyword' ] );
 	}
 
 	private function get_requested_post_id() {
@@ -29,11 +27,121 @@ class SMG_Ajax_Assistant_Handler {
 			if ( ! current_user_can( 'edit_post', $post_id ) ) {
 				wp_send_json_error( [ 'message' => __( 'Permission denied.', 'seo-magico' ) ] );
 			}
+			$post_type          = get_post_type( $post_id );
+			$allowed_post_types = $this->get_allowed_assistant_post_types();
+			if ( ! $post_type || ! in_array( $post_type, $allowed_post_types, true ) ) {
+				wp_send_json_error( [ 'message' => __( 'Products are optimized from the WooCommerce Pro tools, not from the free Content Assistant.', 'seo-magico' ) ] );
+			}
 			return;
 		}
 
 		if ( ! current_user_can( 'edit_posts' ) ) {
 			wp_send_json_error( [ 'message' => __( 'Permission denied.', 'seo-magico' ) ] );
+		}
+	}
+
+	private function request_has( $key ) {
+		return array_key_exists( $key, $_POST );
+	}
+
+	private function request_bool( $key ) {
+		if ( ! $this->request_has( $key ) ) {
+			return false;
+		}
+
+		$value = wp_unslash( $_POST[ $key ] );
+		return in_array( $value, [ true, 1, '1', 'true', 'on', 'yes' ], true );
+	}
+
+	private function get_requested_future_publish_dates( $buffer_level ) {
+		$date_fields = [ 'post_date', 'scheduled_date', 'scheduled_at' ];
+		$raw_date    = '';
+
+		foreach ( $date_fields as $field ) {
+			if ( $this->request_has( $field ) ) {
+				$raw_date = trim( (string) wp_unslash( $_POST[ $field ] ) );
+				break;
+			}
+		}
+
+		$error = [
+			'error_code' => 'missing_future_date',
+			'message'    => __( 'A future publish date is required to schedule this post.', 'seo-magico' ),
+			'hint'       => __( 'Choose a future date or save the post as draft.', 'seo-magico' ),
+			'retryable'  => false,
+		];
+
+		if ( '' === $raw_date ) {
+			$this->send_buffered_json_error( $buffer_level, $error );
+		}
+
+		$timezone = function_exists( 'wp_timezone' ) ? wp_timezone() : new DateTimeZone( 'UTC' );
+
+		try {
+			if ( is_numeric( $raw_date ) ) {
+				$scheduled = ( new DateTimeImmutable( '@' . (int) $raw_date ) )->setTimezone( $timezone );
+			} else {
+				$scheduled = new DateTimeImmutable( $raw_date, $timezone );
+			}
+		} catch ( Exception $e ) {
+			$this->send_buffered_json_error( $buffer_level, $error );
+		}
+
+		$now = new DateTimeImmutable( 'now', $timezone );
+		if ( $scheduled <= $now ) {
+			$this->send_buffered_json_error( $buffer_level, $error );
+		}
+
+		$post_date = $scheduled->format( 'Y-m-d H:i:s' );
+		return [
+			'post_date'     => $post_date,
+			'post_date_gmt' => get_gmt_from_date( $post_date ),
+		];
+	}
+
+	private function get_allowed_assistant_post_types() {
+		$post_types = function_exists( 'smg_get_assistant_allowed_post_types' ) ? smg_get_assistant_allowed_post_types() : [ 'post', 'page' ];
+		return array_values( array_filter( array_map( 'sanitize_key', (array) $post_types ) ) );
+	}
+
+	private function require_assistant_save_capabilities( $post_id, $post_type, $target_status ) {
+		$post_type_object = get_post_type_object( $post_type );
+		if ( ! $post_type_object ) {
+			wp_send_json_error( [ 'message' => __( 'Invalid post type.', 'seo-magico' ) ] );
+		}
+
+		$allowed_post_types = $this->get_allowed_assistant_post_types();
+		if ( ! in_array( $post_type, $allowed_post_types, true ) ) {
+			wp_send_json_error( [ 'message' => __( 'This post type is not enabled for SEO Magic.', 'seo-magico' ) ] );
+		}
+
+		if ( $post_id > 0 ) {
+			if ( ! current_user_can( 'edit_post', $post_id ) ) {
+				wp_send_json_error( [ 'message' => __( 'Permission denied.', 'seo-magico' ) ] );
+			}
+
+			$current_status     = get_post_status( $post_id );
+			$edit_published_cap = $post_type_object->cap->edit_published_posts ?? $post_type_object->cap->edit_posts;
+			if ( 'publish' === $current_status && ! current_user_can( $edit_published_cap ) ) {
+				wp_send_json_error( [ 'message' => __( 'You cannot edit published content of this type.', 'seo-magico' ) ] );
+			}
+		} else {
+			$create_cap = $post_type_object->cap->create_posts ?? $post_type_object->cap->edit_posts;
+			if ( ! current_user_can( $create_cap ) ) {
+				wp_send_json_error( [ 'message' => __( 'You cannot create content of this type.', 'seo-magico' ) ] );
+			}
+		}
+
+		$publish_cap = $post_type_object->cap->publish_posts ?? $post_type_object->cap->edit_posts;
+		if ( in_array( $target_status, [ 'publish', 'future' ], true ) && ! current_user_can( $publish_cap ) ) {
+			wp_send_json_error( [ 'message' => __( 'You do not have permission to publish or schedule this content.', 'seo-magico' ) ] );
+		}
+
+		if ( 'private' === $target_status ) {
+			$private_cap = $post_type_object->cap->edit_private_posts ?? $publish_cap;
+			if ( ! current_user_can( $private_cap ) ) {
+				wp_send_json_error( [ 'message' => __( 'You do not have permission to make this content private.', 'seo-magico' ) ] );
+			}
 		}
 	}
 
@@ -58,6 +166,7 @@ class SMG_Ajax_Assistant_Handler {
 		$this->clear_ajax_output_buffer( $buffer_level );
 		if ( null === $status_code ) {
 			wp_send_json_error( $data );
+			return;
 		}
 
 		wp_send_json_error( $data, $status_code );
@@ -474,6 +583,7 @@ SMGOPT;
 		if ( ! $post ) {
 			wp_send_json_error( [ 'message' => __( 'Post not found.', 'seo-magico' ) ] );
 		}
+		$this->require_assistant_access( $post_id );
 		$image_id    = get_post_thumbnail_id( $post_id );
 		$image_url   = '';
 		$image_width = 0;
@@ -520,7 +630,7 @@ SMGOPT;
 		}
 
 		$options    = get_option( 'smg_settings', [] );
-		$language   = $options['language'] ?? 'en';
+		$language   = function_exists( 'smg_get_default_generation_language_code' ) ? smg_get_default_generation_language_code( $options ) : ( $options['language'] ?? 'en' );
 		$model      = function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'content_assistant' ) : ( $options['model_selection'] ?? 'gemini-3.1-flash-lite-preview' );
 		$site_topic = $options['site_topic'] ?? '';
 
@@ -603,118 +713,233 @@ SMGOPT;
 	public function generate_faq() {
 		check_ajax_referer( 'smg_main_nonce', 'nonce' );
 		$this->require_assistant_access( $this->get_requested_post_id() );
-
-		$content = isset( $_POST['content'] ) ? $this->normalize_assistant_content_for_editor( wp_unslash( $_POST['content'] ) ) : '';
-		if ( empty( $content ) ) wp_send_json_error( [ 'message' => 'Content required' ] );
-
-		$options = get_option( 'smg_settings', [] );
-		$model   = function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'faq' ) : ( $options['model_selection'] ?? 'gemini-3.1-flash-lite-preview' );
-
-		$proxy_data = [
-			'assist_action' => 'faq',
-			'language'      => $options['language'] ?? 'en',
-			'content_body'  => $content,
-		];
-
-		$json_data = smg_call_ai_proxy( 'content_assist', $proxy_data, $model );
-
-		if ( is_wp_error( $json_data ) ) {
-			wp_send_json_error( [ 'message' => $json_data->get_error_message() ] );
-		}
-
-		$ai_title       = sanitize_text_field( $json_data['title'] ?? __( 'FAQs', 'seo-magico' ) );
-		$sanitized_faqs = [];
-		if ( ! empty( $json_data['faqs'] ) && is_array( $json_data['faqs'] ) ) {
-			foreach ( $json_data['faqs'] as $faq ) {
-				$sanitized_faqs[] = [
-					'question' => sanitize_text_field( $faq['question'] ),
-					'answer'   => sanitize_textarea_field( $faq['answer'] ),
-				];
-			}
-		}
-
-		$schema = [
-			'@context'   => 'https://schema.org',
-			'@type'      => 'FAQPage',
-			'mainEntity' => [],
-		];
-		foreach ( $sanitized_faqs as $faq ) {
-			$schema['mainEntity'][] = [
-				'@type'          => 'Question',
-				'name'           => $faq['question'],
-				'acceptedAnswer' => [
-					'@type' => 'Answer',
-					'text'  => $faq['answer'],
-				],
-			];
-		}
-
-		// Log recent activity.
-		$log_post_id = isset( $_POST['post_id'] ) ? intval( wp_unslash( $_POST['post_id'] ) ) : 0;
-		if ( function_exists( 'smg_add_to_generation_log' ) ) {
-			$log_data = [
-				'summary'   => 'Content Assistant: FAQ',
-				'title'     => $ai_title,
-				'faq_count' => is_array( $sanitized_faqs ) ? count( $sanitized_faqs ) : 0,
-			];
-			smg_add_to_generation_log( $log_post_id, 'content_assist_faq', $log_data );
-		}
-
-		smg_increment_generation_count();
-		wp_send_json_success(
-			[
-				'title'  => $ai_title,
-				'faqs'   => $sanitized_faqs,
-				'schema' => wp_json_encode( $schema, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ),
-			]
-		);
+		smg_require_pro_ajax( __( 'SEO Magic Pro is required to generate FAQs.', 'seo-magico' ) );
 	}
 
 	public function suggest_keyword() {
 		check_ajax_referer( 'smg_main_nonce', 'nonce' );
 		$this->require_assistant_access( $this->get_requested_post_id() );
-
-		$content = isset( $_POST['content'] ) ? $this->normalize_assistant_content_for_editor( wp_unslash( $_POST['content'] ) ) : '';
-		if ( empty( trim( $content ) ) ) wp_send_json_error( [ 'message' => 'Content empty' ] );
-
-		$options = get_option( 'smg_settings', [] );
-		$model   = function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'content_assistant' ) : ( $options['model_selection'] ?? 'gemini-3.1-flash-lite-preview' );
-
-		$proxy_data = [
-			'assist_action' => 'keyword',
-			'language'      => $options['language'] ?? 'en',
-			'content_body'  => $content,
-		];
-
-		$json_data = smg_call_ai_proxy( 'content_assist', $proxy_data, $model );
-
-		if ( is_wp_error( $json_data ) ) {
-			wp_send_json_error( [ 'message' => $json_data->get_error_message() ] );
-		}
-
-		// Log recent activity.
-		$log_post_id = isset( $_POST['post_id'] ) ? intval( wp_unslash( $_POST['post_id'] ) ) : 0;
-		if ( function_exists( 'smg_add_to_generation_log' ) ) {
-			$log_data = [
-				'summary'         => 'Content Assistant: Keyword Suggestion',
-				'primary_keyword' => sanitize_text_field( $json_data['primary_keyword'] ?? '' ),
-				'secondary_count' => is_array( $json_data['secondary_keywords'] ?? null ) ? count( $json_data['secondary_keywords'] ) : 0,
-			];
-			smg_add_to_generation_log( $log_post_id, 'content_assist_keyword', $log_data );
-		}
-
-		wp_send_json_success(
-			[
-				'primary_keyword'    => sanitize_text_field( $json_data['primary_keyword'] ?? '' ),
-				'secondary_keywords' => array_map( 'sanitize_text_field', $json_data['secondary_keywords'] ?? [] ),
-			]
-		);
+		smg_require_pro_ajax( __( 'SEO Magic Pro is required to suggest keywords from the Assistant.', 'seo-magico' ) );
 	}
 
 	// --- LÓGICA DE GUARDADO MEJORADA (CON DEDUPLICACIÓN) ---
+	private function save_post_hardened( $buffer_level ) {
+		try {
+			$post_id       = $this->get_requested_post_id();
+			$existing_post = $post_id > 0 ? get_post( $post_id ) : null;
+			if ( $post_id > 0 && ! $existing_post ) {
+				$this->send_buffered_json_error( $buffer_level, [ 'message' => __( 'Post not found.', 'seo-magico' ) ] );
+			}
+
+			$post_type     = $existing_post ? $existing_post->post_type : ( $this->request_has( 'post_type' ) ? sanitize_key( wp_unslash( $_POST['post_type'] ) ) : 'post' );
+			$target_status = $this->request_has( 'target_status' ) ? sanitize_key( wp_unslash( $_POST['target_status'] ) ) : '';
+			if ( ! in_array( $target_status, [ 'draft', 'publish', 'pending', 'private', 'future' ], true ) ) {
+				$target_status = '';
+			}
+			if ( 0 === $post_id && '' === $target_status ) {
+				$target_status = 'draft';
+			}
+
+			$this->require_assistant_save_capabilities( $post_id, $post_type, $target_status );
+			$future_dates = 'future' === $target_status ? $this->get_requested_future_publish_dates( $buffer_level ) : [];
+
+			$post_data = $post_id > 0 ? [ 'ID' => $post_id ] : [
+				'post_type'   => $post_type,
+				'post_author' => get_current_user_id(),
+				'post_status' => $target_status,
+			];
+
+			if ( ! empty( $future_dates ) ) {
+				$post_data = array_merge( $post_data, $future_dates );
+			}
+
+			if ( $this->request_has( 'post_title' ) ) {
+				$post_title = sanitize_text_field( wp_unslash( $_POST['post_title'] ) );
+				if ( '' === $post_title ) {
+					$this->send_buffered_json_error( $buffer_level, [ 'message' => __( 'Title cannot be empty.', 'seo-magico' ) ] );
+				}
+				$post_data['post_title'] = $post_title;
+			} elseif ( 0 === $post_id ) {
+				$this->send_buffered_json_error( $buffer_level, [ 'message' => __( 'Title cannot be empty.', 'seo-magico' ) ] );
+			}
+
+			$content_was_provided = $this->request_has( 'content' );
+			$normalized_content   = '';
+			if ( $content_was_provided ) {
+				$normalized_content = $this->normalize_assistant_content_for_save( (string) wp_unslash( $_POST['content'] ) );
+				$content_to_save    = $normalized_content;
+				if ( function_exists( 'wp_html_to_blocks' ) && function_exists( 'serialize_blocks' ) ) {
+					$blocks = wp_html_to_blocks( $normalized_content );
+					if ( ! empty( $blocks ) ) {
+						$serialized_blocks = serialize_blocks( $blocks );
+						if ( is_string( $serialized_blocks ) && '' !== trim( $serialized_blocks ) ) {
+							$content_to_save = $serialized_blocks;
+						}
+					}
+				}
+				$post_data['post_content'] = $content_to_save;
+			}
+
+			if ( $this->request_has( 'excerpt' ) ) {
+				$post_data['post_excerpt'] = sanitize_textarea_field( wp_unslash( $_POST['excerpt'] ) );
+			}
+
+			if ( $post_id > 0 && '' !== $target_status && $target_status !== get_post_status( $post_id ) ) {
+				$post_data['post_status'] = $target_status;
+			}
+
+			if ( $this->request_has( 'url_slug' ) ) {
+				$url_slug = sanitize_title( wp_unslash( $_POST['url_slug'] ) );
+				if ( '' !== $url_slug ) {
+					$post_data['post_name'] = $url_slug;
+				}
+			}
+
+			$update_result = $post_id;
+			if ( $post_id > 0 && count( $post_data ) > 1 ) {
+				$update_result = wp_update_post( $post_data, true );
+			} elseif ( 0 === $post_id ) {
+				$update_result = wp_insert_post( $post_data, true );
+				if ( ! is_wp_error( $update_result ) && $update_result > 0 ) {
+					$post_id = $update_result;
+				}
+			}
+
+			if ( is_wp_error( $update_result ) ) {
+				$this->send_buffered_json_error( $buffer_level, [ 'message' => 'Error saving post: ' . $update_result->get_error_message() ] );
+			}
+
+			if ( $content_was_provided && function_exists( 'smg_elementor_sync_content' ) ) {
+				smg_elementor_sync_content( (int) $post_id, (string) $normalized_content );
+			}
+
+			$image_id = $this->request_has( 'image_id' ) ? intval( wp_unslash( $_POST['image_id'] ) ) : 0;
+			if ( $this->request_bool( 'remove_featured_image' ) ) {
+				delete_post_thumbnail( $post_id );
+			} elseif ( $this->request_has( 'image_id' ) && $image_id > 0 && current_user_can( 'edit_post', $image_id ) ) {
+				set_post_thumbnail( $post_id, $image_id );
+			}
+
+			if ( $this->request_has( 'alt_text' ) ) {
+				$alt_text            = sanitize_text_field( wp_unslash( $_POST['alt_text'] ) );
+				$alt_target_image_id = $image_id > 0 ? $image_id : get_post_thumbnail_id( $post_id );
+				if ( $alt_target_image_id && '' !== $alt_text && current_user_can( 'edit_post', $alt_target_image_id ) ) {
+					update_post_meta( $alt_target_image_id, '_wp_attachment_image_alt', $alt_text );
+				}
+			}
+
+			if ( function_exists( 'smg_save_metadata_for_post_id' ) ) {
+				$metadata_to_save = function_exists( 'smg_get_metadata_for_post_id' ) ? smg_get_metadata_for_post_id( $post_id ) : [];
+				$meta_changed     = false;
+				$clear_meta       = $this->request_bool( 'clear_meta' );
+				$meta_map         = [
+					'seo_title'           => [ 'meta_title', 'text' ],
+					'meta_description'    => [ 'meta_description', 'textarea' ],
+					'og_title'            => [ 'og_title', 'text' ],
+					'og_description'      => [ 'og_description', 'textarea' ],
+					'twitter_title'       => [ 'twitter_title', 'text' ],
+					'twitter_description' => [ 'twitter_description', 'textarea' ],
+				];
+
+				if ( $clear_meta ) {
+					foreach ( $meta_map as $meta_info ) {
+						$metadata_to_save[ $meta_info[0] ] = '';
+					}
+					$meta_changed = true;
+				}
+
+				foreach ( $meta_map as $request_key => $meta_info ) {
+					if ( ! $this->request_has( $request_key ) ) {
+						continue;
+					}
+					$value = 'textarea' === $meta_info[1] ? sanitize_textarea_field( wp_unslash( $_POST[ $request_key ] ) ) : sanitize_text_field( wp_unslash( $_POST[ $request_key ] ) );
+					if ( '' === $value && ! $clear_meta ) {
+						continue;
+					}
+					$metadata_to_save[ $meta_info[0] ] = $value;
+					$meta_changed = true;
+				}
+
+				if ( $meta_changed ) {
+					smg_save_metadata_for_post_id( $post_id, $metadata_to_save );
+				}
+			}
+
+			if ( is_object_in_taxonomy( $post_type, 'post_tag' ) ) {
+				if ( $this->request_bool( 'clear_tags' ) ) {
+					wp_set_post_tags( $post_id, [], false );
+				} elseif ( $this->request_has( 'tags' ) ) {
+					$tags_string = sanitize_text_field( wp_unslash( $_POST['tags'] ) );
+					if ( '' !== trim( $tags_string ) ) {
+						wp_set_post_tags( $post_id, array_map( 'trim', explode( ',', $tags_string ) ), false );
+					}
+				}
+			}
+
+			if ( $this->request_bool( 'clear_schema' ) ) {
+				delete_post_meta( $post_id, '_smg_custom_schema' );
+				delete_post_meta( $post_id, '_smg_schema_draft' );
+				update_post_meta( $post_id, '_smg_schema_state', 'disabled' );
+			} elseif ( $this->request_has( 'schema_data' ) ) {
+				$schema_data_json = wp_unslash( $_POST['schema_data'] );
+				if ( '' !== trim( (string) $schema_data_json ) ) {
+					$schemas_array = json_decode( $schema_data_json, true );
+					if ( is_array( $schemas_array ) && ! empty( $schemas_array ) ) {
+						$final_schema = $this->smg_deduplicate_schema( $schemas_array );
+						if ( class_exists( 'SMG_Pro_Schema_Manager' ) && function_exists( 'smg_is_pro_active' ) && smg_is_pro_active() ) {
+							SMG_Pro_Schema_Manager::instance()->save_draft(
+								$post_id,
+								$final_schema,
+								'auto',
+								[ __( 'Generated schema was saved as a draft. Review and approve it from SEO Magic Pro Schema before public output.', 'seo-magico' ) ]
+							);
+						} elseif ( ! function_exists( 'smg_validate_custom_schema_for_output' ) || smg_validate_custom_schema_for_output( $final_schema ) ) {
+							update_post_meta( $post_id, '_smg_custom_schema', $final_schema );
+						}
+					}
+				}
+			}
+
+			if ( $this->request_bool( 'clear_og_image' ) ) {
+				delete_post_meta( $post_id, '_smg_og_image_id' );
+			} elseif ( $this->request_has( 'og_image_id' ) ) {
+				$og_image_id = intval( wp_unslash( $_POST['og_image_id'] ) );
+				if ( $og_image_id > 0 && current_user_can( 'edit_post', $og_image_id ) ) {
+					update_post_meta( $post_id, '_smg_og_image_id', $og_image_id );
+				}
+			}
+
+			if ( function_exists( 'smg_update_link_counts_meta' ) ) {
+				$post = get_post( $post_id );
+				if ( $post ) {
+					smg_update_link_counts_meta( $post_id, $post );
+				}
+			}
+
+			$this->send_buffered_json_success(
+				$buffer_level,
+				[
+					'edit_url'    => get_edit_post_link( $post_id, 'raw' ),
+					'post_id'     => (int) $post_id,
+					'post_status' => get_post_status( $post_id ),
+				]
+			);
+		} catch ( \Throwable $e ) {
+			if ( '__wp_die__' === $e->getMessage() ) {
+				throw $e;
+			}
+			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				error_log( 'SEO Magic assistant save error: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			}
+			$this->send_buffered_json_error( $buffer_level, [ 'message' => __( 'Unexpected error while saving. Please try again.', 'seo-magico' ) ], 500 );
+		}
+	}
+
 	public function save_post() {
 		$buffer_level = $this->start_ajax_output_buffer();
 		check_ajax_referer( 'smg_main_nonce', 'nonce' );
+		$this->save_post_hardened( $buffer_level );
+		return;
 
 		try {
 			$post_id = $this->get_requested_post_id();
@@ -851,6 +1076,9 @@ SMGOPT;
 			]
 		);
 		} catch ( \Throwable $e ) {
+			if ( '__wp_die__' === $e->getMessage() ) {
+				throw $e;
+			}
 			$this->send_buffered_json_error( $buffer_level, [ 'message' => $e->getMessage() ], 500 );
 		}
 	}
@@ -862,40 +1090,7 @@ SMGOPT;
 	public function generate_smart_schema() {
 		check_ajax_referer( 'smg_main_nonce', 'nonce' );
 		$this->require_assistant_access( $this->get_requested_post_id() );
-
-		$content     = isset( $_POST['content'] ) ? $this->normalize_assistant_content_for_editor( wp_unslash( $_POST['content'] ) ) : '';
-		$schema_type = isset( $_POST['schema_type'] ) ? sanitize_text_field( wp_unslash( $_POST['schema_type'] ) ) : 'auto';
-
-		$result = smg_generate_schema_for_post_content( $content, $schema_type );
-
-		if ( is_wp_error( $result ) ) wp_send_json_error( [ 'message' => $result->get_error_message() ] );
-
-		$schema_data = $result['schema_data'] ?? [];
-		if ( is_string( $schema_data ) ) {
-			$schema_data = json_decode( $schema_data, true );
-		}
-		// Fix Person si está disponible localmente
-		if ( function_exists( 'smg_fix_person_schema' ) ) {
-			$schema_data = smg_fix_person_schema( $schema_data );
-		}
-
-		// Log recent activity.
-		$log_post_id = isset( $_POST['post_id'] ) ? intval( wp_unslash( $_POST['post_id'] ) ) : 0;
-		if ( function_exists( 'smg_add_to_generation_log' ) ) {
-			$log_data = [
-				'summary'       => 'Smart Schema',
-				'detected_type' => sanitize_text_field( $result['detected_type'] ?? '' ),
-			];
-			smg_add_to_generation_log( $log_post_id, 'smart_schema', $log_data );
-		}
-
-		smg_increment_generation_count();
-		wp_send_json_success(
-			[
-				'detected_type' => $result['detected_type'] ?? 'unknown',
-				'schema'        => wp_json_encode( $schema_data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ),
-			]
-		);
+		smg_require_pro_ajax( __( 'SEO Magic Pro is required to generate Smart Schema.', 'seo-magico' ) );
 	}
 
 	public function override_aioseo_og_image( $tags ) {
