@@ -308,3 +308,89 @@ body:not([class*="seo-magico_page_"]) .smg-review-notice .smg-review-notice-logo
 
 /* Button */
 
+
+
+/* === 1.6.7 reliable two-color review notice override === */
+.smg-review-notice {
+    --smg-accent-fuchsia: #F7345E;
+    --smg-accent-dark-blue: #191E2D;
+    --smg-bg-secondary: #ffffff;
+    --smg-text-primary: #191E2D;
+    --smg-text-secondary: #50575e;
+    border-left-color: #F7345E !important;
+}
+.smg-review-notice .smg-review-notice-icon {
+    background: rgba(247, 52, 94, .09) !important;
+}
+.smg-review-notice .smg-review-notice-actions .button.button-primary.smg-review-button {
+    border-color: #F7345E !important;
+    border-radius: 10px !important;
+    background: #F7345E !important;
+    color: #fff !important;
+    box-shadow: 0 5px 20px -3px rgba(247, 52, 94, .35) !important;
+}
+.smg-review-notice .smg-review-notice-actions .button.button-primary.smg-review-button:hover,
+.smg-review-notice .smg-review-notice-actions .button.button-primary.smg-review-button:focus {
+    border-color: #F7345E !important;
+    background: #ff4d75 !important;
+    color: #fff !important;
+}
+.smg-review-notice .smg-review-notice-actions .button.button-secondary,
+.smg-review-notice .smg-review-notice-actions .button.button-secondary:hover,
+.smg-review-notice .smg-review-notice-actions .button.button-secondary:focus {
+    color: #191E2D !important;
+}
+
+
+/* === 1.6.8 review notice button repair === */
+.smg-review-notice .smg-review-notice-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin-top: 16px !important;
+}
+
+.smg-review-notice .smg-review-notice-actions .button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 46px !important;
+    margin: 0 !important;
+    padding: 10px 18px !important;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+    box-sizing: border-box !important;
+}
+
+.smg-review-notice .smg-review-notice-actions .button.button-primary.smg-review-button {
+    border: 1px solid #F7345E !important;
+    background: #F7345E !important;
+    color: #fff !important;
+    box-shadow: 0 6px 18px -5px rgba(247, 52, 94, .5) !important;
+}
+
+.smg-review-notice .smg-review-notice-actions .button.button-secondary {
+    border: 1px solid #191E2D !important;
+    background: #191E2D !important;
+    color: #fff !important;
+    box-shadow: none !important;
+}
+
+.smg-review-notice .smg-review-notice-actions .button.button-secondary:hover,
+.smg-review-notice .smg-review-notice-actions .button.button-secondary:focus {
+    border-color: #191E2D !important;
+    background: #252c40 !important;
+    color: #fff !important;
+}
+
+@media (max-width: 700px) {
+    .smg-review-notice .smg-review-notice-actions .button {
+        width: 100% !important;
+    }
+}

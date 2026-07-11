@@ -1,21 +1,36 @@
 <?php
 /**
- * SEO Magic Uninstall
+ * SEO Magic uninstall routine.
  *
- * Handles the complete removal of plugin data upon deletion.
+ * Normal deactivation, plugin updates and ZIP replacements must never remove
+ * user data. Cleanup only runs after an explicit opt-in in SEO Magic settings.
+ * Generated SEO content is preserved even during cleanup so reinstalling the
+ * plugin cannot erase taxonomy descriptions, author descriptions or schemas.
  *
- * @package     SEO_Magic
- * @since       1.0.0
+ * @package SEO_Magic
  */
 
-// Exit if accessed directly.
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-// This file cleans up all data when the user *deletes* the plugin from the WP admin.
+// Always remove scheduled jobs. This does not affect saved content.
+wp_clear_scheduled_hook( 'smg_autopilot_cron_event' );
+wp_clear_scheduled_hook( 'smg_recalculation_cron_hook' );
+wp_clear_scheduled_hook( 'smg_daily_license_check' );
 
-// 1. Delete Options
+$smg_settings = get_option( 'smg_settings', [] );
+$smg_settings = is_array( $smg_settings ) ? $smg_settings : [];
+
+// Cleanup is opt-in and intentionally uses a new key. The former
+// delete_on_deactivation option is ignored because it could erase data during
+// ordinary update/replacement workflows.
+$smg_delete_on_uninstall = isset( $smg_settings['delete_on_uninstall'] ) && 'on' === $smg_settings['delete_on_uninstall'];
+
+if ( ! $smg_delete_on_uninstall ) {
+	return;
+}
+
 $options_to_delete = [
 	'smg_settings',
 	'smg_gemini_api_key',
@@ -28,6 +43,7 @@ $options_to_delete = [
 	'smg_needs_initial_scan',
 	'smg_generation_log',
 	'smg_generation_count',
+	'smg_review_notice_completed',
 	'smg_google_oauth_tokens',
 	'smg_license_key',
 	'smg_license_status',
@@ -40,7 +56,6 @@ foreach ( $options_to_delete as $option_name ) {
 	delete_option( $option_name );
 }
 
-// 2. Delete Transients
 $transients_to_delete = [
 	'smg_api_errors',
 	'smg_deactivation_feedback_log',
@@ -55,63 +70,46 @@ foreach ( $transients_to_delete as $transient_name ) {
 	delete_transient( $transient_name );
 }
 
-// 3. Delete Post Meta
+// Remove only recalculable internal caches. Generated SEO content such as
+// _smg_meta_description and _smg_custom_schema is deliberately preserved.
 global $wpdb;
-$meta_keys_to_delete = [
+$cache_meta_keys = [
 	'_smg_coverage_score',
 	'_smg_word_count',
 	'_smg_internal_link_count',
 	'_smg_external_link_count',
-	'_smg_custom_schema',
-	'_smg_schema_state',
-	'_smg_schema_draft',
-	'_smg_schema_type',
-	'_smg_schema_warnings',
-	'_smg_schema_updated_at',
-	'_smg_og_image_id',
 	'_smg_optimized',
 	'_smg_autopilot_processed',
 ];
 
-// Use placeholders for security (creates a string like "%s,%s,%s...")
-$placeholders = implode( ',', array_fill( 0, count( $meta_keys_to_delete ), '%s' ) );
+$placeholders = implode( ',', array_fill( 0, count( $cache_meta_keys ), '%s' ) );
 
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 $wpdb->query(
 	$wpdb->prepare(
 		"DELETE FROM $wpdb->postmeta WHERE meta_key IN ($placeholders)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$meta_keys_to_delete
+		$cache_meta_keys
 	)
 );
 
-// 4. Delete Term Meta
-$term_meta_keys_to_delete = [
-	'_smg_meta_description',
-	'_smg_coverage_score',
-];
-$term_placeholders = implode( ',', array_fill( 0, count( $term_meta_keys_to_delete ), '%s' ) );
-
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-$wpdb->query(
-	$wpdb->prepare(
-		"DELETE FROM $wpdb->termmeta WHERE meta_key IN ($term_placeholders)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$term_meta_keys_to_delete
-	)
-);
-
-// 5. Delete User Meta
+// Coverage scores are caches and can be rebuilt. The actual generated archive
+// descriptions remain stored in _smg_meta_description.
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 $wpdb->query(
 	$wpdb->prepare(
-		"DELETE FROM $wpdb->usermeta WHERE meta_key IN (%s, %s, %s, %s)",
-		'_smg_review_notice_dismissed',
-		'smg_admin_theme',
-		'_smg_meta_description',
+		"DELETE FROM $wpdb->termmeta WHERE meta_key = %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		'_smg_coverage_score'
 	)
 );
 
-// 5. Clear scheduled cron hooks
-wp_clear_scheduled_hook( 'smg_autopilot_cron_event' );
-wp_clear_scheduled_hook( 'smg_recalculation_cron_hook' );
-wp_clear_scheduled_hook( 'smg_daily_license_check' );
+// Keep author descriptions. Remove only user preferences and coverage cache.
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+$wpdb->query(
+	$wpdb->prepare(
+		"DELETE FROM $wpdb->usermeta WHERE meta_key IN (%s, %s, %s, %s)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		'_smg_review_notice_dismissed',
+		'_smg_footer_stars_dismissed',
+		'smg_admin_theme',
+		'_smg_coverage_score'
+	)
+);

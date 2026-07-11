@@ -44,14 +44,26 @@
     transform: translateY(-50%);
 }
 
-/* Descripción Larga */
-#smg-ai-desc {
-    margin-left: 8px;
+/* Descripciones larga y corta.
+ * These buttons are siblings of .wp-editor-tabs, never children of it.
+ * Keeping them in the toolbar prevents the circular action from being
+ * cropped by the Visual/Code tabs container in WooCommerce editors. */
+#wp-content-wrap .wp-editor-tools > .smg-ai-editor-btn,
+#wp-excerpt-wrap .wp-editor-tools > .smg-ai-editor-btn {
+    float: right;
+    width: 32px;
+    height: 32px;
+    margin: 2px 8px 0 0;
+    position: relative;
+    inset: auto;
+    z-index: 3;
+    box-sizing: border-box;
 }
 
-/* Descripción Corta */
-#smg-ai-short {
-    margin-left: 8px;
+#wp-content-wrap .wp-editor-tools > .smg-ai-editor-btn svg,
+#wp-excerpt-wrap .wp-editor-tools > .smg-ai-editor-btn svg {
+    width: 15px;
+    height: 15px;
 }
 
 /* Etiquetas */

@@ -180,7 +180,11 @@ form[method="post"] button[name="smg-import_submit"],
     padding: 8px 18px;
     height: auto;
 }
-#smg-doaction { padding: 6px 16px !important; } /* Ajuste específico */
+#smg-doaction {
+    padding: 8px 18px !important;
+    min-height: 46px;
+    border-radius: 10px !important;
+}
 #smg-doaction:hover,
 .smg-autopilot-card .button-primary:hover,
 form[method="post"] button[name="smg-import_submit"]:hover,
@@ -836,4 +840,15 @@ th.sortable.asc .sorting-indicator { transform: rotate(180deg); }
   background-color: var(--smg-accent-fuchsia); /* el rosa del plugin */
   height: 100%;
   transition: width .25s ease;
+}
+
+
+/* Dashboard Autopilot CTA: use the same rounded primary style and white icon as the rest of SEO Magic. */
+.smg-autopilot-card .smg-autopilot-cta {
+    border-radius: var(--smg-border-radius) !important;
+    color: #fff !important;
+}
+.smg-autopilot-card .smg-autopilot-cta .dashicons {
+    color: #fff !important;
+    margin: 0;
 }

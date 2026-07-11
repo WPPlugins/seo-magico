@@ -292,8 +292,12 @@
 #smg-posts-table-body-assistant .smg-load-post-for-editing {
     background-color: var(--smg-accent-fuchsia) !important;
     border-color: transparent !important;
+    border-radius: 10px !important;
     color: white !important;
     font-weight: bold !important;
+    min-height: 42px;
+    padding: 9px 20px !important;
+    line-height: 1.35 !important;
     box-shadow: var(--smg-accent-shadow);
     transition: all 0.3s ease;
 }

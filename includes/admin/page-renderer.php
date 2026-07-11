@@ -251,7 +251,7 @@ function smg_render_dashboard_page() {
 			<?php else : ?>
 				<div class="smg-autopilot-status off"><?php esc_html_e( 'Disabled', 'seo-magico' ); ?></div>
 				<p class="smg-autopilot-description"><?php esc_html_e( 'Autopilot has not been configured yet. Enable it in the settings to start optimizing content automatically.', 'seo-magico' ); ?></p>
-				<a href="<?php echo esc_url( admin_url( 'admin.php?page=smg-settings' ) ); ?>" class="button button-primary"><span class="dashicons dashicons-admin-settings"></span> <?php esc_html_e( 'Configure Autopilot', 'seo-magico' ); ?></a>
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=smg-settings' ) ); ?>" class="smg-button-gradient smg-autopilot-cta"><span class="dashicons dashicons-admin-settings" aria-hidden="true"></span> <?php esc_html_e( 'Configure Autopilot', 'seo-magico' ); ?></a>
 			<?php endif; ?>
 		</div>
 
@@ -402,14 +402,14 @@ function smg_render_posts_page() {
 				</div>
 
 				<div class="smg-filter-buttons">
-					<button class="smg-filter-button active" data-post-type="all"><?php esc_html_e( 'All', 'seo-magico' ); ?></button>
+					<button type="button" class="smg-filter-button active" data-post-type="all"><?php esc_html_e( 'All', 'seo-magico' ); ?></button>
 					<?php
 					if ( ! empty( $active_post_types_slugs ) ) {
 						foreach ( $active_post_types_slugs as $post_type_slug ) :
 							$post_type_obj = get_post_type_object( $post_type_slug );
 							if ( $post_type_obj ) :
 								?>
-								<button class="smg-filter-button" data-post-type="<?php echo esc_attr( $post_type_obj->name ); ?>"><?php echo esc_html( $post_type_obj->labels->name ); ?></button>
+								<button type="button" class="smg-filter-button" data-post-type="<?php echo esc_attr( $post_type_obj->name ); ?>"><?php echo esc_html( $post_type_obj->labels->name ); ?></button>
 								<?php
 							endif;
 						endforeach;
@@ -561,7 +561,42 @@ function smg_render_modal_html() {
 function smg_render_assistant_page() {
 	$theme       = get_user_meta( get_current_user_id(), 'smg_admin_theme', true );
 	$theme_class = 'dark' === $theme ? 'smg-dark-theme' : 'smg-light-theme';
-	$post_id     = isset( $_GET['load_post_id'] ) ? intval( $_GET['load_post_id'] ) : 0;
+	$post_id     = isset( $_GET['load_post_id'] ) ? absint( wp_unslash( $_GET['load_post_id'] ) ) : 0;
+
+	$initial_title       = '';
+	$initial_content     = '';
+	$initial_image_id    = 0;
+	$initial_image_url   = '';
+	$initial_image_width = 0;
+
+	// Preload the selected post on the initial PHP render. This makes Site
+	// Health's Edit action reliable even when TinyMCE takes longer to initialize
+	// or the browser delays the follow-up AJAX request.
+	if ( $post_id > 0 && current_user_can( 'edit_post', $post_id ) ) {
+		$initial_post       = get_post( $post_id );
+		$allowed_post_types = function_exists( 'smg_get_assistant_allowed_post_types' )
+			? array_map( 'sanitize_key', (array) smg_get_assistant_allowed_post_types() )
+			: [ 'post', 'page' ];
+
+		if ( $initial_post && in_array( $initial_post->post_type, $allowed_post_types, true ) ) {
+			$initial_title    = $initial_post->post_title;
+			$initial_content  = $initial_post->post_content;
+			$initial_image_id = get_post_thumbnail_id( $post_id );
+
+			if ( $initial_image_id ) {
+				$initial_image_url = wp_get_attachment_image_url( $initial_image_id, 'thumbnail' );
+				$image_meta        = wp_get_attachment_metadata( $initial_image_id );
+				if ( is_array( $image_meta ) && isset( $image_meta['width'] ) ) {
+					$initial_image_width = absint( $image_meta['width'] );
+				}
+			}
+		} else {
+			$post_id = 0;
+		}
+	} else {
+		$post_id = 0;
+	}
+
 	$is_gemini_ready = function_exists( 'smg_is_gemini_api_configured' ) ? smg_is_gemini_api_configured() : false;
 	$docs_url        = function_exists( 'smg_get_pro_upgrade_url' ) ? smg_get_pro_upgrade_url() : 'https://seomagic.click/';
 
@@ -608,7 +643,7 @@ function smg_render_assistant_page() {
 		?>
 
 		<div class="<?php echo $is_gemini_ready ? '' : 'smg-gemini-gated-content'; ?>">
-		<div class="smg-card" id="smg-assistant-main-card">
+		<div class="smg-card" id="smg-assistant-main-card" data-initial-post-id="<?php echo esc_attr( $post_id ); ?>">
 			<div class="smg-processing-overlay">
 				<div class="smg-processing-content">
 					<span class="dashicons dashicons-update smg-spin"></span>
@@ -626,7 +661,7 @@ function smg_render_assistant_page() {
 
 					<div class="smg-field-group">
 						<label for="smg-assistant-title" class="smg-label-strong"><?php esc_html_e( 'Post Title', 'seo-magico' ); ?></label>
-						<input type="text" id="smg-assistant-title" class="large-text">
+						<input type="text" id="smg-assistant-title" class="large-text" value="<?php echo esc_attr( $initial_title ); ?>">
 					</div>
 
 					<div class="smg-field-group smg-editor-field-group">
@@ -638,7 +673,7 @@ function smg_render_assistant_page() {
 							</div>
 						</div>
 						<div id="smg-main-editor-container">
-							<?php wp_editor( '', 'smg-assistant-content', [ 'textarea_rows' => 25 ] ); ?>
+							<?php wp_editor( $initial_content, 'smg-assistant-content', [ 'textarea_rows' => 25 ] ); ?>
 						</div>
 					</div>
 
@@ -668,16 +703,20 @@ function smg_render_assistant_page() {
 
 					 <div class="smg-field-group smg-field-group-image-upload">
 						<label class="smg-label-strong"><?php esc_html_e( 'Featured Image', 'seo-magico' ); ?></label>
-						<div id="smg-assistant-image-preview-wrapper">
-							<div id="smg-assistant-image-preview"></div>
-							<button type="button" class="button" id="smg-assistant-select-image"><?php esc_html_e( 'Select or Upload Image', 'seo-magico' ); ?></button>
-							<button type="button" class="button button-link-delete" id="smg-assistant-remove-image"><?php esc_html_e( 'Remove Image', 'seo-magico' ); ?></button>
+						<div id="smg-assistant-image-preview-wrapper" data-initial-image-width="<?php echo esc_attr( $initial_image_width ); ?>">
+							<div id="smg-assistant-image-preview">
+								<?php if ( $initial_image_id && $initial_image_url ) : ?>
+									<img src="<?php echo esc_url( $initial_image_url ); ?>" alt="<?php esc_attr_e( 'Featured image preview', 'seo-magico' ); ?>" class="smg-assistant-preview-image">
+								<?php endif; ?>
+							</div>
+							<button type="button" class="button" id="smg-assistant-select-image" style="<?php echo esc_attr( $initial_image_id ? 'display:none;' : '' ); ?>"><?php esc_html_e( 'Select or Upload Image', 'seo-magico' ); ?></button>
+							<button type="button" class="button button-link-delete" id="smg-assistant-remove-image" style="<?php echo esc_attr( $initial_image_id ? '' : 'display:none;' ); ?>"><?php esc_html_e( 'Remove Image', 'seo-magico' ); ?></button>
 							<p id="smg-assistant-image-feedback" class="description"></p>
 							<ul id="smg-image-checklist" class="smg-seo-checklist">
 								<li id="check-image-size"><?php esc_html_e( 'Image size > 1200px', 'seo-magico' ); ?></li>
 							</ul>
 						</div>
-						<input type="hidden" id="smg-assistant-image-id" value="">
+						<input type="hidden" id="smg-assistant-image-id" value="<?php echo esc_attr( $initial_image_id ); ?>">
 					</div>
 
 					<div class="smg-card smg-pro-feature-card <?php echo $is_pro ? '' : 'disabled'; ?>" >
@@ -769,14 +808,14 @@ function smg_render_assistant_page() {
 	<div class="smg-toolbar smg-assistant-loader-toolbar" id="smg-assistant-toolbar">
 		<div class="smg-assistant-loader-controls">
 			<div class="smg-assistant-search-control">
-				<label class="screen-reader-text" for="smg-assistant-search-input"><?php esc_html_e( 'Search Posts:', 'seo-magico' ); ?></label>
+				<label class="smg-filter-group-label" for="smg-assistant-search-input"><?php esc_html_e( 'Search Posts:', 'seo-magico' ); ?></label>
 				<input type="search" id="smg-assistant-search-input" name="s" value="" placeholder="<?php esc_attr_e( 'Search by title...', 'seo-magico' ); ?>">
 			</div>
 
 			<div class="smg-filter-group smg-filter-group-types">
 				<span class="smg-filter-group-label"><?php esc_html_e( 'Content type', 'seo-magico' ); ?></span>
 				<div class="smg-filter-buttons">
-					<button class="smg-filter-button active" data-post-type="all"><?php esc_html_e( 'All', 'seo-magico' ); ?></button>
+					<button type="button" class="smg-filter-button active" data-post-type="all"><?php esc_html_e( 'All', 'seo-magico' ); ?></button>
 					<?php
 					$active_post_types_slugs = function_exists( 'smg_get_assistant_allowed_post_types' ) ? smg_get_assistant_allowed_post_types() : [ 'post', 'page' ];
 					if ( ! empty( $active_post_types_slugs ) ) {
@@ -784,7 +823,7 @@ function smg_render_assistant_page() {
 							$post_type_obj = get_post_type_object( $post_type_slug );
 							if ( $post_type_obj ) :
 								?>
-								<button class="smg-filter-button" data-post-type="<?php echo esc_attr( $post_type_obj->name ); ?>">
+								<button type="button" class="smg-filter-button" data-post-type="<?php echo esc_attr( $post_type_obj->name ); ?>">
 									<?php echo esc_html( $post_type_obj->labels->name ); ?>
 								</button>
 								<?php
@@ -798,12 +837,12 @@ function smg_render_assistant_page() {
 			<div class="smg-filter-group smg-filter-group-status">
 				<span class="smg-filter-group-label"><?php esc_html_e( 'Status', 'seo-magico' ); ?></span>
 				<div class="smg-filter-buttons smg-status-filter-buttons">
-					<button class="smg-filter-button active" data-post-status="all"><?php esc_html_e( 'All statuses', 'seo-magico' ); ?></button>
-					<button class="smg-filter-button" data-post-status="publish"><?php esc_html_e( 'Published', 'seo-magico' ); ?></button>
-					<button class="smg-filter-button" data-post-status="draft"><?php esc_html_e( 'Draft', 'seo-magico' ); ?></button>
-					<button class="smg-filter-button" data-post-status="pending"><?php esc_html_e( 'Pending', 'seo-magico' ); ?></button>
-					<button class="smg-filter-button" data-post-status="future"><?php esc_html_e( 'Scheduled', 'seo-magico' ); ?></button>
-					<button class="smg-filter-button" data-post-status="private"><?php esc_html_e( 'Private', 'seo-magico' ); ?></button>
+					<button type="button" class="smg-filter-button active" data-post-status="all"><?php esc_html_e( 'All statuses', 'seo-magico' ); ?></button>
+					<button type="button" class="smg-filter-button" data-post-status="publish"><?php esc_html_e( 'Published', 'seo-magico' ); ?></button>
+					<button type="button" class="smg-filter-button" data-post-status="draft"><?php esc_html_e( 'Draft', 'seo-magico' ); ?></button>
+					<button type="button" class="smg-filter-button" data-post-status="pending"><?php esc_html_e( 'Pending', 'seo-magico' ); ?></button>
+					<button type="button" class="smg-filter-button" data-post-status="future"><?php esc_html_e( 'Scheduled', 'seo-magico' ); ?></button>
+					<button type="button" class="smg-filter-button" data-post-status="private"><?php esc_html_e( 'Private', 'seo-magico' ); ?></button>
 				</div>
 			</div>
 		</div>
@@ -892,7 +931,7 @@ function smg_render_auto_linking_page() {
 					<input type="search" id="smg-autolinking-search-input" name="s" value="" placeholder="<?php esc_attr_e( 'Search by title...', 'seo-magico' ); ?>">
 				</div>
 				<div class="smg-filter-buttons">
-					<button class="smg-filter-button active" data-post-type="all"><?php esc_html_e( 'All', 'seo-magico' ); ?></button>
+					<button type="button" class="smg-filter-button active" data-post-type="all"><?php esc_html_e( 'All', 'seo-magico' ); ?></button>
 					<?php
 					if ( function_exists( 'smg_get_active_post_types' ) ) {
 						$active_post_types_slugs = smg_get_active_post_types();
@@ -901,7 +940,7 @@ function smg_render_auto_linking_page() {
 								$post_type_obj = get_post_type_object( $post_type_slug );
 								if ( $post_type_obj ) :
 									?>
-									<button class="smg-filter-button" data-post-type="<?php echo esc_attr( $post_type_obj->name ); ?>"><?php echo esc_html( $post_type_obj->labels->name ); ?></button>
+									<button type="button" class="smg-filter-button" data-post-type="<?php echo esc_attr( $post_type_obj->name ); ?>"><?php echo esc_html( $post_type_obj->labels->name ); ?></button>
 									<?php
 								endif;
 							endforeach;

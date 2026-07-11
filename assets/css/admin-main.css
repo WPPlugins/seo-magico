@@ -25,7 +25,10 @@
 @import url('modules/_widgets.css'); /* Widgets del escritorio WP */
 
 /* 5. Módulo de WooCommerce (¡Nuevo!) */
-@import url('modules/_woo.css');
+@import url('modules/_woo.css?v=1.7.0');
+
+/* Final high-specificity visual normalization and cache-safe fixes. */
+@import url('modules/_ui-polish.css?v=1.7.0');
 
 /* --- SEO Mágico: estilos del SVG --- */
 .fil0 { fill: black; }
@@ -44,10 +47,10 @@
     width:85px;
 }
 #smg-posts-table tr .smg-col-actions{
-    text-align:right;
+    text-align:center;
     padding-left:9px;
     margin-left:0;
-    width:134px !important;
+    width:112px !important;
 }
 #smg-posts-table tr .smg-col-coverage{
     padding-left:8px;
@@ -60,10 +63,10 @@
     width:85px;
 }
 #smg-media-table tr .smg-col-actions{
-    text-align:right;
+    text-align:center;
     padding-left:9px;
     margin-left:0;
-    width:134px !important;
+    width:112px !important;
 }
 #smg-media-table tr .smg-col-coverage{
     padding-left:8px;
@@ -486,5 +489,17 @@
 #adminmenu #toplevel_page_seo-magico.wp-has-current-submenu > a.menu-top .wp-menu-name,
 #adminmenu #toplevel_page_seo-magico.current > a.menu-top .wp-menu-name {
   color: #fff !important;
+}
+
+
+/* AI operation coordination (browser tabs + immediate double-click protection). */
+.smg-ai-coordinated-busy {
+    cursor: wait !important;
+    opacity: .72;
+}
+.smg-ai-button-spinner.spinner {
+    float: none;
+    margin: 0 6px 0 0;
+    vertical-align: middle;
 }
 

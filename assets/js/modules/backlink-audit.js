@@ -221,8 +221,10 @@
         }
 
         backlinkData = [];
-        var batchSize = 4;
-        var delayMs = 1200;
+        var batchSize = 1;
+        var activeModel = smg_main_ajax.current_models && smg_main_ajax.current_models.default ? smg_main_ajax.current_models.default : smg_main_ajax.current_model;
+        var modelRpm = Number((smg_main_ajax.rpm_limits && smg_main_ajax.rpm_limits[activeModel]) || 5);
+        var delayMs = Math.max(1200, Math.ceil(60000 / Math.max(1, modelRpm)) + 300);
         var total = domainsList.length;
         var index = 0;
         var failedBatches = 0;
@@ -282,10 +284,14 @@
                     sortData(currentSort.column);
                     smgUpdateBacklinkProgress(Math.min(backlinkData.length, total), total, 'Analyzed ' + Math.min(backlinkData.length, total) + ' of ' + total + ' domains.');
                 })
-                .fail(function() {
+                .fail(function(jqXHR) {
+                    var fallback = 'Communication error while analyzing this small batch.';
+                    var reason = window.SMGAIOperations && typeof window.SMGAIOperations.getErrorMessage === 'function'
+                        ? window.SMGAIOperations.getErrorMessage(jqXHR, null, fallback)
+                        : fallback;
                     failedBatches++;
                     backlinkData = backlinkData.concat(batch.map(function(item) {
-                        return smgMakeFallbackBacklinkResult(item, 'Communication error while analyzing this small batch.');
+                        return smgMakeFallbackBacklinkResult(item, reason);
                     }));
                     sortData(currentSort.column);
                     smgUpdateBacklinkProgress(Math.min(backlinkData.length, total), total, 'Analyzed ' + Math.min(backlinkData.length, total) + ' of ' + total + ' domains.');

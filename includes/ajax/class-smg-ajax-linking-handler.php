@@ -48,20 +48,20 @@ class SMG_Ajax_Linking_Handler {
 				! wp_verify_nonce( $nonce, 'smg_link_assistant_nonce' )
 			)
 		) {
-			wp_send_json_error( [ 'message' => __( 'Invalid nonce.', 'seo-magico' ) ] );
+			smg_send_ajax_error( new WP_Error( 'nonce_invalid', __( 'Invalid nonce.', 'seo-magico' ), [ 'status' => 403, 'retryable' => false ] ) );
 		}
 	}
 
 	private function require_editor_access( $post_id = 0 ) {
 		if ( $post_id > 0 ) {
 			if ( ! current_user_can( 'edit_post', $post_id ) ) {
-				wp_send_json_error( [ 'message' => __( 'Permission denied.', 'seo-magico' ) ] );
+				smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'Permission denied.', 'seo-magico' ), [ 'status' => 403, 'retryable' => false ] ) );
 			}
 			return;
 		}
 
 		if ( ! current_user_can( 'edit_posts' ) ) {
-			wp_send_json_error( [ 'message' => __( 'Permission denied.', 'seo-magico' ) ] );
+			smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'Permission denied.', 'seo-magico' ), [ 'status' => 403, 'retryable' => false ] ) );
 		}
 	}
 
@@ -84,4 +84,4 @@ class SMG_Ajax_Linking_Handler {
 	}
 }
 
-new SMG_Ajax_Linking_Handler();
+$GLOBALS['smg_ajax_linking_handler'] = new SMG_Ajax_Linking_Handler();

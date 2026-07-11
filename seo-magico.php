@@ -2,8 +2,10 @@
 /**
  * Plugin Name:       SEO Magic
  * Plugin URI:        https://seomagic.click/
- * Description:       Generate SEO metadata using Gemini through an advanced WordPress management interface.
- * Version:           1.6.0
+ * Description:       AI-assisted SEO metadata, image alt text, content optimization and bulk workflows for WordPress using Google Gemini.
+ * Version:           1.7.0
+ * Requires at least: 6.3
+ * Requires PHP:      7.4
  * Author:            CalliopeWP
  * Author URI:        https://seomagic.click/
  * License:           GPL v2 or later
@@ -20,7 +22,7 @@ define( 'SMG_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'SMG_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
 
 if ( ! defined( 'SMG_PLUGIN_VERSION' ) ) {
-	define( 'SMG_PLUGIN_VERSION', '1.6.0' );
+	define( 'SMG_PLUGIN_VERSION', '1.7.0' );
 }
 
 add_action(
@@ -36,6 +38,7 @@ add_action(
 // =============================================================================
 
 require_once SMG_PLUGIN_PATH . 'includes/core-functions.php';
+require_once SMG_PLUGIN_PATH . 'includes/ai-operations.php';
 require_once SMG_PLUGIN_PATH . 'includes/api-calls.php';
 require_once SMG_PLUGIN_PATH . 'includes/admin-pages.php';
 require_once SMG_PLUGIN_PATH . 'includes/admin/meta-boxes.php';
@@ -85,49 +88,11 @@ function smg_activate_plugin() {
 
 register_deactivation_hook( __FILE__, 'smg_deactivate_plugin' );
 function smg_deactivate_plugin() {
+	// Deactivation is part of normal update and replacement workflows.
+	// Never remove settings or generated metadata here.
 	wp_clear_scheduled_hook( 'smg_autopilot_cron_event' );
 	wp_clear_scheduled_hook( 'smg_recalculation_cron_hook' );
 	wp_clear_scheduled_hook( 'smg_daily_license_check' );
-
-	$options = get_option( 'smg_settings' );
-	if ( isset( $options['delete_on_deactivation'] ) && 'on' === $options['delete_on_deactivation'] ) {
-		$options_to_delete = [
-			'smg_settings',
-			'smg_gemini_api_key',
-			'smg_recalc_posts_queue',
-			'smg_recalc_archives_queue',
-			'smg_recalc_images_queue',
-			'smg_recalc_progress',
-			'smg_needs_initial_scan',
-			'smg_generation_log',
-			'smg_generation_count',
-			'smg_google_oauth_tokens',
-			'smg_license_key',
-			'smg_license_status',
-			'smg_license_error_message',
-			'smg_core_data_hash',
-			'smg_active_product_id',
-			'smg_gemini_lock_pro',
-			'smg_gemini_lock_flash',
-		];
-
-		foreach ( $options_to_delete as $option_name ) {
-			delete_option( $option_name );
-		}
-
-		$transients_to_delete = [
-			'smg_api_errors',
-			'smg_flash_requests_today',
-			'smg_pro_requests_today',
-			'smg_gemini_rpm_count',
-			'smg_gemini_rpm_pro_count',
-			'smg_gemini_rpm_flash_count',
-		];
-
-		foreach ( $transients_to_delete as $transient_name ) {
-			delete_transient( $transient_name );
-		}
-	}
 }
 
 // =============================================================================

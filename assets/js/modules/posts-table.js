@@ -61,7 +61,7 @@
                             var titleCell = editUrl
                                 ? `<a href="${escapeAttr(editUrl)}">${post.title}</a>`
                                 : post.title;
-                            var editControl = `<button class="button icon ${editClass} smg-action-button-neutral" title="${escapeAttr(editTitle)}" data-id="${post.id}" data-title="${titleAttr}" data-post-type="${escapeAttr(postType)}" data-archive-type="${escapeAttr(archiveType)}" data-uid="${escapeAttr(uid)}"><span class="dashicons dashicons-edit"></span></button>`;
+                            var editControl = `<button type="button" class="button icon ${editClass} smg-action-button-neutral" title="${escapeAttr(editTitle)}" data-id="${post.id}" data-title="${titleAttr}" data-post-type="${escapeAttr(postType)}" data-archive-type="${escapeAttr(archiveType)}" data-uid="${escapeAttr(uid)}"><span class="dashicons dashicons-edit"></span></button>`;
                              
                         var row = `<tr data-id="${post.id}" data-uid="${escapeAttr(uid)}" data-item-type="${escapeAttr(itemType)}" data-post-type="${escapeAttr(postType)}" data-archive-type="${escapeAttr(archiveType)}" data-taxonomy="${escapeAttr(taxonomy)}" data-title="${titleAttr}">
                                 <th class="check-column"><input type="checkbox" name="post[]" value="${post.id}" data-item-type="${escapeAttr(itemType)}" data-post-type="${escapeAttr(postType)}" data-archive-type="${escapeAttr(archiveType)}" data-uid="${escapeAttr(uid)}"></th>
@@ -69,10 +69,10 @@
                                 <td>${titleCell}</td>
                                 <td>${progressBar}</td>
                                 <td class="smg-actions-cell">
-                                    <button class="smg-action-button-gradient smg-generate-button" title="${escapeAttr(generateTitle)}" data-id="${post.id}" data-item-type="${escapeAttr(itemType)}" data-archive-type="${escapeAttr(archiveType)}" data-uid="${escapeAttr(uid)}">
-                                        <img src="${smg_main_ajax.icon_urls.icon_white}" alt="${escapeAttr(iconAlt)}" style="width:18px; height:18px; vertical-align:middle; fill:currentColor;">
+                                    <div class="smg-row-actions"><button type="button" class="smg-action-button-gradient smg-generate-button" title="${escapeAttr(generateTitle)}" data-id="${post.id}" data-item-type="${escapeAttr(itemType)}" data-archive-type="${escapeAttr(archiveType)}" data-uid="${escapeAttr(uid)}">
+                                        <img src="${smg_main_ajax.icon_urls.icon_white}" alt="${escapeAttr(iconAlt)}" class="smg-action-icon">
                                     </button>
-                                    ${editControl}
+                                    ${editControl}</div>
                                 </td>
                             </tr>`;
 
@@ -104,6 +104,7 @@
 
         var $postsTableBody = $('#smg-posts-table-body');
         
+        // Default to the lowest SEO coverage first so incomplete items are always visible at the top.
         $postsTableBody.data({ currentPage: 1, orderBy: 'coverage', order: 'ASC', postType: 'all' });
         $postsTable.find('th[data-sort-by="coverage"]').addClass('sorted asc');
         
@@ -127,6 +128,7 @@
             $postsTableBody.data('currentPage', 1); 
             window.smgLoadPosts(); 
         });
+
 
         $('#smg-posts-pagination').on('click', 'a.page-numbers', function(e) { e.preventDefault(); $postsTableBody.data('currentPage', $(this).data('page')); window.smgLoadPosts(); });
         

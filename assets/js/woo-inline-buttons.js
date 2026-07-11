@@ -16,18 +16,34 @@
     }
   }
 
-  function addBtn($where, label, id){
-    if ($('#' + id).length) return $('#' + id);
-
-    var $btn = $('<button>', {
+  function createBtn(label, id, extraClass){
+    return $('<button>', {
       id: id,
       type: 'button',
-      class: 'smg-ai-btn',
+      class: 'smg-ai-btn' + (extraClass ? ' ' + extraClass : ''),
       title: label,
       'aria-label': label
     }).html('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5m-7 0 2-2m2 6 2-2m-6 2 2 2m-6 2 2 2"/></svg>');
+  }
 
+  function addBtn($where, label, id){
+    if ($('#' + id).length) return $('#' + id);
+
+    var $btn = createBtn(label, id, '');
     $where.append($btn);
+    return $btn;
+  }
+
+  function addEditorBtn($tabs, label, id){
+    if ($('#' + id).length) return $('#' + id);
+    if (!$tabs || !$tabs.length) return $();
+
+    var $btn = createBtn(label, id, 'smg-ai-editor-btn');
+
+    // Keep the AI action inside the editor toolbar but outside the Visual/Code
+    // tabs container. Appending it to .wp-editor-tabs makes the round button
+    // overflow and get clipped on WooCommerce product editors.
+    $tabs.after($btn);
     return $btn;
   }
 
@@ -65,7 +81,11 @@
   }
 
   function getErrorMessage(res, fallback){
+    if (window.SMGAIOperations && typeof window.SMGAIOperations.getErrorMessage === 'function') {
+      return window.SMGAIOperations.getErrorMessage(res, null, fallback || getI18n('apiError', 'API Error'));
+    }
     if (res && res.data && res.data.message) return res.data.message;
+    if (res && res.responseJSON && res.responseJSON.data && res.responseJSON.data.message) return res.responseJSON.data.message;
     return fallback || getI18n('apiError', 'API Error');
   }
 
@@ -105,14 +125,14 @@
       addBtn($titleWrap, getI18n('genTitle', 'AI Title'), 'smg-ai-title');
     }
 
-    var $contentTabs = $('#wp-content-wrap .wp-editor-tabs');
+    var $contentTabs = $('#wp-content-wrap .wp-editor-tabs').first();
     if ($contentTabs.length) {
-      addBtn($contentTabs, getI18n('genDesc', 'AI Long Description'), 'smg-ai-desc');
+      addEditorBtn($contentTabs, getI18n('genDesc', 'AI Long Description'), 'smg-ai-desc');
     }
 
-    var $excerptTabs = $('#wp-excerpt-wrap .wp-editor-tabs');
+    var $excerptTabs = $('#wp-excerpt-wrap .wp-editor-tabs').first();
     if ($excerptTabs.length) {
-      addBtn($excerptTabs, getI18n('genShort', 'AI Short Description'), 'smg-ai-short');
+      addEditorBtn($excerptTabs, getI18n('genShort', 'AI Short Description'), 'smg-ai-short');
     }
 
     if (!addTagsButton()) {
@@ -141,7 +161,7 @@
           }
           notify(getErrorMessage(res), 'error');
         })
-        .fail(function(){ notify(getI18n('ajaxError', 'AJAX Communication Error'), 'error'); })
+        .fail(function(xhr){ notify(getErrorMessage(xhr, getI18n('ajaxError', 'AJAX Communication Error')), 'error'); })
         .always(function(){ setLoading($btn, false); });
     });
 
@@ -158,7 +178,7 @@
           }
           notify(getErrorMessage(res), 'error');
         })
-        .fail(function(){ notify(getI18n('ajaxError', 'AJAX Communication Error'), 'error'); })
+        .fail(function(xhr){ notify(getErrorMessage(xhr, getI18n('ajaxError', 'AJAX Communication Error')), 'error'); })
         .always(function(){ setLoading($btn, false); });
     });
 
@@ -175,7 +195,7 @@
           }
           notify(getErrorMessage(res), 'error');
         })
-        .fail(function(){ notify(getI18n('ajaxError', 'AJAX Communication Error'), 'error'); })
+        .fail(function(xhr){ notify(getErrorMessage(xhr, getI18n('ajaxError', 'AJAX Communication Error')), 'error'); })
         .always(function(){ setLoading($btn, false); });
     });
 
@@ -202,7 +222,7 @@
           }
           notify(getErrorMessage(res), 'error');
         })
-        .fail(function(){ notify(getI18n('ajaxError', 'AJAX Communication Error'), 'error'); })
+        .fail(function(xhr){ notify(getErrorMessage(xhr, getI18n('ajaxError', 'AJAX Communication Error')), 'error'); })
         .always(function(){ setLoading($btn, false); });
     });
   });

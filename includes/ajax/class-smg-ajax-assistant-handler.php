@@ -25,18 +25,18 @@ class SMG_Ajax_Assistant_Handler {
 	private function require_assistant_access( $post_id = 0 ) {
 		if ( $post_id > 0 ) {
 			if ( ! current_user_can( 'edit_post', $post_id ) ) {
-				wp_send_json_error( [ 'message' => __( 'Permission denied.', 'seo-magico' ) ] );
+				smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'Permission denied.', 'seo-magico' ), [ 'status' => 403, 'retryable' => false ] ) );
 			}
 			$post_type          = get_post_type( $post_id );
 			$allowed_post_types = $this->get_allowed_assistant_post_types();
 			if ( ! $post_type || ! in_array( $post_type, $allowed_post_types, true ) ) {
-				wp_send_json_error( [ 'message' => __( 'Products are optimized from the WooCommerce Pro tools, not from the free Content Assistant.', 'seo-magico' ) ] );
+				smg_send_ajax_error( new WP_Error( 'invalid_parameter', __( 'Products are optimized from the WooCommerce Pro tools, not from the free Content Assistant.', 'seo-magico' ), [ 'status' => 400, 'retryable' => false ] ) );
 			}
 			return;
 		}
 
 		if ( ! current_user_can( 'edit_posts' ) ) {
-			wp_send_json_error( [ 'message' => __( 'Permission denied.', 'seo-magico' ) ] );
+			smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'Permission denied.', 'seo-magico' ), [ 'status' => 403, 'retryable' => false ] ) );
 		}
 	}
 
@@ -107,40 +107,40 @@ class SMG_Ajax_Assistant_Handler {
 	private function require_assistant_save_capabilities( $post_id, $post_type, $target_status ) {
 		$post_type_object = get_post_type_object( $post_type );
 		if ( ! $post_type_object ) {
-			wp_send_json_error( [ 'message' => __( 'Invalid post type.', 'seo-magico' ) ] );
+			smg_send_ajax_error( new WP_Error( 'invalid_parameter', __( 'Invalid post type.', 'seo-magico' ), [ 'status' => 400, 'retryable' => false ] ) );
 		}
 
 		$allowed_post_types = $this->get_allowed_assistant_post_types();
 		if ( ! in_array( $post_type, $allowed_post_types, true ) ) {
-			wp_send_json_error( [ 'message' => __( 'This post type is not enabled for SEO Magic.', 'seo-magico' ) ] );
+			smg_send_ajax_error( new WP_Error( 'invalid_parameter', __( 'This post type is not enabled for SEO Magic.', 'seo-magico' ), [ 'status' => 400, 'retryable' => false ] ) );
 		}
 
 		if ( $post_id > 0 ) {
 			if ( ! current_user_can( 'edit_post', $post_id ) ) {
-				wp_send_json_error( [ 'message' => __( 'Permission denied.', 'seo-magico' ) ] );
+				smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'Permission denied.', 'seo-magico' ), [ 'status' => 403, 'retryable' => false ] ) );
 			}
 
 			$current_status     = get_post_status( $post_id );
 			$edit_published_cap = $post_type_object->cap->edit_published_posts ?? $post_type_object->cap->edit_posts;
 			if ( 'publish' === $current_status && ! current_user_can( $edit_published_cap ) ) {
-				wp_send_json_error( [ 'message' => __( 'You cannot edit published content of this type.', 'seo-magico' ) ] );
+				smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'You cannot edit published content of this type.', 'seo-magico' ), [ 'status' => 403, 'retryable' => false ] ) );
 			}
 		} else {
 			$create_cap = $post_type_object->cap->create_posts ?? $post_type_object->cap->edit_posts;
 			if ( ! current_user_can( $create_cap ) ) {
-				wp_send_json_error( [ 'message' => __( 'You cannot create content of this type.', 'seo-magico' ) ] );
+				smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'You cannot create content of this type.', 'seo-magico' ), [ 'status' => 403, 'retryable' => false ] ) );
 			}
 		}
 
 		$publish_cap = $post_type_object->cap->publish_posts ?? $post_type_object->cap->edit_posts;
 		if ( in_array( $target_status, [ 'publish', 'future' ], true ) && ! current_user_can( $publish_cap ) ) {
-			wp_send_json_error( [ 'message' => __( 'You do not have permission to publish or schedule this content.', 'seo-magico' ) ] );
+			smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'You do not have permission to publish or schedule this content.', 'seo-magico' ), [ 'status' => 403, 'retryable' => false ] ) );
 		}
 
 		if ( 'private' === $target_status ) {
 			$private_cap = $post_type_object->cap->edit_private_posts ?? $publish_cap;
 			if ( ! current_user_can( $private_cap ) ) {
-				wp_send_json_error( [ 'message' => __( 'You do not have permission to make this content private.', 'seo-magico' ) ] );
+				smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'You do not have permission to make this content private.', 'seo-magico' ), [ 'status' => 403, 'retryable' => false ] ) );
 			}
 		}
 	}
@@ -577,11 +577,11 @@ SMGOPT;
 		check_ajax_referer( 'smg_main_nonce', 'nonce' );
 		$post_id = isset( $_POST['post_id'] ) ? intval( wp_unslash( $_POST['post_id'] ) ) : 0;
 		if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) ) {
-			wp_send_json_error( [ 'message' => __( 'Permission denied or invalid ID.', 'seo-magico' ) ] );
+			smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'Permission denied or invalid ID.', 'seo-magico' ), [ 'status' => 403, 'retryable' => false ] ) );
 		}
 		$post = get_post( $post_id );
 		if ( ! $post ) {
-			wp_send_json_error( [ 'message' => __( 'Post not found.', 'seo-magico' ) ] );
+			smg_send_ajax_error( new WP_Error( 'invalid_parameter', __( 'Post not found.', 'seo-magico' ), [ 'status' => 400, 'retryable' => false ] ) );
 		}
 		$this->require_assistant_access( $post_id );
 		$image_id    = get_post_thumbnail_id( $post_id );
@@ -616,7 +616,7 @@ SMGOPT;
 		$prompt_context = isset( $_POST['prompt_context'] ) ? sanitize_textarea_field( wp_unslash( $_POST['prompt_context'] ) ) : '';
 
 		if ( empty( $title ) || empty( $content ) ) {
-			wp_send_json_error( [ 'message' => __( 'Title and content are required.', 'seo-magico' ) ] );
+			smg_send_ajax_error( new WP_Error( 'missing_content', __( 'Title and content are required.', 'seo-magico' ), [ 'status' => 422, 'retryable' => false ] ) );
 		}
 
 		$prepared_content    = $this->prepare_assistant_content_for_ai( $content );
@@ -646,7 +646,7 @@ SMGOPT;
 		$json_data = smg_call_ai_proxy( 'content_assist', $proxy_data, $model );
 
 		if ( is_wp_error( $json_data ) ) {
-			wp_send_json_error( [ 'message' => $json_data->get_error_message() ] );
+			smg_send_ajax_error( $json_data );
 		}
 
 		$improved_content = $this->finalize_assistant_content( $json_data['improved_content'] ?? '', $prepared_content );
@@ -654,22 +654,7 @@ SMGOPT;
 		$improved_compare = $this->normalize_text_for_compare( $improved_content );
 
 		if ( '' === $improved_compare || $improved_compare === $original_compare ) {
-			$proxy_data['user_context'] .= "\n\nREINTENTO OBLIGATORIO: La respuesta anterior salió vacía o demasiado parecida al original. Debes devolver una versión realmente modificada según las instrucciones de optimización, sin devolver una copia casi idéntica del texto base.";
-			$json_retry = smg_call_ai_proxy( 'content_assist', $proxy_data, $model );
-
-			if ( ! is_wp_error( $json_retry ) ) {
-				$retry_content = $this->finalize_assistant_content( $json_retry['improved_content'] ?? '', $prepared_content );
-				$retry_compare = $this->normalize_text_for_compare( $retry_content );
-				if ( '' !== $retry_compare && $retry_compare !== $original_compare ) {
-					$json_data = $json_retry;
-					$improved_content = $retry_content;
-					$improved_compare = $retry_compare;
-				}
-			}
-		}
-
-		if ( '' === $improved_compare || $improved_compare === $original_compare ) {
-			wp_send_json_error( [ 'message' => __( 'The AI returned content too similar to the original. Please try again.', 'seo-magico' ) ] );
+			smg_send_ajax_error( new WP_Error( 'provider_invalid_response', __( 'The AI returned content too similar to the original. Please try again.', 'seo-magico' ), [ 'status' => 502, 'retryable' => true ] ) );
 		}
 
 		$image_thumbnail_url = $image_id ? wp_get_attachment_image_url( $image_id, 'medium' ) : '';
@@ -1177,4 +1162,4 @@ SMGOPT;
 	}
 }
 
-new SMG_Ajax_Assistant_Handler();
+$GLOBALS['smg_ajax_assistant_handler'] = new SMG_Ajax_Assistant_Handler();

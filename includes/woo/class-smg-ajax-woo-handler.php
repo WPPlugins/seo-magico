@@ -22,7 +22,7 @@ if ( ! class_exists( 'SMG_Ajax_Woo_Handler' ) ) :
 
 			$capability = post_type_exists( 'product' ) ? 'edit_products' : 'edit_posts';
 			if ( ! current_user_can( $capability ) ) {
-				wp_send_json_error( [ 'message' => __( 'Permission denied.', 'seo-magico' ) ] );
+				smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'Permission denied.', 'seo-magico' ), [ 'status' => 403, 'retryable' => false ] ) );
 			}
 		}
 

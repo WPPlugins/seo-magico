@@ -28,7 +28,7 @@ class SMG_Woo_Module {
         if ( file_exists( $ajax ) ) {
             require_once $ajax;
             if ( class_exists('SMG_Ajax_Woo_Handler') ) {
-                new SMG_Ajax_Woo_Handler();
+                $GLOBALS['smg_ajax_woo_handler'] = new SMG_Ajax_Woo_Handler();
             }
         }
 

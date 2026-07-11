@@ -13,9 +13,24 @@
 
 #smg-assistant-toolbar .smg-assistant-loader-controls {
     display: grid;
-    grid-template-columns: minmax(220px, 320px) minmax(220px, 1fr) minmax(360px, 1.5fr);
-    gap: 16px;
-    align-items: end;
+    grid-template-columns: minmax(280px, 1.35fr) minmax(260px, 1fr);
+    grid-template-areas:
+        "search search"
+        "types status";
+    gap: 16px 20px;
+    align-items: start;
+}
+
+#smg-assistant-toolbar .smg-assistant-search-control {
+    grid-area: search;
+}
+
+#smg-assistant-toolbar .smg-filter-group-types {
+    grid-area: types;
+}
+
+#smg-assistant-toolbar .smg-filter-group-status {
+    grid-area: status;
 }
 
 #smg-assistant-toolbar .smg-assistant-search-control,
@@ -25,13 +40,19 @@
 
 #smg-assistant-toolbar .smg-assistant-search-control input[type="search"] {
     width: 100%;
-    max-width: 320px;
-    min-height: 42px;
+    max-width: 100%;
+    min-height: 44px;
+}
+
+#smg-assistant-toolbar .smg-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 #smg-assistant-toolbar .smg-filter-group-label {
     display: block;
-    margin: 0 0 6px;
+    margin: 0;
     font-weight: 600;
     color: var(--smg-text-primary);
 }
@@ -39,30 +60,38 @@
 #smg-assistant-toolbar .smg-filter-buttons {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
     align-items: center;
 }
 
 #smg-assistant-toolbar .smg-filter-button {
     min-height: 42px;
     margin: 0;
+    padding: 10px 18px;
+    border-radius: 10px;
     white-space: nowrap;
 }
 
 @media (max-width: 1200px) {
     #smg-assistant-toolbar .smg-assistant-loader-controls {
         grid-template-columns: 1fr;
-        align-items: start;
-    }
-
-    #smg-assistant-toolbar .smg-assistant-search-control input[type="search"] {
-        max-width: 100%;
+        grid-template-areas:
+            "search"
+            "types"
+            "status";
+        gap: 14px;
     }
 }
 
 @media (max-width: 782px) {
+    #smg-assistant-toolbar .smg-filter-buttons {
+        gap: 8px;
+    }
+
     #smg-assistant-toolbar .smg-filter-button {
-        flex: 1 1 auto;
+        flex: 1 1 calc(50% - 8px);
+        min-width: 140px;
+        white-space: normal;
         text-align: center;
     }
 }

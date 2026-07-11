@@ -62,6 +62,67 @@ function smg_print_deactivation_feedback_modal_footer() {
 
 
 
+/**
+ * Enqueue the browser-side AI coordinator once on every SEO Magic AI screen.
+ */
+function smg_enqueue_ai_operation_coordinator( $dependencies = [ 'jquery' ] ) {
+	static $localized = false;
+
+	$handle = 'smg-ai-operation-coordinator';
+	$rel    = 'assets/js/modules/ai-operation-coordinator.js';
+	$abs    = trailingslashit( SMG_PLUGIN_PATH ) . $rel;
+
+	if ( ! file_exists( $abs ) ) {
+		return '';
+	}
+
+	if ( ! wp_script_is( $handle, 'enqueued' ) ) {
+		wp_enqueue_script( $handle, trailingslashit( SMG_PLUGIN_URL ) . $rel, array_values( array_unique( $dependencies ) ), filemtime( $abs ), true );
+	}
+
+	if ( ! $localized ) {
+		wp_localize_script(
+			$handle,
+			'smgAiOps',
+			[
+				'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
+				'cancelNonce'   => wp_create_nonce( 'smg_ai_ops_nonce' ),
+				'siteUrl'       => home_url(),
+				'clientTimeout' => 140000,
+				'stateTtl'      => 190000,
+				'i18n'          => [
+					'processing' => __( 'Processing…', 'seo-magico' ),
+					'busy'       => __( 'SEO Magic is already processing another request. Please wait for it to finish.', 'seo-magico' ),
+					'timeout'    => __( 'The request timed out. Please try again manually.', 'seo-magico' ),
+					'internal'   => __( 'SEO Magic could not complete the request.', 'seo-magico' ),
+					'errors'     => [
+						'missing_content'           => __( 'SEO Magic needs more content before generating.', 'seo-magico' ),
+						'no_content'                => __( 'SEO Magic needs more content before generating.', 'seo-magico' ),
+						'license_inactive'          => __( 'SEO Magic Pro license is inactive.', 'seo-magico' ),
+						'pro_required'              => __( 'SEO Magic Pro is required for this action.', 'seo-magico' ),
+						'ai_resource_busy'          => __( 'SEO Magic is already processing this content.', 'seo-magico' ),
+						'ai_user_busy'              => __( 'SEO Magic is already processing another request.', 'seo-magico' ),
+						'ai_global_limit'           => __( 'The site-wide AI request limit has been reached.', 'seo-magico' ),
+						'provider_rate_limited'     => __( 'The AI provider quota has been reached. Try again later.', 'seo-magico' ),
+						'gemini_quota_exceeded'     => __( 'The Gemini quota has been reached. Try again later.', 'seo-magico' ),
+						'ai_timeout'                => __( 'The AI request timed out. Please try again manually.', 'seo-magico' ),
+						'provider_timeout'          => __( 'The AI provider timed out. Please try again manually.', 'seo-magico' ),
+						'provider_unavailable'      => __( 'The AI service is temporarily unavailable.', 'seo-magico' ),
+						'proxy_connection_error'    => __( 'SEO Magic could not reach the AI proxy.', 'seo-magico' ),
+						'provider_invalid_response' => __( 'The AI provider returned an invalid response.', 'seo-magico' ),
+						'empty_response'            => __( 'The AI provider returned an empty response.', 'seo-magico' ),
+						'internal_error'            => __( 'SEO Magic encountered a controlled internal error.', 'seo-magico' ),
+					],
+				],
+			]
+		);
+		$localized = true;
+	}
+
+	return $handle;
+}
+
+
 add_action( 'admin_enqueue_scripts', 'smg_enqueue_main_ui_scripts' );
 
 function smg_enqueue_main_ui_scripts( $hook ) {
@@ -132,6 +193,8 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 			wp_enqueue_script( $ui_helpers_handle, SMG_PLUGIN_URL . 'assets/js/modules/ui-helpers.js', [ 'jquery' ], filemtime( $helpers_path ), true );
 		}
 
+		$ai_coordinator_handle = smg_enqueue_ai_operation_coordinator( [ 'jquery', $ui_helpers_handle ] );
+
 		// 3) JS del módulo Woo (woo-inline-buttons.js)
 		$inline_handle = 'smg-woo-inline-buttons';
 		$inline_rel    = 'assets/js/woo-inline-buttons.js';
@@ -141,7 +204,7 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 			wp_enqueue_script(
 				$inline_handle,
 				trailingslashit( SMG_PLUGIN_URL ) . $inline_rel,
-				[ 'jquery', $ui_helpers_handle ], // Depende de jquery Y ui-helpers
+				array_values( array_filter( [ 'jquery', $ui_helpers_handle, $ai_coordinator_handle ] ) ),
 				filemtime( $inline_abs ),
 				true
 			);
@@ -240,7 +303,8 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 		}
 	}
 
-	$all_module_handles = [ $ui_helpers_handle ];
+	$ai_coordinator_handle = smg_enqueue_ai_operation_coordinator( [ 'jquery', $ui_helpers_handle ] );
+	$all_module_handles    = array_values( array_filter( [ $ui_helpers_handle, $ai_coordinator_handle ] ) );
 
 	if ( $is_plugin_page ) {
 		foreach ( $modules as $handle_name ) {
@@ -252,7 +316,7 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 			if ( file_exists( $file_path ) ) {
 				$version       = filemtime( $file_path );
 				$script_handle = 'smg-module-' . $handle_name;
-				$current_deps  = [ $ui_helpers_handle ];
+				$current_deps  = array_values( array_filter( [ $ui_helpers_handle, $ai_coordinator_handle ] ) );
 
 				if ( ( 'assistant' === $handle_name || 'seo-analyzer' === $handle_name ) && 'seo-magico_page_smg-assistant' === $screen->id ) {
 					$current_deps[] = 'jquery-ui-autocomplete';
@@ -278,7 +342,7 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 			wp_enqueue_script(
 				'smg-assistant-linking',
 				trailingslashit( SMG_PLUGIN_URL ) . $linking_rel,
-				[ 'jquery', $ui_helpers_handle ],
+				array_values( array_filter( [ 'jquery', $ui_helpers_handle, $ai_coordinator_handle ] ) ),
 				filemtime( $linking_abs ),
 				true
 			);
@@ -427,7 +491,9 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 			'editing'                      => __( 'Editing: {title}', 'seo-magico' ),
 			'editingImage'                 => __( 'Editing Image: {title}', 'seo-magico' ),
 			'generateAll'                  => __( 'Generate All with AI', 'seo-magico' ),
+			'regenerateAll'                => __( 'Regenerate All with AI', 'seo-magico' ),
 			'regenerate'                   => __( 'Regenerate', 'seo-magico' ),
+			'sameSuggestion'               => __( 'The AI returned the same suggestion. You can try again or edit the fields manually.', 'seo-magico' ),
 			'processCompletedSuccess'      => __( 'Process completed successfully!', 'seo-magico' ),
 			'scoresRecalculated'           => __( 'All scores have been recalculated.', 'seo-magico' ),
 			'errorDuringRecalc'            => __( 'An error occurred during recalculation.', 'seo-magico' ),

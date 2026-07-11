@@ -39,6 +39,7 @@ if ( ! class_exists( 'SMG_Site_Health_Ajax' ) ) {
 add_action(
 	'init',
 	static function() {
-		new SMG_Site_Health_Ajax();
-	}
+		$GLOBALS['smg_site_health_ajax_handler'] = new SMG_Site_Health_Ajax();
+	},
+	10
 );

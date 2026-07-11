@@ -160,7 +160,7 @@ class SMG_Google_Auth_Handler {
 	private function require_manage_options() {
 		check_ajax_referer( 'smg_main_nonce', 'nonce' );
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( [ 'message' => __( 'Permission denied.', 'seo-magico' ) ] );
+			smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'Permission denied.', 'seo-magico' ), [ 'status' => 403, 'retryable' => false ] ) );
 		}
 	}
 
@@ -225,4 +225,4 @@ class SMG_Google_Auth_Handler {
 	}
 }
 
-new SMG_Google_Auth_Handler();
+$GLOBALS['smg_google_auth_handler'] = new SMG_Google_Auth_Handler();

@@ -1,59 +1,66 @@
 /**
  * @file admin-notices.js
- * @description Handles interactivity for custom admin notices, such as the review request.
+ * @description Reliable review-notice persistence with an admin-post fallback.
  */
 (function($) {
     'use strict';
 
-    $(document).ready(function() {
-        // Target our specific review notice
+    $(function() {
         var $notice = $('.smg-review-notice');
         if (!$notice.length) {
             return;
         }
 
-        // Handle clicks on our action links and the native dismiss button
-        $notice.on('click', 'a[data-action], button.notice-dismiss', function(e) {
-            var $button = $(this);
-            var action = 'dismiss'; // Default action for the 'X' button
+        function removeNotice() {
+            $notice.stop(true, true).fadeOut(250, function() {
+                $(this).remove();
+            });
+        }
 
-            if ($button.is('a')) {
-                action = $button.data('action');
-            }
+        $notice.on('click', 'a[data-action], button.notice-dismiss', function(event) {
+            var $control = $(this);
+            var isLink = $control.is('a');
+            var action = isLink ? String($control.data('action') || 'dismiss') : 'dismiss';
+            var fallbackUrl = isLink ? $control.attr('href') : '';
 
-            // CORRECCIÓN: Solo prevenimos el comportamiento por defecto si NO es el botón de reseña.
-            // Si es 'review', queremos que el navegador abra el enlace en una pestaña nueva.
-            if (action !== 'review') {
-                e.preventDefault();
-            }
-
-            // If the user is leaving a review, just hide the notice and don't pester them again.
+            // The review link intentionally opens the reliable admin-post fallback in a new tab.
+            // That endpoint saves the permanent choice before redirecting to WordPress.org.
             if (action === 'review') {
-                action = 'done'; // Treat it as "done" so it doesn't show again via Ajax
+                removeNotice();
+                return;
             }
 
-            // Disable buttons to prevent multiple clicks
-            // (Nota: visualmente desactivamos, pero el enlace de reseña ya se habrá abierto)
-            $notice.find('a').addClass('disabled'); 
+            event.preventDefault();
 
-            // Send AJAX request to save the user's choice
+            $notice.find('a, button').addClass('disabled').attr('aria-disabled', 'true');
+
             $.ajax({
                 url: smg_notice_params.ajax_url,
-                type: 'POST',
+                method: 'POST',
+                dataType: 'json',
                 data: {
-                    action: 'smg_dismiss_review_notice', // Asegúrate que este nombre coincida con tu PHP (add_action wp_ajax_...)
+                    action: 'smg_dismiss_review_notice',
                     nonce: smg_notice_params.nonce,
-                    dismiss_action: action // 'later', 'done', or 'dismiss'
+                    dismiss_action: action
                 }
-            });
+            }).done(function(response) {
+                if (response && response.success) {
+                    removeNotice();
+                    return;
+                }
 
-            
-            var delay = (action === 'done') ? 500 : 300;
-            
-            $notice.delay(100).fadeOut(delay, function() {
-                $(this).remove();
+                if (fallbackUrl) {
+                    window.location.assign(fallbackUrl);
+                }
+            }).fail(function() {
+                // If admin-ajax is blocked, the nonce-protected admin-post URL still persists the choice.
+                if (fallbackUrl) {
+                    window.location.assign(fallbackUrl);
+                    return;
+                }
+
+                $notice.find('a, button').removeClass('disabled').removeAttr('aria-disabled');
             });
         });
     });
-
 })(jQuery);

@@ -26,7 +26,7 @@ class SMG_Ajax_Settings_Handler {
     public function test_api_connection() {
         check_ajax_referer('smg_main_nonce', 'nonce');
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(['message' => __('You do not have permission to perform this action.', 'seo-magico')]);
+            smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'You do not have permission to perform this action.', 'seo-magico' ), [ 'status' => 403, 'retryable' => false ] ) );
         }
 
         $api_key = isset($_POST['api_key']) ? sanitize_text_field(wp_unslash($_POST['api_key'])) : '';
@@ -43,17 +43,29 @@ class SMG_Ajax_Settings_Handler {
                 );
             }
 
-            wp_send_json_error(
-                [
-                    'message' => $validation_state['message'] ?? __( 'We could not validate this Gemini API key.', 'seo-magico' ),
-                ]
+            $validation_status = isset( $validation_state['status'] ) ? sanitize_key( (string) $validation_state['status'] ) : 'unverified';
+            $error_code       = ! empty( $validation_state['error_code'] ) ? sanitize_key( (string) $validation_state['error_code'] ) : ( 'invalid' === $validation_status ? 'gemini_key_invalid' : 'provider_unavailable' );
+            $http_status      = ! empty( $validation_state['http_status'] ) ? intval( $validation_state['http_status'] ) : ( 'invalid' === $validation_status ? 400 : 503 );
+            $error_data       = [
+                'status'     => $http_status,
+                'retryable'  => isset( $validation_state['retryable'] ) ? (bool) $validation_state['retryable'] : 'invalid' !== $validation_status,
+            ];
+            if ( ! empty( $validation_state['retry_after'] ) ) {
+                $error_data['retry_after'] = absint( $validation_state['retry_after'] );
+            }
+            smg_send_ajax_error(
+                new WP_Error(
+                    $error_code,
+                    $validation_state['message'] ?? __( 'We could not validate this Gemini API key.', 'seo-magico' ),
+                    $error_data
+                )
             );
         }
 
         $result = smg_test_gemini_api($api_key);
 
         if (is_wp_error($result)) {
-            wp_send_json_error(['message' => $result->get_error_message()]);
+            smg_send_ajax_error( $result );
         } else {
             wp_send_json_success($result);
         }
@@ -138,12 +150,15 @@ class SMG_Ajax_Settings_Handler {
         $action = isset($_POST['dismiss_action']) ? sanitize_key($_POST['dismiss_action']) : 'dismiss';
         $user_id = get_current_user_id();
 
-        if ($action === 'later') {
-            $future_timestamp = time() + (30 * DAY_IN_SECONDS);
-            update_user_meta($user_id, '_smg_review_notice_dismissed', $future_timestamp);
+        if ( 'later' === $action ) {
+            $future_timestamp = time() + ( 30 * DAY_IN_SECONDS );
+            update_user_meta( $user_id, '_smg_review_notice_dismissed', $future_timestamp );
+        } elseif ( in_array( $action, [ 'done', 'review' ], true ) ) {
+            if ( ! function_exists( 'smg_mark_review_notice_completed' ) || ! smg_mark_review_notice_completed( $user_id ) ) {
+                wp_send_json_error( [ 'message' => __( 'SEO Magic could not save your review preference.', 'seo-magico' ) ], 500 );
+            }
         } else {
-            // 'done' or 'dismiss'
-            update_user_meta($user_id, '_smg_review_notice_dismissed', '1');
+            update_user_meta( $user_id, '_smg_review_notice_dismissed', '1' );
         }
 
         wp_send_json_success();

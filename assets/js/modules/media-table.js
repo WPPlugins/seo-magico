@@ -53,8 +53,8 @@
                                 <td class="smg-title-cell"><strong>${image.title}</strong><br><small>${image.filename}</small></td>
                                 <td>${progressBar}</td>
                                 <td class="smg-actions-cell">
-                                    <button class="smg-action-button-gradient smg-generate-image-seo-button" title="Generate SEO with AI" data-id="${image.id}"><img src="${smg_main_ajax.icon_urls.icon_white}" alt="Icon" style="width:18px; height:18px; vertical-align:middle; fill:currentColor;"></button>
-                                    <button class="button icon smg-edit-button-media smg-action-button-neutral" title="Edit Manually" data-id="${image.id}" data-title="${image.title}"><span class="dashicons dashicons-edit"></span></button>
+                                    <div class="smg-row-actions"><button type="button" class="smg-action-button-gradient smg-generate-image-seo-button" title="Generate SEO with AI" data-id="${image.id}"><img src="${smg_main_ajax.icon_urls.icon_white}" alt="Icon" class="smg-action-icon"></button>
+                                    <button type="button" class="button icon smg-edit-button-media smg-action-button-neutral" title="Edit Manually" data-id="${image.id}" data-title="${image.title}"><span class="dashicons dashicons-edit"></span></button></div>
                                 </td>
                             </tr>`;
                             

@@ -22,7 +22,7 @@ class SMG_Ajax_Media_Handler {
 	public function get_media() {
 		check_ajax_referer( 'smg_main_nonce', 'nonce' );
 		if ( ! current_user_can( 'upload_files' ) ) {
-			wp_send_json_error( [ 'message' => __( 'You do not have permission to perform this action.', 'seo-magico' ) ] );
+			smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'You do not have permission to perform this action.', 'seo-magico' ), [ 'status' => 403, 'retryable' => false ] ) );
 		}
 
 		$paged           = isset( $_POST['paged'] ) ? intval( wp_unslash( $_POST['paged'] ) ) : 1;
@@ -95,31 +95,52 @@ class SMG_Ajax_Media_Handler {
 		check_ajax_referer( 'smg_main_nonce', 'nonce' );
 		$attachment_id = isset( $_POST['attachment_id'] ) ? intval( wp_unslash( $_POST['attachment_id'] ) ) : 0;
 		if ( ! $attachment_id || ! current_user_can( 'edit_post', $attachment_id ) ) {
-			wp_send_json_error( [ 'message' => __( 'Permission denied or invalid attachment ID.', 'seo-magico' ) ] );
+			smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'Permission denied or invalid attachment ID.', 'seo-magico' ), [ 'status' => 403 ] ) );
 		}
 
-		$result = smg_generate_metadata_for_image( $attachment_id );
+		$fields           = [ 'title', 'alt_text', 'caption', 'description' ];
+		$attachment_post  = get_post( $attachment_id );
+		$current_metadata = [
+			'title'       => $attachment_post instanceof WP_Post ? $attachment_post->post_title : '',
+			'alt_text'    => get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ),
+			'caption'     => $attachment_post instanceof WP_Post ? $attachment_post->post_excerpt : '',
+			'description' => $attachment_post instanceof WP_Post ? $attachment_post->post_content : '',
+		];
+		$current_metadata = function_exists( 'smg_sanitize_current_metadata_values' ) ? smg_sanitize_current_metadata_values( $current_metadata, $fields ) : $current_metadata;
+
+		$generation_mode = 'regenerate';
+		foreach ( $fields as $field ) {
+			if ( '' === trim( (string) ( $current_metadata[ $field ] ?? '' ) ) ) {
+				$generation_mode = 'generate';
+				break;
+			}
+		}
+
+		$result = smg_generate_metadata_for_image(
+			$attachment_id,
+			[
+				'generation_mode'  => $generation_mode,
+				'current_metadata' => $current_metadata,
+			]
+		);
 
 		if ( is_wp_error( $result ) ) {
 			if ( 'rate_limit_exceeded' === $result->get_error_code() ) {
-				wp_send_json_success(
-					[
-						'status'  => 'rate_limited',
-						'message' => $result->get_error_message(),
-					]
-				);
-			} else {
-				wp_send_json_error( [ 'message' => $result->get_error_message() ] );
+				$result = new WP_Error( 'provider_rate_limited', $result->get_error_message(), [ 'status' => 429, 'retryable' => true, 'retry_after' => 60 ] );
 			}
+			smg_send_ajax_error( $result );
 		} else {
-			$new_coverage = smg_save_metadata_for_image_id( $attachment_id, $result );
+			$same_suggestion = 'regenerate' === $generation_mode && function_exists( 'smg_metadata_values_are_same' ) && smg_metadata_values_are_same( $result, $current_metadata, $fields );
+			$new_coverage    = smg_save_metadata_for_image_id( $attachment_id, $result );
 			smg_increment_generation_count();
 			wp_send_json_success(
 				[
-					'status'       => 'ok',
-					'message'      => __( 'Image metadata generated successfully.', 'seo-magico' ),
-					'title'        => $result['title'],
-					'new_coverage' => $new_coverage,
+					'status'           => 'ok',
+					'message'          => $same_suggestion ? __( 'The AI returned the same suggestion. You can try again or edit the fields manually.', 'seo-magico' ) : __( 'Image metadata generated successfully.', 'seo-magico' ),
+					'title'            => $result['title'],
+					'new_coverage'     => $new_coverage,
+					'generation_mode'  => $generation_mode,
+					'same_suggestion' => $same_suggestion,
 				]
 			);
 		}
@@ -132,7 +153,7 @@ class SMG_Ajax_Media_Handler {
 		check_ajax_referer( 'smg_main_nonce', 'nonce' );
 		$attachment_id = isset( $_POST['attachment_id'] ) ? intval( wp_unslash( $_POST['attachment_id'] ) ) : 0;
 		if ( ! $attachment_id || ! current_user_can( 'edit_post', $attachment_id ) ) {
-			wp_send_json_error( [ 'message' => __( 'Permission denied or invalid attachment ID.', 'seo-magico' ) ] );
+			smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'Permission denied or invalid attachment ID.', 'seo-magico' ), [ 'status' => 403 ] ) );
 		}
 		$attachment_post = get_post( $attachment_id );
 		$thumbnail_url   = wp_get_attachment_image_url( $attachment_id, 'thumbnail' );
@@ -153,7 +174,7 @@ class SMG_Ajax_Media_Handler {
 		check_ajax_referer( 'smg_main_nonce', 'nonce' );
 		$attachment_id = isset( $_POST['attachment_id'] ) ? intval( wp_unslash( $_POST['attachment_id'] ) ) : 0;
 		if ( ! $attachment_id || ! current_user_can( 'edit_post', $attachment_id ) ) {
-			wp_send_json_error( [ 'message' => __( 'Permission denied or invalid attachment ID.', 'seo-magico' ) ] );
+			smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'Permission denied or invalid attachment ID.', 'seo-magico' ), [ 'status' => 403 ] ) );
 		}
 		$metadata     = isset( $_POST['metadata'] ) ? wp_unslash( (array) $_POST['metadata'] ) : [];
 		$new_coverage = smg_save_metadata_for_image_id( $attachment_id, $metadata );
@@ -173,14 +194,31 @@ class SMG_Ajax_Media_Handler {
 		check_ajax_referer( 'smg_main_nonce', 'nonce' );
 		$attachment_id = isset( $_POST['attachment_id'] ) ? intval( wp_unslash( $_POST['attachment_id'] ) ) : 0;
 		if ( ! $attachment_id || ! current_user_can( 'edit_post', $attachment_id ) ) {
-			wp_send_json_error( [ 'message' => __( 'Permission denied or invalid attachment ID.', 'seo-magico' ) ] );
+			smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'Permission denied or invalid attachment ID.', 'seo-magico' ), [ 'status' => 403 ] ) );
 		}
-		$result = smg_generate_metadata_for_image( $attachment_id );
+		$fields          = [ 'title', 'alt_text', 'caption', 'description' ];
+		$generation_mode = isset( $_POST['generation_mode'] ) ? sanitize_key( wp_unslash( $_POST['generation_mode'] ) ) : 'generate';
+		$generation_mode = 'regenerate' === $generation_mode ? 'regenerate' : 'generate';
+		$current_meta    = isset( $_POST['current_metadata'] ) ? wp_unslash( (array) $_POST['current_metadata'] ) : [];
+		$current_meta    = function_exists( 'smg_sanitize_current_metadata_values' ) ? smg_sanitize_current_metadata_values( $current_meta, $fields ) : [];
+
+		$result = smg_generate_metadata_for_image(
+			$attachment_id,
+			[
+				'generation_mode'  => $generation_mode,
+				'current_metadata' => $current_meta,
+			]
+		);
 		if ( is_wp_error( $result ) ) {
-			wp_send_json_error( [ 'message' => $result->get_error_message() ] );
+			smg_send_ajax_error( $result );
 		} else {
 			smg_increment_generation_count();
-			wp_send_json_success( $result );
+			$same_suggestion = 'regenerate' === $generation_mode && function_exists( 'smg_metadata_values_are_same' ) && smg_metadata_values_are_same( $result, $current_meta, $fields );
+			wp_send_json_success( array_merge( $result, [
+				'generation_mode'  => $generation_mode,
+				'same_suggestion' => $same_suggestion,
+				'message'         => $same_suggestion ? __( 'The AI returned the same suggestion. You can try again or edit the fields manually.', 'seo-magico' ) : '',
+			] ) );
 		}
 	}
 
@@ -192,17 +230,17 @@ class SMG_Ajax_Media_Handler {
 		$attachment_id = isset( $_POST['attachment_id'] ) ? intval( wp_unslash( $_POST['attachment_id'] ) ) : 0;
 		$field_id      = isset( $_POST['field_id'] ) ? sanitize_key( wp_unslash( $_POST['field_id'] ) ) : '';
 		if ( ! $attachment_id || ! current_user_can( 'edit_post', $attachment_id ) || empty( $field_id ) ) {
-			wp_send_json_error( [ 'message' => __( 'Insufficient data or permissions denied.', 'seo-magico' ) ] );
+			smg_send_ajax_error( new WP_Error( 'invalid_request', __( 'Insufficient data or permissions denied.', 'seo-magico' ), [ 'status' => 400 ] ) );
 		}
 		$generated_data = smg_generate_metadata_for_image( $attachment_id );
 		if ( is_wp_error( $generated_data ) ) {
-			wp_send_json_error( [ 'message' => $generated_data->get_error_message() ] );
+			smg_send_ajax_error( $generated_data );
 		} else {
 			if ( isset( $generated_data[ $field_id ] ) ) {
 				smg_increment_generation_count();
 				wp_send_json_success( [ 'new_value' => $generated_data[ $field_id ] ] );
 			} else {
-				wp_send_json_error( [ 'message' => __( 'The requested field is invalid.', 'seo-magico' ) ] );
+				smg_send_ajax_error( new WP_Error( 'invalid_parameter', __( 'The requested field is invalid.', 'seo-magico' ), [ 'status' => 400 ] ) );
 			}
 		}
 	}

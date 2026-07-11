@@ -477,7 +477,8 @@
 
         var mediaFrame;
         var originalContent = '';
-        window.currentPostId = parseInt((smg_main_ajax && smg_main_ajax.load_post_id) || 0, 10) || 0;
+        var initialPostId = parseInt($assistantPage.data('initial-post-id') || 0, 10) || 0;
+        window.currentPostId = initialPostId || parseInt((smg_main_ajax && smg_main_ajax.load_post_id) || 0, 10) || 0;
         window.currentPostStatus = '';
 
         function setCurrentPostContext(postId, postStatus) {
@@ -489,6 +490,48 @@
             return parseInt(window.currentPostId, 10) || 0;
         }
 
+        function setLoadedAssistantContent(content) {
+            var nextContent = content || '';
+            var $textarea = $('#smg-assistant-content');
+
+            // Always update the textarea first. When TinyMCE initializes later,
+            // WordPress has the selected post content available instead of the
+            // empty editor value rendered before the Site Health redirect.
+            $textarea.val(nextContent).trigger('input').trigger('change');
+
+            var attempts = 0;
+            var maxAttempts = 40;
+
+            function applyToTinyMce() {
+                var editor = (typeof tinymce !== 'undefined') ? tinymce.get('smg-assistant-content') : null;
+
+                if (editor) {
+                    var applyContent = function() {
+                        editor.setContent(nextContent);
+                        contentEditor = editor;
+                        window.runAssistantAnalysis();
+                    };
+
+                    var editorReady = !!editor.initialized || (typeof editor.getBody === 'function' && !!editor.getBody());
+                    if (editorReady) {
+                        applyContent();
+                    } else if (typeof editor.once === 'function') {
+                        editor.once('init', applyContent);
+                    } else {
+                        editor.on('init', applyContent);
+                    }
+                    return;
+                }
+
+                attempts++;
+                if (attempts < maxAttempts) {
+                    window.setTimeout(applyToTinyMce, 250);
+                }
+            }
+
+            applyToTinyMce();
+        }
+
         function getReviewSaveButtonText() {
             return getCurrentPostId() > 0
                 ? (smg_main_ajax.i18n.updatePost || 'Update Post')
@@ -496,6 +539,9 @@
         }
 
         function extractAjaxErrorMessage(jqXHR, fallbackMessage) {
+            if (window.SMGAIOperations && typeof window.SMGAIOperations.getErrorMessage === 'function') {
+                return window.SMGAIOperations.getErrorMessage(jqXHR, null, fallbackMessage);
+            }
             if (jqXHR && jqXHR.responseJSON && jqXHR.responseJSON.data && jqXHR.responseJSON.data.message) {
                 return jqXHR.responseJSON.data.message;
             }
@@ -830,11 +876,7 @@
                         $('#smg-assistant-save-button').text(saveButtonText);
 
                         $('#smg-assistant-title').val(response.data.title);
-                        if (typeof tinymce !== 'undefined' && tinymce.get('smg-assistant-content')) {
-                            tinymce.get('smg-assistant-content').setContent(response.data.content);
-                        } else {
-                            $('#smg-assistant-content').val(response.data.content);
-                        }
+                        setLoadedAssistantContent(response.data.content);
 
                         if (response.data.image_id) {
                             $imageIdInput.val(response.data.image_id);
@@ -1366,9 +1408,9 @@
                         }
                     }
                 },
-                error: function() {
+                error: function(jqXHR) {
                     // Error de Comunicación (ej. 500)
-                    window.smgShowNotification(smg_main_ajax.i18n.communicationError, 'error');
+                    window.smgShowNotification(extractAjaxErrorMessage(jqXHR, smg_main_ajax.i18n.communicationError), 'error');
                     $btn.prop('disabled', false); // Reactivar en este caso
                     $icon.removeClass('smg-spin').addClass('dashicons-media-text');
                 }
@@ -1444,9 +1486,9 @@
                         }
                     }
                 },
-                error: function() {
+                error: function(jqXHR) {
                     // Error de Comunicación (ej. 500)
-                    window.smgShowNotification(smg_main_ajax.i18n.communicationError, 'error');
+                    window.smgShowNotification(extractAjaxErrorMessage(jqXHR, smg_main_ajax.i18n.communicationError), 'error');
                     $btn.prop('disabled', false); // Reactivar en este caso
                     $icon.removeClass('smg-spin').addClass('dashicons-format-chat');
                 }
@@ -1554,9 +1596,9 @@
                         }
                     }
                 },
-                error: function() {
+                error: function(jqXHR) {
                     // Error de Comunicación (ej. 500)
-                    window.smgShowNotification(smg_main_ajax.i18n.communicationError, 'error');
+                    window.smgShowNotification(extractAjaxErrorMessage(jqXHR, smg_main_ajax.i18n.communicationError), 'error');
                     $btn.prop('disabled', false);
                     $icon.removeClass('smg-spin').addClass('dashicons-superhero-alt');
                 }
@@ -1588,11 +1630,7 @@
                         $('#smg-assistant-save-button').text(saveButtonText);
 
                         $('#smg-assistant-title').val(response.data.title);
-                        if (typeof tinymce !== 'undefined' && tinymce.get('smg-assistant-content')) {
-                            tinymce.get('smg-assistant-content').setContent(response.data.content);
-                        } else {
-                            $('#smg-assistant-content').val(response.data.content);
-                        }
+                        setLoadedAssistantContent(response.data.content);
 
                         if (response.data.image_id) {
                             $imageIdInput.val(response.data.image_id);
@@ -1615,16 +1653,24 @@
                         window.smgShowNotification(smg_main_ajax.i18n.error + ': ' + response.data.message, 'error');
                     }
                 },
-                error: function() {
-                    window.smgShowNotification(smg_main_ajax.i18n.communicationError, 'error');
+                error: function(jqXHR) {
+                    window.smgShowNotification(extractAjaxErrorMessage(jqXHR, smg_main_ajax.i18n.communicationError), 'error');
                 }
             });
         }
 
-        if (smg_main_ajax.load_post_id && smg_main_ajax.load_post_id > 0) {
-            setTimeout(function() {
-                loadPostIntoAssistant(smg_main_ajax.load_post_id);
-            }, 500);
+        var initialImageWidth = parseInt($imagePreviewWrapper.data('initial-image-width') || 0, 10) || 0;
+        if (initialImageWidth > 0) {
+            window.updateImageFeedback(initialImageWidth);
+        }
+
+        var requestedPostId = getCurrentPostId();
+        if (requestedPostId > 0) {
+            // The PHP render already preloads the selected post. The AJAX pass
+            // re-syncs normalized content and media after the editor is ready.
+            window.setTimeout(function() {
+                loadPostIntoAssistant(requestedPostId);
+            }, 250);
         }
 
         initializeAnalyzer();

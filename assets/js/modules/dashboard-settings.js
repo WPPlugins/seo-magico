@@ -665,9 +665,12 @@ function displayPriorityPage(page) {
                             $apiKeyResultContainer.html(errorHtml);
                         }
                     },
-                    error: function() {
-                        // FIX: Removed inline style, added class
-                        $apiKeyResultContainer.html('<div class="smg-api-test-error"><strong>' + (smg_main_ajax.i18n.communicationError || 'Communication error.') + '</strong></div>');
+                    error: function(jqXHR) {
+                        var fallback = smg_main_ajax.i18n.communicationError || 'Communication error.';
+                        var message = window.SMGAIOperations && typeof window.SMGAIOperations.getErrorMessage === 'function'
+                            ? window.SMGAIOperations.getErrorMessage(jqXHR, null, fallback)
+                            : fallback;
+                        $apiKeyResultContainer.html('<div class="smg-api-test-error"><strong>' + $('<div>').text(message).html() + '</strong></div>');
                     },
                     complete: function() {
                         $btn.prop('disabled', false);

@@ -3,10 +3,11 @@
 :root {
     /* Paleta de Colores */
     --smg-dark-bg: #191E2D;
-    --smg-blue: #38B6FF;
+    --smg-blue: #191E2D;
     --smg-accent-fuchsia: #F7345E;
     --smg-accent-dark-blue: #191E2D;
-    --smg-accent-blue: #72A4F2; /* <-- NUEVA VARIABLE */
+    --smg-accent-blue: #191E2D;
+    --smg-accent-blue-light: #2B3245;
 
     /* Sombras y Bordes */
     --smg-border-radius: 8px;

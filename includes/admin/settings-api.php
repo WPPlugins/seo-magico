@@ -21,7 +21,7 @@ function smg_register_settings() {
 	add_settings_field( 'smg_integration', __( 'SEO Plugin Integration', 'seo-magico' ), 'smg_integration_field_callback', 'smg_settings_page', 'smg_general_section' );
 	add_settings_field( 'smg_post_types_to_scan', __( 'Scan Content Types', 'seo-magico' ), 'smg_post_types_to_scan_callback', 'smg_settings_page', 'smg_general_section' );
 	add_settings_field( 'smg_archives_to_scan', __( 'Scan Taxonomies and Archives', 'seo-magico' ), 'smg_archives_to_scan_callback', 'smg_settings_page', 'smg_general_section' );
-	add_settings_field( 'smg_delete_on_deactivation', __( 'Data Cleanup', 'seo-magico' ), 'smg_delete_on_deactivation_callback', 'smg_settings_page', 'smg_general_section' );
+	add_settings_field( 'smg_delete_on_uninstall', __( 'Data Cleanup', 'seo-magico' ), 'smg_delete_on_uninstall_callback', 'smg_settings_page', 'smg_general_section' );
 
 	// --- SECCIÓN DE APIS DE GOOGLE (PRO) ---
 	add_settings_section( 'smg_google_api_section', null, '__return_false', 'smg_settings_page' );
@@ -281,15 +281,15 @@ function smg_action_models_callback() {
 }
 
 
-function smg_delete_on_deactivation_callback() {
-	$options = get_option( 'smg_settings', [] );
-	$checked_val = isset( $options['delete_on_deactivation'] ) ? $options['delete_on_deactivation'] : 'off';
+function smg_delete_on_uninstall_callback() {
+	$options     = get_option( 'smg_settings', [] );
+	$checked_val = isset( $options['delete_on_uninstall'] ) ? $options['delete_on_uninstall'] : 'off';
 	?>
 	<label>
-		<input type="checkbox" name="smg_settings[delete_on_deactivation]" value="on" <?php checked( $checked_val, 'on' ); ?>>
-		<span class="smg-warning-text"><?php esc_html_e( 'Delete all plugin data upon deactivation.', 'seo-magico' ); ?></span>
+		<input type="checkbox" name="smg_settings[delete_on_uninstall]" value="on" <?php checked( $checked_val, 'on' ); ?>>
+		<span class="smg-warning-text"><?php esc_html_e( 'Delete plugin settings and temporary data only when SEO Magic is permanently deleted.', 'seo-magico' ); ?></span>
 	</label>
-	<p class="description"><?php esc_html_e( 'Warning: This action is irreversible and will remove all settings, logs, and scores.', 'seo-magico' ); ?></p>
+	<p class="description"><?php esc_html_e( 'Updates, replacements and normal deactivation always preserve your data. Generated taxonomy metadata, author metadata and approved schemas are also preserved.', 'seo-magico' ); ?></p>
 	<?php
 }
 
@@ -418,22 +418,32 @@ function smg_integration_field_callback() {
 	$options             = get_option( 'smg_settings' );
 	$current_integration = $options['integration'] ?? '';
 
-	$supported_plugins = [
-		'yoast'    => 'wordpress-seo/wp-seo.php',
-		'rankmath' => 'seo-by-rank-math/rank-math.php',
-		'aioseo'   => 'all-in-one-seo-pack/all_in_one_seo_pack.php',
-	];
-
-	if ( is_plugin_active( 'wordpress-seo-premium/wp-seo-premium.php' ) ) {
-		$supported_plugins['yoast'] = 'wordpress-seo-premium/wp-seo-premium.php';
-	}
+	$supported_plugins = function_exists( 'smg_get_supported_seo_plugins' )
+		? smg_get_supported_seo_plugins()
+		: [
+			'yoast'    => [ 'wordpress-seo/wp-seo.php', 'wordpress-seo-premium/wp-seo-premium.php' ],
+			'rankmath' => [ 'seo-by-rank-math/rank-math.php' ],
+			'aioseo'   => [
+				'all-in-one-seo-pack/all_in_one_seo_pack.php',
+				'all-in-one-seo-pack-pro/all_in_one_seo_pack.php',
+				'all-in-one-seo-pro/all_in_one_seo_pack.php',
+			],
+		];
 
 	$active_plugins = [];
-	foreach ( $supported_plugins as $slug => $path ) {
-		if ( is_plugin_active( $path ) ) {
-			$active_plugins[] = $slug;
+	foreach ( $supported_plugins as $slug => $paths ) {
+		foreach ( (array) $paths as $path ) {
+			$is_active = is_plugin_active( $path );
+			if ( ! $is_active && function_exists( 'is_plugin_active_for_network' ) ) {
+				$is_active = is_plugin_active_for_network( $path );
+			}
+			if ( $is_active ) {
+				$active_plugins[] = $slug;
+				break;
+			}
 		}
 	}
+	$active_plugins = array_values( array_unique( $active_plugins ) );
 
 	if ( empty( $active_plugins ) ) {
 		echo '<p class="smg-error-text">' . esc_html__( 'No compatible SEO plugin detected (Yoast, Rank Math, or AIOSEO).', 'seo-magico' ) . '</p>';
@@ -672,7 +682,7 @@ function smg_sanitize_options( $input ) {
 		'autopilot_media_alt_text',
 		'autopilot_media_caption',
 		'autopilot_media_description',
-		'delete_on_deactivation',
+		'delete_on_uninstall',
 	];
 
 	foreach ( $checkbox_fields as $field ) {
