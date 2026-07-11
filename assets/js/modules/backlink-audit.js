@@ -12,45 +12,102 @@
     };
     const riskOrder = { 'High': 4, 'Manual review required': 3, 'Medium': 2, 'Review': 2, 'Low': 1, 'Error': 0, 'Unknown': 0 };
 
+    function smgBacklinkShortText(value, limit) {
+        var text = (value || '').toString().replace(/\s+/g, ' ').trim();
+        limit = limit || 180;
+        return text.length > limit ? text.substring(0, limit - 1) + '…' : text;
+    }
+
+    function smgEnsureBacklinkProgress() {
+        var $progress = $('#smg-backlink-analysis-progress');
+
+        if (!$progress.length) {
+            var html = '' +
+                '<div id="smg-backlink-analysis-progress" class="smg-backlink-progress" style="display:none;">' +
+                    '<div class="smg-backlink-progress__head">' +
+                        '<div class="smg-backlink-progress__label-wrap">' +
+                            '<span class="smg-backlink-progress__pulse" aria-hidden="true"></span>' +
+                            '<div>' +
+                                '<strong class="smg-backlink-progress__title">Backlink risk analysis</strong>' +
+                                '<p class="smg-backlink-progress__status">Preparing analysis...</p>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="smg-backlink-progress__meta">' +
+                            '<span class="smg-backlink-progress__percent">0%</span>' +
+                            '<span class="smg-backlink-progress__count">0 / 0</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="smg-backlink-progress__track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">' +
+                        '<span class="smg-backlink-progress__fill" style="width:0%"></span>' +
+                    '</div>' +
+                '</div>';
+
+            var $target = $('#smg-backlink-results-area');
+            if ($target.length) {
+                $target.before(html);
+            } else {
+                $('#smg-backlink-uploader-form').after(html);
+            }
+
+            $progress = $('#smg-backlink-analysis-progress');
+        }
+
+        return $progress;
+    }
+
+    function smgUpdateBacklinkProgress(done, total, status) {
+        var $progress = smgEnsureBacklinkProgress();
+        var percent = total > 0 ? Math.round((done / total) * 100) : 0;
+        percent = Math.max(0, Math.min(100, percent));
+
+        $progress.show().removeClass('is-complete').addClass('is-running');
+        $progress.find('.smg-backlink-progress__count').text(done + ' / ' + total + ' domains');
+        $progress.find('.smg-backlink-progress__percent').text(percent + '%');
+        $progress.find('.smg-backlink-progress__fill').css('width', percent + '%');
+        $progress.find('.smg-backlink-progress__track').attr('aria-valuenow', percent);
+        $progress.find('.smg-backlink-progress__status').text(status || 'Analyzing...');
+    }
+
+    function smgHideBacklinkProgress() {
+        var $progress = $('#smg-backlink-analysis-progress');
+        if ($progress.length) {
+            $progress.removeClass('is-running').addClass('is-complete');
+            window.setTimeout(function() {
+                $progress.fadeOut(250);
+            }, 2600);
+        }
+    }
+
     function renderTable(data) {
         var $tableBody = $('#smg-backlinks-table-body');
         $tableBody.empty();
-        $('#smg-export-disavow-button').prop('disabled', true); // Deshabilitar exportación por defecto
+        $('#smg-export-disavow-button').prop('disabled', true);
 
         if (!data || data.length === 0) {
-            // FIX: Removed inline style, added class
             $tableBody.html('<tr><td colspan="6" class="smg-table-no-results">' + smg_main_ajax.i18n.noContentFound + '</td></tr>');
             return;
         }
 
         $.each(data, function(i, item) {
             var safeDomain = $('<div/>').text(item.domain || '').html();
-            var safeReason = $('<div/>').text(item.reason || 'N/A').html();
-            var safeRecommendation = $('<div/>').text(item.recommendation || 'Review manually').html();
-            var confidence = $('<div/>').text(item.confidence || 'low').html();
-            var evidence = Array.isArray(item.evidence) ? item.evidence : [];
-            var evidenceHtml = evidence.length
-                ? '<ul class="smg-backlink-evidence"><li>' + evidence.map(function(signal) { return $('<div/>').text(signal).html(); }).join('</li><li>') + '</li></ul>'
-                : '';
+            var safeReason = $('<div/>').text(smgBacklinkShortText(item.reason || 'N/A', 180)).html();
+            var safeRecommendation = $('<div/>').text(smgBacklinkShortText(item.recommendation || 'Review manually', 90)).html();
             var riskClass = 'smg-risk-' + (item.risk || 'unknown').toLowerCase().replace(/\s+/g, '-');
             var riskHtml = '<span class="smg-risk-label ' + riskClass + '">' + $('<div/>').text(item.risk || 'N/A').html() + '</span>';
-            var titleAttr = item.title ? ' title="' + $('<div/>').text(item.title).html() + '"' : ''; // Escape title for attribute
+            var titleAttr = item.title ? ' title="' + $('<div/>').text(item.title).html() + '"' : '';
+            var rowsGrouped = parseInt(item.rows_grouped || 0, 10);
+            var rowsText = rowsGrouped > 1 ? '<br><small>Rows grouped: ' + rowsGrouped + '</small>' : '';
 
             var row = '<tr>' +
                       '<th class="check-column"><input type="checkbox" name="domain[]" value="' + safeDomain + '"></th>' +
-                      '<td><a href="https://' + safeDomain + '" target="_blank" rel="noopener noreferrer"' + titleAttr + '><strong>' + safeDomain + '</strong></a></td>' +
-                      '<td>' + item.link_count + '</td>' +
+                      '<td><a href="https://' + safeDomain + '" target="_blank" rel="noopener noreferrer"' + titleAttr + '><strong>' + safeDomain + '</strong></a>' + rowsText + '</td>' +
+                      '<td>' + (parseInt(item.link_count, 10) || 0) + '</td>' +
                       '<td>' + riskHtml + '</td>' +
-                      '<td><small>' + safeReason + '</small><br><small><strong>Confidence:</strong> ' + confidence + '</small>' + evidenceHtml + '</td>' +
+                      '<td><small>' + safeReason + '</small></td>' +
                       '<td>' + safeRecommendation + '</td>' +
                       '</tr>';
             $tableBody.append(row);
         });
-
-        // Habilitar exportación solo si hay datos en la tabla
-        if (data.length > 0) {
-            $('#smg-export-disavow-button').prop('disabled', true);
-        }
     }
 
     function sortData(column) {
@@ -131,49 +188,114 @@
     }
 
     // NUEVO: Función para manejar el proceso de análisis (API o CSV)
-    function analyzeDomains(domainsList) {
-        if (!domainsList || domainsList.length === 0) {
-            window.smgShowNotification('No domains to analyze.', 'warn');
-            renderTable([]); // Limpiar tabla
-            return;
-        }
+    function smgMakeFallbackBacklinkResult(item, reason) {
+        return {
+            domain: item.domain || '',
+            link_count: parseInt(item.link_count || item.occurrences || 0, 10) || 0,
+            risk: 'Medium',
+            reason: reason || 'This batch could not be analyzed automatically. Review a sample before taking action.',
+            recommendation: 'Review a sample before taking action.',
+            confidence: 'low',
+            evidence: [],
+            rows_grouped: parseInt(item.rows_grouped || item.occurrences || item.link_count || 0, 10) || 0
+        };
+    }
 
-        renderTable(null); // Limpiar tabla y mostrar spinner
-        // FIX: Removed inline style, added class
-        $('#smg-backlinks-table-body').html('<tr><td colspan="6" class="smg-table-loading"><span class="spinner is-active smg-spinner-inline"></span> Reviewing backlink risk signals with AI, this may take a few moments...</td></tr>');
-        $('#smg-export-disavow-button').prop('disabled', true);
-
-        $.ajax({
+    function smgAnalyzeBacklinkBatch(batch) {
+        return $.ajax({
             url: smg_main_ajax.ajax_url,
             type: 'POST',
             data: {
-                action: 'smg_analyze_gsc_domains', // Usamos la nueva acción para análisis
+                action: 'smg_analyze_gsc_domains',
                 nonce: smg_main_ajax.nonce,
-                domains: domainsList // Pasamos el array de dominios
-            },
-            success: function(response) {
-                if (response.success && response.data.domains) {
-                    backlinkData = response.data.domains;
-                    sortData(currentSort.column); // Ordenar por la columna actual
-                    window.smgShowNotification('Backlink risk review complete. ' + response.data.domains.length + ' domains checked.', 'success');
-                } else {
-                    var msg = response.data.message || 'Error during AI analysis.';
-                    renderTable(null);
-                    // FIX: Removed inline style, added class
-                    $('#smg-backlinks-table-body').html('<tr><td colspan="6" class="smg-table-no-results smg-error-text">' + msg + '</td></tr>');
-                    window.smgShowNotification(msg, 'error');
-                }
-            },
-            error: function() {
-                renderTable(null);
-                // FIX: Removed inline style, added class
-                $('#smg-backlinks-table-body').html('<tr><td colspan="6" class="smg-table-no-results smg-error-text">' + smg_main_ajax.i18n.communicationError + '</td></tr>');
-                window.smgShowNotification(smg_main_ajax.i18n.communicationError, 'error');
-            },
-            complete: function() {
-                // Habilitar exportación si hay datos, ya se hace en renderTable
+                domains: batch
             }
         });
+    }
+
+    function analyzeDomains(domainsList) {
+        if (!domainsList || domainsList.length === 0) {
+            window.smgShowNotification('No domains to analyze.', 'warn');
+            renderTable([]);
+            return;
+        }
+
+        backlinkData = [];
+        var batchSize = 4;
+        var delayMs = 1200;
+        var total = domainsList.length;
+        var index = 0;
+        var failedBatches = 0;
+
+        $('#smg-export-disavow-button').prop('disabled', true);
+        $('#smg-backlinks-table-body').html('<tr><td colspan="6" class="smg-table-loading"><span class="spinner is-active smg-spinner-inline"></span> Preparing backlink risk analysis in small batches...</td></tr>');
+        smgUpdateBacklinkProgress(0, total, 'Preparing the domain list…');
+
+        function updateProgress() {
+            var done = Math.min(index, total);
+            var status = 'Working in small batches so the server does not timeout…';
+            smgUpdateBacklinkProgress(done, total, status);
+
+            if ($('#smg-backlinks-table-body').find('.smg-table-loading').length) {
+                $('#smg-backlinks-table-body').find('.smg-table-loading').html('<span class="spinner is-active smg-spinner-inline"></span> Analyzing backlink risk in batches: ' + done + ' / ' + total + ' domains...');
+            }
+        }
+
+        function finish() {
+            if (backlinkData.length > 0) {
+                sortData(currentSort.column);
+            } else {
+                renderTable([]);
+            }
+
+            var msg = 'Backlink risk review complete. ' + backlinkData.length + ' domains checked in batches.';
+            if (failedBatches > 0) {
+                msg += ' Some batches used a safe fallback instead of stopping the whole analysis.';
+            }
+            smgUpdateBacklinkProgress(total, total, 'Analysis complete. Results are shown below.');
+            smgHideBacklinkProgress();
+            window.smgShowNotification(msg, failedBatches > 0 ? 'warn' : 'success');
+        }
+
+        function runNextBatch() {
+            if (index >= total) {
+                finish();
+                return;
+            }
+
+            var batch = domainsList.slice(index, index + batchSize);
+            index += batch.length;
+            updateProgress();
+
+            smgAnalyzeBacklinkBatch(batch)
+                .done(function(response) {
+                    if (response.success && response.data && response.data.domains) {
+                        backlinkData = backlinkData.concat(response.data.domains);
+                    } else {
+                        failedBatches++;
+                        var reason = (response.data && response.data.message) ? response.data.message : 'The analyzer could not complete this batch.';
+                        backlinkData = backlinkData.concat(batch.map(function(item) {
+                            return smgMakeFallbackBacklinkResult(item, reason);
+                        }));
+                    }
+
+                    sortData(currentSort.column);
+                    smgUpdateBacklinkProgress(Math.min(backlinkData.length, total), total, 'Analyzed ' + Math.min(backlinkData.length, total) + ' of ' + total + ' domains.');
+                })
+                .fail(function() {
+                    failedBatches++;
+                    backlinkData = backlinkData.concat(batch.map(function(item) {
+                        return smgMakeFallbackBacklinkResult(item, 'Communication error while analyzing this small batch.');
+                    }));
+                    sortData(currentSort.column);
+                    smgUpdateBacklinkProgress(Math.min(backlinkData.length, total), total, 'Analyzed ' + Math.min(backlinkData.length, total) + ' of ' + total + ' domains.');
+                })
+                .always(function() {
+                    window.setTimeout(runNextBatch, delayMs);
+                });
+        }
+
+        runNextBatch();
     }
 
     $(document).ready(function() {
@@ -187,15 +309,11 @@
         var $loadingSpinner = $('#smg-gsc-loading-spinner');
         var $apiErrorMessage = $('#smg-gsc-api-error-message');
 
-        // Estado inicial basado en la conexión
-        if (smg_main_ajax.is_gsc_connected) {
-            $connectCard.hide();
-            $mainAuditSection.show();
-            loadGscSites(); // Cargar sitios en el desplegable
-        } else {
-            $connectCard.show();
-            $mainAuditSection.hide();
-        }
+        // CSV/TXT upload is the primary backlink audit flow. Google Search Console
+        // does not expose the full Links export through the Search Analytics API.
+        $connectCard.hide();
+        $mainAuditSection.show();
+        $siteSelectContainer.hide();
 
         // --- Manejador para Fetch & Analyze API ---
         $('#smg-fetch-gsc-domains-btn').on('click', function() {
@@ -257,14 +375,14 @@
         });
 
 
-        // --- Manejador para Analyze CSV File ---
+        // --- Manejador para Analyze File ---
         $('#smg-backlink-uploader-form').on('submit', function(e) {
             e.preventDefault();
             var $fileInput = $('#smg-backlink-file-input');
             var $submitButton = $(this).find('button[type="submit"]');
 
             if (!$fileInput[0].files.length) {
-                window.smgShowNotification('Please select a CSV file to analyze.', 'warn');
+                window.smgShowNotification('Please select a CSV or TXT file to analyze.', 'warn');
                 return;
             }
 
@@ -272,7 +390,7 @@
             $apiErrorMessage.hide(); // Ocultar errores API si se usa CSV
             renderTable(null); // Limpiar tabla y mostrar spinner
             // FIX: Removed inline style, added class
-            $('#smg-backlinks-table-body').html('<tr><td colspan="6" class="smg-table-loading"><span class="spinner is-active smg-spinner-inline"></span> Reviewing backlink risk signals from CSV with AI...</td></tr>');
+            $('#smg-backlinks-table-body').html('<tr><td colspan="6" class="smg-table-loading"><span class="spinner is-active smg-spinner-inline"></span> Reading CSV/TXT and grouping domains...</td></tr>');
             $('#smg-export-disavow-button').prop('disabled', true);
 
 
@@ -288,9 +406,15 @@
                 processData: false, contentType: false,
                 success: function(response) {
                     if (response.success && response.data.domains) {
-                        backlinkData = response.data.domains;
-                        sortData(currentSort.column); // Sort and render
-                        window.smgShowNotification('Backlink risk review complete. ' + response.data.domains.length + ' domains checked from CSV.', 'success');
+                        var parsedDomains = response.data.domains || [];
+                        if (response.data.requires_analysis || response.data.parse_only) {
+                            window.smgShowNotification(response.data.message || ('Parsed ' + parsedDomains.length + ' domains. Starting batch analysis...'), 'info');
+                            analyzeDomains(parsedDomains);
+                        } else {
+                            backlinkData = parsedDomains;
+                            sortData(currentSort.column);
+                            window.smgShowNotification(response.data.message || ('Backlink risk review complete. ' + parsedDomains.length + ' domains checked from file.'), 'success');
+                        }
                     } else {
                         var msg = response.data.message || 'Could not process the CSV file or no domains were found.';
                         renderTable(null);
@@ -306,7 +430,7 @@
                     window.smgShowNotification(smg_main_ajax.i18n.communicationError, 'error');
                 },
                 complete: function() {
-                    $submitButton.prop('disabled', false).text('Analyze CSV File');
+                    $submitButton.prop('disabled', false).text('Analyze File');
                     $fileInput.val(''); // Limpiar el input de archivo
                 }
             });

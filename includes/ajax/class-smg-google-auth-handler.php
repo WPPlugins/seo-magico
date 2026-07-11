@@ -107,32 +107,32 @@ if ( ! function_exists( 'smg_is_public_domain_allowed' ) ) {
 
 if ( ! function_exists( 'smg_sanitize_backlink_domain' ) ) {
 	function smg_sanitize_backlink_domain( $raw_domain ) {
-		$raw_domain = trim( wp_strip_all_tags( (string) $raw_domain ) );
-		if ( '' === $raw_domain || preg_match( '/[\x00-\x1F\x7F\s]/', $raw_domain ) ) {
+		$raw_domain = wp_strip_all_tags( html_entity_decode( (string) $raw_domain, ENT_QUOTES, 'UTF-8' ) );
+		$raw_domain = str_replace( [ "\r", "\n", "\t" ], ' ', $raw_domain );
+		$raw_domain = preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', ' ', $raw_domain );
+		$raw_domain = trim( $raw_domain, " \0\x0B<>\"'" );
+
+		if ( '' === $raw_domain ) {
 			return '';
 		}
 
 		$host = '';
-		if ( preg_match( '#^[a-z][a-z0-9+.-]*://#i', $raw_domain ) ) {
-			$parsed = wp_parse_url( $raw_domain );
-			if ( empty( $parsed['scheme'] ) || 'https' !== strtolower( $parsed['scheme'] ) || empty( $parsed['host'] ) ) {
-				return '';
-			}
-			if ( ! empty( $parsed['port'] ) || ! empty( $parsed['user'] ) || ! empty( $parsed['pass'] ) ) {
-				return '';
-			}
-			if ( ! empty( $parsed['path'] ) && '/' !== $parsed['path'] ) {
-				return '';
-			}
-			$host = $parsed['host'];
-		} else {
-			if ( preg_match( '/[:\/\\\\@?#]/', $raw_domain ) ) {
-				return '';
-			}
-			$host = $raw_domain;
+
+		// Accept full Search Console linking-page URLs, including paths and query
+		// strings. Stop before extra CSV columns such as ",2026-06-09".
+		if ( preg_match( '~https?://([^/\s?\#<>"\',]+)~iu', $raw_domain, $match ) ) {
+			$host = $match[1];
+		} elseif ( preg_match( '/(?:www\.)?[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+/iu', $raw_domain, $match ) ) {
+			$host = $match[0];
+		}
+
+		if ( '' === $host ) {
+			return '';
 		}
 
 		$host = strtolower( trim( $host, ". \t\n\r\0\x0B" ) );
+		$host = preg_replace( '/^www\./i', '', $host );
+
 		if ( function_exists( 'idn_to_ascii' ) ) {
 			$idn_host = idn_to_ascii( $host, 0, defined( 'INTL_IDNA_VARIANT_UTS46' ) ? INTL_IDNA_VARIANT_UTS46 : 1 );
 			if ( false !== $idn_host ) {
@@ -140,7 +140,7 @@ if ( ! function_exists( 'smg_sanitize_backlink_domain' ) ) {
 			}
 		}
 
-		return smg_is_public_domain_allowed( $host ) ? $host : '';
+		return smg_is_public_domain_allowed( $host, false ) ? $host : '';
 	}
 }
 

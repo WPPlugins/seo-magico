@@ -2791,7 +2791,18 @@ function smg_output_custom_schema_to_head() {
 		return;
 	}
 
-	if ( 'standalone' !== smg_get_schema_output_mode() ) {
+	$schema_output_mode  = smg_get_schema_output_mode();
+	$active_integrations = function_exists( 'smg_get_active_seo_integrations' ) ? smg_get_active_seo_integrations() : [];
+
+	/*
+	 * AIOSEO does not accept raw JSON-LD arrays through its schema graph filter.
+	 * If SEO Magic kept waiting for an integration filter here, approved custom
+	 * schema was saved in the admin but never printed on the frontend. Keep AIOSEO
+	 * untouched and print the approved SEO Magic schema as a separate JSON-LD block.
+	 */
+	$allow_aioseo_standalone_schema = ( 'seo_plugin_integration' === $schema_output_mode && in_array( 'aioseo', $active_integrations, true ) );
+
+	if ( 'standalone' !== $schema_output_mode && ! $allow_aioseo_standalone_schema ) {
 		return;
 	}
 

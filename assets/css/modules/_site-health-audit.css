@@ -202,4 +202,29 @@
 }
 .smg-site-health-grid .smg-placeholder-card {
   overflow: visible;             /* por si el recorte venía del propio card */
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 140px;
+  display: flex;
+  align-items: center;
+}
+
+/* Stronger empty-state rules so the initial placeholder always spans the full audit area */
+#smg-site-health-results.smg-dashboard-grid.smg-site-health-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  width: 100%;
+  align-items: stretch;
+}
+#smg-site-health-results.smg-dashboard-grid.smg-site-health-grid > .smg-placeholder-card,
+#smg-site-health-results.smg-dashboard-grid.smg-site-health-grid > .smg-loading-card,
+#smg-site-health-results.smg-dashboard-grid.smg-site-health-grid > .smg-error-card {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  max-width: none !important;
+  justify-self: stretch !important;
+  box-sizing: border-box;
+}
+#smg-site-health-results .smg-placeholder-card p {
+  margin: 0;
 }

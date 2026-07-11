@@ -1156,20 +1156,16 @@ function smg_render_backlink_audit_page() {
 		<?php esc_html_e( 'For this tool to function correctly, please ensure the following APIs are enabled in your Google Cloud Project:', 'seo-magico' ); ?>
 	</p>
 	<ul class="smg-notice-list">
-		<li><strong>Google Search Console API:</strong> <?php esc_html_e( 'To connect your account and fetch data.', 'seo-magico' ); ?></li>
+		<li><strong>Google Search Console export:</strong> <?php esc_html_e( 'Use the Links report export as CSV/TXT for the backlink audit.', 'seo-magico' ); ?></li>
 		<li><strong>Safe Browsing API:</strong> <?php esc_html_e( 'To check domain security (uses Google Search API Key).', 'seo-magico' ); ?></li>
 	</ul>
-	<p><?php esc_html_e( 'Note: Fetching linking sites via API might not return the exact same comprehensive list as the GSC web interface export due to API limitations.', 'seo-magico' ); ?></p>
+	<p><?php esc_html_e( 'Note: Google does not expose the full backlink export through the Search Console API, so this tool analyzes the CSV/TXT file you upload.', 'seo-magico' ); ?></p>
 	<p><strong><?php esc_html_e( 'Disavow caution:', 'seo-magico' ); ?></strong> <?php esc_html_e( 'Do not disavow links based only on this score. Use disavow only when you have clear evidence of spammy or artificial links at scale, or a manual action/risk. Review links manually before taking action.', 'seo-magico' ); ?></p>
 </div>
 
 		<div class="<?php echo $is_gemini_ready ? '' : 'smg-gemini-gated-content'; ?>">
 
-		<div id="smg-backlink-connect-card" class="smg-card" <?php
-		if ( $is_gsc_connected ) {
-			echo 'style="display:none;"';}
-		?>
-		>
+		<div id="smg-backlink-connect-card" class="smg-card" style="display:none;">
 			<h2 class="smg-card-title-no-margin"><?php esc_html_e( 'Connect to Google Search Console', 'seo-magico' ); ?></h2>
 			<p><?php esc_html_e( 'To audit your backlinks automatically, you need to grant permission to read data from your Google Search Console account.', 'seo-magico' ); ?></p>
 			<button id="smg-connect-gsc-button" class="smg-button-gradient">
@@ -1178,12 +1174,8 @@ function smg_render_backlink_audit_page() {
 			</button>
 		</div>
 
-		<div id="smg-backlink-audit-main" class="smg-card" <?php
-		if ( ! $is_gsc_connected ) {
-			echo 'style="display:none;"';}
-		?>
-		>
-			<div id="smg-gsc-site-selector-container">
+		<div id="smg-backlink-audit-main" class="smg-card">
+			<div id="smg-gsc-site-selector-container" style="display:none;">
 				<h3 class="smg-card-title-no-margin">1. <?php esc_html_e( 'Fetch Linking Domains via API', 'seo-magico' ); ?></h3>
 				<p><?php esc_html_e( 'Select your verified property from Google Search Console to attempt fetching linking domains automatically.', 'seo-magico' ); ?></p>
 				<div class="smg-gsc-selector-wrapper">
@@ -1196,13 +1188,13 @@ function smg_render_backlink_audit_page() {
 			</div>
 
 			<div id="smg-gsc-uploader-container">
-				<h3 class="smg-card-title-no-margin">2. <?php esc_html_e( 'Or Upload CSV File (Fallback)', 'seo-magico' ); ?></h3>
-				<p><?php esc_html_e( 'If the API method fails or returns incomplete data, you can download the "Top linking sites" report from GSC as CSV and upload it here.', 'seo-magico' ); ?></p>
+				<h3 class="smg-card-title-no-margin"><?php esc_html_e( 'Upload CSV/TXT File', 'seo-magico' ); ?></h3>
+				<p><?php esc_html_e( 'Download the "Latest links" or "Top linking sites" export from Google Search Console as CSV, or upload a TXT list. SEO Magic will group URLs by linking domain before analyzing risk.', 'seo-magico' ); ?></p>
 				<div class="smg-gsc-uploader-wrapper">
 					<a href="https://search.google.com/search-console/links" target="_blank" class="button button-secondary"><?php esc_html_e( 'Go to Google Search Console', 'seo-magico' ); ?></a>
 					<form id="smg-backlink-uploader-form">
-						<input type="file" id="smg-backlink-file-input" name="backlink_file" accept=".csv">
-						<button type="submit" class="button button-primary"><?php esc_html_e( 'Analyze CSV File', 'seo-magico' ); ?></button>
+						<input type="file" id="smg-backlink-file-input" name="backlink_file" accept=".csv,.txt">
+						<button type="submit" class="button button-primary"><?php esc_html_e( 'Analyze File', 'seo-magico' ); ?></button>
 					</form>
 				</div>
 			</div>
@@ -1247,7 +1239,7 @@ function smg_render_backlink_audit_page() {
 						</tr>
 					</thead>
 					<tbody id="smg-backlinks-table-body">
-						<tr><td colspan="6" class="smg-table-no-results"><em><?php esc_html_e( 'Select a site and fetch domains via API or upload a CSV file to begin.', 'seo-magico' ); ?></em></td></tr>
+						<tr><td colspan="6" class="smg-table-no-results"><em><?php esc_html_e( 'Upload a CSV or TXT backlink export to begin.', 'seo-magico' ); ?></em></td></tr>
 					</tbody>
 				</table>
 				<div id="smg-backlinks-pagination" class="tablenav bottom"></div>
@@ -1325,8 +1317,8 @@ function smg_render_site_health_audit_page() {
 		</div>
 
 		<div class="<?php echo $is_gemini_ready ? '' : 'smg-gemini-gated-content'; ?>">
-		<div id="smg-site-health-results" class="smg-dashboard-grid smg-site-health-grid">
-			<div class="smg-card smg-placeholder-card">
+		<div id="smg-site-health-results" class="smg-dashboard-grid smg-site-health-grid" style="display:block!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;">
+			<div class="smg-card smg-placeholder-card" style="display:flex!important;align-items:center!important;width:100%!important;max-width:none!important;min-height:116px!important;box-sizing:border-box!important;grid-column:1/-1!important;">
 				<p><?php esc_html_e( 'Click "Analyze Site Health" to start the audit.', 'seo-magico' ); ?></p>
 			</div>
 		</div>

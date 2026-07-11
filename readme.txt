@@ -4,7 +4,7 @@ Tags: seo, ai, metadata, content, images
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.5.13
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -253,6 +253,48 @@ We recommend testing on a staging site if you have heavy customizations or multi
 8. Site Health Audit (PRO) showing the overall site SEO score, PageSpeed Insights data and technical SEO checks.
 
 == Changelog ==
+= 1.6.0 =
+* Release-ready Backlink Risk Signals workflow: CSV/TXT exports are parsed first, grouped by referring domain, and analyzed in small sequential batches to avoid admin-ajax timeouts and proxy rate-limit failures.
+* Backlink Risk Signals: improved Google Search Console "Latest links" and "Top linking sites" import handling, including full linking-page URLs with paths, crawl-date columns, TXT lists and malformed copied rows.
+* Backlink Risk Signals: compacted table output to show risk, short explanation and recommendation without long diagnostic text.
+* Backlink Risk Signals: added a polished progress bar with percentage, domain counter and live status while batch analysis runs.
+* Admin UI: fixed the SEO Magic WordPress menu icon so the brand pink symbol stays visible in normal, hover and selected states.
+* Site Health Audit: strengthened the initial empty-state container so it spans the expected width consistently.
+
+= 1.5.23 =
+* Backlink Risk Signals: refined the batch-analysis progress UI with a cleaner compact card, percentage badge, animated progress fill and clearer status text.
+
+= 1.5.22 =
+* Backlink Risk Signals: added a visible progress bar and status text while batch analysis is running.
+* Backlink Risk Signals: keeps progress visible while partial results are rendered in the table.
+
+= 1.5.21 =
+* Backlink Risk Signals: uploads are parsed first and then analyzed in small sequential batches to prevent admin-ajax timeouts and proxy rate-limit failures.
+* Backlink Risk Signals: partial results remain visible if one batch fails, instead of clearing the whole table with a communication error.
+
+= 1.5.20 =
+* Backlink Risk Signals: relaxed backlink URL normalization so full GSC linking-page URLs with paths are accepted before the Pro add-on analyzes them.
+
+= 1.5.19 =
+* Backlink Risk Signals: simplified the screen to prioritize CSV/TXT upload from Search Console and removed the misleading API fetch flow from the main UI.
+* Backlink Risk Signals: compacted result rows to show risk, short reason and recommendation only.
+
+= 1.5.18 =
+* Admin menu: forced the SEO Magic icon to render in the brand pink color in normal, hover and selected states.
+
+= 1.5.17 =
+* Backlink Risk Signals: made CSV/TXT upload the primary flow and removed the misleading automatic GSC fetch UI.
+* Site Health Audit: added inline-safe full-width empty state so the initial container cannot render as a half-width card.
+* Admin UI: forced the SEO Magic WordPress menu icon to use the brand pink.
+
+= 1.5.16 =
+* Site Health Audit: strengthened the empty-state placeholder layout so it spans the full results area consistently.
+* Admin UI: refreshed the WordPress menu highlight to use the SEO Magic brand pink.
+* Backlink Risk Signals: clarified the file-upload fallback and accepted TXT files in addition to CSV.
+
+= 1.5.15 =
+* Schema output: fixed approved SEO Magic custom schema not appearing on the frontend when All in One SEO is active. AIOSEO keeps its own graph and SEO Magic now prints approved custom schema as a separate JSON-LD block.
+
 
 = 1.5.13 =
 

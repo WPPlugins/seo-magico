@@ -436,3 +436,55 @@
     width: 100%;
 }
 /* === END 1.4.4 PRO lock polish === */
+
+/* Force SEO Magic WordPress menu icon to use the brand pink symbol */
+#adminmenu #toplevel_page_seo-magico .wp-menu-image {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 354 365.8'%3E%3Cpath fill='%23F7345E' d='M173.98 42.45c-26.22 81.72-83.04 134.24-156.48 159.32 81.72 26.22 134.5 85.62 159.58 159.06 26.22-81.72 85.85-136.31 159.29-161.39-81.72-26.22-137.31-83.55-162.39-156.99z'/%3E%3Cpath fill='%23F7345E' d='M312.6 265.62c-4.71 14.71-14.94 24.16-28.15 28.67 14.7 4.72 24.2 15.4 28.71 28.62 4.72-14.71 15.45-24.53 28.66-29.04-14.7-4.72-24.7-15.03-29.22-28.25zM45.81 54.61c-5.92 18.43-18.74 30.28-35.3 35.93 18.43 5.92 30.34 19.32 35.99 35.88 5.92-18.43 19.37-30.74 35.93-36.4-18.43-5.92-30.97-18.85-36.62-35.41z'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: center center !important;
+  background-size: 20px 20px !important;
+}
+#adminmenu #toplevel_page_seo-magico .wp-menu-image img,
+#adminmenu #toplevel_page_seo-magico .wp-menu-image:before {
+  display: none !important;
+}
+#adminmenu #toplevel_page_seo-magico .wp-menu-image { opacity: 1 !important; }
+
+
+/* SEO Magic admin menu icon: always brand pink, including selected/hover states. */
+#adminmenu #toplevel_page_seo-magico .wp-menu-image {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#adminmenu #toplevel_page_seo-magico .wp-menu-image img {
+  display: none !important;
+}
+#adminmenu #toplevel_page_seo-magico .wp-menu-image:before {
+  content: "" !important;
+  display: block !important;
+  width: 20px !important;
+  height: 20px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 1 !important;
+  background-color: #F7345E !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20354%20365.8%27%3E%3Cpath%20d%3D%27M173.98%2042.45c-26.22%2081.72-83.04%20134.24-156.48%20159.32%2081.72%2026.22%20134.5%2085.62%20159.58%20159.06%2026.22-81.72%2085.85-136.31%20159.29-161.39-81.72-26.22-137.31-83.55-162.39-156.99z%27/%3E%3Cpath%20d%3D%27M312.6%20265.62c-4.71%2014.71-14.94%2024.16-28.15%2028.67%2014.7%204.72%2024.2%2015.4%2028.71%2028.62%204.72-14.71%2015.45-24.53%2028.66-29.04-14.7-4.72-24.7-15.03-29.22-28.25z%27/%3E%3Cpath%20d%3D%27M45.81%2054.61c-5.92%2018.43-18.74%2030.28-35.3%2035.93%2018.43%205.92%2030.34%2019.32%2035.99%2035.88%205.92-18.43%2019.37-30.74%2035.93-36.4-18.43-5.92-30.97-18.85-36.62-35.41z%27/%3E%3Cpath%20d%3D%27M117.01%206.83c-2.65%208.25-8.38%2013.55-15.79%2016.08%208.25%202.65%2013.57%208.64%2016.1%2016.05%202.65-8.25%208.67-13.76%2016.08-16.29-8.25-2.64-13.86-8.43-16.39-15.84z%27/%3E%3Cpath%20d%3D%27M72.02%20300.39c-2.23%206.96-7.07%2011.43-13.32%2013.56%206.95%202.23%2011.45%207.29%2013.58%2013.54%202.23-6.96%207.31-11.6%2013.56-13.74-6.95-2.23-11.69-7.11-13.82-13.36z%27/%3E%3Cpath%20d%3D%27M251.55%20320.68c-2.23%206.95-7.07%2011.42-13.32%2013.56%206.96%202.23%2011.45%207.29%2013.58%2013.54%202.24-6.96%207.31-11.61%2013.56-13.74-6.95-2.23-11.69-7.11-13.82-13.36z%27/%3E%3C/svg%3E") center / contain no-repeat !important;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20354%20365.8%27%3E%3Cpath%20d%3D%27M173.98%2042.45c-26.22%2081.72-83.04%20134.24-156.48%20159.32%2081.72%2026.22%20134.5%2085.62%20159.58%20159.06%2026.22-81.72%2085.85-136.31%20159.29-161.39-81.72-26.22-137.31-83.55-162.39-156.99z%27/%3E%3Cpath%20d%3D%27M312.6%20265.62c-4.71%2014.71-14.94%2024.16-28.15%2028.67%2014.7%204.72%2024.2%2015.4%2028.71%2028.62%204.72-14.71%2015.45-24.53%2028.66-29.04-14.7-4.72-24.7-15.03-29.22-28.25z%27/%3E%3Cpath%20d%3D%27M45.81%2054.61c-5.92%2018.43-18.74%2030.28-35.3%2035.93%2018.43%205.92%2030.34%2019.32%2035.99%2035.88%205.92-18.43%2019.37-30.74%2035.93-36.4-18.43-5.92-30.97-18.85-36.62-35.41z%27/%3E%3Cpath%20d%3D%27M117.01%206.83c-2.65%208.25-8.38%2013.55-15.79%2016.08%208.25%202.65%2013.57%208.64%2016.1%2016.05%202.65-8.25%208.67-13.76%2016.08-16.29-8.25-2.64-13.86-8.43-16.39-15.84z%27/%3E%3Cpath%20d%3D%27M72.02%20300.39c-2.23%206.96-7.07%2011.43-13.32%2013.56%206.95%202.23%2011.45%207.29%2013.58%2013.54%202.23-6.96%207.31-11.6%2013.56-13.74-6.95-2.23-11.69-7.11-13.82-13.36z%27/%3E%3Cpath%20d%3D%27M251.55%20320.68c-2.23%206.95-7.07%2011.42-13.32%2013.56%206.96%202.23%2011.45%207.29%2013.58%2013.54%202.24-6.96%207.31-11.61%2013.56-13.74-6.95-2.23-11.69-7.11-13.82-13.36z%27/%3E%3C/svg%3E") center / contain no-repeat !important;
+}
+#adminmenu #toplevel_page_seo-magico:hover .wp-menu-image:before,
+#adminmenu #toplevel_page_seo-magico.opensub .wp-menu-image:before,
+#adminmenu #toplevel_page_seo-magico.wp-has-current-submenu .wp-menu-image:before,
+#adminmenu #toplevel_page_seo-magico.current .wp-menu-image:before {
+  background-color: #F7345E !important;
+  opacity: 1 !important;
+}
+#adminmenu #toplevel_page_seo-magico.wp-has-current-submenu > a.menu-top,
+#adminmenu #toplevel_page_seo-magico.current > a.menu-top {
+  background: #1d2327 !important;
+}
+#adminmenu #toplevel_page_seo-magico.wp-has-current-submenu > a.menu-top .wp-menu-name,
+#adminmenu #toplevel_page_seo-magico.current > a.menu-top .wp-menu-name {
+  color: #fff !important;
+}
+
