@@ -17,6 +17,20 @@ if ( ! defined( 'SMG_PRO_LICENSE_STATE_OPTION' ) ) {
 	define( 'SMG_PRO_LICENSE_STATE_OPTION', 'smg_pro_license_state' );
 }
 
+if ( ! function_exists( 'smg_get_tutorial_video_url' ) ) {
+	function smg_get_tutorial_video_url( $topic ) {
+		$videos = [
+			'gemini_api' => 'https://www.youtube.com/watch?v=4282c41Ute8',
+			'media'      => 'https://www.youtube.com/watch?v=m6z2lMA-v48',
+			'metadata'   => 'https://www.youtube.com/watch?v=eA5WpSup0pY',
+		];
+
+		$topic = sanitize_key( (string) $topic );
+
+		return $videos[ $topic ] ?? '';
+	}
+}
+
 if ( ! function_exists( 'smg_maybe_get_spanish_admin_text' ) ) {
 	function smg_maybe_get_spanish_admin_text( $translation, $text, $domain ) {
 		if ( 'seo-magico' !== $domain || ! is_admin() ) {

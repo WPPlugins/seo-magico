@@ -52,6 +52,7 @@ function smg_register_settings() {
 function smg_gemini_api_key_callback() {
 	$api_key          = get_option( 'smg_gemini_api_key', '' );
 	$docs_url         = function_exists( 'smg_get_gemini_api_documentation_url' ) ? smg_get_gemini_api_documentation_url() : 'https://aistudio.google.com/api-keys';
+	$tutorial_url     = function_exists( 'smg_get_tutorial_video_url' ) ? smg_get_tutorial_video_url( 'gemini_api' ) : 'https://www.youtube.com/watch?v=4282c41Ute8';
 	$validation_state = function_exists( 'smg_get_gemini_api_validation_state' ) ? smg_get_gemini_api_validation_state() : [ 'status' => 'missing', 'message' => '' ];
 	$status           = sanitize_key( (string) ( $validation_state['status'] ?? 'missing' ) );
 	$status_message   = sanitize_text_field( (string) ( $validation_state['message'] ?? '' ) );
@@ -88,6 +89,8 @@ function smg_gemini_api_key_callback() {
 	<p class="description smg-gemini-api-hint">
 		<?php esc_html_e( 'Important: this field is only for your Google Gemini API key.', 'seo-magico' ); ?>
 		<a href="<?php echo esc_url( $docs_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'How to get your Gemini API', 'seo-magico' ); ?></a>
+		<span aria-hidden="true">|</span>
+		<a href="<?php echo esc_url( $tutorial_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Watch video tutorial', 'seo-magico' ); ?></a>
 	</p>
 	<p class="description smg-gemini-api-status <?php echo esc_attr( $status_class ); ?>">
 		<strong><?php echo esc_html( $status_title ); ?></strong>

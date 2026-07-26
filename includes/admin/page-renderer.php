@@ -54,6 +54,7 @@ if ( ! function_exists( 'smg_render_gemini_api_onboarding_notice' ) ) {
 		$settings_url = $settings_url ? $settings_url : ( function_exists( 'smg_get_settings_page_url' ) ? smg_get_settings_page_url() : admin_url( 'admin.php?page=smg-settings' ) );
 		$cta_label    = $cta_label ? $cta_label : __( 'Configure Gemini API', 'seo-magico' );
 		$docs_url     = function_exists( 'smg_get_gemini_api_documentation_url' ) ? smg_get_gemini_api_documentation_url() : 'https://aistudio.google.com/api-keys';
+		$tutorial_url = smg_get_tutorial_video_url( 'gemini_api' );
 		$validation   = function_exists( 'smg_get_gemini_api_validation_state' ) ? smg_get_gemini_api_validation_state() : [ 'status' => 'missing', 'message' => '' ];
 		$current_api_key = get_option( 'smg_gemini_api_key', '' );
 		$status       = sanitize_key( (string) ( $validation['status'] ?? 'missing' ) );
@@ -95,11 +96,13 @@ if ( ! function_exists( 'smg_render_gemini_api_onboarding_notice' ) ) {
 				</form>
 				<div class="smg-gemini-onboarding-actions">
 					<a href="<?php echo esc_url( $docs_url ); ?>" class="button button-secondary" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'How to get your Gemini API', 'seo-magico' ); ?></a>
+					<a href="<?php echo esc_url( $tutorial_url ); ?>" class="button button-secondary smg-tutorial-link" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Watch video tutorial', 'seo-magico' ); ?></a>
 				</div>
 			<?php else : ?>
 				<div class="smg-gemini-onboarding-actions">
 					<a href="<?php echo esc_url( $settings_url ); ?>" class="button button-primary"><?php echo esc_html( $cta_label ); ?></a>
 					<a href="<?php echo esc_url( $docs_url ); ?>" class="button button-secondary" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'How to get your Gemini API', 'seo-magico' ); ?></a>
+					<a href="<?php echo esc_url( $tutorial_url ); ?>" class="button button-secondary smg-tutorial-link" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Watch video tutorial', 'seo-magico' ); ?></a>
 				</div>
 			<?php endif; ?>
 		</div>
@@ -360,6 +363,7 @@ function smg_render_posts_page() {
 	$theme                   = get_user_meta( get_current_user_id(), 'smg_admin_theme', true );
 	$theme_class             = 'dark' === $theme ? 'smg-dark-theme' : 'smg-light-theme';
 	$is_gemini_ready         = function_exists( 'smg_is_gemini_api_configured' ) ? smg_is_gemini_api_configured() : false;
+	$tutorial_url            = smg_get_tutorial_video_url( 'metadata' );
 	?>
 	<div class="wrap smg-modern-wrap <?php echo esc_attr( $theme_class ); ?>" id="smg-main-wrapper">
 		<?php
@@ -369,6 +373,7 @@ function smg_render_posts_page() {
 		<div class="smg-header smg-header-transparent">
 			<h1><?php esc_html_e( 'Metadata SEO', 'seo-magico' ); ?></h1>
 			<div class="smg-header-controls">
+				<a href="<?php echo esc_url( $tutorial_url ); ?>" class="button button-secondary smg-tutorial-link smg-header-tutorial-link" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Watch video tutorial', 'seo-magico' ); ?></a>
 				<?php
 				$icon_svg = 'dark' === $theme ? 'sun.svg' : 'moon.svg';
 				$base_url = defined( 'SMG_PLUGIN_URL' ) ? SMG_PLUGIN_URL : plugins_url( '/', dirname( __FILE__, 2 ) );
@@ -461,6 +466,7 @@ function smg_render_media_page() {
 	$theme       = get_user_meta( get_current_user_id(), 'smg_admin_theme', true );
 	$theme_class = 'dark' === $theme ? 'smg-dark-theme' : 'smg-light-theme';
 	$is_gemini_ready = function_exists( 'smg_is_gemini_api_configured' ) ? smg_is_gemini_api_configured() : false;
+	$tutorial_url = smg_get_tutorial_video_url( 'media' );
 	?>
 	<div class="wrap smg-modern-wrap <?php echo esc_attr( $theme_class ); ?>" id="smg-main-wrapper">
 		<?php
@@ -470,6 +476,7 @@ function smg_render_media_page() {
 		<div class="smg-header smg-header-transparent">
 			<h1><?php esc_html_e( 'Multimedia SEO', 'seo-magico' ); ?></h1>
 			<div class="smg-header-controls">
+				<a href="<?php echo esc_url( $tutorial_url ); ?>" class="button button-secondary smg-tutorial-link smg-header-tutorial-link" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Watch video tutorial', 'seo-magico' ); ?></a>
 				<?php
 				$icon_svg = 'dark' === $theme ? 'sun.svg' : 'moon.svg';
 				$base_url = defined( 'SMG_PLUGIN_URL' ) ? SMG_PLUGIN_URL : plugins_url( '/', dirname( __FILE__, 2 ) );

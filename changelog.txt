@@ -1,5 +1,9 @@
 SEO Magic - Complete Changelog
 
+= 1.7.1 =
+* UX: Added video tutorial links for Gemini API setup, Multimedia SEO and Metadata SEO in the admin screens.
+* Docs: Added the three SEO Magic tutorial videos to the plugin readme.
+
 = 1.7.0 =
 * Consolidated the stability, scalability and interface improvements introduced across the 1.6.x releases.
 * Added server-side AI locks, cross-tab coordination, double-click protection and structured HTTP errors.

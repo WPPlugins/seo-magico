@@ -39,6 +39,31 @@
     color: #fff !important;
 }
 
+.wp-core-ui .smg-modern-wrap .smg-tutorial-link {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 38px;
+    white-space: nowrap;
+}
+
+.wp-core-ui .smg-modern-wrap .smg-header-tutorial-link {
+    margin-right: 2px;
+}
+
+@media (max-width: 782px) {
+    .smg-modern-wrap .smg-header {
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .smg-modern-wrap .smg-header-controls {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+}
+
 .smg-modern-wrap .smg-top-banner-nav a.smg-kofi-button {
     background: var(--smg-accent-fuchsia) !important;
     box-shadow: var(--smg-accent-shadow) !important;
