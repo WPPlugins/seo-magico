@@ -4,7 +4,7 @@ Tags: seo, ai, metadata, image seo, woocommerce
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.7.1
+Stable tag: 1.7.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -72,9 +72,17 @@ Learn more at https://seomagic.click/ and view the documentation at https://seom
 
 = Video tutorials =
 
-* Set up your Gemini API key and start using SEO Magic: https://www.youtube.com/watch?v=4282c41Ute8
-* Edit image SEO metadata with Multimedia SEO: https://www.youtube.com/watch?v=m6z2lMA-v48
-* Edit titles and descriptions with Metadata SEO: https://www.youtube.com/watch?v=eA5WpSup0pY
+**Set up your Gemini API key and start using SEO Magic:**
+
+https://www.youtube.com/watch?v=4282c41Ute8
+
+**Edit image SEO metadata with Multimedia SEO:**
+
+https://www.youtube.com/watch?v=m6z2lMA-v48
+
+**Edit titles and descriptions with Metadata SEO:**
+
+https://www.youtube.com/watch?v=eA5WpSup0pY
 
 = You stay in control =
 
@@ -91,7 +99,7 @@ A Google Gemini API key is required for AI generation. API availability, limits 
 5. Select your active SEO provider when applicable.
 6. Open **Metadata SEO**, **Multimedia SEO** or **Content Assistant** and review your first suggestion.
 
-Need help getting started? Watch the setup video tutorial: https://www.youtube.com/watch?v=4282c41Ute8
+Need help getting started? Watch the setup video tutorial in the Video tutorials section above.
 
 For the optional Pro features, install and activate the separate SEO Magic Pro Add-on, then enter your Pro license under **SEO Magic → License**.
 
@@ -146,6 +154,11 @@ Use WordPress.org support for Free. Pro support is handled through https://seoma
 
 == Changelog ==
 
+= 1.7.2 =
+
+* Docs: Changed the tutorial videos in the WordPress.org readme to standalone YouTube URLs so they render as embedded videos instead of long wrapped links.
+* Version: Bumped release metadata to 1.7.2.
+
 = 1.7.1 =
 
 * UX: Added video tutorial links for Gemini API setup, Multimedia SEO and Metadata SEO in the admin screens.
@@ -165,6 +178,10 @@ Use WordPress.org support for Free. Pro support is handled through https://seoma
 For the complete version history, see `changelog.txt` included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.7.2 =
+
+Displays the tutorial videos in the readme using the embedded WordPress.org video format.
 
 = 1.7.1 =
 

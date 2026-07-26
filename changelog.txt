@@ -1,5 +1,9 @@
 SEO Magic - Complete Changelog
 
+= 1.7.2 =
+* Docs: Changed the tutorial videos in the WordPress.org readme to standalone YouTube URLs so they render as embedded videos instead of long wrapped links.
+* Version: Bumped release metadata to 1.7.2.
+
 = 1.7.1 =
 * UX: Added video tutorial links for Gemini API setup, Multimedia SEO and Metadata SEO in the admin screens.
 * Docs: Added the three SEO Magic tutorial videos to the plugin readme.

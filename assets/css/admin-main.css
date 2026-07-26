@@ -25,10 +25,10 @@
 @import url('modules/_widgets.css'); /* Widgets del escritorio WP */
 
 /* 5. Módulo de WooCommerce (¡Nuevo!) */
-@import url('modules/_woo.css?v=1.7.1');
+@import url('modules/_woo.css?v=1.7.2');
 
 /* Final high-specificity visual normalization and cache-safe fixes. */
-@import url('modules/_ui-polish.css?v=1.7.1');
+@import url('modules/_ui-polish.css?v=1.7.2');
 
 /* --- SEO Mágico: estilos del SVG --- */
 .fil0 { fill: black; }
