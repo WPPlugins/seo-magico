@@ -106,13 +106,7 @@ if ( ! function_exists( 'smg_store_gemini_api_validation_state' ) ) {
 
 if ( ! function_exists( 'smg_get_gemini_api_validation_state' ) ) {
 	function smg_get_gemini_api_validation_state() {
-		$api_key      = trim( (string) get_option( 'smg_gemini_api_key', '' ) );
-		if ( '' === $api_key ) {
-			$options = get_option( 'smg_settings', [] );
-			if ( is_array( $options ) && ! empty( $options['smg_gemini_api_key'] ) ) {
-				$api_key = trim( (string) $options['smg_gemini_api_key'] );
-			}
-		}
+		$api_key      = function_exists( 'smg_get_gemini_api_key' ) ? smg_get_gemini_api_key() : '';
 		$stored_state = get_option( 'smg_gemini_api_validation', [] );
 		$stored_state = is_array( $stored_state ) ? $stored_state : [];
 
@@ -479,13 +473,11 @@ function smg_call_gemini_api( $model, $payload, $context_for_logging = '' ) {
 	if ( function_exists( 'smg_ai_is_cancelled' ) && smg_ai_is_cancelled() ) {
 		return smg_ai_cancelled_error();
 	}
-    $api_key = get_option( 'smg_gemini_api_key' );
+    $api_key = function_exists( 'smg_get_gemini_api_key' ) ? smg_get_gemini_api_key() : '';
 
     if ( empty( $api_key ) ) {
         $options = get_option( 'smg_settings' );
-        if ( is_array( $options ) && ! empty( $options['smg_gemini_api_key'] ) ) {
-            $api_key = $options['smg_gemini_api_key'];
-        } elseif ( is_array( $options ) && ! empty( $options['google_api_key'] ) ) {
+        if ( is_array( $options ) && ! empty( $options['google_api_key'] ) ) {
             $api_key = $options['google_api_key'];
         }
     }
@@ -1369,13 +1361,11 @@ function smg_call_ai_proxy( $task_type, $input_data, $model_override = '' ) {
 	}
     
     // 1. GET API KEY
-    $api_key = get_option( 'smg_gemini_api_key' );
+    $api_key = function_exists( 'smg_get_gemini_api_key' ) ? smg_get_gemini_api_key() : '';
 
     if ( empty( $api_key ) ) {
         $options = get_option( 'smg_settings' );
-        if ( is_array( $options ) && ! empty( $options['smg_gemini_api_key'] ) ) {
-            $api_key = $options['smg_gemini_api_key'];
-        } elseif ( is_array( $options ) && ! empty( $options['google_api_key'] ) ) {
+        if ( is_array( $options ) && ! empty( $options['google_api_key'] ) ) {
             $api_key = $options['google_api_key'];
         }
     }

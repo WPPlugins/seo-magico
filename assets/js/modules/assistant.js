@@ -9,6 +9,49 @@
     // Array to hold multiple generated schema graphs
     let schemaGraphs = [];
 
+    /**
+     * Convert dynamic values to strings before placing them in the admin DOM.
+     * jQuery's text/attr APIs are used below so response data never becomes HTML.
+     */
+    function smgStringValue(value) {
+        return value === null || typeof value === 'undefined' ? '' : String(value);
+    }
+
+    function smgEscapeHtml(value) {
+        return $('<div>').text(smgStringValue(value)).html();
+    }
+
+    function smgSetSafeImage($container, imageUrl, className, altText) {
+        var url = smgStringValue(imageUrl);
+        $container.empty();
+
+        if (!url) {
+            return;
+        }
+
+        var $image = $('<img>');
+        $image.attr('src', url);
+
+        if (className) {
+            $image.addClass(className);
+        }
+
+        if (typeof altText !== 'undefined') {
+            $image.attr('alt', smgStringValue(altText));
+        }
+
+        $container.append($image);
+    }
+
+    function smgSetTableMessage($tableBody, message, className) {
+        var $cell = $('<td>')
+            .attr('colspan', 3)
+            .addClass(className)
+            .text(smgStringValue(message));
+
+        $tableBody.empty().append($('<tr>').append($cell));
+    }
+
     // =========================================================================
     // SEO ANALYZER LOGIC
     // =========================================================================
@@ -735,7 +778,7 @@
             if (!$tableBody.length) return;
 
             tableState.searchTerm = $searchInput.val();
-            $tableBody.html('<tr><td colspan="3" class="smg-table-loading">' + smg_main_ajax.i18n.loadingContent + '</td></tr>');
+            smgSetTableMessage($tableBody, smg_main_ajax.i18n.loadingContent, 'smg-table-loading');
             $pagination.empty();
 
             $.ajax({
@@ -756,17 +799,28 @@
                     if (response.success && response.data.posts.length > 0) {
                         $tableBody.empty();
                         $.each(response.data.posts, function(index, post) {
-                            var wordLabel = parseInt(post.word_count, 10) === 1
+                            var postId = parseInt(post.id, 10) || 0;
+                            var wordCount = parseInt(post.word_count, 10) || 0;
+                            var wordLabel = wordCount === 1
                                 ? (smg_main_ajax.i18n.word || 'word')
                                 : (smg_main_ajax.i18n.words || 'words');
-                            var row = `<tr data-id="${post.id}">
-                                <td><a href="${post.link}" target="_blank"><strong>${post.title}</strong></a></td>
-                                <td><span class="smg-table-sub-text">${post.word_count} ${wordLabel}</span></td>
-                                <td class="smg-actions-cell">
-                                    <button class="button button-primary smg-load-post-for-editing" data-id="${post.id}">${smg_main_ajax.i18n.loadForEditing}</button>
-                                </td>
-                            </tr>`;
-                            $tableBody.append(row);
+                            var $row = $('<tr>').attr('data-id', postId);
+                            var $link = $('<a>')
+                                .attr('href', smgStringValue(post.link))
+                                .attr('target', '_blank')
+                                .attr('rel', 'noopener noreferrer')
+                                .append($('<strong>').text(smgStringValue(post.title)));
+                            var $loadButton = $('<button>')
+                                .addClass('button button-primary smg-load-post-for-editing')
+                                .attr('data-id', postId)
+                                .text(smgStringValue(smg_main_ajax.i18n.loadForEditing));
+
+                            $row.append($('<td>').append($link));
+                            $row.append($('<td>').append(
+                                $('<span>').addClass('smg-table-sub-text').text(wordCount + ' ' + wordLabel)
+                            ));
+                            $row.append($('<td>').addClass('smg-actions-cell').append($loadButton));
+                            $tableBody.append($row);
                         });
 
                         if (window.smgRenderPagination) {
@@ -774,11 +828,11 @@
                         }
                     } else {
                         var noResultsText = tableState.searchTerm ? smg_main_ajax.i18n.noPostsFound : smg_main_ajax.i18n.noContentFound;
-                        $tableBody.html('<tr><td colspan="3" class="smg-table-no-results">' + noResultsText + '</td></tr>');
+                        smgSetTableMessage($tableBody, noResultsText, 'smg-table-no-results');
                     }
                 },
                 error: function() {
-                    $tableBody.html('<tr><td colspan="3" class="smg-table-no-results smg-error-text">' + smg_main_ajax.i18n.communicationError + '</td></tr>');
+                    smgSetTableMessage($tableBody, smg_main_ajax.i18n.communicationError, 'smg-table-no-results smg-error-text');
                 }
             });
         }
@@ -880,7 +934,7 @@
 
                         if (response.data.image_id) {
                             $imageIdInput.val(response.data.image_id);
-                            $imagePreview.html(`<img src="${response.data.image_url}" alt="Preview" class="smg-assistant-preview-image">`);
+                            smgSetSafeImage($imagePreview, response.data.image_url, 'smg-assistant-preview-image', 'Preview');
                             updateImageFeedback(response.data.image_width);
                             $selectImageButton.hide();
                             $removeImageButton.show();
@@ -914,7 +968,7 @@
             mediaFrame.on('select', function() {
                 var attachment = mediaFrame.state().get('selection').first().toJSON();
                 $imageIdInput.val(attachment.id);
-                $imagePreview.html(`<img src="${attachment.sizes.thumbnail.url}" alt="Preview" class="smg-assistant-preview-image">`);
+                smgSetSafeImage($imagePreview, attachment.sizes.thumbnail.url, 'smg-assistant-preview-image', 'Preview');
                 updateImageFeedback(attachment.width);
                 $selectImageButton.hide();
                 $removeImageButton.show();
@@ -973,45 +1027,55 @@
                         var postTitleValue = data.post_title || $('#smg-assistant-title').val();
 
                         // --- HTML para la Vista Previa de Google ---
+                        var imageThumbnailUrl = smgStringValue(data.image_thumbnail_url);
+                        var siteDisplay = smgEscapeHtml(smg_main_ajax.site_url.replace(/https?:\/\//, ''));
+                        var socialDomain = smgEscapeHtml(smg_main_ajax.site_url.replace(/https?:\/\//, '').replace(/\/$/, ''));
+                        var urlSlug = smgEscapeHtml(data.url_slug || '');
+                        var seoTitle = smgEscapeHtml(data.seo_title || '');
+                        var metaDescription = smgEscapeHtml(data.meta_description || '');
+                        var ogTitle = smgEscapeHtml(data.og_title || '');
+                        var ogDescription = smgEscapeHtml(data.og_description || '');
+                        var imageAltText = smgEscapeHtml(data.image_alt_text || '');
+                        var suggestedTags = smgEscapeHtml(Array.isArray(data.suggested_tags) ? data.suggested_tags.join(', ') : '');
+                        var safePostTitleValue = smgEscapeHtml(postTitleValue);
+
                         var googleSnippetHtml = `
                         <div class="smg-snippet-container">
                             <div class="smg-snippet-toggles">
-                                <button class="smg-snippet-toggle-btn active" data-view="mobile">${smg_main_ajax.i18n.previewMobile}</button>
-                                <button class="smg-snippet-toggle-btn" data-view="desktop">${smg_main_ajax.i18n.previewDesktop}</button>
+                                <button class="smg-snippet-toggle-btn active" data-view="mobile">${smgEscapeHtml(smg_main_ajax.i18n.previewMobile)}</button>
+                                <button class="smg-snippet-toggle-btn" data-view="desktop">${smgEscapeHtml(smg_main_ajax.i18n.previewDesktop)}</button>
                             </div>
                             <div class="smg-snippet-previews">
                                 <div class="smg-snippet-preview-mobile active">
                                     <div class="smg-snippet-mobile-header">
                                         <img src="https://www.google.com/favicon.ico" alt="Favicon">
                                         <div>
-                                            <span class="smg-snippet-url">${smg_main_ajax.site_url.replace(/https?:\/\//, '')}</span>
-                                            <span class="smg-snippet-url-path"> › ${data.url_slug || ''}</span>
+                                            <span class="smg-snippet-url">${siteDisplay}</span>
+                                            <span class="smg-snippet-url-path"> › ${urlSlug}</span>
                                         </div>
                                     </div>
-                                    <div class="smg-snippet-title">${data.seo_title || ''}</div>
+                                    <div class="smg-snippet-title">${seoTitle}</div>
                                     <div class="smg-snippet-mobile-content">
-                                        <p class="smg-snippet-description">${data.meta_description || ''}</p>
-                                        ${data.image_thumbnail_url ? `<img src="${data.image_thumbnail_url}" class="smg-snippet-mobile-image">` : ''}
+                                        <p class="smg-snippet-description">${metaDescription}</p>
+                                        <span class="smg-snippet-mobile-image-slot"></span>
                                     </div>
                                 </div>
                                 <div class="smg-snippet-preview-desktop">
                                     <div class="smg-snippet-text">
-                                        <div class="smg-snippet-url">${smg_main_ajax.site_url.replace(/https?:\/\//, '')} › ${data.url_slug || ''}</div>
-                                        <div class="smg-snippet-title">${data.seo_title || ''}</div>
-                                        <div class="smg-snippet-description">${data.meta_description || ''}</div>
+                                        <div class="smg-snippet-url">${siteDisplay} › ${urlSlug}</div>
+                                        <div class="smg-snippet-title">${seoTitle}</div>
+                                        <div class="smg-snippet-description">${metaDescription}</div>
                                     </div>
-                                    ${data.image_thumbnail_url ? `<div class="smg-snippet-image"><img src="${data.image_thumbnail_url}" alt="Featured Image Preview"></div>` : ''}
+                                    <div class="smg-snippet-image"></div>
                                 </div>
                             </div>
                         </div>`;
 
-                        var altTextThumbnailHtml = data.image_thumbnail_url ? `<img class="smg-alt-text-thumbnail" src="${data.image_thumbnail_url}" alt="Thumbnail">` : '';
-
                         // --- HTML ESTRUCTURAL CON PESTAÑAS ---
                         var reviewHtml = `
                         <div class="smg-review-step-wrapper">
-                            <h2 class="smg-review-step-title">${smg_main_ajax.i18n.reviewOptimizationsTitle}</h2>
-                            <p>${smg_main_ajax.i18n.reviewOptimizationsDesc}</p>
+                            <h2 class="smg-review-step-title">${smgEscapeHtml(smg_main_ajax.i18n.reviewOptimizationsTitle)}</h2>
+                            <p>${smgEscapeHtml(smg_main_ajax.i18n.reviewOptimizationsDesc)}</p>
 
                             <div class="smg-review-toggles">
                                 <button class="smg-review-toggle-btn active" data-panel="google">Google Preview</button>
@@ -1024,13 +1088,11 @@
 
                             <div id="smg-review-panel-social" class="smg-review-panel">
                                 <div class="smg-social-preview-card">
-                                    <div class="smg-social-preview-image">
-                                        ${data.image_thumbnail_url ? `<img src="${data.image_thumbnail_url}" class="smg-social-preview-img-tag">` : ''}
-                                    </div>
+                                    <div class="smg-social-preview-image"></div>
                                     <div class="smg-social-preview-text">
-                                        <div class="smg-social-preview-domain">${smg_main_ajax.site_url.replace(/https?:\/\//, '').replace(/\/$/, '')}</div>
-                                        <div class="smg-social-preview-title">${data.og_title || ''}</div>
-                                        <div class="smg-social-preview-desc">${data.og_description || ''}</div>
+                                        <div class="smg-social-preview-domain">${socialDomain}</div>
+                                        <div class="smg-social-preview-title">${ogTitle}</div>
+                                        <div class="smg-social-preview-desc">${ogDescription}</div>
                                     </div>
                                 </div>
                                 <div class="smg-field-group smg-field-group-og-image">
@@ -1041,57 +1103,66 @@
                                 </div>
                             </div>
 
-                            <input type="hidden" id="review-post-title" value="${postTitleValue}">
+                            <input type="hidden" id="review-post-title" value="${safePostTitleValue}">
                             <input type="hidden" id="review-og-image-id" value="">
                             <hr class="smg-review-divider">
                             <h3 class="smg-review-heading">SEO Metadata</h3>
                             <div class="smg-field-group">
-                                <label for="review-seo-title"><strong>${smg_main_ajax.i18n.seoTitle}</strong></label>
-                                <input type="text" id="review-seo-title" class="large-text" value="${data.seo_title || ''}" data-min="50" data-max="60">
+                                <label for="review-seo-title"><strong>${smgEscapeHtml(smg_main_ajax.i18n.seoTitle)}</strong></label>
+                                <input type="text" id="review-seo-title" class="large-text" value="${seoTitle}" data-min="50" data-max="60">
                                 <div class="smg-char-progress"><div class="smg-char-progress-bar"></div></div>
                             </div>
                             <div class="smg-field-group">
-                                <label for="review-meta-description"><strong>${smg_main_ajax.i18n.metaDescription}</strong></label>
-                                <textarea id="review-meta-description" class="large-text" rows="3" data-min="120" data-max="160">${data.meta_description || ''}</textarea>
+                                <label for="review-meta-description"><strong>${smgEscapeHtml(smg_main_ajax.i18n.metaDescription)}</strong></label>
+                                <textarea id="review-meta-description" class="large-text" rows="3" data-min="120" data-max="160">${metaDescription}</textarea>
                                 <div class="smg-char-progress"><div class="smg-char-progress-bar"></div></div>
                             </div>
                             <hr class="smg-review-divider">
                             <h3 class="smg-review-heading">Social Metadata (Facebook, X, etc.)</h3>
-                             <div class="smg-field-group">
-                            <label for="review-og-title"><strong>${smg_main_ajax.i18n.socialTitle}</strong></label>
-                            <input type="text" id="review-og-title" class="large-text" value="${data.og_title || ''}" data-min="40" data-max="70">
+                            <div class="smg-field-group">
+                                <label for="review-og-title"><strong>${smgEscapeHtml(smg_main_ajax.i18n.socialTitle)}</strong></label>
+                                <input type="text" id="review-og-title" class="large-text" value="${ogTitle}" data-min="40" data-max="70">
                                 <div class="smg-char-progress"><div class="smg-char-progress-bar"></div></div>
                             </div>
                             <div class="smg-field-group">
-                                <label for="review-og-description"><strong>${smg_main_ajax.i18n.socialDescription}</strong></label>
-                                <textarea id="review-og-description" class="large-text" rows="3" data-min="110" data-max="140">${data.og_description || ''}</textarea>
+                                <label for="review-og-description"><strong>${smgEscapeHtml(smg_main_ajax.i18n.socialDescription)}</strong></label>
+                                <textarea id="review-og-description" class="large-text" rows="3" data-min="110" data-max="140">${ogDescription}</textarea>
                                 <div class="smg-char-progress"><div class="smg-char-progress-bar"></div></div>
                             </div>
                             <hr class="smg-review-divider">
                             <div class="smg-field-group">
-                                <label for="review-url-slug">${smg_main_ajax.i18n.friendlyURL}</label>
-                                <input type="text" id="review-url-slug" class="large-text" value="${data.url_slug || ''}">
+                                <label for="review-url-slug">${smgEscapeHtml(smg_main_ajax.i18n.friendlyURL)}</label>
+                                <input type="text" id="review-url-slug" class="large-text" value="${urlSlug}">
                             </div>
                             <div class="smg-field-group smg-alt-text-field">
-                                ${altTextThumbnailHtml}
+                                <span class="smg-alt-text-thumbnail-slot"></span>
                                 <div class="smg-alt-text-input">
-                                    <label for="review-alt-text"><strong>${smg_main_ajax.i18n.altText}</strong></label>
-                                    <input type="text" id="review-alt-text" class="large-text" value="${data.image_alt_text || ''}">
+                                    <label for="review-alt-text"><strong>${smgEscapeHtml(smg_main_ajax.i18n.altText)}</strong></label>
+                                    <input type="text" id="review-alt-text" class="large-text" value="${imageAltText}">
                                 </div>
                             </div>
                             <div class="smg-field-group">
-                                <label for="review-etiquetas">${smg_main_ajax.i18n.suggestedTags}</label>
-                                <input type="text" id="review-etiquetas" class="large-text" value="${(data.suggested_tags || []).join(', ')}">
+                                <label for="review-etiquetas">${smgEscapeHtml(smg_main_ajax.i18n.suggestedTags)}</label>
+                                <input type="text" id="review-etiquetas" class="large-text" value="${suggestedTags}">
                             </div>
                             <div class="smg-review-footer-actions">
-                                <button id="smg-back-to-edit" class="button">${smg_main_ajax.i18n.backToEdit}</button>
-                                <button id="smg-save-post-button" class="smg-button-gradient">${saveButtonText}</button>
-                                <button id="smg-publish-post-button" class="button smg-review-publish-button">${smg_main_ajax.i18n.publishPost || 'Publish Post'}</button>
+                                <button id="smg-back-to-edit" class="button">${smgEscapeHtml(smg_main_ajax.i18n.backToEdit)}</button>
+                                <button id="smg-save-post-button" class="smg-button-gradient">${smgEscapeHtml(saveButtonText)}</button>
+                                <button id="smg-publish-post-button" class="button smg-review-publish-button">${smgEscapeHtml(smg_main_ajax.i18n.publishPost || 'Publish Post')}</button>
                             </div>
                         </div>`;
 
                         $step1Controls.hide();
                         $step2Fields.html(reviewHtml).show();
+
+                        if (imageThumbnailUrl) {
+                            smgSetSafeImage($step2Fields.find('.smg-snippet-mobile-image-slot'), imageThumbnailUrl, 'smg-snippet-mobile-image', 'Featured image preview');
+                            smgSetSafeImage($step2Fields.find('.smg-snippet-image'), imageThumbnailUrl, '', 'Featured image preview');
+                            smgSetSafeImage($step2Fields.find('.smg-social-preview-image'), imageThumbnailUrl, 'smg-social-preview-img-tag', 'Social preview');
+                            smgSetSafeImage($step2Fields.find('.smg-alt-text-thumbnail-slot'), imageThumbnailUrl, 'smg-alt-text-thumbnail', 'Thumbnail');
+                        } else {
+                            $step2Fields.find('.smg-snippet-mobile-image-slot, .smg-snippet-image, .smg-alt-text-thumbnail-slot').empty();
+                        }
 
                         $('#review-seo-title, #review-meta-description, #review-og-title, #review-og-description').each(function() {
                             updateCharProgressBar($(this));
@@ -1171,7 +1242,7 @@
                 var attachment = ogMediaFrame.state().get('selection').first().toJSON();
                 $('#review-og-image-id').val(attachment.id);
                 var imageUrl = attachment.sizes.large ? attachment.sizes.large.url : attachment.url;
-                $('.smg-social-preview-image').html(`<img src="${imageUrl}" class="smg-social-preview-img-tag">`);
+                smgSetSafeImage($('.smg-social-preview-image'), imageUrl, 'smg-social-preview-img-tag', 'Social preview');
                 $('#smg-og-select-image').hide();
                 $('#smg-og-remove-image').show();
             });
@@ -1183,7 +1254,7 @@
             $('#review-og-image-id').val('');
             var defaultImageUrl = $('#smg-assistant-image-preview img').attr('src');
             if (defaultImageUrl) {
-                $('.smg-social-preview-image').html(`<img src="${defaultImageUrl.replace('-150x150', '')}" class="smg-social-preview-img-tag">`);
+                smgSetSafeImage($('.smg-social-preview-image'), defaultImageUrl.replace('-150x150', ''), 'smg-social-preview-img-tag', 'Social preview');
             } else {
                 $('.smg-social-preview-image').empty();
             }
@@ -1371,17 +1442,31 @@
                         if (response.data.errors && response.data.errors.length) {
                             schemaWarnings = schemaWarnings.concat(response.data.errors);
                         }
-                        var warningHtml = schemaWarnings.length
-                            ? '<p class="smg-warning-text">' + $('<div/>').text(schemaWarnings.join(' ')).html() + '</p>'
-                            : '<p class="description">Draft generated. Review and approve it in SEO Magic Pro Schema before public output.</p>';
-                        var schemaHtml = `
-                            <div class="smg-schema-result">
-                                <p class="smg-schema-detected-type"><strong>Detected Type:</strong> <span class="smg-detected-type">${response.data.detected_type}</span></p>
-                                ${warningHtml}
-                                <label><strong>Schema JSON-LD Code:</strong></label>
-                                <pre class="smg-schema-code">${response.data.schema}</pre>
-                            </div>`;
-                        $aiToolsContainer.append(schemaHtml);
+                        var $schemaResult = $('<div>').addClass('smg-schema-result');
+                        var $detectedType = $('<p>').addClass('smg-schema-detected-type');
+                        $detectedType
+                            .append($('<strong>').text('Detected Type:'))
+                            .append(document.createTextNode(' '))
+                            .append($('<span>').addClass('smg-detected-type').text(smgStringValue(response.data.detected_type)));
+                        $schemaResult.append($detectedType);
+
+                        if (schemaWarnings.length) {
+                            $schemaResult.append(
+                                $('<p>').addClass('smg-warning-text').text(schemaWarnings.join(' '))
+                            );
+                        } else {
+                            $schemaResult.append(
+                                $('<p>').addClass('description').text('Draft generated. Review and approve it in SEO Magic Pro Schema before public output.')
+                            );
+                        }
+
+                        $schemaResult.append(
+                            $('<label>').append($('<strong>').text('Schema JSON-LD Code:'))
+                        );
+                        $schemaResult.append(
+                            $('<pre>').addClass('smg-schema-code').text(smgStringValue(response.data.schema))
+                        );
+                        $aiToolsContainer.append($schemaResult);
                         window.smgShowNotification('Smart Schema draft generated. Review before publishing.', 'success');
 
                         // Éxito: Deshabilitar botón y mostrar check
@@ -1446,20 +1531,31 @@
                     if (response.success) {
                         const faqSchemaObject = JSON.parse(response.data.schema);
                         schemaGraphs.push(faqSchemaObject);
-                        var faqs = response.data.faqs;
+                        var faqs = Array.isArray(response.data.faqs) ? response.data.faqs : [];
                         var aiTitle = response.data.title || smg_main_ajax.i18n.suggestedFAQs;
-                        var faqHtml = `<div class="smg-schema-result smg-faq-result"><h4>${aiTitle}</h4><div class="smg-faq-accordion">`;
+                        var $faqResult = $('<div>').addClass('smg-schema-result smg-faq-result');
+                        var $faqAccordion = $('<div>').addClass('smg-faq-accordion');
+
+                        $faqResult.append($('<h4>').text(smgStringValue(aiTitle)));
                         faqs.forEach(function(faq) {
-                            faqHtml += `<details class="smg-faq-accordion-item">
-                                            <summary>${faq.question}</summary>
-                                            <div class="smg-faq-accordion-content"><p>${faq.answer}</p></div>
-                                        </details>`;
+                            var $details = $('<details>').addClass('smg-faq-accordion-item');
+                            $details.append($('<summary>').text(smgStringValue(faq.question)));
+                            $details.append(
+                                $('<div>').addClass('smg-faq-accordion-content').append(
+                                    $('<p>').text(smgStringValue(faq.answer))
+                                )
+                            );
+                            $faqAccordion.append($details);
                         });
-                        faqHtml += '</div>';
-                        faqHtml += `<button id="smg-add-faq-to-post-btn" class="button button-secondary">
-                                        <span class="dashicons dashicons-plus-alt"></span> ${smg_main_ajax.i18n.addFaqsToPost}
-                                    </button></div>`;
-                        $aiToolsContainer.append(faqHtml);
+
+                        var $addFaqButton = $('<button>')
+                            .attr('id', 'smg-add-faq-to-post-btn')
+                            .addClass('button button-secondary')
+                            .append($('<span>').addClass('dashicons dashicons-plus-alt'))
+                            .append(document.createTextNode(' ' + smgStringValue(smg_main_ajax.i18n.addFaqsToPost)));
+
+                        $faqResult.append($faqAccordion).append($addFaqButton);
+                        $aiToolsContainer.append($faqResult);
                         window.smgShowNotification('FAQ Schema added to the collection!', 'success');
 
                         // Éxito: Deshabilitar botón y mostrar check
@@ -1502,7 +1598,7 @@
             $container.find('.smg-faq-accordion-item').each(function() {
                 var question = $(this).find('summary').text();
                 var answer = $(this).find('.smg-faq-accordion-content p').text();
-                faqsHtml += `<details class="wp-block-details"><summary>${question}</summary><p>${answer}</p></details>`;
+                faqsHtml += '<details class="wp-block-details"><summary>' + smgEscapeHtml(question) + '</summary><p>' + smgEscapeHtml(answer) + '</p></details>';
             });
 
             if (faqsHtml) {
@@ -1510,7 +1606,7 @@
                 if (!titleToUse) {
                     titleToUse = smg_main_ajax.i18n.faqTitle;
                 }
-                var contentToAdd = `<hr class="wp-block-separator has-alpha-channel-opacity"/><h2>${titleToUse}</h2>` + faqsHtml;
+                var contentToAdd = '<hr class="wp-block-separator has-alpha-channel-opacity"/><h2>' + smgEscapeHtml(titleToUse) + '</h2>' + faqsHtml;
                 if (contentEditor) {
                     contentEditor.setContent(contentEditor.getContent() + contentToAdd);
                     window.smgShowNotification(smg_main_ajax.i18n.faqsAddedToContent, 'success');
@@ -1634,7 +1730,7 @@
 
                         if (response.data.image_id) {
                             $imageIdInput.val(response.data.image_id);
-                            $imagePreview.html(`<img src="${response.data.image_url}" alt="Preview" class="smg-assistant-preview-image">`);
+                            smgSetSafeImage($imagePreview, response.data.image_url, 'smg-assistant-preview-image', 'Preview');
                             if (window.updateImageFeedback) updateImageFeedback(response.data.image_width);
                             $selectImageButton.hide();
                             $removeImageButton.show();

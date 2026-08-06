@@ -400,6 +400,10 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 	}
 
 	$language = function_exists( 'smg_get_default_generation_language_code' ) ? smg_get_default_generation_language_code( $options ) : ( $options['language'] ?? 'en' );
+	/*
+	 * Post editors receive only the dedicated Link Assistant nonce. The
+	 * general smg_main_nonce is created exclusively on manage_options pages.
+	 */
 	$nonce_action = $is_assistant_editor ? 'smg_link_assistant_nonce' : 'smg_main_nonce';
 
 	// =================================================================
@@ -417,6 +421,7 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 	$ajax_data = [
 		'ajax_url'           => admin_url( 'admin-ajax.php' ),
 		'nonce'              => wp_create_nonce( $nonce_action ),
+		'nonce_scope'        => $is_assistant_editor ? 'editor' : 'admin',
 		'site_url'           => home_url(),
 		'stopwords'          => smg_get_stopwords_for_language( $language ),
 		'wand_icon_svg'      => $icon_white_svg,

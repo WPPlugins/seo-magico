@@ -50,7 +50,7 @@ function smg_register_settings() {
 
 
 function smg_gemini_api_key_callback() {
-	$api_key          = get_option( 'smg_gemini_api_key', '' );
+	$api_key          = function_exists( 'smg_get_gemini_api_key' ) ? smg_get_gemini_api_key() : '';
 	$docs_url         = function_exists( 'smg_get_gemini_api_documentation_url' ) ? smg_get_gemini_api_documentation_url() : 'https://aistudio.google.com/api-keys';
 	$tutorial_url     = function_exists( 'smg_get_tutorial_video_url' ) ? smg_get_tutorial_video_url( 'gemini_api' ) : 'https://www.youtube.com/watch?v=4282c41Ute8';
 	$validation_state = function_exists( 'smg_get_gemini_api_validation_state' ) ? smg_get_gemini_api_validation_state() : [ 'status' => 'missing', 'message' => '' ];

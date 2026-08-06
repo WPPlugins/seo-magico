@@ -871,15 +871,25 @@ SMGOPT;
 					$schemas_array = json_decode( $schema_data_json, true );
 					if ( is_array( $schemas_array ) && ! empty( $schemas_array ) ) {
 						$final_schema = $this->smg_deduplicate_schema( $schemas_array );
-						if ( class_exists( 'SMG_Pro_Schema_Manager' ) && function_exists( 'smg_is_pro_active' ) && smg_is_pro_active() ) {
+						if ( function_exists( 'smg_sanitize_custom_schema_for_storage' ) ) {
+							$final_schema = smg_sanitize_custom_schema_for_storage( $final_schema );
+						}
+
+						$valid_schema = (
+							! function_exists( 'smg_validate_custom_schema_for_output' )
+							|| smg_validate_custom_schema_for_output( $final_schema )
+						);
+						if ( $valid_schema && class_exists( 'SMG_Pro_Schema_Manager' ) && function_exists( 'smg_is_pro_active' ) && smg_is_pro_active() ) {
 							SMG_Pro_Schema_Manager::instance()->save_draft(
 								$post_id,
 								$final_schema,
 								'auto',
 								[ __( 'Generated schema was saved as a draft. Review and approve it from SEO Magic Pro Schema before public output.', 'seo-magico' ) ]
 							);
-						} elseif ( ! function_exists( 'smg_validate_custom_schema_for_output' ) || smg_validate_custom_schema_for_output( $final_schema ) ) {
+						} elseif ( $valid_schema ) {
 							update_post_meta( $post_id, '_smg_custom_schema', $final_schema );
+							delete_post_meta( $post_id, '_smg_schema_draft' );
+							update_post_meta( $post_id, '_smg_schema_state', 'approved' );
 						}
 					}
 				}
@@ -1029,9 +1039,20 @@ SMGOPT;
 		if ( ! empty( $schema_data_json ) ) {
 			$schemas_array = json_decode( $schema_data_json, true );
 			if ( is_array( $schemas_array ) && ! empty( $schemas_array ) ) {
-				// Usamos la nueva función inteligente para fusionar
+				// Usamos la nueva función inteligente para fusionar.
 				$final_schema = $this->smg_deduplicate_schema( $schemas_array );
-				update_post_meta( $post_id, '_smg_custom_schema', $final_schema );
+				if ( function_exists( 'smg_sanitize_custom_schema_for_storage' ) ) {
+					$final_schema = smg_sanitize_custom_schema_for_storage( $final_schema );
+				}
+
+				if ( ! function_exists( 'smg_validate_custom_schema_for_output' ) || smg_validate_custom_schema_for_output( $final_schema ) ) {
+					update_post_meta( $post_id, '_smg_custom_schema', $final_schema );
+					delete_post_meta( $post_id, '_smg_schema_draft' );
+					update_post_meta( $post_id, '_smg_schema_state', 'approved' );
+				} else {
+					delete_post_meta( $post_id, '_smg_custom_schema' );
+					update_post_meta( $post_id, '_smg_schema_state', 'disabled' );
+				}
 			} else {
 				delete_post_meta( $post_id, '_smg_custom_schema' );
 			}

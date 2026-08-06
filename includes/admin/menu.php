@@ -7,24 +7,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_action( 'admin_menu', 'smg_create_admin_menu' );
 
 function smg_create_admin_menu() {
-		$new_svg_string = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 354 365.8" fill="#F7345E"><path d="M173.98 42.45c-26.22,81.72 -83.04,134.24 -156.48,159.32 81.72,26.22 134.5,85.62 159.58,159.06 26.22,-81.72 85.85,-136.31 159.29,-161.39 -81.72,-26.22 -137.31,-83.55 -162.39,-156.99z"/><path d="M312.6 265.62c-4.71,14.71 -14.94,24.16 -28.15,28.67 14.7,4.72 24.2,15.4 28.71,28.62 4.72,-14.71 15.45,-24.53 28.66,-29.04 -14.7,-4.72 -24.7,-15.03 -29.22,-28.25z"/><path d="M45.81 54.61c-5.92,18.43 -18.74,30.28 -35.3,35.93 18.43,5.92 30.34,19.32 35.99,35.88 5.92,-18.43 19.37,-30.74 35.93,-36.4 -18.43,-5.92 -30.97,-18.85 -36.62,-35.41z"/><path d="M117.01 6.83c-2.65,8.25 -8.38,13.55 -15.79,16.08 8.25,2.65 13.57,8.64 16.1,16.05 2.65,-8.25 8.67,-13.76 16.08,-16.29 -8.25,-2.64 -13.86,-8.43 -16.39,-15.84z"/><path d="M72.02 300.39c-2.23,6.96 -7.07,11.43 -13.32,13.56 6.95,2.23 11.45,7.29 13.58,13.54 2.23,-6.96 7.31,-11.6 13.56,-13.74 -6.95,-2.23 -11.69,-7.11 -13.82,-13.36z"/><path d="M251.55 320.68c-2.23,6.95 -7.07,11.42 -13.32,13.56 6.96,2.23 11.45,7.29 13.58,13.54 2.24,-6.96 7.31,-11.61 13.56,-13.74 -6.95,-2.23 -11.69,-7.11 -13.82,-13.36z"/></svg>';
+	$admin_capability = function_exists( 'smg_get_admin_capability' ) ? smg_get_admin_capability() : 'manage_options';
+	$new_svg_string = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 354 365.8" fill="#F7345E"><path d="M173.98 42.45c-26.22,81.72 -83.04,134.24 -156.48,159.32 81.72,26.22 134.5,85.62 159.58,159.06 26.22,-81.72 85.85,-136.31 159.29,-161.39 -81.72,-26.22 -137.31,-83.55 -162.39,-156.99z"/><path d="M312.6 265.62c-4.71,14.71 -14.94,24.16 -28.15,28.67 14.7,4.72 24.2,15.4 28.71,28.62 4.72,-14.71 15.45,-24.53 28.66,-29.04 -14.7,-4.72 -24.7,-15.03 -29.22,-28.25z"/><path d="M45.81 54.61c-5.92,18.43 -18.74,30.28 -35.3,35.93 18.43,5.92 30.34,19.32 35.99,35.88 5.92,-18.43 19.37,-30.74 35.93,-36.4 -18.43,-5.92 -30.97,-18.85 -36.62,-35.41z"/><path d="M117.01 6.83c-2.65,8.25 -8.38,13.55 -15.79,16.08 8.25,2.65 13.57,8.64 16.1,16.05 2.65,-8.25 8.67,-13.76 16.08,-16.29 -8.25,-2.64 -13.86,-8.43 -16.39,-15.84z"/><path d="M72.02 300.39c-2.23,6.96 -7.07,11.43 -13.32,13.56 6.95,2.23 11.45,7.29 13.58,13.54 2.23,-6.96 7.31,-11.6 13.56,-13.74 -6.95,-2.23 -11.69,-7.11 -13.82,-13.36z"/><path d="M251.55 320.68c-2.23,6.95 -7.07,11.42 -13.32,13.56 6.96,2.23 11.45,7.29 13.58,13.54 2.24,-6.96 7.31,-11.61 13.56,-13.74 -6.95,-2.23 -11.69,-7.11 -13.82,-13.36z"/></svg>';
 	$icon_svg_base64 = 'data:image/svg+xml;base64,' . base64_encode( $new_svg_string );
 
 	add_menu_page(
 		__( 'SEO Magic', 'seo-magico' ),
 		__( 'SEO Magic', 'seo-magico' ),
-		'manage_options',
+		$admin_capability,
 		'seo-magico',
 		'smg_render_dashboard_page',
 		$icon_svg_base64,
 		81
 	);
 
-	add_submenu_page( 'seo-magico', __( 'Dashboard', 'seo-magico' ), __( 'Dashboard', 'seo-magico' ), 'manage_options', 'seo-magico', 'smg_render_dashboard_page' );
-	add_submenu_page( 'seo-magico', __( 'Content Assistant', 'seo-magico' ), __( 'Content Assistant', 'seo-magico' ), 'manage_options', 'smg-assistant', 'smg_render_assistant_page' );
-	add_submenu_page( 'seo-magico', __( 'Metadata SEO', 'seo-magico' ), __( 'Metadata SEO', 'seo-magico' ), 'manage_options', 'smg-posts', 'smg_render_posts_page' );
-	add_submenu_page( 'seo-magico', __( 'Multimedia SEO', 'seo-magico' ), __( 'Multimedia SEO', 'seo-magico' ), 'manage_options', 'smg-media', 'smg_render_media_page' );
-	add_submenu_page( 'seo-magico', __( 'Settings', 'seo-magico' ), __( 'Settings', 'seo-magico' ), 'manage_options', 'smg-settings', 'smg_render_settings_page' );
+	add_submenu_page( 'seo-magico', __( 'Dashboard', 'seo-magico' ), __( 'Dashboard', 'seo-magico' ), $admin_capability, 'seo-magico', 'smg_render_dashboard_page' );
+	add_submenu_page( 'seo-magico', __( 'Content Assistant', 'seo-magico' ), __( 'Content Assistant', 'seo-magico' ), $admin_capability, 'smg-assistant', 'smg_render_assistant_page' );
+	add_submenu_page( 'seo-magico', __( 'Metadata SEO', 'seo-magico' ), __( 'Metadata SEO', 'seo-magico' ), $admin_capability, 'smg-posts', 'smg_render_posts_page' );
+	add_submenu_page( 'seo-magico', __( 'Multimedia SEO', 'seo-magico' ), __( 'Multimedia SEO', 'seo-magico' ), $admin_capability, 'smg-media', 'smg_render_media_page' );
+	add_submenu_page( 'seo-magico', __( 'Settings', 'seo-magico' ), __( 'Settings', 'seo-magico' ), $admin_capability, 'smg-settings', 'smg_render_settings_page' );
 
 	/**
 	 * Allow add-ons to register their own SEO Magic submenu pages.

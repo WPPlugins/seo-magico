@@ -6,6 +6,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Safe Free stubs for Pro-only internal linking endpoints.
+ *
+ * These are the only SEO Magic endpoints intentionally exposed from the post
+ * editor. Access remains limited to users who can edit the requested post and
+ * who hold the dedicated editor-scoped nonce.
  */
 class SMG_Ajax_Linking_Handler {
 

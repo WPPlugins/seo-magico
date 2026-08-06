@@ -56,7 +56,7 @@ if ( ! function_exists( 'smg_render_gemini_api_onboarding_notice' ) ) {
 		$docs_url     = function_exists( 'smg_get_gemini_api_documentation_url' ) ? smg_get_gemini_api_documentation_url() : 'https://aistudio.google.com/api-keys';
 		$tutorial_url = smg_get_tutorial_video_url( 'gemini_api' );
 		$validation   = function_exists( 'smg_get_gemini_api_validation_state' ) ? smg_get_gemini_api_validation_state() : [ 'status' => 'missing', 'message' => '' ];
-		$current_api_key = get_option( 'smg_gemini_api_key', '' );
+		$current_api_key = function_exists( 'smg_get_gemini_api_key' ) ? smg_get_gemini_api_key() : '';
 		$status       = sanitize_key( (string) ( $validation['status'] ?? 'missing' ) );
 		$detail       = sanitize_text_field( (string) ( $validation['message'] ?? '' ) );
 		$title        = __( 'Set up your Gemini API key first', 'seo-magico' );

@@ -23,8 +23,10 @@ function smg_handle_save_api_key() {
     ) {
         if (current_user_can('manage_options')) {
             $sanitized_key = sanitize_text_field(wp_unslash($_POST['smg_gemini_api_key']));
-            update_option('smg_gemini_api_key', $sanitized_key, 'no');
-            if ( function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {
+            $storage_result = function_exists( 'smg_store_gemini_api_key' ) ? smg_store_gemini_api_key( $sanitized_key ) : new WP_Error( 'smg_secure_storage_unavailable', __( 'Secure Gemini API key storage is unavailable.', 'seo-magico' ) );
+            if ( is_wp_error( $storage_result ) ) {
+                add_settings_error( 'smg_gemini_api_key', 'smg_gemini_api_key_storage_failed', $storage_result->get_error_message(), 'error' );
+            } elseif ( function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {
                 smg_validate_and_store_gemini_api_key( $sanitized_key );
             }
 
@@ -112,8 +114,11 @@ function smg_handle_settings_import() {
 
     if ( isset( $settings['smg_gemini_api_key'] ) ) {
         $sanitized_key = sanitize_text_field( $settings['smg_gemini_api_key'] );
-        update_option( 'smg_gemini_api_key', $sanitized_key, 'no' );
-        if ( function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {
+        $storage_result = function_exists( 'smg_store_gemini_api_key' ) ? smg_store_gemini_api_key( $sanitized_key ) : new WP_Error( 'smg_secure_storage_unavailable', __( 'Secure Gemini API key storage is unavailable.', 'seo-magico' ) );
+        if ( is_wp_error( $storage_result ) ) {
+            wp_safe_redirect( admin_url( 'admin.php?page=smg-settings&smg_import_error=4' ) );
+            exit;
+        } elseif ( function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {
             smg_validate_and_store_gemini_api_key( $sanitized_key );
         }
     } elseif ( function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {

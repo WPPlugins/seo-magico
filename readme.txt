@@ -1,121 +1,158 @@
-=== SEO Magic – AI SEO Assistant ===
+=== SEO Magic – Free AI SEO Assistant ===
 Contributors: mairaforesto
-Tags: seo, ai, metadata, image seo, woocommerce
+Tags: seo, artificial intelligence, meta description, image seo, woocommerce
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.7.2
+Stable tag: 1.7.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Generate SEO metadata, image alt text and AI-assisted content with Google Gemini directly inside WordPress.
+Free AI SEO tools for WordPress: generate metadata, image alt text, social previews and content improvements while you stay in control.
 
 == Description ==
 
-SEO Magic brings practical AI-assisted SEO workflows into the WordPress dashboard. Generate suggestions, review them, edit anything you need and save only what you approve.
+**SEO should not feel expensive, repetitive or impossible.**
 
-Use your own Google Gemini API key to work with posts, pages, products, media, taxonomies and author archives from one interface.
+I built SEO Magic because essential SEO help should be available to small websites, freelancers, creators and stores without adding another expensive subscription. It is a genuinely useful **free SEO assistant** — not a limited demo that stops before the magic happens.
 
-= What you can do with SEO Magic Free =
+Install it, connect your own API key and try it on one unfinished post or image. SEO Magic can help you discover missing SEO fields, generate contextual suggestions, improve content and save only what you approve. **Try it once and you will understand the name.**
 
-**Bulk SEO metadata**
+**The plugin is free. No SEO Magic license key. No credit card. No automatic changes you did not request.**
 
-* Review SEO coverage from a paginated admin table.
-* Generate or edit SEO titles and meta descriptions.
-* Manage Facebook / Open Graph and Twitter metadata.
-* Work with posts, pages, products, public post types and archive metadata.
-* Process items sequentially to reduce server load.
+= See the magic before you install =
 
-**Multimedia SEO**
-
-* Find images with missing titles, alt text, captions or descriptions.
-* Generate all image fields from one contextual action.
-* Regenerate existing metadata while sending the current values so the AI can propose an alternative.
-* Edit or generate individual fields.
-
-**Content Assistant**
-
-* Load an existing post or page into a focused editing workspace.
-* Improve structure, readability, headings and introductions.
-* Review desktop and mobile snippet previews.
-* Edit SEO and social metadata without leaving the assistant.
-* Preserve protected blocks, embeds, tables and shortcodes more safely.
-
-**Autopilot**
-
-* Fill selected missing metadata and image fields in the background with WordPress Cron.
-* Choose the content types, schedule and fields to process.
-* Preserve existing values unless regeneration is requested.
-
-**Built for larger sites**
-
-* Real database pagination avoids loading an entire product catalog into memory.
-* Server locks and cross-tab coordination reduce overlapping requests.
-* Structured errors clarify quota, timeout and connection problems.
-
-= SEO plugin compatibility =
-
-SEO Magic supports Yoast SEO, Rank Math and All in One SEO. Select the provider you use. If multiple providers are active and no safe choice exists, SEO Magic warns you instead of writing to an arbitrary provider.
-
-= Optional SEO Magic Pro Add-on =
-
-The separate Pro add-on adds:
-
-* **WooCommerce Assistant:** product titles, long/short descriptions and tags.
-* **Smart Schema and FAQ tools:** create and review structured-data drafts.
-* **Auto-Linking Assistant:** discover relevant internal and external link opportunities.
-* **Backlink Risk Signals:** group referring domains and review evidence.
-* **Site Health Audit:** content signals, PageSpeed data and technical checks.
-* **Advanced settings:** Google integrations, selected ACF context and model rules.
-
-Learn more at https://seomagic.click/ and view the documentation at https://seomagic.click/documentation/.
-
-= Video tutorials =
-
-**Set up your Gemini API key and start using SEO Magic:**
+**Start here: install SEO Magic and connect your API key**
 
 https://www.youtube.com/watch?v=4282c41Ute8
 
-**Edit image SEO metadata with Multimedia SEO:**
+**Watch SEO Magic create image titles, alt text, captions and descriptions**
 
 https://www.youtube.com/watch?v=m6z2lMA-v48
 
-**Edit titles and descriptions with Metadata SEO:**
+**Watch it improve SEO titles and meta descriptions inside WordPress**
 
 https://www.youtube.com/watch?v=eA5WpSup0pY
 
-= You stay in control =
+= Why people install SEO Magic =
 
-Manual editors keep suggestions editable until you save them. Autopilot runs only when enabled and follows your selected content types and fields.
+* **See what is missing:** quickly find posts, pages, products, archives and images that still need SEO work.
+* **Turn blank fields into useful drafts:** generate SEO titles, meta descriptions, social metadata and image text from real WordPress context.
+* **Improve content without leaving WordPress:** work on structure, readability, headings and introductions in a focused assistant.
+* **Review everything first:** edit every suggestion and save only the version you choose.
+* **Work one item or many:** use manual tools when you want precision or controlled bulk workflows when you want speed.
+* **Keep your current SEO plugin:** works with Yoast SEO, Rank Math and All in One SEO.
+* **Start for free:** the complete Free feature set below does not require an SEO Magic license.
 
-A Google Gemini API key is required for AI generation. API availability, limits and pricing are controlled by Google and may change.
+= What is included in SEO Magic Free? =
+
+**✨ Metadata SEO**
+
+* Scan SEO coverage from a clear, paginated WordPress table.
+* Generate, regenerate or manually edit SEO titles and meta descriptions.
+* Manage Facebook / Open Graph and Twitter metadata.
+* Work with posts, pages, products, public post types, categories, tags, taxonomies and author archives.
+* Process bulk requests sequentially to reduce pressure on your hosting.
+
+**🖼 Multimedia SEO**
+
+* Find Media Library images with missing titles, alt text, captions or descriptions.
+* Generate all four image fields from one contextual action.
+* Create individual fields when you only need one change.
+* Regenerate existing metadata using the current text as context for a real alternative.
+* Use attachment and related WordPress content to produce more relevant suggestions.
+
+**✍️ Content Assistant**
+
+* Load an existing post or page into a focused editing workspace.
+* Improve structure, readability, headings, introductions and on-page content.
+* Review desktop and mobile search snippet previews.
+* Edit SEO and social metadata without jumping between different screens.
+* Preserve protected blocks, embeds, tables and shortcodes more safely.
+
+**⚡ Autopilot**
+
+* Fill selected missing metadata and image fields in the background with WordPress Cron.
+* Choose the content types, fields and schedule you want to process.
+* Preserve existing values unless regeneration is explicitly requested.
+* Turn it on only when you want it and configure exactly what it may complete.
+
+**🛡 Built for real WordPress sites**
+
+* Real database pagination avoids loading an entire catalog into memory.
+* Sequential queues help larger sites and WooCommerce stores work more safely.
+* Server locks, cross-tab coordination and double-click protection reduce duplicate requests.
+* Clear errors explain quota, timeout and connection problems instead of failing silently.
+* Deactivation, updates and ZIP replacement preserve settings and generated metadata.
+
+= Your SEO, your decision =
+
+SEO Magic does not publish AI suggestions blindly. Manual tools keep every result editable until you save it. Autopilot runs only after you enable it and follows the content types and fields you select.
+
+The Free plugin needs no SEO Magic license. AI generation uses your own Google Gemini API key. Google may offer free and paid usage tiers, and its limits or pricing are controlled by Google.
+
+= Works with the SEO plugin you already use =
+
+SEO Magic supports **Yoast SEO, Rank Math and All in One SEO**. Select your active provider in Settings. If multiple providers are active and SEO Magic cannot make a safe choice, it warns you instead of writing to an arbitrary plugin.
+
+= Want even more magic? =
+
+The optional SEO Magic Pro add-on expands the same workflow with:
+
+* **WooCommerce Assistant:** generate and improve product titles, long descriptions, short descriptions and tags.
+* **Smart Schema and FAQ tools:** create and review structured-data drafts.
+* **Auto-Linking Assistant:** discover relevant internal and external link opportunities.
+* **Backlink Risk Signals:** group referring domains and review evidence-based risk signals.
+* **Site Health Audit:** combine content signals, PageSpeed information and technical checks.
+* **Advanced settings:** use selected Google integrations, ACF context and model rules.
+
+Free remains useful on its own. Pro is there when your site needs deeper automation and analysis.
+
+Learn more at https://seomagic.click/ and read the documentation at https://seomagic.click/documentation/.
 
 == Installation ==
 
-1. Install **SEO Magic – AI SEO Assistant** from the WordPress Plugins screen, or upload the `seo-magico` folder to `/wp-content/plugins/`.
+1. Install **SEO Magic – Free AI SEO Assistant** from the WordPress Plugins screen, or upload the `seo-magico` folder to `/wp-content/plugins/`.
 2. Activate the plugin.
 3. Open **SEO Magic → Settings**.
-4. Add your Google Gemini API key and choose the settings you want to use.
+4. Add your Google Gemini API key.
 5. Select your active SEO provider when applicable.
-6. Open **Metadata SEO**, **Multimedia SEO** or **Content Assistant** and review your first suggestion.
+6. Open **Metadata SEO**, **Multimedia SEO** or **Content Assistant**.
+7. Choose one incomplete item, generate a suggestion, review it and save your first improvement.
 
-Need help getting started? Watch the setup video tutorial in the Video tutorials section above.
+The setup video is near the top of this page so you can follow the complete process visually.
 
-For the optional Pro features, install and activate the separate SEO Magic Pro Add-on, then enter your Pro license under **SEO Magic → License**.
+For the optional Pro features, install and activate the separate SEO Magic Pro add-on, then enter your Pro license under **SEO Magic → License**.
 
 == Frequently Asked Questions ==
 
+= Is SEO Magic really free? =
+
+Yes. The Free plugin and all features listed in the Free section work without an SEO Magic license key or credit card. AI generation uses your own Google Gemini API key, and provider usage limits or charges are separate from the plugin.
+
+= Why was SEO Magic created? =
+
+SEO Magic was created to make practical WordPress SEO assistance accessible without forcing users into an expensive plugin subscription just to generate and review essential metadata, image text and content improvements.
+
 = Do I need a Google Gemini API key? =
 
-Yes. SEO Magic uses your own Gemini API key for AI-assisted generation. The plugin does not sell or include Gemini usage.
+Yes. SEO Magic uses your own Gemini API key for AI-assisted generation. The plugin does not sell or bundle Gemini usage.
 
 = Is Google Gemini free? =
 
-Google may offer free and paid tiers. Limits and pricing are managed by Google.
+Google may offer free and paid tiers. Availability, limits and pricing are managed by Google and may change.
 
-= Does SEO Magic replace my SEO plugin? =
+= Will SEO Magic automatically overwrite my work? =
 
-SEO Magic writes supported metadata for the provider selected in settings. Avoid multiple SEO plugins managing the same fields.
+No. Manual suggestions remain editable until you save them. Autopilot must be enabled and configured by you. Existing values are preserved unless regeneration is requested.
+
+= Does SEO Magic replace Yoast SEO, Rank Math or All in One SEO? =
+
+No. SEO Magic can write supported metadata for the SEO provider you select. Avoid having multiple SEO plugins manage the same fields at the same time.
+
+= Can I edit the generated result before saving it? =
+
+Yes. Control is a core part of SEO Magic. Review the suggestion, change any wording you want and save only the final version you approve.
 
 = Does the AI analyze the actual image pixels? =
 
@@ -123,23 +160,27 @@ Yes. Image metadata generation reads the attachment and sends image data, plus a
 
 = What is the difference between Generate and Regenerate? =
 
-Empty fields use Generate; existing metadata uses Regenerate and sends the current values. Identical suggestions are reported without a second automatic request.
+Generate is used for empty fields. Regenerate sends the current values as context and asks for a genuine alternative. Identical suggestions are reported without making a second automatic request.
 
 = Can I use SEO Magic on a large WooCommerce catalog? =
 
-Yes. Admin lists use real pagination and AI bulk operations run sequentially. Hosting and API limits still affect speed.
+Yes. Admin lists use real database pagination and AI bulk operations run sequentially. Your hosting resources and API limits still affect processing speed.
 
 = What happens when I deactivate or update the plugin? =
 
-Deactivation, updates and ZIP replacement preserve settings and generated metadata. Cleanup runs only on uninstall after explicit opt-in.
+Deactivation, updates and ZIP replacement preserve settings and generated metadata. Cleanup runs only during uninstall after explicit opt-in.
+
+= What does the Pro add-on change? =
+
+Pro adds specialized WooCommerce content tools, schema and FAQ workflows, link suggestions, backlink risk signals, site health analysis and advanced integrations. The Free plugin continues working without Pro.
 
 = How does the Pro license work? =
 
-Free needs no license. Pro validates its key and site activation with the SEO Magic license server.
+Free needs no license. Pro validates its license key and site activation with the SEO Magic license server.
 
 = Where can I get support? =
 
-Use WordPress.org support for Free. Pro support is handled through https://seomagic.click/.
+Use the WordPress.org support forum for SEO Magic Free. Pro support is handled through https://seomagic.click/.
 
 == Screenshots ==
 
@@ -153,6 +194,18 @@ Use WordPress.org support for Free. Pro support is handled through https://seoma
 8. Site Health Audit with content priorities and technical SEO information.
 
 == Changelog ==
+
+= 1.7.3 =
+
+* Security: Aligned admin-only AJAX endpoints with the `manage_options` capability while preserving the post-editor Link Assistant behind its dedicated nonce and per-post permission check.
+* Security: Hardened Content Assistant admin rendering by replacing dynamic image template literals with safe DOM construction and escaping AJAX-driven preview, table, schema and FAQ values.
+* Security: Encrypts the Gemini API key at rest using authenticated encryption derived from WordPress security keys, with automatic migration from plaintext storage.
+* Security: Hardened custom JSON-LD storage and frontend output against stored XSS by stripping HTML from schema text, explicitly recording the Free schema state and keeping forward slashes safely escaped.
+* Maintenance: Replaced the 4,277-line core-functions.php monolith with a 19-module core organized by security, licensing, archives, SEO integrations, metadata, schema, meta tags, statistics and media workflows.
+* Rebuilt the WordPress.org presentation around the free value, visible results and user control.
+* Moved all three video tutorials near the beginning so visitors can see SEO Magic in action immediately.
+* Simplified the opening message and moved provider details lower while keeping API and privacy disclosures clear.
+* Expanded the FAQ to answer the main questions about free usage, editing, overwriting and compatibility.
 
 = 1.7.2 =
 
@@ -178,6 +231,10 @@ Use WordPress.org support for Free. Pro support is handled through https://seoma
 For the complete version history, see `changelog.txt` included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.7.3 =
+
+Security hardening for custom JSON-LD, encrypted Gemini API key storage, safer admin rendering and consistent AJAX capabilities, plus a modular core architecture and a clearer, more visual WordPress.org presentation with the tutorials first.
 
 = 1.7.2 =
 

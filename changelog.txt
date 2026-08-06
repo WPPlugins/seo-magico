@@ -1,5 +1,16 @@
 SEO Magic - Complete Changelog
 
+= 1.7.3 =
+* Security: Aligned AJAX capabilities with the admin menu: dashboard, posts, media, full Assistant, schema and integration endpoints now require `manage_options` before handlers or AI locks run. The post-editor Link Assistant remains intentionally available with its separate nonce and per-post `edit_post` check.
+* Security: Hardened Content Assistant admin rendering by replacing dynamic image template literals with jQuery DOM construction and escaping AJAX-driven preview, table, schema and FAQ values before insertion.
+* Security: Encrypted the Gemini API key at rest with authenticated encryption derived from WordPress security keys; existing plaintext values migrate automatically and legacy duplicate storage is removed.
+* Security: Prevented stored XSS through custom JSON-LD by recursively stripping HTML from schema strings before storage, sanitizing legacy values during output and safely encoding the public `<script type="application/ld+json">` block.
+* Maintenance: Refactored the former 4,277-line core-functions.php monolith into 19 responsibility-based modules for security, licensing, content settings, languages, archives, SEO integrations, dashboard statistics, metadata, schema, social meta tags, media autopilot and noindex handling. The loader preserves the original function and hook order.
+* Rebuilt the WordPress.org presentation around the useful Free tools, visible results and user control.
+* Moved all three tutorial videos near the beginning of the readme.
+* Simplified the opening message while retaining clear API, external-service and privacy disclosures.
+* Expanded the FAQ to explain free usage, editing, overwriting and SEO plugin compatibility.
+
 = 1.7.2 =
 * Docs: Changed the tutorial videos in the WordPress.org readme to standalone YouTube URLs so they render as embedded videos instead of long wrapped links.
 * Version: Bumped release metadata to 1.7.2.

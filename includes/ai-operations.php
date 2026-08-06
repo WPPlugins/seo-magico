@@ -767,12 +767,19 @@ if ( ! function_exists( 'smg_ai_ajax_nonce_guard' ) ) {
 		$action = 0 === strpos( $hook, 'wp_ajax_' ) ? substr( $hook, 8 ) : smg_ai_request_value( 'action' );
 		$nonce  = smg_ai_request_value( 'nonce' );
 
-		$woo_actions = [ 'smg_woo_generate_title', 'smg_woo_generate_description', 'smg_woo_generate_short_desc', 'smg_woo_suggest_tags' ];
-		$valid       = false;
+		$woo_actions   = [ 'smg_woo_generate_title', 'smg_woo_generate_description', 'smg_woo_generate_short_desc', 'smg_woo_suggest_tags' ];
+		$editor_actions = function_exists( 'smg_get_editor_scoped_ajax_actions' ) ? smg_get_editor_scoped_ajax_actions() : [ 'smg_get_linking_suggestions', 'smg_insert_link' ];
+		$valid          = false;
+
 		if ( in_array( $action, $woo_actions, true ) ) {
 			$valid = wp_verify_nonce( $nonce, 'smg_woo_nonce' );
-		} else {
+		} elseif ( in_array( $action, $editor_actions, true ) ) {
+			// Link Assistant works both on the admin-only Assistant page and in
+			// the post editor, where users receive only the editor-scoped nonce.
 			$valid = wp_verify_nonce( $nonce, 'smg_main_nonce' ) || wp_verify_nonce( $nonce, 'smg_link_assistant_nonce' );
+		} else {
+			// Never accept an editor nonce for general admin AI endpoints.
+			$valid = wp_verify_nonce( $nonce, 'smg_main_nonce' );
 		}
 
 		if ( ! $valid ) {
