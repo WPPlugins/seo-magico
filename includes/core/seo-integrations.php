@@ -19,7 +19,17 @@ function smg_get_raster_image_mime_types() {
 			$image_mimes[] = $mime;
 		}
 	}
-	return empty( $image_mimes ) ? [ 'image/jpeg', 'image/png', 'image/webp' ] : $image_mimes;
+
+	if ( empty( $image_mimes ) ) {
+		$image_mimes = [ 'image/jpeg', 'image/png', 'image/webp' ];
+	}
+
+	// Keep existing AVIF attachments visible even on installations where AVIF
+	// uploads were enabled by another plugin or on a previous server. The AI
+	// preparation layer converts AVIF to a temporary JPEG before analysis.
+	$image_mimes[] = 'image/avif';
+
+	return array_values( array_unique( $image_mimes ) );
 }
 
 if ( ! function_exists( 'smg_get_supported_seo_plugins' ) ) {

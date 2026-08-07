@@ -962,38 +962,19 @@ function smg_generate_metadata_for_image( $attachment_id, $generation_args = [] 
 		return new WP_Error( 'file_not_found', __( 'Image file not found.', 'seo-magico' ) );
 	}
 
-	$image_data = file_get_contents( $file_path );
-	if ( empty( $image_data ) ) {
-		return new WP_Error( 'empty_image_data', __( 'Could not read image data.', 'seo-magico' ) );
+	$prepared_image = function_exists( 'smg_prepare_image_for_ai' )
+		? smg_prepare_image_for_ai( $file_path, $attachment_id )
+		: new WP_Error( 'image_preparation_unavailable', __( 'SEO Magic could not prepare this image for AI analysis.', 'seo-magico' ) );
+
+	if ( is_wp_error( $prepared_image ) ) {
+		return $prepared_image;
 	}
 
-	$mime_type = mime_content_type( $file_path );
-	if ( ! $mime_type || strpos( $mime_type, 'image/' ) !== 0 ) {
-		$extension = strtolower( pathinfo( $file_path, PATHINFO_EXTENSION ) );
-		$mime_map  = [ 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif' ];
-		$mime_type = $mime_map[ $extension ] ?? 'image/jpeg';
-	}
-
-	// Redimensionar si es muy grande (>3MB) para que viaje rápido al proxy
-	$max_payload_size = 3 * 1024 * 1024;
-	if ( strlen( $image_data ) > $max_payload_size ) {
-		$editor = wp_get_image_editor( $file_path );
-		if ( ! is_wp_error( $editor ) ) {
-			$editor->set_quality( 70 );
-			$temp_filename = tempnam( get_temp_dir(), 'smg_img_' ) . '.' . pathinfo( $file_path, PATHINFO_EXTENSION );
-			$saved         = $editor->save( $temp_filename );
-			if ( ! is_wp_error( $saved ) && file_exists( $temp_filename ) ) {
-				$resized_data = file_get_contents( $temp_filename );
-				wp_delete_file( $temp_filename );
-				if ( $resized_data && strlen( $resized_data ) < strlen( $image_data ) ) {
-					$image_data = $resized_data;
-				}
-			}
-		}
-	}
+	$image_data = $prepared_image['image_data'];
+	$mime_type  = $prepared_image['mime_type'];
 
 	$base64_image = base64_encode( $image_data );
-	unset( $image_data );
+	unset( $image_data, $prepared_image );
 
 	$context = smg_get_image_context( $attachment_id );
 	$context_prompt_part = '';

@@ -42,6 +42,14 @@ if ( ! function_exists( 'smg_maybe_get_spanish_admin_text' ) ) {
 		$map = [
 			'Settings' => 'Ajustes',
 			'Settings saved.' => 'Ajustes guardados.',
+			'SEO Magic could not create a temporary image file.' => 'SEO Magic no pudo crear un archivo temporal para la imagen.',
+			'This AVIF image could not be converted by the server. Enable AVIF support in Imagick or GD, or upload a JPEG, PNG or WebP copy.' => 'El servidor no pudo convertir esta imagen AVIF. Habilitá compatibilidad con AVIF en Imagick o GD, o subí una copia en JPEG, PNG o WebP.',
+			'This image format could not be prepared for AI analysis. Try a JPEG, PNG or WebP image.' => 'Este formato de imagen no pudo prepararse para el análisis con IA. Probá con una imagen JPEG, PNG o WebP.',
+			'SEO Magic could not resize this image for AI analysis.' => 'SEO Magic no pudo redimensionar esta imagen para analizarla con IA.',
+			'SEO Magic could not convert this AVIF image to JPEG. Check that the server image library supports AVIF decoding.' => 'SEO Magic no pudo convertir esta imagen AVIF a JPEG. Revisá que la biblioteca de imágenes del servidor pueda decodificar AVIF.',
+			'SEO Magic could not convert this image to a supported format.' => 'SEO Magic no pudo convertir esta imagen a un formato compatible.',
+			'Could not read the converted image data.' => 'No se pudieron leer los datos de la imagen convertida.',
+			'The image is still too large for AI analysis after optimization. Try a smaller JPEG, PNG or WebP copy.' => 'La imagen sigue siendo demasiado grande para analizarla con IA después de optimizarla. Probá con una copia JPEG, PNG o WebP más pequeña.',
 			'Privacy note:' => 'Nota de privacidad:',
 			'AI requests send selected content/context to Gemini through SEO Magic proxy Workers. Secrets are not printed on the frontend or included in normal settings exports. Review AI output before publishing.' => 'Las solicitudes de IA envían el contenido/contexto seleccionado a Gemini mediante los Workers proxy de SEO Magic. Las claves y tokens no se imprimen en el frontend ni se incluyen en las exportaciones normales. Revisá la salida de IA antes de publicar.',
 

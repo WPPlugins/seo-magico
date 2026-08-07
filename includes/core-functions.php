@@ -24,6 +24,7 @@ $smg_core_modules = [
 	'archive-generation.php',
 	'archive-stats.php',
 	'seo-integrations.php',
+	'image-ai.php',
 	'dashboard-stats.php',
 	'metadata.php',
 	'schema-integrations.php',

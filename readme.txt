@@ -4,7 +4,7 @@ Tags: seo, artificial intelligence, meta description, image seo, woocommerce
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.7.3
+Stable tag: 1.7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -195,13 +195,18 @@ Use the WordPress.org support forum for SEO Magic Free. Pro support is handled t
 
 == Changelog ==
 
+= 1.7.4 =
+
+* Fix: Added support for AVIF media in AI image analysis. SEO Magic now creates a temporary JPEG copy for the request, preserves the original WordPress attachment and removes the temporary file afterward.
+* UX: Shows a clear compatibility message when the server image library cannot decode AVIF instead of returning a generic AI proxy error.
+
 = 1.7.3 =
 
 * Security: Aligned admin-only AJAX endpoints with the `manage_options` capability while preserving the post-editor Link Assistant behind its dedicated nonce and per-post permission check.
 * Security: Hardened Content Assistant admin rendering by replacing dynamic image template literals with safe DOM construction and escaping AJAX-driven preview, table, schema and FAQ values.
 * Security: Encrypts the Gemini API key at rest using authenticated encryption derived from WordPress security keys, with automatic migration from plaintext storage.
 * Security: Hardened custom JSON-LD storage and frontend output against stored XSS by stripping HTML from schema text, explicitly recording the Free schema state and keeping forward slashes safely escaped.
-* Maintenance: Replaced the 4,277-line core-functions.php monolith with a 19-module core organized by security, licensing, archives, SEO integrations, metadata, schema, meta tags, statistics and media workflows.
+* Maintenance: Replaced the 4,277-line core-functions.php monolith with a 21-module core organized by security, licensing, archives, SEO integrations, metadata, schema, meta tags, statistics and media workflows.
 * Rebuilt the WordPress.org presentation around the free value, visible results and user control.
 * Moved all three video tutorials near the beginning so visitors can see SEO Magic in action immediately.
 * Simplified the opening message and moved provider details lower while keeping API and privacy disclosures clear.
@@ -231,6 +236,10 @@ Use the WordPress.org support forum for SEO Magic Free. Pro support is handled t
 For the complete version history, see `changelog.txt` included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.7.4 =
+
+Adds AVIF support for AI image analysis through a safe temporary JPEG conversion, while preserving the original Media Library attachment and providing a clearer compatibility error when the server cannot decode AVIF.
 
 = 1.7.3 =
 
