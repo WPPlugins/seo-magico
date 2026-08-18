@@ -1,5 +1,16 @@
 SEO Magic - Complete Changelog
 
+= 1.7.7 =
+* Fix: Dashboard coverage can no longer round incomplete content or image SEO data up to 100%; a displayed 100% now means there are zero items requiring attention.
+* UX: Coverage percentages use a conservative floor for incomplete datasets so small remaining deficits stay visible.
+* Translation: Added the missing Spanish translation for the image SEO coverage description on the Dashboard.
+* Maintenance: Keeps the Pro private-update bridge and WordPress 7.1 compatibility from 1.7.6 unchanged.
+
+= 1.7.6 =
+* Fix: Added the canonical Calliope private-update endpoint bridge so existing SEO Magic Pro 1.4.0-1.4.2 installations can discover protected Pro updates after the Free plugin updates through WordPress.org.
+* Maintenance: Forces one fresh WordPress plugin-update check when the bridge is installed, without changing license state, SEO data or plugin settings.
+* Compatibility: Keeps the Gutenberg-safe Content Assistant and WordPress 7.1 compatibility work from 1.7.5 unchanged.
+
 = 1.7.5 =
 * Fix: Replaced destructive Gutenberg-to-HTML-to-Gutenberg saving in Content Assistant with a block-aware safe merge.
 * Fix: Existing Gutenberg Columns, Groups, Rows, nested layouts, block attributes, media, embeds, buttons and third-party blocks remain structurally intact while supported rich-text leaf blocks are edited.

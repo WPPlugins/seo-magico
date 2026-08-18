@@ -3,7 +3,7 @@
  * Plugin Name:       SEO Magic
  * Plugin URI:        https://seomagic.click/
  * Description:       Free AI-assisted SEO metadata, image alt text, content optimization and bulk workflows for WordPress.
- * Version:           1.7.5
+ * Version:           1.7.7
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            CalliopeWP
@@ -22,8 +22,48 @@ define( 'SMG_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'SMG_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
 
 if ( ! defined( 'SMG_PLUGIN_VERSION' ) ) {
-	define( 'SMG_PLUGIN_VERSION', '1.7.5' );
+	define( 'SMG_PLUGIN_VERSION', '1.7.7' );
 }
+
+
+// =============================================================================
+// SEO MAGIC PRO PRIVATE UPDATE BRIDGE
+// =============================================================================
+
+/**
+ * Give older SEO Magic Pro updater clients the canonical Calliope update
+ * endpoint. Existing site-specific constants/filters still take precedence.
+ *
+ * This lives in Free so installations of Pro 1.4.0-1.4.2 can discover the
+ * fixed Pro release after Free is updated through WordPress.org.
+ *
+ * @param mixed $endpoint Existing endpoint.
+ * @return mixed
+ */
+function smg_pro_update_manifest_bridge( $endpoint ) {
+	if ( is_string( $endpoint ) && '' !== trim( $endpoint ) ) {
+		return $endpoint;
+	}
+
+	return 'https://pluginswordpress.calliope.com.ar/wp-json/calliope-pro-updates/v1/update-info';
+}
+add_filter( 'smg_pro_update_manifest_url', 'smg_pro_update_manifest_bridge', 5 );
+
+/**
+ * Force one fresh WordPress plugin-update check when this bridge first lands.
+ * No settings, SEO data or Pro license state are changed.
+ */
+function smg_maybe_refresh_pro_update_bridge() {
+	$bridge_version = '1.7.7';
+	if ( $bridge_version === (string) get_option( 'smg_pro_update_bridge_version', '' ) ) {
+		return;
+	}
+
+	update_option( 'smg_pro_update_bridge_version', $bridge_version, false );
+	delete_site_transient( 'update_plugins' );
+	delete_site_transient( 'smg_pro_update_manifest_v2' );
+}
+add_action( 'admin_init', 'smg_maybe_refresh_pro_update_bridge', 1 );
 
 add_action(
 	'plugins_loaded',

@@ -11,6 +11,40 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+
+if ( ! function_exists( 'smg_get_dashboard_coverage_percentage' ) ) {
+	/**
+	 * Returns a dashboard coverage percentage without rounding incomplete data to 100%.
+	 *
+	 * A displayed 100% is reserved for a genuinely complete dataset. When at
+	 * least one item requires attention, the result is always capped at 99.
+	 * Flooring also keeps tiny deficits visible instead of rounding them away.
+	 *
+	 * @param int $filled_fields Number of completed fields.
+	 * @param int $total_fields Total number of fields considered.
+	 * @param int $items_with_issues Number of items that still require attention.
+	 * @return int Percentage from 0 to 100.
+	 */
+	function smg_get_dashboard_coverage_percentage( $filled_fields, $total_fields, $items_with_issues = 0 ) {
+		$filled_fields     = max( 0, (int) $filled_fields );
+		$total_fields      = max( 0, (int) $total_fields );
+		$items_with_issues = max( 0, (int) $items_with_issues );
+
+		if ( 0 === $total_fields ) {
+			return $items_with_issues > 0 ? 0 : 100;
+		}
+
+		$filled_fields = min( $filled_fields, $total_fields );
+		$percentage    = (int) floor( ( $filled_fields / $total_fields ) * 100 );
+
+		if ( $items_with_issues > 0 ) {
+			$percentage = min( 99, $percentage );
+		}
+
+		return max( 0, min( 100, $percentage ) );
+	}
+}
+
 if ( ! function_exists( 'smg_mark_review_notice_completed' ) ) {
 	/**
 	 * Persists the completed-review choice for the current site and user.
@@ -153,7 +187,7 @@ if ( ! function_exists( 'smg_get_content_attention_snapshot' ) ) {
 			'total_fields'          => $total_fields,
 			'filled_fields'         => $filled_fields,
 			'total_items'           => $total_items,
-			'coverage_percentage'   => $total_fields > 0 ? (int) round( ( $filled_fields / $total_fields ) * 100 ) : 100,
+			'coverage_percentage'   => smg_get_dashboard_coverage_percentage( $filled_fields, $total_fields, count( $post_issue_ids ) + count( $archive_issue_uids ) ),
 		];
 
 		set_transient( $cache_key, $snapshot, 5 * MINUTE_IN_SECONDS );
@@ -225,7 +259,7 @@ function smg_get_image_seo_analysis() {
 		];
 	}
 
-	$coverage_percentage = round( ( $filled_fields / $total_fields ) * 100 );
+	$coverage_percentage = smg_get_dashboard_coverage_percentage( $filled_fields, $total_fields, $images_with_issues );
 	return [
 		'coverage_percentage' => $coverage_percentage,
 		'images_with_issues'  => $images_with_issues,

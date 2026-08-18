@@ -300,3 +300,7 @@ msgstr "Dejar una reseña de 5 estrellas"
 
 msgid "plugin desactivado"
 msgstr "plugin desactivado"
+
+#: includes/admin/page-renderer.php
+msgid "Percentage of images that have their Alt text and other fields filled."
+msgstr "Porcentaje de imágenes que tienen completo el texto ALT y los demás campos SEO."
