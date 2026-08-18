@@ -1,5 +1,12 @@
 SEO Magic - Complete Changelog
 
+= 1.7.5 =
+* Fix: Replaced destructive Gutenberg-to-HTML-to-Gutenberg saving in Content Assistant with a block-aware safe merge.
+* Fix: Existing Gutenberg Columns, Groups, Rows, nested layouts, block attributes, media, embeds, buttons and third-party blocks remain structurally intact while supported rich-text leaf blocks are edited.
+* Safety: Added a numbered block safety map; missing, reordered or structurally changed editable blocks now abort instead of overwriting post_content.
+* AI: Gutenberg optimization now sends a marked safe projection and only merges approved paragraph, heading and list-item rich text back into the original parsed block tree.
+* Compatibility: Prepared and reviewed editor integration for the always-iframed WordPress 7.1 Post Editor without direct iframe DOM dependencies.
+
 = 1.7.4 =
 * Fix: Added support for AVIF media in AI image analysis by creating a temporary JPEG copy for the request while preserving the original Media Library attachment.
 * UX: Replaced the generic AI proxy failure with a clear server-compatibility message when Imagick or GD cannot decode AVIF.

@@ -2,9 +2,9 @@
 Contributors: mairaforesto
 Tags: seo, artificial intelligence, meta description, image seo, woocommerce
 Requires at least: 6.3
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.7.4
+Stable tag: 1.7.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -195,6 +195,13 @@ Use the WordPress.org support forum for SEO Magic Free. Pro support is handled t
 
 == Changelog ==
 
+= 1.7.5 =
+
+* Fix: Content Assistant now preserves the original Gutenberg block tree instead of rebuilding existing block posts from TinyMCE HTML.
+* Compatibility: Added safe rich-text merging for paragraphs, headings and list items while preserving Columns, Groups, Rows, layout attributes, media, buttons, embeds and third-party blocks.
+* Safety: If the editable Gutenberg block map is missing or changed, SEO Magic aborts the save instead of risking layout corruption.
+* Compatibility: Tested for the WordPress 7.1 always-iframed Post Editor workflow; editor integrations continue through WordPress data APIs rather than iframe DOM access.
+
 = 1.7.4 =
 
 * Fix: Added support for AVIF media in AI image analysis. SEO Magic now creates a temporary JPEG copy for the request, preserves the original WordPress attachment and removes the temporary file afterward.
@@ -236,6 +243,10 @@ Use the WordPress.org support forum for SEO Magic Free. Pro support is handled t
 For the complete version history, see `changelog.txt` included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.7.5 =
+
+Adds Gutenberg-safe Content Assistant editing and WordPress 7.1 compatibility. Existing block layouts are preserved and unsafe structural rewrites are rejected instead of saved.
 
 = 1.7.4 =
 

@@ -411,6 +411,223 @@ SMGOPT;
 		return $content;
 	}
 
+
+	private function is_gutenberg_block_content( $content ) {
+		return is_string( $content )
+			&& '' !== trim( $content )
+			&& function_exists( 'has_blocks' )
+			&& function_exists( 'parse_blocks' )
+			&& function_exists( 'serialize_blocks' )
+			&& has_blocks( $content );
+	}
+
+	/**
+	 * Return the editable rich-text wrapper for a safe Gutenberg leaf block.
+	 * Structural/container blocks are intentionally never rewritten by Content Assistant.
+	 */
+	private function get_gutenberg_editable_block_parts( array $block ) {
+		if ( ! empty( $block['innerBlocks'] ) ) {
+			return null;
+		}
+
+		$block_name = isset( $block['blockName'] ) ? (string) $block['blockName'] : '';
+		$tag        = '';
+
+		if ( 'core/paragraph' === $block_name ) {
+			$tag = 'p';
+		} elseif ( 'core/list-item' === $block_name ) {
+			$tag = 'li';
+		} elseif ( 'core/heading' === $block_name ) {
+			$html = isset( $block['innerHTML'] ) ? (string) $block['innerHTML'] : '';
+			if ( preg_match( '/^\s*<(h[1-6])\b/i', $html, $heading_match ) ) {
+				$tag = strtolower( $heading_match[1] );
+			}
+		}
+
+		if ( '' === $tag ) {
+			return null;
+		}
+
+		$html    = isset( $block['innerHTML'] ) ? (string) $block['innerHTML'] : '';
+		$pattern = '~^(\s*<' . preg_quote( $tag, '~' ) . '\b[^>]*>)([\s\S]*)(</' . preg_quote( $tag, '~' ) . '>\s*)$~i';
+		if ( ! preg_match( $pattern, $html, $matches ) ) {
+			return null;
+		}
+
+		// Empty layout placeholders stay untouched. TinyMCE may legitimately remove
+		// empty elements, so they must never be required for the safety map.
+		$plain_inner = html_entity_decode( wp_strip_all_tags( $matches[2] ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$plain_inner = preg_replace( '/[\x{00A0}\s]+/u', '', (string) $plain_inner );
+		if ( '' === $plain_inner ) {
+			return null;
+		}
+
+		return [
+			'tag'    => $tag,
+			'prefix' => $matches[1],
+			'inner'  => $matches[2],
+			'suffix' => $matches[3],
+		];
+	}
+
+	private function add_gutenberg_assistant_marker( $opening_tag, $tag, $index ) {
+		$opening_tag = preg_replace( '/\sdata-smg-block-index\s*=\s*(["\']).*?\1/i', '', (string) $opening_tag );
+		return preg_replace(
+			'/^(\s*<' . preg_quote( $tag, '/' ) . '\b)([^>]*)(>)/i',
+			'$1$2 data-smg-block-index="' . (int) $index . '"$3',
+			$opening_tag,
+			1
+		);
+	}
+
+	private function annotate_gutenberg_blocks_for_assistant( array &$blocks, &$index ) {
+		foreach ( $blocks as &$block ) {
+			if ( ! is_array( $block ) ) {
+				continue;
+			}
+
+			$parts = $this->get_gutenberg_editable_block_parts( $block );
+			if ( $parts ) {
+				++$index;
+				$marked_prefix          = $this->add_gutenberg_assistant_marker( $parts['prefix'], $parts['tag'], $index );
+				$marked_html            = $marked_prefix . $parts['inner'] . $parts['suffix'];
+				$block['innerHTML']      = $marked_html;
+				$block['innerContent']   = [ $marked_html ];
+			}
+
+			if ( ! empty( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ) {
+				$this->annotate_gutenberg_blocks_for_assistant( $block['innerBlocks'], $index );
+			}
+		}
+		unset( $block );
+	}
+
+	/**
+	 * Build a TinyMCE-safe projection of Gutenberg content.
+	 * The real Gutenberg serialization remains server-side; data markers identify only
+	 * rich-text leaf blocks that SEO Magic is allowed to change.
+	 */
+	private function build_gutenberg_assistant_projection( $content ) {
+		if ( ! $this->is_gutenberg_block_content( $content ) ) {
+			return $this->normalize_assistant_content_for_editor( $content );
+		}
+
+		$blocks = parse_blocks( $content );
+		$index  = 0;
+		$this->annotate_gutenberg_blocks_for_assistant( $blocks, $index );
+		$serialized = serialize_blocks( $blocks );
+
+		$persistent_fragments = [];
+		$serialized           = $this->protect_content_fragments(
+			$serialized,
+			[ '/<!--\s*wp:[\s\S]*?\/-->/i' ],
+			$persistent_fragments
+		);
+		$serialized = $this->strip_gutenberg_block_comments( $serialized );
+		$serialized = $this->restore_content_fragments( $serialized, $persistent_fragments );
+
+		return trim( str_replace( [ "\r\n", "\r" ], "\n", $serialized ) );
+	}
+
+	private function extract_gutenberg_assistant_segments( $content ) {
+		$segments = [];
+		$pattern  = '~<(p|h[1-6]|li)\b[^>]*\bdata-smg-block-index\s*=\s*(["\']?)(\d+)\2[^>]*>([\s\S]*?)</\1\s*>~i';
+
+		if ( ! preg_match_all( $pattern, (string) $content, $matches, PREG_SET_ORDER ) ) {
+			return $segments;
+		}
+
+		$expected_index = 1;
+		foreach ( $matches as $match ) {
+			$index = (int) $match[3];
+			// The marker sequence is part of the safety map. If TinyMCE or the AI
+			// reorders, duplicates, removes or invents a marker, abort the merge.
+			if ( $index !== $expected_index || isset( $segments[ $index ] ) ) {
+				return [];
+			}
+			$segments[ $index ] = [
+				'tag'   => strtolower( $match[1] ),
+				'inner' => $match[4],
+			];
+			++$expected_index;
+		}
+
+		return $segments;
+	}
+
+	private function apply_gutenberg_assistant_segments( array &$blocks, array $segments, &$index, &$error ) {
+		foreach ( $blocks as &$block ) {
+			if ( ! is_array( $block ) ) {
+				continue;
+			}
+
+			$parts = $this->get_gutenberg_editable_block_parts( $block );
+			if ( $parts ) {
+				++$index;
+				if ( ! isset( $segments[ $index ] ) || $parts['tag'] !== $segments[ $index ]['tag'] ) {
+					$error = true;
+					break;
+				}
+
+				$inner = wp_kses_post( (string) $segments[ $index ]['inner'] );
+				$html  = $parts['prefix'] . $inner . $parts['suffix'];
+				$block['innerHTML']    = $html;
+				$block['innerContent'] = [ $html ];
+			}
+
+			if ( ! empty( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ) {
+				$this->apply_gutenberg_assistant_segments( $block['innerBlocks'], $segments, $index, $error );
+				if ( $error ) {
+					break;
+				}
+			}
+		}
+		unset( $block );
+	}
+
+	/**
+	 * Merge edited rich text back into the original Gutenberg tree.
+	 * Container blocks, attributes, nested layouts and third-party blocks are preserved structurally;
+	 * only the explicitly approved leaf innerHTML is replaced before serialize_blocks().
+	 */
+	private function merge_gutenberg_assistant_projection( $canonical_content, $assistant_content ) {
+		if ( ! $this->is_gutenberg_block_content( $canonical_content ) ) {
+			return new WP_Error( 'smg_not_block_content', __( 'The selected content is not a Gutenberg block document.', 'seo-magico' ) );
+		}
+
+		$segments = $this->extract_gutenberg_assistant_segments( $assistant_content );
+		if ( empty( $segments ) ) {
+			return new WP_Error( 'smg_block_map_missing', __( 'SEO Magic protected the Gutenberg layout because the block map was missing. Reload the post in Content Assistant and try again.', 'seo-magico' ) );
+		}
+
+		$blocks = parse_blocks( $canonical_content );
+		$index  = 0;
+		$error  = false;
+		$this->apply_gutenberg_assistant_segments( $blocks, $segments, $index, $error );
+
+		if ( $error || $index !== count( $segments ) ) {
+			return new WP_Error( 'smg_block_map_mismatch', __( 'SEO Magic protected the Gutenberg layout because the editable block structure changed. Make structural block changes in the WordPress editor, then reload Content Assistant.', 'seo-magico' ) );
+		}
+
+		$serialized = serialize_blocks( $blocks );
+		if ( ! is_string( $serialized ) || '' === trim( $serialized ) ) {
+			return new WP_Error( 'smg_block_serialize_failed', __( 'SEO Magic could not safely serialize the Gutenberg content. The original post was not changed.', 'seo-magico' ) );
+		}
+
+		return $serialized;
+	}
+
+	private function get_gutenberg_optimize_context_rules() {
+		return "GUTENBERG SAFE MODE:\n"
+			. "- Elements with data-smg-block-index are the only editable content blocks.\n"
+			. "- Preserve every data-smg-block-index attribute exactly.\n"
+			. "- Preserve the exact tag name, block count, marker number, and marker order.\n"
+			. "- Do not add, delete, split, merge, wrap, or reorder marked elements.\n"
+			. "- Only improve the inner text/inline HTML of marked elements.\n"
+			. "- Do not change layout wrappers, block classes, images, embeds, buttons, tables, or unmarked structural markup.\n"
+			. "- improved_content must contain every marked element so WordPress can safely merge the text back into the original block tree.";
+	}
+
 	private function cleanup_placeholder_wrappers( $content ) {
 		$token_pattern = '(%%SMG_PROTECTED_BLOCK_\d+%%)';
 
@@ -596,7 +813,8 @@ SMGOPT;
 		}
 		wp_send_json_success([
 			'title'       => $post->post_title,
-			'content'     => $this->normalize_assistant_content_for_editor( $post->post_content ),
+			'content'     => $this->is_gutenberg_block_content( $post->post_content ) ? $this->build_gutenberg_assistant_projection( $post->post_content ) : $this->normalize_assistant_content_for_editor( $post->post_content ),
+			'block_mode'  => $this->is_gutenberg_block_content( $post->post_content ),
 			'image_id'    => $image_id,
 			'image_url'   => $image_url,
 			'image_width' => $image_width,
@@ -619,9 +837,29 @@ SMGOPT;
 			smg_send_ajax_error( new WP_Error( 'missing_content', __( 'Title and content are required.', 'seo-magico' ), [ 'status' => 422, 'retryable' => false ] ) );
 		}
 
-		$prepared_content    = $this->prepare_assistant_content_for_ai( $content );
-		$preservation_prompt = $this->build_optimize_user_context( $prompt_context );
-		$full_content_for_ai = $title . "\n\n" . $prepared_content['content_for_ai'];
+		$prepared_content     = null;
+		$gutenberg_content    = '';
+		$preservation_prompt  = $this->build_optimize_user_context( $prompt_context );
+		$content_for_ai       = '';
+
+		if ( $post_id > 0 ) {
+			$source_post = get_post( $post_id );
+			if ( $source_post && $this->is_gutenberg_block_content( $source_post->post_content ) ) {
+				$gutenberg_content = $this->merge_gutenberg_assistant_projection( $source_post->post_content, $content );
+				if ( is_wp_error( $gutenberg_content ) ) {
+					smg_send_ajax_error( $gutenberg_content );
+				}
+				$content_for_ai      = $this->build_gutenberg_assistant_projection( $gutenberg_content );
+				$preservation_prompt .= "\n\n" . $this->get_gutenberg_optimize_context_rules();
+			}
+		}
+
+		if ( '' === $content_for_ai ) {
+			$prepared_content = $this->prepare_assistant_content_for_ai( $content );
+			$content_for_ai   = $prepared_content['content_for_ai'];
+		}
+
+		$full_content_for_ai = $title . "\n\n" . $content_for_ai;
 		if ( $post_id > 0 ) {
 			$acf_content = smg_get_acf_content_for_post( $post_id );
 			if ( ! empty( $acf_content ) ) {
@@ -649,9 +887,25 @@ SMGOPT;
 			smg_send_ajax_error( $json_data );
 		}
 
-		$improved_content = $this->finalize_assistant_content( $json_data['improved_content'] ?? '', $prepared_content );
-		$original_compare = $this->normalize_text_for_compare( $content );
-		$improved_compare = $this->normalize_text_for_compare( $improved_content );
+		if ( '' !== $gutenberg_content ) {
+			$improved_block_content = $this->merge_gutenberg_assistant_projection( $gutenberg_content, (string) ( $json_data['improved_content'] ?? '' ) );
+			if ( is_wp_error( $improved_block_content ) ) {
+				smg_send_ajax_error(
+					new WP_Error(
+						'provider_invalid_block_response',
+						__( 'The AI did not preserve the Gutenberg safety map, so SEO Magic discarded the rewrite and left the post unchanged. Please try again.', 'seo-magico' ),
+						[ 'status' => 502, 'retryable' => true ]
+					)
+				);
+			}
+			$improved_content = $this->build_gutenberg_assistant_projection( $improved_block_content );
+			$original_compare = $this->normalize_text_for_compare( $gutenberg_content );
+			$improved_compare = $this->normalize_text_for_compare( $improved_block_content );
+		} else {
+			$improved_content = $this->finalize_assistant_content( $json_data['improved_content'] ?? '', $prepared_content );
+			$original_compare = $this->normalize_text_for_compare( $content );
+			$improved_compare = $this->normalize_text_for_compare( $improved_content );
+		}
 
 		if ( '' === $improved_compare || $improved_compare === $original_compare ) {
 			smg_send_ajax_error( new WP_Error( 'provider_invalid_response', __( 'The AI returned content too similar to the original. Please try again.', 'seo-magico' ), [ 'status' => 502, 'retryable' => true ] ) );
@@ -751,14 +1005,31 @@ SMGOPT;
 			$content_was_provided = $this->request_has( 'content' );
 			$normalized_content   = '';
 			if ( $content_was_provided ) {
-				$normalized_content = $this->normalize_assistant_content_for_save( (string) wp_unslash( $_POST['content'] ) );
-				$content_to_save    = $normalized_content;
-				if ( function_exists( 'wp_html_to_blocks' ) && function_exists( 'serialize_blocks' ) ) {
-					$blocks = wp_html_to_blocks( $normalized_content );
-					if ( ! empty( $blocks ) ) {
-						$serialized_blocks = serialize_blocks( $blocks );
-						if ( is_string( $serialized_blocks ) && '' !== trim( $serialized_blocks ) ) {
-							$content_to_save = $serialized_blocks;
+				$submitted_content = (string) wp_unslash( $_POST['content'] );
+				if ( $existing_post && $this->is_gutenberg_block_content( $existing_post->post_content ) ) {
+					$content_to_save = $this->merge_gutenberg_assistant_projection( $existing_post->post_content, $submitted_content );
+					if ( is_wp_error( $content_to_save ) ) {
+						$this->send_buffered_json_error(
+							$buffer_level,
+							[
+								'error_code' => $content_to_save->get_error_code(),
+								'message'    => $content_to_save->get_error_message(),
+								'retryable'  => false,
+							],
+							409
+						);
+					}
+					$normalized_content = $content_to_save;
+				} else {
+					$normalized_content = $this->normalize_assistant_content_for_save( $submitted_content );
+					$content_to_save    = $normalized_content;
+					if ( function_exists( 'wp_html_to_blocks' ) && function_exists( 'serialize_blocks' ) ) {
+						$blocks = wp_html_to_blocks( $normalized_content );
+						if ( ! empty( $blocks ) ) {
+							$serialized_blocks = serialize_blocks( $blocks );
+							if ( is_string( $serialized_blocks ) && '' !== trim( $serialized_blocks ) ) {
+								$content_to_save = $serialized_blocks;
+							}
 						}
 					}
 				}
@@ -934,159 +1205,6 @@ SMGOPT;
 		$buffer_level = $this->start_ajax_output_buffer();
 		check_ajax_referer( 'smg_main_nonce', 'nonce' );
 		$this->save_post_hardened( $buffer_level );
-		return;
-
-		try {
-			$post_id = $this->get_requested_post_id();
-			$this->require_assistant_access( $post_id );
-
-		$post_title       = isset( $_POST['post_title'] ) ? sanitize_text_field( wp_unslash( $_POST['post_title'] ) ) : '';
-		$content_html     = isset( $_POST['content'] ) ? (string) wp_unslash( $_POST['content'] ) : '';
-		$image_id         = isset( $_POST['image_id'] ) ? intval( wp_unslash( $_POST['image_id'] ) ) : 0;
-		$target_status    = isset( $_POST['target_status'] ) ? sanitize_key( wp_unslash( $_POST['target_status'] ) ) : '';
-
-		$seo_title        = isset( $_POST['seo_title'] ) ? sanitize_text_field( wp_unslash( $_POST['seo_title'] ) ) : '';
-		$url_slug         = isset( $_POST['url_slug'] ) ? sanitize_title( wp_unslash( $_POST['url_slug'] ) ) : '';
-		$meta_description = isset( $_POST['meta_description'] ) ? sanitize_textarea_field( wp_unslash( $_POST['meta_description'] ) ) : '';
-		$og_title         = isset( $_POST['og_title'] ) ? sanitize_text_field( wp_unslash( $_POST['og_title'] ) ) : '';
-		$og_description   = isset( $_POST['og_description'] ) ? sanitize_textarea_field( wp_unslash( $_POST['og_description'] ) ) : '';
-		$og_image_id      = isset( $_POST['og_image_id'] ) ? intval( wp_unslash( $_POST['og_image_id'] ) ) : 0;
-		$alt_text         = isset( $_POST['alt_text'] ) ? sanitize_text_field( wp_unslash( $_POST['alt_text'] ) ) : '';
-		$tags_string      = isset( $_POST['tags'] ) ? sanitize_text_field( wp_unslash( $_POST['tags'] ) ) : '';
-		$schema_data_json = isset( $_POST['schema_data'] ) ? wp_unslash( $_POST['schema_data'] ) : '';
-
-		if ( ! in_array( $target_status, [ 'draft', 'publish', 'pending', 'private', 'future' ], true ) ) {
-			$target_status = '';
-		}
-
-		if ( empty( $post_title ) ) {
-			$this->send_buffered_json_error( $buffer_level, [ 'message' => __( 'Title cannot be empty.', 'seo-magico' ) ] );
-		}
-
-		$normalized_content = $this->normalize_assistant_content_for_save( $content_html );
-		$content_to_save    = $normalized_content;
-		if ( function_exists( 'wp_html_to_blocks' ) && function_exists( 'serialize_blocks' ) ) {
-			$blocks = wp_html_to_blocks( $normalized_content );
-			if ( ! empty( $blocks ) ) {
-				$serialized_blocks = serialize_blocks( $blocks );
-				if ( is_string( $serialized_blocks ) && '' !== trim( $serialized_blocks ) ) {
-					$content_to_save = $serialized_blocks;
-				}
-			}
-		}
-
-		$post_data     = [ 'post_title' => $post_title, 'post_content' => $content_to_save ];
-		$update_result = 0;
-
-		if ( $post_id > 0 ) {
-			$post_data['ID'] = $post_id;
-			$status          = get_post_status( $post_id );
-			if ( ! empty( $target_status ) && $target_status !== $status ) {
-				$post_data['post_status'] = $target_status;
-			}
-			if ( ! empty( $url_slug ) && 'publish' !== $status ) {
-				$post_data['post_name'] = $url_slug;
-			}
-			$update_result = wp_update_post( $post_data, true );
-		} else {
-			$post_data['post_status'] = $target_status ? $target_status : 'draft';
-			$post_data['post_author'] = get_current_user_id();
-			if ( ! empty( $url_slug ) ) {
-				$post_data['post_name'] = $url_slug;
-			}
-			$update_result = wp_insert_post( $post_data, true );
-			if ( ! is_wp_error( $update_result ) && $update_result > 0 ) {
-				$post_id = $update_result;
-			}
-		}
-
-		if ( is_wp_error( $update_result ) ) {
-			$this->send_buffered_json_error( $buffer_level, [ 'message' => 'Error saving post: ' . $update_result->get_error_message() ] );
-		}
-
-		if ( function_exists( 'smg_elementor_sync_content' ) ) {
-			smg_elementor_sync_content( (int) $post_id, (string) $normalized_content );
-		}
-
-		if ( $image_id > 0 ) {
-			set_post_thumbnail( $post_id, $image_id );
-			if ( ! empty( $alt_text ) ) {
-				update_post_meta( $image_id, '_wp_attachment_image_alt', $alt_text );
-			}
-		} else {
-			delete_post_thumbnail( $post_id );
-		}
-
-		$metadata_to_save = [
-			'meta_title'          => $seo_title,
-			'meta_description'    => $meta_description,
-			'og_title'            => $og_title ?: $seo_title,
-			'og_description'      => $og_description ?: $meta_description,
-			'twitter_title'       => $og_title ?: $seo_title,
-			'twitter_description' => $og_description ?: $meta_description,
-		];
-		if ( function_exists( 'smg_save_metadata_for_post_id' ) ) {
-			smg_save_metadata_for_post_id( $post_id, $metadata_to_save );
-		}
-
-		if ( ! empty( $tags_string ) ) {
-			wp_set_post_tags( $post_id, array_map( 'trim', explode( ',', $tags_string ) ), false );
-		} else {
-			wp_set_post_tags( $post_id, [], false );
-		}
-
-		// --- DEDUPLICACIÓN DE SCHEMA ---
-		if ( ! empty( $schema_data_json ) ) {
-			$schemas_array = json_decode( $schema_data_json, true );
-			if ( is_array( $schemas_array ) && ! empty( $schemas_array ) ) {
-				// Usamos la nueva función inteligente para fusionar.
-				$final_schema = $this->smg_deduplicate_schema( $schemas_array );
-				if ( function_exists( 'smg_sanitize_custom_schema_for_storage' ) ) {
-					$final_schema = smg_sanitize_custom_schema_for_storage( $final_schema );
-				}
-
-				if ( ! function_exists( 'smg_validate_custom_schema_for_output' ) || smg_validate_custom_schema_for_output( $final_schema ) ) {
-					update_post_meta( $post_id, '_smg_custom_schema', $final_schema );
-					delete_post_meta( $post_id, '_smg_schema_draft' );
-					update_post_meta( $post_id, '_smg_schema_state', 'approved' );
-				} else {
-					delete_post_meta( $post_id, '_smg_custom_schema' );
-					update_post_meta( $post_id, '_smg_schema_state', 'disabled' );
-				}
-			} else {
-				delete_post_meta( $post_id, '_smg_custom_schema' );
-			}
-		} else {
-			delete_post_meta( $post_id, '_smg_custom_schema' );
-		}
-
-		if ( $og_image_id > 0 ) {
-			update_post_meta( $post_id, '_smg_og_image_id', $og_image_id );
-		} else {
-			delete_post_meta( $post_id, '_smg_og_image_id' );
-		}
-
-		if ( function_exists( 'smg_update_link_counts_meta' ) ) {
-			$post = get_post( $post_id );
-			if ( $post ) {
-				smg_update_link_counts_meta( $post_id, $post );
-			}
-		}
-
-		$this->send_buffered_json_success(
-			$buffer_level,
-			[
-				'edit_url'    => get_edit_post_link( $post_id, 'raw' ),
-				'post_id'     => (int) $post_id,
-				'post_status' => get_post_status( $post_id ),
-			]
-		);
-		} catch ( \Throwable $e ) {
-			if ( '__wp_die__' === $e->getMessage() ) {
-				throw $e;
-			}
-			$this->send_buffered_json_error( $buffer_level, [ 'message' => $e->getMessage() ], 500 );
-		}
 	}
 
 	public function direct_save_post() {
