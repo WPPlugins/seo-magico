@@ -4,7 +4,7 @@ Tags: seo, artificial intelligence, meta description, image seo, woocommerce
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.7.7
+Stable tag: 1.7.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -194,6 +194,11 @@ Use the WordPress.org support forum for SEO Magic Free. Pro support is handled t
 8. Site Health Audit with content priorities and technical SEO information.
 
 == Changelog ==
+
+= 1.7.8 =
+
+* Fix: Empty post metadata fields no longer appear as the literal text `undefined` in the editor modal.
+* UX: Metadata actions now explain when Yoast SEO, Rank Math or AIOSEO must be activated or selected instead of reporting a false successful save.
 
 = 1.7.5 =
 

@@ -14,7 +14,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 function smg_get_metadata_for_post_id( $post_id ) {
 	$integration = smg_get_active_seo_integration();
 	$keys        = smg_get_seo_meta_keys( $integration );
-	$metadata    = [];
+	$metadata    = array_fill_keys(
+		[ 'meta_title', 'meta_description', 'og_title', 'og_description', 'twitter_title', 'twitter_description' ],
+		''
+	);
 	foreach ( $keys as $clean_name => $db_key ) {
 		$metadata[ $clean_name ] = smg_get_seo_meta_value( $post_id, $clean_name, $integration );
 	}
@@ -163,4 +166,3 @@ function smg_update_word_count_meta( $post_id, $post ) {
 	$word_count = str_word_count( wp_strip_all_tags( $post->post_content ) );
 	update_post_meta( $post_id, '_smg_word_count', $word_count );
 }
-

@@ -18,6 +18,21 @@ class SMG_Ajax_Posts_Handler {
 		add_action( 'wp_ajax_smg_generate_archive_in_modal', [ $this, 'generate_archive_in_modal' ] );
 	}
 
+	private function require_active_seo_integration() {
+		if ( smg_get_active_seo_integration() ) {
+			return;
+		}
+
+		$active_integrations = smg_get_active_seo_integrations();
+		if ( empty( $active_integrations ) ) {
+			$message = __( 'No compatible SEO plugin detected (Yoast, Rank Math, or AIOSEO).', 'seo-magico' ) . ' ' . __( 'Please install and activate a compatible plugin for SEO Magic to save the generated metadata.', 'seo-magico' );
+		} else {
+			$message = __( 'Warning: More than one active SEO plugin detected. It is recommended to use only one to avoid conflicts.', 'seo-magico' ) . ' ' . __( 'Choose the SEO plugin where the data will be saved. Only active plugins are selectable.', 'seo-magico' );
+		}
+
+		smg_send_ajax_error( new WP_Error( 'seo_integration_required', $message, [ 'status' => 409 ] ) );
+	}
+
 	public function get_posts() {
 		check_ajax_referer( 'smg_main_nonce', 'nonce' );
 		if ( ! current_user_can( 'edit_posts' ) ) {
@@ -300,6 +315,7 @@ class SMG_Ajax_Posts_Handler {
 		if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) ) {
 			smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'Permission denied or invalid ID.', 'seo-magico' ), [ 'status' => 403 ] ) );
 		}
+		$this->require_active_seo_integration();
 		wp_send_json_success( smg_get_metadata_for_post_id( $post_id ) );
 	}
 
@@ -309,6 +325,7 @@ class SMG_Ajax_Posts_Handler {
 		if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) ) {
 			smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'Permission denied or invalid ID.', 'seo-magico' ), [ 'status' => 403 ] ) );
 		}
+		$this->require_active_seo_integration();
 		$metadata = isset( $_POST['metadata'] ) ? wp_unslash( (array) $_POST['metadata'] ) : [];
 		smg_save_metadata_for_post_id( $post_id, $metadata );
 		$new_coverage = smg_calculate_coverage_for_post_id( $post_id );
@@ -321,6 +338,7 @@ class SMG_Ajax_Posts_Handler {
 		if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) ) {
 			smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'Permission denied or invalid ID.', 'seo-magico' ), [ 'status' => 403 ] ) );
 		}
+		$this->require_active_seo_integration();
 
 		$result = smg_generate_metadata_for_post( $post_id );
 
@@ -355,6 +373,7 @@ class SMG_Ajax_Posts_Handler {
 		if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) ) {
 			smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'Permission denied or invalid ID.', 'seo-magico' ), [ 'status' => 403 ] ) );
 		}
+		$this->require_active_seo_integration();
 
 		// 1. Generar con IA (Usamos la función optimizada que hicimos antes)
 		// Nota: smg_generate_metadata_for_post ignora el 2do argumento si no lo usa, pero es seguro.

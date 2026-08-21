@@ -1,5 +1,10 @@
 SEO Magic - Complete Changelog
 
+= 1.7.8 =
+* Fix: Empty metadata fields no longer appear as the literal text `undefined` in the post editor modal.
+* UX: Metadata actions now explain when a compatible SEO provider must be activated or selected instead of reporting a false successful save.
+* Safety: Post metadata responses always use a complete, empty-safe field shape.
+
 = 1.7.7 =
 * Fix: Dashboard coverage can no longer round incomplete content or image SEO data up to 100%; a displayed 100% now means there are zero items requiring attention.
 * UX: Coverage percentages use a conservative floor for incomplete datasets so small remaining deficits stay visible.

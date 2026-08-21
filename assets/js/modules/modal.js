@@ -40,6 +40,19 @@
             return $('<div/>').html(value === undefined || value === null ? '' : String(value)).text().replace(/\s+/g, ' ').trim().toLowerCase();
         }
 
+        function escapeMetaValue(value) {
+            return $('<div/>').text(value === undefined || value === null ? '' : String(value)).html();
+        }
+
+        function prepareMetadataForForm(meta, fields) {
+            var prepared = {};
+            meta = meta && typeof meta === 'object' ? meta : {};
+            fields.forEach(function(field) {
+                prepared[field] = escapeMetaValue(meta[field]);
+            });
+            return prepared;
+        }
+
         function hasAllMetadata(meta, fields) {
             meta = meta || {};
             for (var i = 0; i < fields.length; i++) {
@@ -202,8 +215,8 @@
                         if (window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.errorSavingData.replace('{message}', response.data.message), 'error'); 
                     }
                 },
-                error: function() { 
-                    if (window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.communicationError, 'error'); 
+                error: function(jqXHR) {
+                    if (window.smgShowNotification) window.smgShowNotification(smgModalAjaxError(jqXHR, smg_main_ajax.i18n.communicationError), 'error');
                 },
                 complete: function() { 
                     $saveButton.text(smg_main_ajax.i18n.saveChanges).prop('disabled', false); 
@@ -239,7 +252,7 @@
 
         // --- Función reutilizable para el formulario de metadatos (para Posts y Products) ---
         function getPostFieldsHtml(meta) {
-            Object.keys(meta).forEach(function(key) { meta[key] = $('<div/>').text(meta[key]).html(); });
+            meta = prepareMetadataForForm(meta, getPostMetadataFields());
             var formHtml = '<div class="smg-modal-generate-all">' +
                 buildContextualAllButton(meta, getPostMetadataFields(), 'smg-generate-all-button') +
                 '</div>' +
@@ -259,8 +272,7 @@
         }
 
         function getArchiveFieldsHtml(meta) {
-            meta = meta || {};
-            Object.keys(meta).forEach(function(key) { meta[key] = $('<div/>').text(meta[key]).html(); });
+            meta = prepareMetadataForForm(meta, ['meta_description']);
             return '<div class="smg-modal-generate-all">' +
                 buildContextualAllButton(meta, ['meta_description'], 'smg-generate-all-button') +
                 '</div>' +
@@ -287,13 +299,13 @@
                             updateCharCounter($(this), rules);
                         });
                     } else { 
-                        // FIX: Removed inline style, added class
-                        $('#smg-modal-body').html('<p class="smg-error-text">' + smg_main_ajax.i18n.errorLoadingMetadata + '</p>'); 
+                        var message = response.data && response.data.message ? response.data.message : smg_main_ajax.i18n.errorLoadingMetadata;
+                        $('#smg-modal-body').empty().append($('<p/>', { 'class': 'smg-error-text', text: message }));
                     }
                 },
-                error: function() { 
-                    // FIX: Removed inline style, added class
-                    $('#smg-modal-body').html('<p class="smg-error-text">' + smg_main_ajax.i18n.communicationError + '</p>'); 
+                error: function(jqXHR) {
+                    var message = smgModalAjaxError(jqXHR, smg_main_ajax.i18n.communicationError);
+                    $('#smg-modal-body').empty().append($('<p/>', { 'class': 'smg-error-text', text: message }));
                 }
             });
         }
