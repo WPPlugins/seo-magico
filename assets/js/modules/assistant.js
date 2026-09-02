@@ -361,16 +361,9 @@
     };
 
     function getAssistantLinkContent() {
-        if (typeof tinymce !== 'undefined' && typeof tinymce.triggerSave === 'function') {
-            tinymce.triggerSave();
-        }
-
-        if (contentEditor && typeof contentEditor.getContent === 'function') {
-            return contentEditor.getContent();
-        }
-
-        if (typeof tinymce !== 'undefined' && tinymce.get('smg-assistant-content')) {
-            return tinymce.get('smg-assistant-content').getContent();
+        var editor = contentEditor || ((typeof tinymce !== 'undefined') ? tinymce.get('smg-assistant-content') : null);
+        if (editor && typeof editor.getContent === 'function' && !(typeof editor.isHidden === 'function' && editor.isHidden())) {
+            return editor.getContent();
         }
 
         return $('#smg-assistant-content').val() || '';
@@ -521,6 +514,15 @@
         var mediaFrame;
         var originalContent = '';
         var initialPostId = parseInt($assistantPage.data('initial-post-id') || 0, 10) || 0;
+        var currentGutenbergBlockMap = null;
+        var initialBlockMapText = $('#smg-initial-gutenberg-block-map').text();
+        if (initialBlockMapText) {
+            try {
+                currentGutenbergBlockMap = JSON.parse(initialBlockMapText);
+            } catch (ignore) {
+                currentGutenbergBlockMap = null;
+            }
+        }
         window.currentPostId = initialPostId || parseInt((smg_main_ajax && smg_main_ajax.load_post_id) || 0, 10) || 0;
         window.currentPostStatus = '';
 
@@ -533,9 +535,15 @@
             return parseInt(window.currentPostId, 10) || 0;
         }
 
-        function setLoadedAssistantContent(content) {
+        function getSerializedGutenbergBlockMap() {
+            return currentGutenbergBlockMap ? JSON.stringify(currentGutenbergBlockMap) : '';
+        }
+
+        function setLoadedAssistantContent(content, blockMap) {
             var nextContent = content || '';
             var $textarea = $('#smg-assistant-content');
+
+            currentGutenbergBlockMap = blockMap && typeof blockMap === 'object' ? blockMap : null;
 
             // Always update the textarea first. When TinyMCE initializes later,
             // WordPress has the selected post content available instead of the
@@ -837,8 +845,6 @@
             });
         }
 
-        loadPostsForEditing();
-
         $pagination.on('click', 'a.page-numbers', function(e) {
             e.preventDefault();
             tableState.currentPage = $(this).data('page');
@@ -930,7 +936,7 @@
                         $('#smg-assistant-save-button').text(saveButtonText);
 
                         $('#smg-assistant-title').val(response.data.title);
-                        setLoadedAssistantContent(response.data.content);
+                        setLoadedAssistantContent(response.data.content, response.data.block_map);
 
                         if (response.data.image_id) {
                             $imageIdInput.val(response.data.image_id);
@@ -985,11 +991,11 @@
             $removeImageButton.hide();
         });
 
-        $optimizeButton.on('click', function(e) {
+        $optimizeButton.off('click.smgOptimize').on('click.smgOptimize', function(e) {
             e.preventDefault();
             var $card = $assistantPage;
             var title = $('#smg-assistant-title').val();
-            var content = (typeof tinymce !== 'undefined' && tinymce.get('smg-assistant-content')) ? tinymce.get('smg-assistant-content').getContent() : $('#smg-assistant-content').val();
+            var content = getAssistantLinkContent();
             originalContent = content;
             var imageId = $imageIdInput.val();
             var focusKeyword = $('#smg_focus_keyword').val();
@@ -1016,6 +1022,7 @@
                     post_id: getCurrentPostId(),
                     title: title,
                     content: content,
+                    block_map: getSerializedGutenbergBlockMap(),
                     image_id: imageId,
                     focus_keyword: focusKeyword,
                     prompt_context: promptContext
@@ -1180,11 +1187,28 @@
                         window.smgShowNotification(smg_main_ajax.i18n.error + ': ' + (response.data ? response.data.message : 'Unknown error'), 'error');
                     }
                 },
+                error: function(jqXHR) {
+                    var message = extractAjaxErrorMessage(
+                        jqXHR,
+                        smg_main_ajax.i18n.communicationError || 'Communication error.'
+                    );
+
+                    if (typeof window.smgShowNotification === 'function') {
+                        window.smgShowNotification(message, 'error');
+                    } else if (window.console && typeof window.console.error === 'function') {
+                        window.console.error('SEO Magic Content Assistant:', message);
+                    }
+                },
                 complete: function() {
                     $card.removeClass('is-processing');
                 }
             });
         });
+
+        // Bind the primary optimization action before the initial post-list request.
+        // This keeps the Optimize button functional even if another plugin or an
+        // unexpected admin AJAX prefilter breaks the auxiliary post-list request.
+        loadPostsForEditing();
 
         $step2Fields.on('click', '#smg-back-to-edit', function() {
             if (tinymce.get('smg-assistant-content')) {
@@ -1275,7 +1299,7 @@
 
         function submitReviewedPost($button, targetStatus) {
             var isPublishing = targetStatus === 'publish';
-            var editorContent = tinymce.get('smg-assistant-content') ? tinymce.get('smg-assistant-content').getContent() : '';
+            var editorContent = getAssistantLinkContent();
             var currentId = getCurrentPostId();
             var reviewTitle = $('#review-post-title').val();
             var buttonText = isPublishing
@@ -1302,6 +1326,7 @@
                     post_id: currentId,
                     post_title: reviewTitle,
                     content: editorContent,
+                    block_map: getSerializedGutenbergBlockMap(),
                     image_id: $imageIdInput.val(),
                     seo_title: $('#review-seo-title').val(),
                     url_slug: $('#review-url-slug').val(),
@@ -1361,7 +1386,7 @@
             var originalText = $btn.text();
 
             var title = $('#smg-assistant-title').val();
-            var content = contentEditor ? contentEditor.getContent() : '';
+            var content = getAssistantLinkContent();
             var imageId = $imageIdInput.val();
 
             if (!title.trim()) {
@@ -1380,6 +1405,7 @@
                     post_id: getCurrentPostId(),
                     post_title: title,
                     content: content,
+                    block_map: getSerializedGutenbergBlockMap(),
                     image_id: imageId,
                     schema_data: JSON.stringify(schemaGraphs)
                 },
@@ -1726,7 +1752,7 @@
                         $('#smg-assistant-save-button').text(saveButtonText);
 
                         $('#smg-assistant-title').val(response.data.title);
-                        setLoadedAssistantContent(response.data.content);
+                        setLoadedAssistantContent(response.data.content, response.data.block_map);
 
                         if (response.data.image_id) {
                             $imageIdInput.val(response.data.image_id);

@@ -576,6 +576,7 @@ function smg_render_assistant_page() {
 	$initial_image_id    = 0;
 	$initial_image_url   = '';
 	$initial_image_width = 0;
+	$initial_block_map   = null;
 
 	// Preload the selected post on the initial PHP render. This makes Site
 	// Health's Edit action reliable even when TinyMCE takes longer to initialize
@@ -588,7 +589,14 @@ function smg_render_assistant_page() {
 
 		if ( $initial_post && in_array( $initial_post->post_type, $allowed_post_types, true ) ) {
 			$initial_title    = $initial_post->post_title;
-			$initial_content  = $initial_post->post_content;
+			$assistant_handler = $GLOBALS['smg_ajax_assistant_handler'] ?? null;
+			if ( $assistant_handler instanceof SMG_Ajax_Assistant_Handler ) {
+				$assistant_state   = $assistant_handler->get_gutenberg_assistant_state( $initial_post->post_content, $post_id );
+				$initial_content   = $assistant_state['content'];
+				$initial_block_map = $assistant_state['block_map'];
+			} else {
+				$initial_content = $initial_post->post_content;
+			}
 			$initial_image_id = get_post_thumbnail_id( $post_id );
 
 			if ( $initial_image_id ) {
@@ -652,6 +660,7 @@ function smg_render_assistant_page() {
 
 		<div class="<?php echo $is_gemini_ready ? '' : 'smg-gemini-gated-content'; ?>">
 		<div class="smg-card" id="smg-assistant-main-card" data-initial-post-id="<?php echo esc_attr( $post_id ); ?>">
+			<script type="application/json" id="smg-initial-gutenberg-block-map"><?php echo wp_json_encode( $initial_block_map, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?></script>
 			<div class="smg-processing-overlay">
 				<div class="smg-processing-content">
 					<span class="dashicons dashicons-update smg-spin"></span>
@@ -797,11 +806,11 @@ function smg_render_assistant_page() {
 				</div>
 			</div>
 			<div id="smg-step-1-controls">
-				<button id="smg-assistant-save-button" class="button button-secondary">
+				<button type="button" id="smg-assistant-save-button" class="button button-secondary">
 					<?php echo $post_id > 0 ? esc_html__( 'Update Post & Continue', 'seo-magico' ) : esc_html__( 'Save as Draft & Continue', 'seo-magico' ); ?>
 				</button>
 				
-				<button id="smg-assistant-optimize-button" class="smg-button-gradient">
+				<button type="button" id="smg-assistant-optimize-button" class="smg-button-gradient">
 					<img src="<?php echo esc_url( ( defined( 'SMG_PLUGIN_URL' ) ? SMG_PLUGIN_URL : plugins_url( '/', dirname( __FILE__, 2 ) ) ) . 'assets/images/icon-white.svg' ); ?>" alt="Logo" class="smg-button-icon-logo"> 
 					<?php esc_html_e( 'Optimize Content & Review Metadata', 'seo-magico' ); ?>
 				</button>

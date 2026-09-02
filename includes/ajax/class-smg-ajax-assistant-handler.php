@@ -225,14 +225,6 @@ SMGOPT;
 ", $parts ) );
 	}
 
-	private function normalize_text_for_compare( $text ) {
-		$text = wp_strip_all_tags( (string) $text );
-		$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-		$text = strtolower( $text );
-		$text = preg_replace( '/\s+/', ' ', $text );
-		return trim( (string) $text );
-	}
-
 	private function get_assistant_allowed_html() {
 		static $allowed_html = null;
 
@@ -470,86 +462,384 @@ SMGOPT;
 		];
 	}
 
-	private function add_gutenberg_assistant_marker( $opening_tag, $tag, $index ) {
-		$opening_tag = preg_replace( '/\sdata-smg-block-index\s*=\s*(["\']).*?\1/i', '', (string) $opening_tag );
-		return preg_replace(
-			'/^(\s*<' . preg_quote( $tag, '/' ) . '\b)([^>]*)(>)/i',
-			'$1$2 data-smg-block-index="' . (int) $index . '"$3',
-			$opening_tag,
-			1
-		);
+	/**
+	 * Return editable text fragments from legacy/raw core blocks without exposing
+	 * their structural HTML to TinyMCE. Offsets refer to the canonical innerHTML
+	 * and are used only server-side when the text is reinserted.
+	 */
+	private function get_gutenberg_editable_html_fragments( array $block ) {
+		if ( ! empty( $block['innerBlocks'] ) ) {
+			return [];
+		}
+
+		$block_name = isset( $block['blockName'] ) ? (string) $block['blockName'] : '';
+		$supported  = [ '', 'core/freeform', 'core/html', 'core/list', 'core/quote', 'core/pullquote' ];
+		if ( ! in_array( $block_name, $supported, true ) ) {
+			return [];
+		}
+
+		$html = isset( $block['innerHTML'] ) ? (string) $block['innerHTML'] : '';
+		if ( '' === trim( $html ) ) {
+			return [];
+		}
+
+		$pattern = '~<(p|h[1-6]|li)\b[^>]*>([\s\S]*?)</\1\s*>~i';
+		if ( ! preg_match_all( $pattern, $html, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE ) ) {
+			return [];
+		}
+
+		$protected_ranges = [];
+		$protected_pattern = '~<!--[\s\S]*?-->|<(script|style|pre|code|template|textarea)\b[^>]*>[\s\S]*?</\1\s*>~i';
+		if ( preg_match_all( $protected_pattern, $html, $protected_matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE ) ) {
+			foreach ( $protected_matches as $protected_match ) {
+				$protected_ranges[] = [
+					'start' => (int) $protected_match[0][1],
+					'end'   => (int) $protected_match[0][1] + strlen( (string) $protected_match[0][0] ),
+				];
+			}
+		}
+
+		$fragments = [];
+		foreach ( $matches as $match ) {
+			$full        = (string) $match[0][0];
+			$full_offset = (int) $match[0][1];
+			$tag         = strtolower( (string) $match[1][0] );
+			$inner       = (string) $match[2][0];
+			$inner_start = (int) $match[2][1] - $full_offset;
+			$is_protected = false;
+			foreach ( $protected_ranges as $protected_range ) {
+				if ( $full_offset >= $protected_range['start'] && $full_offset < $protected_range['end'] ) {
+					$is_protected = true;
+					break;
+				}
+			}
+			if ( $is_protected ) {
+				continue;
+			}
+
+			$plain_inner = html_entity_decode( wp_strip_all_tags( $inner ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			$plain_inner = preg_replace( '/[\x{00A0}\s]+/u', '', (string) $plain_inner );
+			if ( '' === $plain_inner ) {
+				continue;
+			}
+
+			// A list item containing nested block-level markup is structural, not a
+			// safe rich-text leaf. Its inner text remains untouched in the source.
+			if ( 'li' === $tag && preg_match( '/<(?:address|article|aside|blockquote|details|div|h[1-6]|li|ol|p|pre|section|table|ul)\b/i', $inner ) ) {
+				continue;
+			}
+
+			$fragments[] = [
+				'tag'    => $tag,
+				'start'  => $full_offset,
+				'length' => strlen( $full ),
+				'prefix' => substr( $full, 0, $inner_start ),
+				'inner'  => $inner,
+				'suffix' => substr( $full, $inner_start + strlen( $inner ) ),
+			];
+		}
+
+		return $fragments;
 	}
 
-	private function annotate_gutenberg_blocks_for_assistant( array &$blocks, &$index ) {
-		foreach ( $blocks as &$block ) {
+	private function render_gutenberg_html_fragment_projection( array $fragments ) {
+		$projection = '';
+		$list_open  = false;
+
+		foreach ( $fragments as $fragment ) {
+			$is_list_item = 'li' === $fragment['tag'];
+			if ( $is_list_item && ! $list_open ) {
+				$projection .= "<ul>\n";
+				$list_open = true;
+			} elseif ( ! $is_list_item && $list_open ) {
+				$projection .= "</ul>\n";
+				$list_open = false;
+			}
+
+			$projection .= '<' . $fragment['tag'] . '>' . $fragment['inner'] . '</' . $fragment['tag'] . ">\n";
+		}
+
+		if ( $list_open ) {
+			$projection .= "</ul>\n";
+		}
+
+		return $projection;
+	}
+
+	private function get_gutenberg_projection_outline( $content ) {
+		$outline = [];
+		if ( preg_match_all( '/<(p|h[1-6]|ul|ol|li)\b/i', (string) $content, $matches ) ) {
+			foreach ( $matches[1] as $tag ) {
+				$outline[] = strtolower( (string) $tag );
+			}
+		}
+
+		return $outline;
+	}
+
+	/**
+	 * Build the editor projection and its out-of-band map from parse_blocks().
+	 * TinyMCE receives only editable rich-text leaves; canonical block wrappers,
+	 * attributes and non-text blocks never enter the editable HTML contract.
+	 */
+	private function render_gutenberg_assistant_blocks( array $blocks, array $parent_path, array &$editable ) {
+		$projection = '';
+
+		foreach ( $blocks as $block_index => $block ) {
 			if ( ! is_array( $block ) ) {
 				continue;
 			}
 
+			$path  = array_merge( $parent_path, [ (int) $block_index ] );
 			$parts = $this->get_gutenberg_editable_block_parts( $block );
 			if ( $parts ) {
-				++$index;
-				$marked_prefix          = $this->add_gutenberg_assistant_marker( $parts['prefix'], $parts['tag'], $index );
-				$marked_html            = $marked_prefix . $parts['inner'] . $parts['suffix'];
-				$block['innerHTML']      = $marked_html;
-				$block['innerContent']   = [ $marked_html ];
+				$editable[] = [
+					'path' => $path,
+					'mode' => 'block',
+					'tag'  => $parts['tag'],
+				];
+				$projection .= '<' . $parts['tag'] . '>' . $parts['inner'] . '</' . $parts['tag'] . ">\n";
+				continue;
 			}
 
-			if ( ! empty( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ) {
-				$this->annotate_gutenberg_blocks_for_assistant( $block['innerBlocks'], $index );
+			$html_fragments = $this->get_gutenberg_editable_html_fragments( $block );
+			if ( ! empty( $html_fragments ) ) {
+				foreach ( $html_fragments as $fragment_index => $fragment ) {
+					$editable[] = [
+						'path'     => $path,
+						'mode'     => 'fragment',
+						'fragment' => (int) $fragment_index,
+						'tag'      => $fragment['tag'],
+					];
+				}
+				$projection .= $this->render_gutenberg_html_fragment_projection( $html_fragments );
+				continue;
+			}
+
+			if ( empty( $block['innerBlocks'] ) || ! is_array( $block['innerBlocks'] ) ) {
+				continue;
+			}
+
+			$children = $this->render_gutenberg_assistant_blocks( $block['innerBlocks'], $path, $editable );
+			if ( '' === trim( $children ) ) {
+				continue;
+			}
+
+			if ( 'core/list' === ( $block['blockName'] ?? '' ) ) {
+				$list_tag    = ! empty( $block['attrs']['ordered'] ) ? 'ol' : 'ul';
+				$projection .= '<' . $list_tag . ">\n" . $children . '</' . $list_tag . ">\n";
+			} else {
+				$projection .= $children;
 			}
 		}
-		unset( $block );
+
+		return $projection;
+	}
+
+	private function build_gutenberg_assistant_state( $content, $post_id = 0 ) {
+		$editable   = [];
+		$projection = $this->render_gutenberg_assistant_blocks( parse_blocks( $content ), [], $editable );
+		$projection = trim( str_replace( [ "\r\n", "\r" ], "\n", $projection ) );
+
+		return [
+			'content'   => $projection,
+			'block_map' => [
+				'version'     => 2,
+				'post_id'     => (int) $post_id,
+				'source_hash' => hash( 'sha256', (string) $content ),
+				'editable'    => $editable,
+				'outline'     => $this->get_gutenberg_projection_outline( $projection ),
+			],
+		];
 	}
 
 	/**
-	 * Build a TinyMCE-safe projection of Gutenberg content.
-	 * The real Gutenberg serialization remains server-side; data markers identify only
-	 * rich-text leaf blocks that SEO Magic is allowed to change.
+	 * Public read-only state builder used by the initial PHP render and AJAX load.
 	 */
-	private function build_gutenberg_assistant_projection( $content ) {
+	public function get_gutenberg_assistant_state( $content, $post_id = 0 ) {
 		if ( ! $this->is_gutenberg_block_content( $content ) ) {
-			return $this->normalize_assistant_content_for_editor( $content );
+			return [
+				'content'   => $this->normalize_assistant_content_for_editor( $content ),
+				'block_map' => null,
+			];
 		}
 
-		$blocks = parse_blocks( $content );
-		$index  = 0;
-		$this->annotate_gutenberg_blocks_for_assistant( $blocks, $index );
-		$serialized = serialize_blocks( $blocks );
-
-		$persistent_fragments = [];
-		$serialized           = $this->protect_content_fragments(
-			$serialized,
-			[ '/<!--\s*wp:[\s\S]*?\/-->/i' ],
-			$persistent_fragments
-		);
-		$serialized = $this->strip_gutenberg_block_comments( $serialized );
-		$serialized = $this->restore_content_fragments( $serialized, $persistent_fragments );
-
-		return trim( str_replace( [ "\r\n", "\r" ], "\n", $serialized ) );
+		return $this->build_gutenberg_assistant_state( $content, $post_id );
 	}
 
-	private function extract_gutenberg_assistant_segments( $content ) {
-		$segments = [];
-		$pattern  = '~<(p|h[1-6]|li)\b[^>]*\bdata-smg-block-index\s*=\s*(["\']?)(\d+)\2[^>]*>([\s\S]*?)</\1\s*>~i';
+	private function get_requested_gutenberg_block_map() {
+		if ( ! isset( $_POST['block_map'] ) || ! is_string( $_POST['block_map'] ) ) {
+			return null;
+		}
 
-		if ( ! preg_match_all( $pattern, (string) $content, $matches, PREG_SET_ORDER ) ) {
+		$map = json_decode( (string) wp_unslash( $_POST['block_map'] ), true );
+		return is_array( $map ) ? $map : null;
+	}
+
+	private function validate_gutenberg_assistant_map( $canonical_content, $post_id, $received_map ) {
+		if ( ! is_array( $received_map ) ) {
+			return new WP_Error( 'smg_block_map_missing', __( 'SEO Magic protected the Gutenberg layout because the block map was missing. Reload the post in Content Assistant and try again.', 'seo-magico' ) );
+		}
+
+		$expected_map = $this->build_gutenberg_assistant_state( $canonical_content, $post_id )['block_map'];
+		$source_hash  = isset( $received_map['source_hash'] ) ? (string) $received_map['source_hash'] : '';
+		$map_matches  = 2 === (int) ( $received_map['version'] ?? 0 )
+			&& (int) ( $received_map['post_id'] ?? 0 ) === (int) $post_id
+			&& 64 === strlen( $source_hash )
+			&& hash_equals( $expected_map['source_hash'], $source_hash )
+			&& wp_json_encode( $received_map['editable'] ?? null ) === wp_json_encode( $expected_map['editable'] )
+			&& wp_json_encode( $received_map['outline'] ?? null ) === wp_json_encode( $expected_map['outline'] );
+
+		if ( ! $map_matches ) {
+			return new WP_Error( 'smg_block_map_mismatch', __( 'SEO Magic protected the Gutenberg layout because the source block structure changed. Reload the post in Content Assistant and try again.', 'seo-magico' ) );
+		}
+
+		return $expected_map;
+	}
+
+	private function extract_gutenberg_assistant_segments( $content, array $block_map ) {
+		$content = (string) $content;
+
+		// The projection never contains these structural/media elements. Their
+		// presence means the editor structure was changed, not merely normalized.
+		if ( preg_match( '/<!--\s*\/?wp:|<(?:address|article|aside|audio|blockquote|button|canvas|details|div|dl|embed|fieldset|figure|form|hr|iframe|img|nav|object|pre|section|table|video)\b/i', $content ) ) {
+			return new WP_Error( 'smg_block_map_mismatch', __( 'SEO Magic protected the Gutenberg layout because the editable block structure changed. Make structural block changes in the WordPress editor, then reload Content Assistant.', 'seo-magico' ) );
+		}
+
+		if ( wp_json_encode( $this->get_gutenberg_projection_outline( $content ) ) !== wp_json_encode( $block_map['outline'] ) ) {
+			return new WP_Error( 'smg_block_map_mismatch', __( 'SEO Magic protected the Gutenberg layout because the editable block structure changed. Make structural block changes in the WordPress editor, then reload Content Assistant.', 'seo-magico' ) );
+		}
+
+		$pattern = '~<(p|h[1-6]|li)\b[^>]*>([\s\S]*?)</\1\s*>~i';
+		if ( ! preg_match_all( $pattern, $content, $matches, PREG_SET_ORDER ) ) {
+			return new WP_Error( 'smg_block_map_mismatch', __( 'SEO Magic protected the Gutenberg layout because the editable block structure changed. Make structural block changes in the WordPress editor, then reload Content Assistant.', 'seo-magico' ) );
+		}
+
+		$editable = $block_map['editable'];
+		if ( count( $matches ) !== count( $editable ) ) {
+			return new WP_Error( 'smg_block_map_mismatch', __( 'SEO Magic protected the Gutenberg layout because the editable block structure changed. Make structural block changes in the WordPress editor, then reload Content Assistant.', 'seo-magico' ) );
+		}
+
+		$segments = [];
+		foreach ( $matches as $position => $match ) {
+			$tag = strtolower( (string) $match[1] );
+			if ( $tag !== (string) $editable[ $position ]['tag'] ) {
+				return new WP_Error( 'smg_block_map_mismatch', __( 'SEO Magic protected the Gutenberg layout because the editable block structure changed. Make structural block changes in the WordPress editor, then reload Content Assistant.', 'seo-magico' ) );
+			}
+
+			$segments[ $position + 1 ] = [
+				'tag'   => $tag,
+				'inner' => $match[2],
+			];
+		}
+
+		return $segments;
+	}
+
+	/**
+	 * Add stable, non-HTML boundaries only for the provider round trip. These
+	 * tokens never enter TinyMCE or saved post content and let the backend ignore
+	 * any wrapper HTML the provider adds around otherwise valid rewritten text.
+	 */
+	private function build_gutenberg_ai_projection( $content, array $block_map, array &$tokens ) {
+		$segments = $this->extract_gutenberg_assistant_segments( $content, $block_map );
+		if ( is_wp_error( $segments ) ) {
 			return $segments;
 		}
 
-		$expected_index = 1;
-		foreach ( $matches as $match ) {
-			$index = (int) $match[3];
-			// The marker sequence is part of the safety map. If TinyMCE or the AI
-			// reorders, duplicates, removes or invents a marker, abort the merge.
-			if ( $index !== $expected_index || isset( $segments[ $index ] ) ) {
-				return [];
+		$position = 0;
+		$seed     = strtoupper( substr( hash( 'sha256', (string) ( $block_map['source_hash'] ?? '' ) . '|provider-segments' ), 0, 12 ) );
+		$pattern  = '~(<(p|h[1-6]|li)\b[^>]*>)([\s\S]*?)(</\2\s*>)~i';
+		$result   = preg_replace_callback(
+			$pattern,
+			function ( $matches ) use ( &$position, &$tokens, $segments, $seed ) {
+				++$position;
+				if ( ! isset( $segments[ $position ] ) ) {
+					return $matches[0];
+				}
+
+				$token_id = $seed . '_' . str_pad( (string) $position, 6, '0', STR_PAD_LEFT );
+				$start    = '%%SMG_EDIT_' . $token_id . '_START%%';
+				$end      = '%%SMG_EDIT_' . $token_id . '_END%%';
+				$tokens[ $position ] = [
+					'start' => $start,
+					'end'   => $end,
+					'tag'   => $segments[ $position ]['tag'],
+				];
+
+				return $matches[1] . $start . $matches[3] . $end . $matches[4];
+			},
+			(string) $content
+		);
+
+		if ( ! is_string( $result ) || $position !== count( $segments ) || count( $tokens ) !== count( $segments ) ) {
+			return new WP_Error( 'smg_block_map_mismatch', __( 'SEO Magic could not prepare the protected Gutenberg text segments.', 'seo-magico' ) );
+		}
+
+		return $result;
+	}
+
+	private function response_contains_gutenberg_ai_token( $content, array $tokens ) {
+		foreach ( $tokens as $token ) {
+			if ( false !== strpos( (string) $content, $token['start'] ) || false !== strpos( (string) $content, $token['end'] ) ) {
+				return true;
 			}
-			$segments[ $index ] = [
-				'tag'   => strtolower( $match[1] ),
-				'inner' => $match[4],
+		}
+
+		return false;
+	}
+
+	/**
+	 * Recover rewritten rich text by token ID, independent of provider wrapper
+	 * tags or order. Only inline HTML between a complete matching pair is accepted.
+	 */
+	private function extract_gutenberg_ai_segments( $content, array $block_map, array $tokens ) {
+		$content  = (string) $content;
+		$editable = $block_map['editable'] ?? [];
+		if ( count( $tokens ) !== count( $editable ) || empty( $tokens ) ) {
+			return new WP_Error( 'smg_provider_segment_mismatch', __( 'The AI response did not contain the complete protected Gutenberg text set.', 'seo-magico' ) );
+		}
+
+		$segments = [];
+		foreach ( $tokens as $position => $token ) {
+			$start = (string) $token['start'];
+			$end   = (string) $token['end'];
+			if ( 1 !== substr_count( $content, $start ) || 1 !== substr_count( $content, $end ) ) {
+				return new WP_Error( 'smg_provider_segment_mismatch', __( 'The AI response did not preserve every protected Gutenberg text boundary.', 'seo-magico' ) );
+			}
+
+			$start_offset = strpos( $content, $start );
+			$inner_start  = $start_offset + strlen( $start );
+			$end_offset   = strpos( $content, $end, $inner_start );
+			if ( false === $end_offset ) {
+				return new WP_Error( 'smg_provider_segment_mismatch', __( 'The AI response returned invalid protected Gutenberg text boundaries.', 'seo-magico' ) );
+			}
+
+			$inner = substr( $content, $inner_start, $end_offset - $inner_start );
+			foreach ( $tokens as $other_token ) {
+				if ( false !== strpos( $inner, $other_token['start'] ) || false !== strpos( $inner, $other_token['end'] ) ) {
+					return new WP_Error( 'smg_provider_segment_mismatch', __( 'The AI response nested or reordered protected Gutenberg text boundaries.', 'seo-magico' ) );
+				}
+			}
+
+			// Some providers place the boundary pair outside one redundant block
+			// wrapper. Unwrap that one element; reject every other structural tag.
+			if ( preg_match( '~^\s*<(p|h[1-6]|li)\b[^>]*>([\s\S]*)</\1\s*>\s*$~i', $inner, $wrapper_match ) ) {
+				$inner = $wrapper_match[2];
+			}
+			if ( preg_match( '/<!--\s*\/?wp:|<(?:address|article|aside|audio|blockquote|button|canvas|details|dialog|div|dl|embed|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|iframe|img|li|main|nav|object|ol|p|picture|pre|script|section|source|style|summary|svg|table|template|textarea|track|ul|video)\b/i', $inner ) ) {
+				return new WP_Error( 'smg_provider_segment_mismatch', __( 'The AI response inserted structural HTML inside protected Gutenberg text.', 'seo-magico' ) );
+			}
+
+			$expected_tag = (string) ( $editable[ $position - 1 ]['tag'] ?? '' );
+			if ( '' === $expected_tag || $expected_tag !== (string) $token['tag'] ) {
+				return new WP_Error( 'smg_provider_segment_mismatch', __( 'The AI response no longer matches the protected Gutenberg text map.', 'seo-magico' ) );
+			}
+
+			$segments[ $position ] = [
+				'tag'   => $expected_tag,
+				'inner' => $inner,
 			];
-			++$expected_index;
 		}
 
 		return $segments;
@@ -573,6 +863,34 @@ SMGOPT;
 				$html  = $parts['prefix'] . $inner . $parts['suffix'];
 				$block['innerHTML']    = $html;
 				$block['innerContent'] = [ $html ];
+			} else {
+				$html_fragments = $this->get_gutenberg_editable_html_fragments( $block );
+				if ( ! empty( $html_fragments ) ) {
+					$replacements = [];
+					foreach ( $html_fragments as $fragment ) {
+						++$index;
+						if ( ! isset( $segments[ $index ] ) || $fragment['tag'] !== $segments[ $index ]['tag'] ) {
+							$error = true;
+							break;
+						}
+
+						$inner          = wp_kses_post( (string) $segments[ $index ]['inner'] );
+						$replacements[] = [
+							'start'  => $fragment['start'],
+							'length' => $fragment['length'],
+							'html'   => $fragment['prefix'] . $inner . $fragment['suffix'],
+						];
+					}
+
+					if ( ! $error ) {
+						$html = isset( $block['innerHTML'] ) ? (string) $block['innerHTML'] : '';
+						foreach ( array_reverse( $replacements ) as $replacement ) {
+							$html = substr_replace( $html, $replacement['html'], $replacement['start'], $replacement['length'] );
+						}
+						$block['innerHTML']    = $html;
+						$block['innerContent'] = [ $html ];
+					}
+				}
 			}
 
 			if ( ! empty( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ) {
@@ -585,27 +903,13 @@ SMGOPT;
 		unset( $block );
 	}
 
-	/**
-	 * Merge edited rich text back into the original Gutenberg tree.
-	 * Container blocks, attributes, nested layouts and third-party blocks are preserved structurally;
-	 * only the explicitly approved leaf innerHTML is replaced before serialize_blocks().
-	 */
-	private function merge_gutenberg_assistant_projection( $canonical_content, $assistant_content ) {
-		if ( ! $this->is_gutenberg_block_content( $canonical_content ) ) {
-			return new WP_Error( 'smg_not_block_content', __( 'The selected content is not a Gutenberg block document.', 'seo-magico' ) );
-		}
-
-		$segments = $this->extract_gutenberg_assistant_segments( $assistant_content );
-		if ( empty( $segments ) ) {
-			return new WP_Error( 'smg_block_map_missing', __( 'SEO Magic protected the Gutenberg layout because the block map was missing. Reload the post in Content Assistant and try again.', 'seo-magico' ) );
-		}
-
+	private function serialize_gutenberg_assistant_segments( $canonical_content, array $segments, array $block_map ) {
 		$blocks = parse_blocks( $canonical_content );
 		$index  = 0;
 		$error  = false;
 		$this->apply_gutenberg_assistant_segments( $blocks, $segments, $index, $error );
 
-		if ( $error || $index !== count( $segments ) ) {
+		if ( $error || $index !== count( $block_map['editable'] ) || $index !== count( $segments ) ) {
 			return new WP_Error( 'smg_block_map_mismatch', __( 'SEO Magic protected the Gutenberg layout because the editable block structure changed. Make structural block changes in the WordPress editor, then reload Content Assistant.', 'seo-magico' ) );
 		}
 
@@ -617,15 +921,38 @@ SMGOPT;
 		return $serialized;
 	}
 
+	/**
+	 * Merge edited rich text back into the original Gutenberg tree.
+	 * Container blocks, attributes, nested layouts and third-party blocks are preserved structurally;
+	 * only the explicitly approved leaf innerHTML is replaced before serialize_blocks().
+	 */
+	private function merge_gutenberg_assistant_projection( $canonical_content, $assistant_content, $received_map, $post_id = 0 ) {
+		if ( ! $this->is_gutenberg_block_content( $canonical_content ) ) {
+			return new WP_Error( 'smg_not_block_content', __( 'The selected content is not a Gutenberg block document.', 'seo-magico' ) );
+		}
+
+		$block_map = $this->validate_gutenberg_assistant_map( $canonical_content, $post_id, $received_map );
+		if ( is_wp_error( $block_map ) ) {
+			return $block_map;
+		}
+
+		$segments = $this->extract_gutenberg_assistant_segments( $assistant_content, $block_map );
+		if ( is_wp_error( $segments ) ) {
+			return $segments;
+		}
+
+		return $this->serialize_gutenberg_assistant_segments( $canonical_content, $segments, $block_map );
+	}
+
 	private function get_gutenberg_optimize_context_rules() {
-		return "GUTENBERG SAFE MODE:\n"
-			. "- Elements with data-smg-block-index are the only editable content blocks.\n"
-			. "- Preserve every data-smg-block-index attribute exactly.\n"
-			. "- Preserve the exact tag name, block count, marker number, and marker order.\n"
-			. "- Do not add, delete, split, merge, wrap, or reorder marked elements.\n"
-			. "- Only improve the inner text/inline HTML of marked elements.\n"
-			. "- Do not change layout wrappers, block classes, images, embeds, buttons, tables, or unmarked structural markup.\n"
-			. "- improved_content must contain every marked element so WordPress can safely merge the text back into the original block tree.";
+		return "GUTENBERG SAFE TEXT MODE:\n"
+			. "- The supplied HTML is a text-only projection of editable Gutenberg paragraphs, headings and list items.\n"
+			. "- Every editable text value is enclosed by a unique %%SMG_EDIT_*_START%% and matching %%SMG_EDIT_*_END%% boundary.\n"
+			. "- Return every boundary pair exactly once and unchanged. Rewrite only the text and inline formatting between its matching START and END values.\n"
+			. "- Never move text from one boundary pair to another, and never nest, delete, duplicate or reorder boundary tokens.\n"
+			. "- Do not add, delete, split, merge, wrap, reorder or rename block-level elements.\n"
+			. "- Do not add images, embeds, buttons, tables, layout containers or other structural HTML.\n"
+			. "- improved_content must contain the complete protected text set; WordPress ignores provider wrapper HTML and reinserts each identified text value into the original server-side block tree.";
 	}
 
 	private function cleanup_placeholder_wrappers( $content ) {
@@ -811,10 +1138,12 @@ SMGOPT;
 				$image_width = $image_meta['width'];
 			}
 		}
+		$assistant_state = $this->get_gutenberg_assistant_state( $post->post_content, $post_id );
 		wp_send_json_success([
 			'title'       => $post->post_title,
-			'content'     => $this->is_gutenberg_block_content( $post->post_content ) ? $this->build_gutenberg_assistant_projection( $post->post_content ) : $this->normalize_assistant_content_for_editor( $post->post_content ),
+			'content'     => $assistant_state['content'],
 			'block_mode'  => $this->is_gutenberg_block_content( $post->post_content ),
+			'block_map'   => $assistant_state['block_map'],
 			'image_id'    => $image_id,
 			'image_url'   => $image_url,
 			'image_width' => $image_width,
@@ -829,6 +1158,7 @@ SMGOPT;
 
 		$title          = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
 		$content        = isset( $_POST['content'] ) ? (string) wp_unslash( $_POST['content'] ) : '';
+		$received_map   = $this->get_requested_gutenberg_block_map();
 		$image_id       = isset( $_POST['image_id'] ) ? intval( wp_unslash( $_POST['image_id'] ) ) : 0;
 		$focus_keyword  = isset( $_POST['focus_keyword'] ) ? sanitize_text_field( wp_unslash( $_POST['focus_keyword'] ) ) : '';
 		$prompt_context = isset( $_POST['prompt_context'] ) ? sanitize_textarea_field( wp_unslash( $_POST['prompt_context'] ) ) : '';
@@ -839,17 +1169,24 @@ SMGOPT;
 
 		$prepared_content     = null;
 		$gutenberg_content    = '';
+		$gutenberg_ai_map     = null;
+		$gutenberg_ai_tokens  = [];
 		$preservation_prompt  = $this->build_optimize_user_context( $prompt_context );
 		$content_for_ai       = '';
 
 		if ( $post_id > 0 ) {
 			$source_post = get_post( $post_id );
 			if ( $source_post && $this->is_gutenberg_block_content( $source_post->post_content ) ) {
-				$gutenberg_content = $this->merge_gutenberg_assistant_projection( $source_post->post_content, $content );
+				$gutenberg_content = $this->merge_gutenberg_assistant_projection( $source_post->post_content, $content, $received_map, $post_id );
 				if ( is_wp_error( $gutenberg_content ) ) {
 					smg_send_ajax_error( $gutenberg_content );
 				}
-				$content_for_ai      = $this->build_gutenberg_assistant_projection( $gutenberg_content );
+				$gutenberg_ai_state  = $this->build_gutenberg_assistant_state( $gutenberg_content, $post_id );
+				$gutenberg_ai_map    = $gutenberg_ai_state['block_map'];
+				$content_for_ai      = $this->build_gutenberg_ai_projection( $gutenberg_ai_state['content'], $gutenberg_ai_map, $gutenberg_ai_tokens );
+				if ( is_wp_error( $content_for_ai ) ) {
+					smg_send_ajax_error( $content_for_ai );
+				}
 				$preservation_prompt .= "\n\n" . $this->get_gutenberg_optimize_context_rules();
 			}
 		}
@@ -887,28 +1224,39 @@ SMGOPT;
 			smg_send_ajax_error( $json_data );
 		}
 
+		$provider_content = isset( $json_data['improved_content'] ) && is_string( $json_data['improved_content'] )
+			? $json_data['improved_content']
+			: '';
+		if ( '' === trim( $provider_content ) ) {
+			smg_send_ajax_error( new WP_Error( 'provider_invalid_response', __( 'The AI did not return usable optimized content. Please try again.', 'seo-magico' ), [ 'status' => 502, 'retryable' => true ] ) );
+		}
+
 		if ( '' !== $gutenberg_content ) {
-			$improved_block_content = $this->merge_gutenberg_assistant_projection( $gutenberg_content, (string) ( $json_data['improved_content'] ?? '' ) );
+			$provider_segments = $this->extract_gutenberg_ai_segments( $provider_content, $gutenberg_ai_map, $gutenberg_ai_tokens );
+			if ( ! is_wp_error( $provider_segments ) ) {
+				$validated_ai_map = $this->validate_gutenberg_assistant_map( $gutenberg_content, $post_id, $gutenberg_ai_map );
+				$improved_block_content = is_wp_error( $validated_ai_map )
+					? $validated_ai_map
+					: $this->serialize_gutenberg_assistant_segments( $gutenberg_content, $provider_segments, $validated_ai_map );
+			} elseif ( ! $this->response_contains_gutenberg_ai_token( $provider_content, $gutenberg_ai_tokens ) ) {
+				// Compatibility fallback for a provider that removed every boundary
+				// but still returned the former exact text-only HTML contract.
+				$improved_block_content = $this->merge_gutenberg_assistant_projection( $gutenberg_content, $provider_content, $gutenberg_ai_map, $post_id );
+			} else {
+				$improved_block_content = $provider_segments;
+			}
 			if ( is_wp_error( $improved_block_content ) ) {
 				smg_send_ajax_error(
 					new WP_Error(
 						'provider_invalid_block_response',
-						__( 'The AI did not preserve the Gutenberg safety map, so SEO Magic discarded the rewrite and left the post unchanged. Please try again.', 'seo-magico' ),
+						__( 'The AI did not return every protected Gutenberg text segment, so SEO Magic discarded the rewrite and left the post unchanged. Please try again.', 'seo-magico' ),
 						[ 'status' => 502, 'retryable' => true ]
 					)
 				);
 			}
-			$improved_content = $this->build_gutenberg_assistant_projection( $improved_block_content );
-			$original_compare = $this->normalize_text_for_compare( $gutenberg_content );
-			$improved_compare = $this->normalize_text_for_compare( $improved_block_content );
+			$improved_content = $this->build_gutenberg_assistant_state( $improved_block_content, $post_id )['content'];
 		} else {
-			$improved_content = $this->finalize_assistant_content( $json_data['improved_content'] ?? '', $prepared_content );
-			$original_compare = $this->normalize_text_for_compare( $content );
-			$improved_compare = $this->normalize_text_for_compare( $improved_content );
-		}
-
-		if ( '' === $improved_compare || $improved_compare === $original_compare ) {
-			smg_send_ajax_error( new WP_Error( 'provider_invalid_response', __( 'The AI returned content too similar to the original. Please try again.', 'seo-magico' ), [ 'status' => 502, 'retryable' => true ] ) );
+			$improved_content = $this->finalize_assistant_content( $provider_content, $prepared_content );
 		}
 
 		$image_thumbnail_url = $image_id ? wp_get_attachment_image_url( $image_id, 'medium' ) : '';
@@ -1007,7 +1355,8 @@ SMGOPT;
 			if ( $content_was_provided ) {
 				$submitted_content = (string) wp_unslash( $_POST['content'] );
 				if ( $existing_post && $this->is_gutenberg_block_content( $existing_post->post_content ) ) {
-					$content_to_save = $this->merge_gutenberg_assistant_projection( $existing_post->post_content, $submitted_content );
+					$received_map    = $this->get_requested_gutenberg_block_map();
+					$content_to_save = $this->merge_gutenberg_assistant_projection( $existing_post->post_content, $submitted_content, $received_map, $post_id );
 					if ( is_wp_error( $content_to_save ) ) {
 						$this->send_buffered_json_error(
 							$buffer_level,

@@ -4,7 +4,7 @@ Tags: seo, artificial intelligence, meta description, image seo, woocommerce
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.7.9
+Stable tag: 1.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -194,6 +194,39 @@ Use the WordPress.org support forum for SEO Magic Free. Pro support is handled t
 8. Site Health Audit with content priorities and technical SEO information.
 
 == Changelog ==
+
+= 1.8 =
+* Fix: Replaced TinyMCE-dependent Gutenberg marker attributes with an out-of-band block map generated from the canonical `post_content` through `parse_blocks()`.
+* Safety: Content Assistant and the AI now receive only a text projection of editable paragraphs, headings and list items; all layout, media, button, embed and third-party blocks remain server-side.
+* Safety: The backend validates the source hash, editable block paths and normalized structural outline before reinserting text into the original Gutenberg tree.
+* Compatibility: TinyMCE quote, whitespace and wrapper-attribute normalization no longer counts as a structural block change.
+* Compatibility: Gutenberg `core/html`, Classic and legacy core blocks expose only safe paragraph, heading and list-item text while their original HTML layout remains server-side and unchanged.
+* Fix: AI optimization now identifies each editable Gutenberg text segment with provider-only boundary tokens, so added wrappers, Markdown or reordered output cannot invalidate or alter the canonical block tree.
+* Fix: Content Assistant now accepts a complete, structurally valid AI response even when its visible text remains unchanged; empty or unsafe responses are still rejected and generated metadata remains available for review.
+
+= 1.7.13 =
+* Fix: Gutenberg Content Assistant no longer false-blocks unchanged posts when TinyMCE normalizes only the temporary safety-map markup.
+* Fix: Structural recovery now handles partially preserved safety markers instead of attempting recovery only when every marker disappeared.
+* Compatibility: Assistant projections add a temporary standard HTML id marker that TinyMCE preserves more reliably; original Gutenberg ids remain canonical and are never overwritten in saved post content.
+* Safety: If editable text actually changed and the map cannot be proven safe, SEO Magic still aborts without modifying the post.
+
+= 1.7.12 =
+
+* Fix: Content Assistant can safely recover the Gutenberg editable map when TinyMCE strips every projection marker, by matching the unchanged server-side paragraph/heading/list-item structure.
+* Safety: Structural recovery fails closed if the meaningful editable sequence changes; canonical Gutenberg containers, attributes and third-party blocks remain server-side and untouched.
+* Compatibility: The original `data-smg-block-index` and `smg-block-map-N` markers remain the primary path; structural recovery is used only when no marker survives.
+
+= 1.7.11 =
+
+* Fix: Gutenberg Content Assistant projections now include a standard CSS-class safety marker fallback when TinyMCE strips custom `data-smg-block-index` attributes.
+* Safety: The original Gutenberg block tree is still preserved; only marked paragraph, heading and list-item inner content can be merged back.
+* Compatibility: Existing `data-smg-block-index` projections remain accepted, so the change is backward compatible with already loaded Assistant content.
+
+= 1.7.10 =
+
+* Fix: Content Assistant binds the primary Optimize action before the auxiliary post-list AJAX request, preventing unrelated admin AJAX failures from leaving the button inert.
+* UX: Optimize now reports HTTP, timeout and malformed-response failures instead of silently returning to the editor.
+* Compatibility: Assistant action buttons are explicit `type="button"` controls so third-party admin forms cannot turn them into unintended submit buttons.
 
 = 1.7.9 =
 
