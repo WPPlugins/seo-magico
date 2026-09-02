@@ -41,6 +41,10 @@
         }
     }
 
+    function escapeHtml(value) {
+        return $('<div>').text(value === undefined || value === null ? '' : String(value)).html();
+    }
+
     function showNotification(message, type) {
         if (window.smgShowNotification) {
             window.smgShowNotification(message, type);
@@ -303,15 +307,15 @@
                     } else {
                         var emptyHtml = '';
                         if (warningMessage) {
-                            emptyHtml += '<p class="smg-warning-text smg-la-warning">' + $('<div>').text(warningMessage).html() + '</p>';
+                            emptyHtml += '<p class="smg-warning-text smg-la-warning">' + escapeHtml(warningMessage) + '</p>';
                         }
-                        emptyHtml += '<p class="smg-la-no-results">' + (i18n.noLinkOpportunities || 'No suggestions found.') + '</p>';
+                        emptyHtml += '<p class="smg-la-no-results">' + escapeHtml(i18n.noLinkOpportunities || 'No suggestions found.') + '</p>';
                         $resultsContainer.html(emptyHtml);
                     }
                 } else {
                     var message = response && response.data && response.data.message ? response.data.message : (i18n.error || 'Error');
                     showNotification(message, 'error');
-                    $resultsContainer.html('<p class="smg-error-text smg-la-no-results">' + message + '</p>');
+                    $resultsContainer.html('<p class="smg-error-text smg-la-no-results">' + escapeHtml(message) + '</p>');
                 }
             },
             error: function(jqXHR) {
@@ -320,7 +324,7 @@
                     message = jqXHR.responseJSON.data.message;
                 }
                 showNotification(message, 'error');
-                $resultsContainer.html('<p class="smg-error-text smg-la-no-results">' + message + '</p>');
+                $resultsContainer.html('<p class="smg-error-text smg-la-no-results">' + escapeHtml(message) + '</p>');
             },
             complete: function() {
                 $btn.prop('disabled', false).text(i18n.analyze || 'Analyze Links');

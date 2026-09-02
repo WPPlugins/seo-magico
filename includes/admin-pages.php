@@ -22,12 +22,19 @@ function smg_handle_save_api_key() {
         isset($_POST['_wpnonce']) && wp_verify_nonce(sanitize_key(wp_unslash($_POST['_wpnonce'])), 'smg_options_group-options')
     ) {
         if (current_user_can('manage_options')) {
-            $sanitized_key = sanitize_text_field(wp_unslash($_POST['smg_gemini_api_key']));
-            $storage_result = function_exists( 'smg_store_gemini_api_key' ) ? smg_store_gemini_api_key( $sanitized_key ) : new WP_Error( 'smg_secure_storage_unavailable', __( 'Secure Gemini API key storage is unavailable.', 'seo-magico' ) );
-            if ( is_wp_error( $storage_result ) ) {
-                add_settings_error( 'smg_gemini_api_key', 'smg_gemini_api_key_storage_failed', $storage_result->get_error_message(), 'error' );
-            } elseif ( function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {
-                smg_validate_and_store_gemini_api_key( $sanitized_key );
+            $sanitized_key = trim( sanitize_text_field( wp_unslash( $_POST['smg_gemini_api_key'] ) ) );
+            $saved_key     = function_exists( 'smg_get_gemini_api_key' ) ? smg_get_gemini_api_key() : '';
+
+            // The secret field renders blank. Only a newly entered value replaces the saved key.
+            if ( '' !== $sanitized_key ) {
+                $storage_result = function_exists( 'smg_store_gemini_api_key' ) ? smg_store_gemini_api_key( $sanitized_key ) : new WP_Error( 'smg_secure_storage_unavailable', __( 'Secure Gemini API key storage is unavailable.', 'seo-magico' ) );
+                if ( is_wp_error( $storage_result ) ) {
+                    add_settings_error( 'smg_gemini_api_key', 'smg_gemini_api_key_storage_failed', $storage_result->get_error_message(), 'error' );
+                } elseif ( function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {
+                    smg_validate_and_store_gemini_api_key( $sanitized_key );
+                }
+            } elseif ( '' === $saved_key && function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {
+                smg_validate_and_store_gemini_api_key( '' );
             }
 
             if ( isset( $_POST['smg_inline_gemini_setup'] ) ) {

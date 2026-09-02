@@ -1,5 +1,12 @@
 SEO Magic - Complete Changelog
 
+= 1.7.9 =
+* Security: Encrypts the Google Search API key and Google OAuth Client Secret at rest, with one-time migration of existing plaintext values and runtime compatibility for Pro consumers.
+* Security: Gemini and Google secret fields render empty with masked placeholders, so saved credentials are never printed into Settings page HTML; blank submissions preserve existing secrets.
+* Security: Link Assistant escapes dynamic AJAX error messages before HTML insertion.
+* Performance: Primes the post meta cache before dashboard coverage calculations to eliminate the metadata N+1 pattern.
+* Maintenance: Removed the unused duplicate `includes/uninstall.php`.
+
 = 1.7.8 =
 * Fix: Empty metadata fields no longer appear as the literal text `undefined` in the post editor modal.
 * UX: Metadata actions now explain when a compatible SEO provider must be activated or selected instead of reporting a false successful save.

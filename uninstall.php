@@ -34,6 +34,7 @@ if ( ! $smg_delete_on_uninstall ) {
 $options_to_delete = [
 	'smg_settings',
 	'smg_gemini_api_key',
+	'smg_settings_secrets_migrated_v1',
 	'smg_gemini_lock_pro',
 	'smg_gemini_lock_flash',
 	'smg_recalc_posts_queue',

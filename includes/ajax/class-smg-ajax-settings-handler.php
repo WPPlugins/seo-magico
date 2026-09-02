@@ -29,7 +29,10 @@ class SMG_Ajax_Settings_Handler {
             smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'You do not have permission to perform this action.', 'seo-magico' ), [ 'status' => 403, 'retryable' => false ] ) );
         }
 
-        $api_key = isset($_POST['api_key']) ? sanitize_text_field(wp_unslash($_POST['api_key'])) : '';
+        $api_key = isset($_POST['api_key']) ? trim( sanitize_text_field( wp_unslash( $_POST['api_key'] ) ) ) : '';
+        if ( '' === $api_key && function_exists( 'smg_get_gemini_api_key' ) ) {
+            $api_key = smg_get_gemini_api_key();
+        }
 
         if ( function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {
             $validation_state = smg_validate_and_store_gemini_api_key( $api_key );

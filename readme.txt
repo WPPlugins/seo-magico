@@ -4,7 +4,7 @@ Tags: seo, artificial intelligence, meta description, image seo, woocommerce
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.7.8
+Stable tag: 1.7.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -194,6 +194,14 @@ Use the WordPress.org support forum for SEO Magic Free. Pro support is handled t
 8. Site Health Audit with content priorities and technical SEO information.
 
 == Changelog ==
+
+= 1.7.9 =
+
+* Security: Encrypts the Google Search API key and Google OAuth Client Secret at rest with transparent migration for existing installs.
+* Security: Secret inputs no longer print saved credentials into the Settings page HTML; saved keys appear only as masked placeholders and blank submissions preserve them.
+* Security: Link Assistant now escapes AJAX error text consistently before inserting dynamic HTML.
+* Performance: Primes the post meta cache before calculating dashboard content coverage to avoid N+1 metadata queries.
+* Maintenance: Removed the unused duplicate `includes/uninstall.php`; WordPress continues to use the canonical root `uninstall.php`.
 
 = 1.7.8 =
 

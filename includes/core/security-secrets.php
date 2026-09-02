@@ -227,6 +227,146 @@ if ( ! function_exists( 'smg_decrypt_secret' ) ) {
 	}
 }
 
+if ( ! function_exists( 'smg_get_encrypted_settings_secret_fields' ) ) {
+	/**
+	 * Secret fields stored inside the smg_settings option.
+	 *
+	 * @return string[]
+	 */
+	function smg_get_encrypted_settings_secret_fields() {
+		return [ 'google_search_api_key', 'google_oauth_client_secret' ];
+	}
+}
+
+if ( ! function_exists( 'smg_decrypt_settings_secrets_for_runtime' ) ) {
+	/**
+	 * Decrypt nested settings secrets after WordPress reads smg_settings.
+	 *
+	 * This keeps the public runtime shape backward-compatible for SEO Magic Pro
+	 * while ensuring the database stores only encrypted secret values.
+	 *
+	 * @param mixed $options Stored settings value.
+	 * @return mixed Runtime settings with secret fields decrypted.
+	 */
+	function smg_decrypt_settings_secrets_for_runtime( $options ) {
+		if ( ! is_array( $options ) ) {
+			return $options;
+		}
+
+		$had_error = false;
+		foreach ( smg_get_encrypted_settings_secret_fields() as $field ) {
+			if ( empty( $options[ $field ] ) || ! smg_is_encrypted_secret( $options[ $field ] ) ) {
+				continue;
+			}
+
+			$decrypted = smg_decrypt_secret( $options[ $field ] );
+			if ( is_wp_error( $decrypted ) ) {
+				$had_error         = true;
+				$options[ $field ] = '';
+				set_transient( 'smg_settings_secret_decryption_error', $decrypted->get_error_message(), DAY_IN_SECONDS );
+				continue;
+			}
+
+			$options[ $field ] = trim( (string) $decrypted );
+		}
+
+		if ( ! $had_error ) {
+			delete_transient( 'smg_settings_secret_decryption_error' );
+		}
+
+		return $options;
+	}
+}
+add_filter( 'option_smg_settings', 'smg_decrypt_settings_secrets_for_runtime', 10, 1 );
+
+if ( ! function_exists( 'smg_encrypt_settings_secrets_option_value' ) ) {
+	/**
+	 * Encrypt sensitive fields immediately before smg_settings is persisted.
+	 *
+	 * Returning the previous value on an encryption failure prevents a settings
+	 * save from either leaking a plaintext credential or erasing a working one.
+	 *
+	 * @param mixed $new_value New settings value.
+	 * @param mixed $old_value Previous runtime settings value.
+	 * @return mixed
+	 */
+	function smg_encrypt_settings_secrets_option_value( $new_value, $old_value ) {
+		if ( ! is_array( $new_value ) ) {
+			return $new_value;
+		}
+
+		foreach ( smg_get_encrypted_settings_secret_fields() as $field ) {
+			if ( ! array_key_exists( $field, $new_value ) ) {
+				continue;
+			}
+
+			$secret = is_scalar( $new_value[ $field ] ) ? trim( sanitize_text_field( (string) $new_value[ $field ] ) ) : '';
+			if ( '' === $secret || smg_is_encrypted_secret( $secret ) ) {
+				$new_value[ $field ] = $secret;
+				continue;
+			}
+
+			$encrypted = smg_encrypt_secret( $secret );
+			if ( is_wp_error( $encrypted ) ) {
+				set_transient( 'smg_settings_secret_decryption_error', $encrypted->get_error_message(), DAY_IN_SECONDS );
+				return $old_value;
+			}
+
+			$new_value[ $field ] = $encrypted;
+		}
+
+		delete_transient( 'smg_settings_secret_decryption_error' );
+		return $new_value;
+	}
+}
+add_filter( 'pre_update_option_smg_settings', 'smg_encrypt_settings_secrets_option_value', 10, 2 );
+
+if ( ! function_exists( 'smg_maybe_migrate_settings_secrets' ) ) {
+	/**
+	 * One-time migration for Google secrets saved in plaintext by older releases.
+	 */
+	function smg_maybe_migrate_settings_secrets() {
+		if ( get_option( 'smg_settings_secrets_migrated_v1', false ) ) {
+			return;
+		}
+
+		$options    = get_option( 'smg_settings', [] );
+		$has_secret = false;
+		if ( is_array( $options ) ) {
+			foreach ( smg_get_encrypted_settings_secret_fields() as $field ) {
+				if ( ! empty( $options[ $field ] ) ) {
+					$has_secret = true;
+					break;
+				}
+			}
+		}
+
+		if ( ! $has_secret || update_option( 'smg_settings', $options ) ) {
+			add_option( 'smg_settings_secrets_migrated_v1', '1', '', 'no' );
+		}
+	}
+}
+add_action( 'admin_init', 'smg_maybe_migrate_settings_secrets', 2 );
+
+if ( ! function_exists( 'smg_get_masked_secret_placeholder' ) ) {
+	/**
+	 * Build a non-sensitive placeholder that confirms a secret is already saved.
+	 *
+	 * @param string $secret Plaintext runtime secret.
+	 * @param string $fallback Placeholder used when no secret exists.
+	 * @return string
+	 */
+	function smg_get_masked_secret_placeholder( $secret, $fallback = '' ) {
+		$secret = trim( (string) $secret );
+		if ( '' === $secret ) {
+			return (string) $fallback;
+		}
+
+		$tail = strlen( $secret ) > 4 ? substr( $secret, -4 ) : $secret;
+		return '••••••••' . $tail;
+	}
+}
+
 if ( ! function_exists( 'smg_remove_legacy_gemini_key_from_settings' ) ) {
 	function smg_remove_legacy_gemini_key_from_settings() {
 		$options = get_option( 'smg_settings', [] );
@@ -373,4 +513,25 @@ if ( ! function_exists( 'smg_gemini_key_encryption_admin_notice' ) ) {
 	}
 }
 add_action( 'admin_notices', 'smg_gemini_key_encryption_admin_notice' );
+
+
+if ( ! function_exists( 'smg_settings_secret_encryption_admin_notice' ) ) {
+	function smg_settings_secret_encryption_admin_notice() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$message = get_transient( 'smg_settings_secret_decryption_error' );
+		if ( ! is_string( $message ) || '' === $message ) {
+			return;
+		}
+		?>
+		<div class="notice notice-error">
+			<p><strong><?php esc_html_e( 'SEO Magic could not securely access one of the saved Google credentials.', 'seo-magico' ); ?></strong></p>
+			<p><?php esc_html_e( 'Open SEO Magic settings and enter that credential again before using the related integration.', 'seo-magico' ); ?></p>
+		</div>
+		<?php
+	}
+}
+add_action( 'admin_notices', 'smg_settings_secret_encryption_admin_notice' );
 

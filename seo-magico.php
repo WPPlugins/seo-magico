@@ -3,7 +3,7 @@
  * Plugin Name:       SEO Magic
  * Plugin URI:        https://seomagic.click/
  * Description:       Free AI-assisted SEO metadata, image alt text, content optimization and bulk workflows for WordPress.
- * Version:           1.7.8
+ * Version:           1.7.9
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            CalliopeWP
@@ -22,7 +22,7 @@ define( 'SMG_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'SMG_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
 
 if ( ! defined( 'SMG_PLUGIN_VERSION' ) ) {
-	define( 'SMG_PLUGIN_VERSION', '1.7.8' );
+	define( 'SMG_PLUGIN_VERSION', '1.7.9' );
 }
 
 

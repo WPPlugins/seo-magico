@@ -51,6 +51,7 @@ function smg_register_settings() {
 
 function smg_gemini_api_key_callback() {
 	$api_key          = function_exists( 'smg_get_gemini_api_key' ) ? smg_get_gemini_api_key() : '';
+	$api_placeholder  = function_exists( 'smg_get_masked_secret_placeholder' ) ? smg_get_masked_secret_placeholder( $api_key, __( 'Paste your Google Gemini API key from Google AI Studio', 'seo-magico' ) ) : __( 'Paste your Google Gemini API key from Google AI Studio', 'seo-magico' );
 	$docs_url         = function_exists( 'smg_get_gemini_api_documentation_url' ) ? smg_get_gemini_api_documentation_url() : 'https://aistudio.google.com/api-keys';
 	$tutorial_url     = function_exists( 'smg_get_tutorial_video_url' ) ? smg_get_tutorial_video_url( 'gemini_api' ) : 'https://www.youtube.com/watch?v=4282c41Ute8';
 	$validation_state = function_exists( 'smg_get_gemini_api_validation_state' ) ? smg_get_gemini_api_validation_state() : [ 'status' => 'missing', 'message' => '' ];
@@ -72,7 +73,7 @@ function smg_gemini_api_key_callback() {
 	?>
 	<div class="smg-gemini-api-form-scope">
 		<div class="smg-api-key-wrapper">
-			<input type="password" id="smg_gemini_api_key" name="smg_gemini_api_key" value="<?php echo esc_attr( $api_key ); ?>" class="regular-text smg-gemini-api-input" placeholder="<?php esc_attr_e( 'Paste your Google Gemini API key from Google AI Studio', 'seo-magico' ); ?>">
+			<input type="password" id="smg_gemini_api_key" name="smg_gemini_api_key" value="" class="regular-text smg-gemini-api-input" placeholder="<?php echo esc_attr( $api_placeholder ); ?>" autocomplete="new-password" spellcheck="false">
 			<button type="button" id="smg-test-api-btn" class="button button-secondary smg-test-api-btn"><?php esc_html_e( 'Test Connection', 'seo-magico' ); ?></button>
 		</div>
 		<div id="smg-api-test-result" class="smg-api-test-result"></div>
@@ -105,10 +106,11 @@ function smg_google_search_api_key_callback() {
 	$is_pro   = smg_is_pro_active();
 	$pro_link = ' <a href="' . esc_url( function_exists( 'smg_get_documentation_url' ) ? smg_get_documentation_url() : 'https://seomagic.click/documentation/' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( '(More information)', 'seo-magico' ) . '</a>';
 
-	$options = get_option( 'smg_settings' );
-	$key     = $options['google_search_api_key'] ?? '';
+	$options         = get_option( 'smg_settings' );
+	$key             = $options['google_search_api_key'] ?? '';
+	$key_placeholder = function_exists( 'smg_get_masked_secret_placeholder' ) ? smg_get_masked_secret_placeholder( $key, __( 'Enter your Google API Key', 'seo-magico' ) ) : __( 'Enter your Google API Key', 'seo-magico' );
 	?>
-	<input type="password" name="smg_settings[google_search_api_key]" value="<?php echo esc_attr( $key ); ?>" class="regular-text" placeholder="<?php esc_attr_e( 'Enter your Google API Key', 'seo-magico' ); ?>" <?php disabled( ! $is_pro ); ?>>
+	<input type="password" name="smg_settings[google_search_api_key]" value="" class="regular-text" placeholder="<?php echo esc_attr( $key_placeholder ); ?>" autocomplete="new-password" spellcheck="false" <?php disabled( ! $is_pro ); ?>>
 	<p class="description">
 		<?php
 		printf(
@@ -185,10 +187,11 @@ function smg_google_oauth_client_secret_callback() {
 	$is_pro   = smg_is_pro_active();
 	$pro_link = ' <a href="' . esc_url( function_exists( 'smg_get_documentation_url' ) ? smg_get_documentation_url() : 'https://seomagic.click/documentation/' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( '(More information)', 'seo-magico' ) . '</a>';
 
-	$options = get_option( 'smg_settings' );
-	$secret  = $options['google_oauth_client_secret'] ?? '';
+	$options            = get_option( 'smg_settings' );
+	$secret             = $options['google_oauth_client_secret'] ?? '';
+	$secret_placeholder = function_exists( 'smg_get_masked_secret_placeholder' ) ? smg_get_masked_secret_placeholder( $secret, __( 'Enter your OAuth Client Secret', 'seo-magico' ) ) : __( 'Enter your OAuth Client Secret', 'seo-magico' );
 	?>
-	<input type="password" name="smg_settings[google_oauth_client_secret]" value="<?php echo esc_attr( $secret ); ?>" class="regular-text" placeholder="<?php esc_attr_e( 'Enter your OAuth Client Secret', 'seo-magico' ); ?>" <?php disabled( ! $is_pro ); ?>>
+	<input type="password" name="smg_settings[google_oauth_client_secret]" value="" class="regular-text" placeholder="<?php echo esc_attr( $secret_placeholder ); ?>" autocomplete="new-password" spellcheck="false" <?php disabled( ! $is_pro ); ?>>
 	<p class="description">
 		<?php
 		esc_html_e( 'The Client Secret for your OAuth 2.0 credentials.', 'seo-magico' );
@@ -601,16 +604,25 @@ function smg_sanitize_options( $input ) {
 		$new_options['site_topic'] = sanitize_textarea_field( $input['site_topic'] );
 	}
 
-	$preserve_sensitive_fields = [
-		'google_search_api_key',
+	$preserve_fields = [
 		'google_search_engine_id',
 		'google_oauth_client_id',
-		'google_oauth_client_secret',
 	];
-	foreach ( $preserve_sensitive_fields as $field ) {
+	foreach ( $preserve_fields as $field ) {
 		if ( array_key_exists( $field, $input ) ) {
 			$new_options[ $field ] = sanitize_text_field( $input[ $field ] );
 		} elseif ( isset( $old_options[ $field ] ) ) {
+			$new_options[ $field ] = $old_options[ $field ];
+		}
+	}
+
+	$preserve_secret_fields = [ 'google_search_api_key', 'google_oauth_client_secret' ];
+	foreach ( $preserve_secret_fields as $field ) {
+		$submitted_value = array_key_exists( $field, $input ) ? trim( sanitize_text_field( $input[ $field ] ) ) : '';
+		if ( '' !== $submitted_value ) {
+			$new_options[ $field ] = $submitted_value;
+		} elseif ( isset( $old_options[ $field ] ) ) {
+			// Secret inputs render blank by design; blank means keep the saved value.
 			$new_options[ $field ] = $old_options[ $field ];
 		}
 	}

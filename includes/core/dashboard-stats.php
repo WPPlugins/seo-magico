@@ -141,6 +141,10 @@ if ( ! function_exists( 'smg_get_content_attention_snapshot' ) ) {
 				]
 			);
 
+			if ( ! empty( $post_ids ) ) {
+				update_meta_cache( 'post', $post_ids );
+			}
+
 			$total_items += count( $post_ids );
 			foreach ( $post_ids as $post_id ) {
 				$filled_for_post = 0;

@@ -57,6 +57,7 @@ if ( ! function_exists( 'smg_render_gemini_api_onboarding_notice' ) ) {
 		$tutorial_url = smg_get_tutorial_video_url( 'gemini_api' );
 		$validation   = function_exists( 'smg_get_gemini_api_validation_state' ) ? smg_get_gemini_api_validation_state() : [ 'status' => 'missing', 'message' => '' ];
 		$current_api_key = function_exists( 'smg_get_gemini_api_key' ) ? smg_get_gemini_api_key() : '';
+		$api_placeholder = function_exists( 'smg_get_masked_secret_placeholder' ) ? smg_get_masked_secret_placeholder( $current_api_key, __( 'Paste your Google Gemini API key from Google AI Studio', 'seo-magico' ) ) : __( 'Paste your Google Gemini API key from Google AI Studio', 'seo-magico' );
 		$status       = sanitize_key( (string) ( $validation['status'] ?? 'missing' ) );
 		$detail       = sanitize_text_field( (string) ( $validation['message'] ?? '' ) );
 		$title        = __( 'Set up your Gemini API key first', 'seo-magico' );
@@ -88,7 +89,7 @@ if ( ! function_exists( 'smg_render_gemini_api_onboarding_notice' ) ) {
 					<input type="hidden" name="action" value="update">
 					<input type="hidden" name="smg_inline_gemini_setup" value="1">
 					<div class="smg-api-key-wrapper">
-						<input type="password" id="smg_gemini_api_key_setup" name="smg_gemini_api_key" value="<?php echo esc_attr( $current_api_key ); ?>" class="regular-text smg-gemini-api-input" placeholder="<?php esc_attr_e( 'Paste your Google Gemini API key from Google AI Studio', 'seo-magico' ); ?>">
+						<input type="password" id="smg_gemini_api_key_setup" name="smg_gemini_api_key" value="" class="regular-text smg-gemini-api-input" placeholder="<?php echo esc_attr( $api_placeholder ); ?>" autocomplete="new-password" spellcheck="false">
 						<button type="button" class="button button-secondary smg-test-api-btn"><?php esc_html_e( 'Test Connection', 'seo-magico' ); ?></button>
 						<button type="submit" class="button button-primary"><?php esc_html_e( 'Save Gemini API Key', 'seo-magico' ); ?></button>
 					</div>
