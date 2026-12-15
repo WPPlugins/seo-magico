@@ -1,16 +1,19 @@
+
 msgid ""
 msgstr ""
-"Project-Id-Version: \n"
-"POT-Creation-Date: \n"
-"PO-Revision-Date: \n"
+"Project-Id-Version:  \n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-14 00:00+0000\n"
+"PO-Revision-Date: 2026-12-14 00:00+0000\n"
 "Last-Translator: \n"
-"Language-Team: \n"
 "Language: ar\n"
+"Language-Team: \n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : "
+"n%100>=11 && n%100<=99 ? 4 : 5);\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);\n"
-"X-Generator: Poedit 3.5\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: seo-magic.php:149
 msgid "Every Minute (SEO Magic)"
@@ -57,10 +60,12 @@ msgid "Process completed successfully!"
 msgstr "اكتملت العملية بنجاح!"
 
 #: includes/enqueue.php:167
+#, python-brace-format
 msgid "Processing images... ({processed} of {total})"
 msgstr "جاري معالجة الصور... ({processed} من {total})"
 
 #: includes/enqueue.php:166
+#, python-brace-format
 msgid "Processing content... ({processed} of {total})"
 msgstr "جاري معالجة المحتوى... ({processed} من {total})"
 
@@ -89,10 +94,12 @@ msgid "Generate All with AI"
 msgstr "توليد الكل باستخدام الذكاء الاصطناعي"
 
 #: includes/enqueue.php:157
+#, python-brace-format
 msgid "Editing Image: {title}"
 msgstr "تحرير الصورة: {title}"
 
 #: includes/enqueue.php:156
+#, python-brace-format
 msgid "Editing: {title}"
 msgstr "تحرير: {title}"
 
@@ -101,10 +108,12 @@ msgid "Unknown error"
 msgstr "خطأ غير معروف"
 
 #: includes/enqueue.php:154
+#, python-brace-format
 msgid "Error generating: {message}"
 msgstr "خطأ في التوليد: {message}"
 
 #: includes/enqueue.php:153
+#, python-brace-format
 msgid "Error saving data: {message}"
 msgstr "خطأ في حفظ البيانات: {message}"
 
@@ -157,6 +166,7 @@ msgid "Communication error."
 msgstr "خطأ في الاتصال."
 
 #: includes/enqueue.php:139
+#, python-brace-format
 msgid "Processing {current} of {total}..."
 msgstr "جاري معالجة {current} من {total}..."
 
@@ -178,21 +188,25 @@ msgstr "اكتملت العملية!"
 
 #. translators: %d: The ID of the item that was successfully processed.
 #: includes/cli-commands.php:122
+#, python-format
 msgid "Metadata generated and saved successfully for item ID %d."
 msgstr "تم توليد وحفظ البيانات الوصفية بنجاح للعنصر ذو المعرف %d."
 
 #. translators: %d: The ID of the content item being processed.
 #: includes/cli-commands.php:111
+#, python-format
 msgid "Generating metadata for content ID %d..."
 msgstr "جاري توليد البيانات الوصفية للمحتوى ذو المعرف %d..."
 
 #. translators: %d: The ID of the image being processed.
 #: includes/cli-commands.php:101
+#, python-format
 msgid "Generating metadata for image ID %d..."
 msgstr "جاري توليد البيانات الوصفية للصورة ذات المعرف %d..."
 
 #. translators: %d: The ID of the item that was not found.
 #: includes/cli-commands.php:93
+#, python-format
 msgid "No item found with ID %d."
 msgstr "لم يتم العثور على عنصر بالمعرف %d."
 
@@ -206,6 +220,7 @@ msgstr "اكتملت إعادة حساب النتيجة بنجاح."
 
 #. translators: %d: total number of items.
 #: includes/cli-commands.php:48
+#, python-format
 msgid "Recalculating %d item"
 msgid_plural "Recalculating %d items"
 msgstr[0] "لا توجد عناصر لإعادة حسابها"
@@ -254,11 +269,13 @@ msgstr "فشل بعد %1$d محاولات: %2$s"
 
 #. translators: %d is the number of retries.
 #: includes/api-calls.php:203
+#, python-format
 msgid "API failed after %d attempts."
 msgstr "فشلت API بعد %d محاولات."
 
 #. translators: %d is the HTTP error code.
 #: includes/api-calls.php:189
+#, python-format
 msgid "Client error (%d). Will not retry."
 msgstr "خطأ من العميل (%d). لن تتم إعادة المحاولة."
 
@@ -322,13 +339,13 @@ msgstr "مرفق غير صالح."
 msgid "Image metadata generated successfully."
 msgstr "تم توليد البيانات الوصفية للصورة بنجاح."
 
-#: includes/ajax-handlers.php:432 includes/ajax-handlers.php:465
-#: includes/ajax-handlers.php:494 includes/ajax-handlers.php:518
+#: includes/ajax-handlers.php:432 includes/ajax-handlers.php:465 includes/ajax-handlers.php:494
+#: includes/ajax-handlers.php:518
 msgid "Permission denied or invalid attachment ID."
 msgstr "تم رفض الإذن أو معرف المرفق غير صالح."
 
-#: includes/ajax-handlers.php:327 includes/ajax-handlers.php:343
-#: includes/ajax-handlers.php:371 includes/ajax-handlers.php:402
+#: includes/ajax-handlers.php:327 includes/ajax-handlers.php:343 includes/ajax-handlers.php:371
+#: includes/ajax-handlers.php:402
 msgid "Permission denied or invalid ID."
 msgstr "تم رفض الإذن أو المعرف غير صالح."
 
@@ -341,6 +358,7 @@ msgid "You do not have permission to perform this action."
 msgstr "ليس لديك صلاحية القيام بهذا الإجراء."
 
 #: includes/admin/settings-api.php:370
+#, python-format
 msgid "Read the <a href=\"%s\" target=\"_blank\" rel=\"noopener\">SEO Magic documentation</a>."
 msgstr "اقرأ <a href=\"%s\" target=\"_blank\" rel=\"noopener\">وثائق SEO Magic</a>."
 
@@ -449,7 +467,9 @@ msgid "Spanish"
 msgstr "الإسبانية"
 
 #: includes/admin/settings-api.php:174
-msgid "Warning: More than one active SEO plugin detected. It is recommended to use only one to avoid conflicts."
+msgid ""
+"Warning: More than one active SEO plugin detected. It is recommended to use only one to avoid "
+"conflicts."
 msgstr "تحذير: تم اكتشاف أكثر من إضافة SEO نشطة. يوصى باستخدام واحدة فقط لتجنب التعارض."
 
 #: includes/admin/settings-api.php:171
@@ -506,8 +526,12 @@ msgid "Gemini Flash (Recommended)"
 msgstr "Gemini Flash (موصى به)"
 
 #: includes/admin/settings-api.php:93
-msgid "Briefly describe your site's main topic. This will provide crucial context to the AI for generating more relevant and specialized metadata."
-msgstr "صِف موضوع موقعك الرئيسي باختصار. سيوفر هذا سياقاً مهماً للذكاء الاصطناعي لتوليد بيانات وصفية أكثر صلة وتخصصاً."
+msgid ""
+"Briefly describe your site's main topic. This will provide crucial context to the AI for "
+"generating more relevant and specialized metadata."
+msgstr ""
+"صِف موضوع موقعك الرئيسي باختصار. سيوفر هذا سياقاً مهماً للذكاء الاصطناعي لتوليد بيانات وصفية أكثر"
+" صلة وتخصصاً."
 
 #: includes/admin/settings-api.php:91
 msgid "e.g., technology updates, medical research summaries, or small business marketing tips."
@@ -515,11 +539,17 @@ msgstr "على سبيل المثال: أخبار عاجلة عن التكنول�
 
 #. translators: %s is the URL to Google AI Studio.
 #: includes/admin/settings-api.php:75
-msgid "Get your API key from <a href=\"%s\" target=\"_blank\">Google AI Studio</a>. The key is only fully displayed when you type it; otherwise, it remains hidden."
-msgstr "احصل على مفتاح API الخاص بك من <a href=\"%s\" target=\"_blank\">Google AI Studio</a>. يتم عرض المفتاح بالكامل فقط عند كتابته؛ وإلا فإنه يظل مخفياً."
+#, python-format
+msgid ""
+"Get your API key from <a href=\"%s\" target=\"_blank\">Google AI Studio</a>. The key is only "
+"fully displayed when you type it; otherwise, it remains hidden."
+msgstr ""
+"احصل على مفتاح API الخاص بك من <a href=\"%s\" target=\"_blank\">Google AI Studio</a>. يتم عرض "
+"المفتاح بالكامل فقط عند كتابته؛ وإلا فإنه يظل مخفياً."
 
 #. translators: %s: The last 4 characters of the API key.
 #: includes/admin/settings-api.php:67
+#, python-format
 msgid "Saved Key: •••• %s"
 msgstr "المفتاح المحفوظ: •••• %s"
 
@@ -532,8 +562,12 @@ msgid "Enter your key here"
 msgstr "أدخل مفتاحك هنا"
 
 #: includes/admin/settings-api.php:50
-msgid "This action is irreversible. It will delete all settings and the coverage scores saved on your content and images."
-msgstr "هذا الإجراء لا رجعة فيه. سيحذف جميع الإعدادات ودرجات التغطية المحفوظة على المحتوى والصور الخاصة بك."
+msgid ""
+"This action is irreversible. It will delete all settings and the coverage scores saved on your "
+"content and images."
+msgstr ""
+"هذا الإجراء لا رجعة فيه. سيحذف جميع الإعدادات ودرجات التغطية المحفوظة على المحتوى والصور الخاصة "
+"بك."
 
 #: includes/admin/settings-api.php:50
 msgid "Warning:"
@@ -628,8 +662,12 @@ msgid "AI Model Rules (Advanced)"
 msgstr "قواعد نموذج الذكاء الاصطناعي (متقدم)"
 
 #: includes/admin/page-renderer.php:401
-msgid "Use the main switch to enable or disable the feature. When active, select which specific fields you want the AI to generate automatically."
-msgstr "استخدم المفتاح الرئيسي لتفعيل أو تعطيل الميزة. عندما تكون نشطة، حدد الحقول المحددة التي تريد أن يولدها الذكاء الاصطناعي تلقائياً."
+msgid ""
+"Use the main switch to enable or disable the feature. When active, select which specific fields "
+"you want the AI to generate automatically."
+msgstr ""
+"استخدم المفتاح الرئيسي لتفعيل أو تعطيل الميزة. عندما تكون نشطة، حدد الحقول المحددة التي تريد أن "
+"يولدها الذكاء الاصطناعي تلقائياً."
 
 #: includes/admin/page-renderer.php:400
 msgid "Autopilot"
@@ -663,8 +701,7 @@ msgstr "تم استيراد الإعدادات بنجاح."
 msgid "Settings saved."
 msgstr "تم حفظ الإعدادات."
 
-#: includes/admin/page-renderer.php:341 includes/admin/page-renderer.php:382
-#: includes/enqueue.php:149
+#: includes/admin/page-renderer.php:341 includes/admin/page-renderer.php:382 includes/enqueue.php:149
 msgid "Save Changes"
 msgstr "حفظ التغييرات"
 
@@ -718,7 +755,7 @@ msgstr "تطبيق"
 
 #: includes/admin/page-renderer.php:234 includes/admin/page-renderer.php:302
 msgid "Generate SEO with AI"
-msgstr "توليد SEO بالذكاء الاصطناعي"
+msgstr "إنشاء SEO بالذكاء الاصطناعي"
 
 #: includes/admin/page-renderer.php:233 includes/admin/page-renderer.php:301
 msgid "Bulk actions"
@@ -729,12 +766,16 @@ msgid "Select bulk action"
 msgstr "تحديد إجراء مجمع"
 
 #: includes/admin/page-renderer.php:188
-msgid "Recent communication errors with the Gemini API are shown here. If you see persistent errors, check your API key or quota. The log is cleared every 24 hours."
-msgstr "يتم عرض أخطاء الاتصال الحديثة بـ Gemini API هنا. إذا رأيت أخطاء مستمرة، تحقق من مفتاح API أو الحصة الخاصة بك. يتم مسح السجل كل 24 ساعة."
+msgid ""
+"Recent communication errors with the Gemini API are shown here. If you see persistent errors, "
+"check your API key or quota. The log is cleared every 24 hours."
+msgstr ""
+"يتم عرض أخطاء الاتصال الحديثة بـ Gemini API هنا. إذا رأيت أخطاء مستمرة، تحقق من مفتاح API أو "
+"الحصة الخاصة بك. يتم مسح السجل كل 24 ساعة."
 
 #: includes/admin/page-renderer.php:187
 msgid "Recent AI Error Log"
-msgstr "سجل أخطاء الذكاء الاصطناعي الحديث"
+msgstr "سجل أخطاء الذكاء الاصطناعي الأخيرة"
 
 #: includes/admin/page-renderer.php:171
 msgid "Image"
@@ -758,6 +799,7 @@ msgstr "عنصر"
 
 #. translators: %d: The number of log entries shown.
 #: includes/admin/page-renderer.php:142
+#, python-format
 msgid "Showing the last %d generations performed by the AI. Expand each row to see the generated data."
 msgstr "عرض آخر %d عمليات توليد قام بها الذكاء الاصطناعي. قم بتوسيع كل صف لرؤية البيانات المولدة."
 
@@ -770,7 +812,9 @@ msgid "Configure Autopilot"
 msgstr "تكوين الطيار الآلي"
 
 #: includes/admin/page-renderer.php:128
-msgid "Autopilot has not been configured yet. Enable it in the settings to start optimizing content automatically."
+msgid ""
+"Autopilot has not been configured yet. Enable it in the settings to start optimizing content "
+"automatically."
 msgstr "لم يتم تكوين الطيار الآلي بعد. قم بتفعيله في الإعدادات لبدء تحسين المحتوى تلقائياً."
 
 #: includes/admin/page-renderer.php:127
@@ -884,8 +928,7 @@ msgstr "الإعدادات"
 msgid "Media"
 msgstr "الوسائط"
 
-#: includes/admin/menu.php:27 includes/admin/page-renderer.php:171
-#: includes/admin/page-renderer.php:217
+#: includes/admin/menu.php:27 includes/admin/page-renderer.php:171 includes/admin/page-renderer.php:217
 msgid "Content"
 msgstr "المحتوى"
 
@@ -897,13 +940,13 @@ msgstr "لوحة التحكم"
 msgid "Add Rule"
 msgstr "إضافة قاعدة"
 
-#: includes/admin/admin-granular-controls-ui.php:52
-#: includes/admin/page-renderer.php:96 includes/enqueue.php:184
+#: includes/admin/admin-granular-controls-ui.php:52 includes/admin/page-renderer.php:96
+#: includes/enqueue.php:184
 msgid "Gemini Pro"
 msgstr "Gemini Pro"
 
-#: includes/admin/admin-granular-controls-ui.php:51
-#: includes/admin/page-renderer.php:81 includes/enqueue.php:183
+#: includes/admin/admin-granular-controls-ui.php:51 includes/admin/page-renderer.php:81
+#: includes/enqueue.php:183
 msgid "Gemini Flash"
 msgstr "Gemini Flash"
 
@@ -936,8 +979,14 @@ msgid "Condition"
 msgstr "الشرط"
 
 #: includes/admin/admin-granular-controls-ui.php:14
-msgid "Define rules to use a specific AI model based on the content type or its category. Rules are applied in order of priority (the first one that matches will be used). If no rule matches, the default model will be used."
-msgstr "حدد قواعد لاستخدام نموذج ذكاء اصطناعي معين بناءً على نوع المحتوى أو فئته. يتم تطبيق القواعد حسب الأولوية (سيتم استخدام أول قاعدة تتطابق). إذا لم تتطابق أي قاعدة، فسيتم استخدام النموذج الافتراضي."
+msgid ""
+"Define rules to use a specific AI model based on the content type or its category. Rules are "
+"applied in order of priority (the first one that matches will be used). If no rule matches, the "
+"default model will be used."
+msgstr ""
+"حدد قواعد لاستخدام نموذج ذكاء اصطناعي معين بناءً على نوع المحتوى أو فئته. يتم تطبيق القواعد حسب "
+"الأولوية (سيتم استخدام أول قاعدة تتطابق). إذا لم تتطابق أي قاعدة، فسيتم استخدام النموذج "
+"الافتراضي."
 
 #: includes/admin-notices.php:172
 msgid "I already did :)"
@@ -952,8 +1001,12 @@ msgid "Yes, let me give a nice review"
 msgstr "نعم، دعني أقدم تقييماً جيداً"
 
 #: includes/admin-notices.php:150
-msgid "If you are enjoying the plugin, could you please take a moment to leave a 5-star review? It would mean a lot to us and be very motivating!"
-msgstr "إذا كنت تستمتع بالإضافة، هل يمكنك تخصيص لحظة لترك تقييم 5 نجوم؟ سيعني ذلك الكثير لنا وسيكون محفزاً للغاية!"
+msgid ""
+"If you are enjoying the plugin, could you please take a moment to leave a 5-star review? It would"
+" mean a lot to us and be very motivating!"
+msgstr ""
+"إذا كنت تستمتع بالإضافة، هل يمكنك تخصيص لحظة لترك تقييم 5 نجوم؟ سيعني ذلك الكثير لنا وسيكون "
+"محفزاً للغاية!"
 
 #: includes/admin-notices.php:146
 msgid "¡Lo estás haciendo muy bien con SEO Magic!"
@@ -980,10 +1033,10 @@ msgid "https://calliope.com.ar/seo-magic-user-admin-guide/"
 msgstr "https://calliope.com.ar/seo-magic-user-admin-guide/"
 
 #. Plugin Name of the plugin
-#: seo-magic.php includes/admin/menu.php:17 includes/admin/menu.php:18
-#: includes/admin/menu.php:57
+#: includes/admin/menu.php:17 includes/admin/menu.php:18 includes/admin/menu.php:57 seo-magic.php
 msgid "SEO Magic"
 msgstr "SEO Magic"
+
 msgid "Set up your Gemini API key first"
 msgstr "قم بإعداد مفتاح Gemini API أولاً"
 
@@ -996,8 +1049,12 @@ msgstr "مفتاح Gemini API هذا غير صالح بعد"
 msgid "We could not validate your Gemini API key yet"
 msgstr "لم نتمكن من التحقق من مفتاح Gemini API الخاص بك بعد"
 
-msgid "Gemini API key = key for AI features. SEO Magic license = commercial license. They are not the same, and pasting the license here does not activate Gemini."
-msgstr "مفتاح Gemini API = المفتاح لاستخدام ميزات الذكاء الاصطناعي. ترخيص SEO Magic = الترخيص التجاري. ليسا الشيء نفسه، ولصق الترخيص هنا لا يفعّل Gemini."
+msgid ""
+"Gemini API key = key for AI features. SEO Magic license = commercial license. They are not the "
+"same, and pasting the license here does not activate Gemini."
+msgstr ""
+"مفتاح Gemini API = المفتاح لاستخدام ميزات الذكاء الاصطناعي. ترخيص SEO Magic = الترخيص التجاري. "
+"ليسا الشيء نفسه، ولصق الترخيص هنا لا يفعّل Gemini."
 
 msgid "How to get your Gemini API"
 msgstr "كيفية الحصول على مفتاح Gemini API الخاص بك"
@@ -1013,3 +1070,469 @@ msgstr "اترك تقييمًا بخمس نجوم"
 
 msgid "plugin desactivado"
 msgstr "تم تعطيل الإضافة"
+
+#: includes/enqueue.php:1
+#, python-brace-format
+msgid ""
+"Images: {completed} optimized, {failed} failed, {skipped} not processed, {uncertain} unconfirmed,"
+" {pending} pending, of {total}."
+msgstr ""
+"الصور: من أصل {total}، تم تحسين {completed}، وفشل {failed}، ولم تُعالج {skipped}، ولم تُؤكد "
+"{uncertain}، وتبقى {pending} قيد الانتظار."
+
+#: includes/enqueue.php:1
+msgid "Processing images sequentially."
+msgstr "تتم معالجة الصور بالتتابع."
+
+#: includes/enqueue.php:1
+msgid "An unfinished batch was found. Cancel it before starting a new selection."
+msgstr "تم العثور على دفعة غير مكتملة. ألغها قبل بدء تحديد جديد."
+
+#: includes/enqueue.php:1
+msgid "Waiting before processing the next image."
+msgstr "انتظار قبل معالجة الصورة التالية."
+
+#: includes/enqueue.php:1
+msgid ""
+"The selected Gemini model has exhausted its quota. The batch ended automatically. Choose a model "
+"with available quota in Settings before starting a new batch."
+msgstr ""
+"نفدت حصة نموذج Gemini المحدد. انتهت الدفعة تلقائيًا. اختر نموذجًا له حصة متاحة في الإعدادات قبل "
+"بدء دفعة جديدة."
+
+#: includes/enqueue.php:1
+msgid ""
+"The batch ended because a configuration or permission error prevents further processing. Review "
+"Settings before starting again."
+msgstr "انتهت الدفعة بسبب خطأ في الإعدادات أو الأذونات يمنع المتابعة. راجع الإعدادات قبل البدء من جديد."
+
+#: includes/enqueue.php:1
+msgid "Batch cancelled. Confirm any unconfirmed image before trying again."
+msgstr "تم إلغاء الدفعة. تحقق من الصور غير المؤكدة قبل إعادة المحاولة."
+
+#: includes/enqueue.php:1
+msgid "Open Settings"
+msgstr "فتح الإعدادات"
+
+#: includes/enqueue.php:1
+msgid "Not processed"
+msgstr "لم تُعالج"
+
+#: includes/enqueue.php:1
+msgid "Unconfirmed"
+msgstr "غير مؤكدة"
+
+#: includes/enqueue.php:1
+msgid "Not processed because the batch was cancelled."
+msgstr "لم تُعالج بسبب إلغاء الدفعة."
+
+#: includes/enqueue.php:1
+msgid "The image could not be processed."
+msgstr "تعذرت معالجة الصورة."
+
+#: includes/enqueue.php:1
+msgid "WordPress could not confirm the saved result. Review the image before retrying."
+msgstr "تعذر على WordPress تأكيد النتيجة المحفوظة. راجع الصورة قبل إعادة المحاولة."
+
+#: includes/enqueue.php:1
+msgid "The selected Gemini model has exhausted its quota."
+msgstr "نفدت حصة نموذج Gemini المحدد."
+
+#: includes/enqueue.php:1
+msgid "Gemini is temporarily unavailable. This image was skipped."
+msgstr "Gemini غير متاح مؤقتًا. تم تخطي هذه الصورة."
+
+#: includes/enqueue.php:1
+msgid "Gemini returned an incomplete response. This image was skipped."
+msgstr "أعاد Gemini استجابة غير مكتملة. تم تخطي هذه الصورة."
+
+#: includes/enqueue.php:1
+msgid "Gemini rate-limited this image request."
+msgstr "فرض Gemini حدًا مؤقتًا على معدل طلب هذه الصورة."
+
+#: includes/enqueue.php:1
+msgid "This image changed during processing. Its manual edits were kept."
+msgstr "تغيرت هذه الصورة أثناء المعالجة. تم الاحتفاظ بالتعديلات اليدوية."
+
+#: includes/enqueue.php:1
+msgid "Only supported static Elementor text is shown here. Widgets, links and design stay unchanged."
+msgstr "يُعرض هنا فقط نص Elementor الثابت المدعوم. تبقى الأدوات والروابط والتصميم دون تغيير."
+
+#: includes/enqueue.php:1
+msgid "This Elementor page has no supported static text to optimize. You can still edit its SEO metadata."
+msgstr "لا تحتوي صفحة Elementor هذه على نص ثابت مدعوم للتحسين. لا يزال بإمكانك تحرير بيانات SEO الوصفية."
+
+#: includes/integrations/elementor-sync.php:1
+msgid ""
+"The Elementor page or its text map changed. Reload the page in Content Assistant before "
+"continuing."
+msgstr "تغيرت صفحة Elementor أو خريطة نصها. أعد تحميل الصفحة في مساعد المحتوى قبل المتابعة."
+
+#: includes/integrations/elementor-sync.php:1
+msgid "The proposal changed a protected Elementor text segment. No content was saved."
+msgstr "غيّر الاقتراح مقطع نص Elementor محميًا. لم يتم حفظ أي محتوى."
+
+#: includes/integrations/elementor-sync.php:1
+msgid "WordPress could not confirm the Elementor text update. Reload the page before trying again."
+msgstr "تعذر على WordPress تأكيد تحديث نص Elementor. أعد تحميل الصفحة قبل إعادة المحاولة."
+
+#: includes/integrations/elementor-sync.php:1
+msgid "Search..."
+msgstr "بحث…"
+
+#: includes/integrations/elementor-sync.php:1
+msgid "Cancelling…"
+msgstr "جارٍ الإلغاء…"
+
+#: includes/integrations/elementor-sync.php:1
+msgid "Image processing finished."
+msgstr "انتهت معالجة الصور."
+
+#: includes/integrations/elementor-sync.php:1
+msgid "Another tab is processing this batch. Cancel it from that tab."
+msgstr "تتم معالجة الدفعة في علامة تبويب أخرى. ألغها من تلك العلامة."
+
+#: includes/integrations/elementor-sync.php:1
+msgid ""
+"Browser storage is unavailable. This batch can run, but its progress may not survive closing this"
+" tab."
+msgstr "تخزين المتصفح غير متاح. يمكن تشغيل الدفعة، لكن قد يُفقد التقدم عند إغلاق علامة التبويب."
+
+#: includes/enqueue.php:1
+msgid "Edit Manually"
+msgstr "تحرير يدوي"
+
+#: includes/integrations/elementor-sync.php:1
+msgid "The provider connection ended without a confirmed result. Review this image before retrying."
+msgstr "انتهى الاتصال بالمزود دون نتيجة مؤكدة. راجع الصورة قبل إعادة المحاولة."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "AI provider setup"
+msgstr "إعداد مزود الذكاء الاصطناعي"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "OpenRouter API access verified and key saved securely. No content was generated."
+msgstr "تم التحقق من الوصول إلى واجهة OpenRouter API وحفظ المفتاح بشكل آمن. لم يتم إنشاء أي محتوى."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "OpenRouter rejected the key. Check it and try again. Your saved key was not replaced."
+msgstr "رفض OpenRouter المفتاح. تحقق منه وحاول مجددًا. لم يتم استبدال المفتاح المحفوظ."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "OpenRouter API access could not be verified. Your saved key was not replaced."
+msgstr "تعذر التحقق من الوصول إلى واجهة OpenRouter API. لم يتم استبدال المفتاح المحفوظ."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "The key could not be saved securely. Your saved key was not replaced."
+msgstr "تعذر حفظ المفتاح بشكل آمن. لم يتم استبدال المفتاح المحفوظ."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "OpenRouter key removed."
+msgstr "تمت إزالة مفتاح OpenRouter."
+
+#: includes/admin/openrouter-preview.php:1
+msgid ""
+"Connection test only. SEO generation still uses your existing Gemini settings until the "
+"OpenRouter service is ready."
+msgstr ""
+"اختبار الاتصال فقط. يستمر إنشاء محتوى SEO باستخدام إعدادات Gemini الحالية حتى تصبح خدمة "
+"OpenRouter جاهزة."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Use your own OpenRouter API key. Model usage is billed by OpenRouter, not SEO Magic."
+msgstr "استخدم مفتاح OpenRouter API الخاص بك. يحاسبك OpenRouter على استخدام النماذج وليس SEO Magic."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Create an OpenRouter API key"
+msgstr "إنشاء مفتاح OpenRouter API"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Name the key SEO Magic. Tags are optional."
+msgstr "سمِّ المفتاح SEO Magic. الوسوم اختيارية."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Choose an expiration date or no expiration."
+msgstr "اختر تاريخ انتهاء الصلاحية أو خيار عدم انتهاء الصلاحية."
+
+#: includes/admin/openrouter-preview.php:1
+msgid ""
+"For free testing, use a zero-dollar credit limit if available. Do not purchase credits. Free "
+"models have request limits."
+msgstr ""
+"للاختبار المجاني، اضبط حد الرصيد على صفر دولار إذا كان الخيار متاحًا. لا تشترِ أرصدة. للنماذج "
+"المجانية حدود للطلبات."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Copy your key and paste it below. Keep it private."
+msgstr "انسخ مفتاحك والصقه أدناه. حافظ على سريته."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Free requests share an account-wide daily limit. Changing free models does not reset this limit."
+msgstr ""
+"تشترك الطلبات المجانية في حد يومي على مستوى الحساب. لا يؤدي تغيير النموذج المجاني إلى إعادة تعيين"
+" هذا الحد."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Free models and limits"
+msgstr "النماذج المجانية والحدود"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Privacy Policy"
+msgstr "سياسة الخصوصية"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "OpenRouter API Key"
+msgstr "مفتاح OpenRouter API"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Key saved; leave blank to test again."
+msgstr "المفتاح محفوظ؛ اترك الحقل فارغًا لإعادة الاختبار."
+
+#: includes/admin/openrouter-preview.php:1
+msgid ""
+"Testing sends only your API key to OpenRouter to check access. It does not send your content or "
+"generate a response."
+msgstr "يرسل الاختبار مفتاح API فقط إلى OpenRouter للتحقق من الوصول. ولا يرسل محتواك ولا ينشئ ردًا."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Test and save key"
+msgstr "اختبار المفتاح وحفظه"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Remove OpenRouter key"
+msgstr "إزالة مفتاح OpenRouter"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Permission denied."
+msgstr "تم رفض الإذن."
+
+msgid "AI Provider"
+msgstr "مزود الذكاء الاصطناعي"
+
+msgid ""
+"Choose your AI provider, then tell SEO Magic what you want to optimize. You can also start with "
+"manual tools."
+msgstr "اختر مزود الذكاء الاصطناعي ثم حدد ما تريد تحسينه في SEO Magic. يمكنك البدء بالأدوات اليدوية أيضًا."
+
+msgid "Can I finish the guide without an AI key?"
+msgstr "هل يمكنني إكمال الدليل دون مفتاح ذكاء اصطناعي؟"
+
+msgid "Who pays for API usage?"
+msgstr "من يدفع مقابل استخدام API؟"
+
+msgid "OpenRouter is selected for AI generation on this QA installation."
+msgstr "تم اختيار OpenRouter للتوليد بالذكاء الاصطناعي في بيئة الاختبار هذه."
+
+msgid "Google Gemini is selected for AI generation."
+msgstr "تم اختيار Google Gemini للتوليد بالذكاء الاصطناعي."
+
+msgid "QA generation uses only the automatic free-model router (openrouter/free). No paid fallback."
+msgstr "يستخدم التوليد التجريبي موجه النماذج المجانية التلقائي (openrouter/free) فقط، دون بديل مدفوع."
+
+msgid "Use OpenRouter for AI generation"
+msgstr "استخدم OpenRouter للتوليد بالذكاء الاصطناعي"
+
+msgid "Use Google Gemini for AI generation"
+msgstr "استخدم Google Gemini للتوليد بالذكاء الاصطناعي"
+
+msgid "OpenRouter generation is not enabled on this installation."
+msgstr "لم يتم تفعيل التوليد عبر OpenRouter في هذه البيئة."
+
+msgid ""
+"OpenRouter daily free quota is exhausted. Wait for the reset or choose another AI provider in "
+"Settings."
+msgstr "نفدت الحصة المجانية اليومية لـ OpenRouter. انتظر إعادة تعيينها أو اختر مزودًا آخر في الإعدادات."
+
+msgid "OpenRouter is temporarily unavailable. Try again later."
+msgstr "OpenRouter غير متاح مؤقتًا. حاول لاحقًا."
+
+msgid "OpenRouter is rate limiting requests. Wait before starting a new request."
+msgstr "يفرض OpenRouter حدًا على معدل الطلبات. انتظر قبل بدء طلب جديد."
+
+msgid "The AI response was incomplete. No draft was saved."
+msgstr "استجابة الذكاء الاصطناعي غير مكتملة. لم تُحفظ مسودة."
+
+msgid "OpenRouter rejected the request because of your credit limit. Check your OpenRouter account."
+msgstr "رفض OpenRouter الطلب بسبب حد الرصيد. تحقق من حسابك."
+
+msgid ""
+"AI generation sends selected content or images through SEO Magic Workers to OpenRouter and its "
+"model providers. Review their privacy policies before enabling generation."
+msgstr ""
+"يرسل التوليد بالذكاء الاصطناعي المحتوى أو الصور المحددة عبر Workers الخاصة بـ SEO Magic إلى "
+"OpenRouter ومزودي نماذجه. راجع سياسات الخصوصية قبل التفعيل."
+
+msgid "Automatic — free models"
+msgstr "تلقائي — نماذج مجانية"
+
+msgid "OpenRouter daily free quota is exhausted."
+msgstr "نفدت الحصة المجانية اليومية لـ OpenRouter."
+
+msgid "OpenRouter is temporarily unavailable. This image was skipped."
+msgstr "OpenRouter غير متاح مؤقتًا. تم تخطي هذه الصورة."
+
+msgid "The AI response was incomplete. This image was skipped."
+msgstr "استجابة الذكاء الاصطناعي غير مكتملة. تم تخطي هذه الصورة."
+
+msgid "OpenRouter rate-limited this image request."
+msgstr "قيّد OpenRouter معدل الطلبات لهذه الصورة."
+
+msgid ""
+"Personal costs USD 39 for one production website; Agency costs USD 69 for up to ten. Both include"
+" the same Pro tools for 365 days, manual renewal and a 7-day refund guarantee. AI provider "
+"charges are separate. Check the final price at checkout."
+msgstr ""
+"تبلغ تكلفة Personal ‏39 دولارًا لموقع إنتاج واحد، وAgency ‏69 دولارًا لما يصل إلى عشرة مواقع. "
+"تشمل الخطتان أدوات Pro نفسها لمدة 365 يومًا وتجديدًا يدويًا وضمان استرداد لمدة 7 أيام. رسوم مزود "
+"الذكاء الاصطناعي منفصلة. تحقق من السعر النهائي عند الدفع."
+
+msgid "Activity"
+msgstr "النشاط"
+
+msgid "Refresh models"
+msgstr "تحديث النماذج"
+
+msgid "Set a positive API key limit, for example USD 1, without adding credits. Select free models only."
+msgstr "اضبط حداً موجباً لمفتاح API، مثل دولار أمريكي واحد، دون إضافة رصيد. اختر النماذج المجانية فقط."
+
+msgid "The model list is unavailable. Refresh the models or use the automatic free router."
+msgstr "قائمة النماذج غير متاحة. حدّث النماذج أو استخدم الاختيار التلقائي للنماذج المجانية."
+
+msgid "Use default model"
+msgstr "استخدام النموذج الافتراضي"
+
+msgid "Content Assistant"
+msgstr "مساعد المحتوى"
+
+msgid "Multimedia SEO"
+msgstr "تحسين محركات البحث للوسائط"
+
+msgid "Recent AI requests"
+msgstr "طلبات الذكاء الاصطناعي الأخيرة"
+
+msgid "The AI provider changed. Start a new request."
+msgstr "تغيّر مزود الذكاء الاصطناعي. ابدأ طلباً جديداً."
+
+msgid "Choose a free OpenRouter model in Settings."
+msgstr "اختر نموذج OpenRouter مجانياً من الإعدادات."
+
+msgid "The selected OpenRouter model is unavailable. Choose another free model in Settings."
+msgstr "نموذج OpenRouter المحدد غير متاح. اختر نموذجاً مجانياً آخر من الإعدادات."
+
+#, python-brace-format
+msgid ""
+"Items: {completed} optimized, {failed} failed, {skipped} not processed, {uncertain} unconfirmed, "
+"of {total}."
+msgstr ""
+"العناصر: {completed} محسّنة، و{failed} فاشلة، و{skipped} غير معالجة، و{uncertain} غير مؤكدة، من "
+"أصل {total}."
+
+msgid "Waiting before processing the next item."
+msgstr "انتظار قبل معالجة العنصر التالي."
+
+msgid "Recent AI errors and request diagnostics are shown here."
+msgstr "تظهر هنا أخطاء الذكاء الاصطناعي الأخيرة وتشخيصات الطلبات."
+
+msgid "No recent errors logged."
+msgstr "لم تُسجّل أخطاء حديثة."
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Select an available model"
+msgstr "اختر نموذجًا متاحًا"
+
+msgid ""
+"Paid models and any billable Gemini usage are charged directly by Google, independently of SEO "
+"Magic Pro. Buying Pro does not require a paid Gemini plan."
+msgstr ""
+"تفرض Google رسوم النماذج المدفوعة وأي استخدام قابل للفوترة لـ Gemini مباشرةً، بشكل مستقل عن SEO "
+"Magic Pro. لا يتطلب شراء Pro خطة Gemini مدفوعة."
+
+msgid ""
+"Start with 3.8 Flash. Use 3.6 Flash as an alternative or 3.5 Flash-Lite for many short tasks. "
+"Actual access and token limits depend on your Google project."
+msgstr ""
+"ابدأ بـ 3.8 Flash. استخدم 3.6 Flash كبديل أو 3.5 Flash-Lite للمهام القصيرة الكثيرة. يعتمد الوصول "
+"الفعلي وحدود الرموز على مشروع Google الخاص بك."
+
+msgid "Enable paid Gemini models"
+msgstr "تفعيل نماذج Gemini المدفوعة"
+
+msgid ""
+"Save changes to enable paid model selection. Google may charge for every request, including "
+"automatic tasks. Paid models are never selected as automatic fallbacks."
+msgstr ""
+"احفظ التغييرات لإتاحة اختيار النماذج المدفوعة. قد تفرض Google رسوماً على كل طلب، بما في ذلك "
+"المهام التلقائية. لا تُختار النماذج المدفوعة تلقائياً كبديل."
+
+msgid "Google API paid only"
+msgstr "واجهة Google API المدفوعة فقط"
+
+msgid ""
+"Choose your AI provider and then select the model you want to use. Providers offer free and paid "
+"models with different token and request limits. Usage depends on your own API account."
+msgstr ""
+"اختر مزوّد الذكاء الاصطناعي ثم النموذج الذي تريد استخدامه. تتوفر نماذج مجانية ومدفوعة بحدود "
+"مختلفة للرموز والطلبات. يعتمد الاستخدام على حساب API الخاص بك."
+
+msgid ""
+"Choose a model based on the tokens and requests available in your API project. Free access is "
+"subject to Google quotas; paid-only models require billing."
+msgstr ""
+"اختر نموذجًا وفقًا للرموز والطلبات المتاحة في مشروع API الخاص بك. يخضع الوصول المجاني لحصص "
+"Google، وتتطلب النماذج المدفوعة حصريًا تفعيل الفوترة."
+
+msgid "No editable text segments could be safely prepared. Your original content was kept unchanged."
+msgstr "تعذر إعداد مقاطع نصية قابلة للتحرير بشكل آمن. بقي المحتوى الأصلي دون تغيير."
+
+msgid "The AI did not produce any safe text changes. Your original content was kept unchanged."
+msgstr "لم ينتج الذكاء الاصطناعي أي تغييرات نصية يمكن التحقق منها بأمان. بقي المحتوى الأصلي دون تغيير."
+
+msgid "The protected text map could not be reconstructed."
+msgstr "تعذرت إعادة بناء خريطة النص المحمي."
+
+msgid ""
+"Text segments changed: %1$d. Editable segments kept unchanged: %2$d. Other segments kept "
+"unchanged in the edit map: %3$d. Review the proposal before saving."
+msgstr ""
+"المقاطع المعدلة: %1$d. المقاطع القابلة للتحرير التي بقيت دون تغيير: %2$d. المقاطع الأخرى التي "
+"بقيت دون تغيير في خريطة التحرير: %3$d. راجع الاقتراح قبل الحفظ."
+
+msgid "Change AI model"
+msgstr "تغيير نموذج الذكاء الاصطناعي"
+
+msgid "Recent Activity"
+msgstr "النشاط الأخير"
+
+#, python-format
+msgid "Showing the last %d AI actions performed in the plugin."
+msgstr "عرض آخر %d إجراءات للذكاء الاصطناعي في الإضافة."
+
+msgid "Date"
+msgstr "التاريخ"
+
+msgid "Content Editor & Optimizer"
+msgstr "محرر المحتوى ومحسّنه"
+
+msgid "Unknown Item"
+msgstr "عنصر غير معروف"
+
+msgid "Unsaved content"
+msgstr "محتوى غير محفوظ"
+
+#: includes/core/metadata.php:129
+msgid "The selected image is no longer available."
+msgstr "الصورة المحددة لم تعد متاحة."
+
+#: includes/core/metadata.php:129
+msgid ""
+"WordPress could not verify that the image metadata was saved. Review the image before trying "
+"again."
+msgstr "تعذر على ووردبريس التحقق من حفظ البيانات الوصفية للصورة. راجع الصورة قبل المحاولة مرة أخرى."
+
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php
+#, php-format
+msgid "Identical consecutive paragraphs removed: %d."
+msgstr "عدد الفقرات المتتالية المتطابقة التي تمت إزالتها: %d."

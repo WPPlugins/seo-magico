@@ -3,7 +3,7 @@
  * Plugin Name:       SEO Magic
  * Plugin URI:        https://seomagic.click/
  * Description:       Free AI-assisted SEO metadata, image alt text, content optimization and bulk workflows for WordPress.
- * Version:           1.8
+ * Version:           1.8.3
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            CalliopeWP
@@ -18,11 +18,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
+if ( ! defined( 'SMG_VNEXT_PACKAGE' ) ) { define( 'SMG_VNEXT_PACKAGE', true ); }
+if ( ! defined( 'SMG_VNEXT_RELEASE_PACKAGE' ) ) { define( 'SMG_VNEXT_RELEASE_PACKAGE', true ); }
 define( 'SMG_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'SMG_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
 
 if ( ! defined( 'SMG_PLUGIN_VERSION' ) ) {
-	define( 'SMG_PLUGIN_VERSION', '1.8' );
+	define( 'SMG_PLUGIN_VERSION', '1.8.3' );
 }
 
 
@@ -54,7 +56,7 @@ add_filter( 'smg_pro_update_manifest_url', 'smg_pro_update_manifest_bridge', 5 )
  * No settings, SEO data or Pro license state are changed.
  */
 function smg_maybe_refresh_pro_update_bridge() {
-	$bridge_version = '1.7.7';
+	$bridge_version = '1.8.1';
 	if ( $bridge_version === (string) get_option( 'smg_pro_update_bridge_version', '' ) ) {
 		return;
 	}
@@ -79,7 +81,10 @@ add_action(
 
 require_once SMG_PLUGIN_PATH . 'includes/core-functions.php';
 require_once SMG_PLUGIN_PATH . 'includes/ai-operations.php';
+require_once SMG_PLUGIN_PATH . 'includes/core/openrouter-models.php';
+require_once SMG_PLUGIN_PATH . 'includes/vnext/SMG_VNext_Client.php';
 require_once SMG_PLUGIN_PATH . 'includes/api-calls.php';
+require_once SMG_PLUGIN_PATH . 'includes/assistant-async-jobs.php';
 require_once SMG_PLUGIN_PATH . 'includes/admin-pages.php';
 require_once SMG_PLUGIN_PATH . 'includes/admin/meta-boxes.php';
 require_once SMG_PLUGIN_PATH . 'includes/enqueue.php';
@@ -123,7 +128,10 @@ register_activation_hook( __FILE__, 'smg_activate_plugin' );
 function smg_activate_plugin() {
 	smg_schedule_cron_event();
 	add_option( 'smg_needs_initial_scan', 'true', '', 'no' );
-	add_option( 'smg_generation_count', 0, '', 'no' );
+	// Only new installations open the guide automatically. Updates/reactivations do not.
+	if ( add_option( 'smg_generation_count', 0, '', 'no' ) && false === get_option( 'smg_settings', false ) ) {
+		add_option( 'smg_welcome_v1', [ 'status' => 'active', 'step' => 1, 'auto' => true, 'version' => 2 ], '', 'no' );
+	}
 }
 
 register_deactivation_hook( __FILE__, 'smg_deactivate_plugin' );

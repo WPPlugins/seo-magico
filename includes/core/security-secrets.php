@@ -348,6 +348,218 @@ if ( ! function_exists( 'smg_maybe_migrate_settings_secrets' ) ) {
 }
 add_action( 'admin_init', 'smg_maybe_migrate_settings_secrets', 2 );
 
+
+// =============================================================================
+// ENCRYPTED STRUCTURED SECRETS (GOOGLE OAUTH + PRO LICENSE)
+// =============================================================================
+
+if ( ! function_exists( 'smg_decrypt_secret_array_fields' ) ) {
+	/**
+	 * Decrypt selected fields inside a structured option while keeping the
+	 * runtime option shape backward compatible.
+	 *
+	 * @param mixed    $value           Stored option value.
+	 * @param string[] $secret_fields   Keys that contain encrypted secrets.
+	 * @param string   $error_transient Transient used to surface crypto errors.
+	 * @return mixed
+	 */
+	function smg_decrypt_secret_array_fields( $value, $secret_fields, $error_transient ) {
+		if ( ! is_array( $value ) ) {
+			return $value;
+		}
+
+		$had_error = false;
+		foreach ( (array) $secret_fields as $field ) {
+			if ( empty( $value[ $field ] ) || ! smg_is_encrypted_secret( $value[ $field ] ) ) {
+				continue;
+			}
+
+			$decrypted = smg_decrypt_secret( $value[ $field ] );
+			if ( is_wp_error( $decrypted ) ) {
+				$had_error       = true;
+				$value[ $field ] = '';
+				set_transient( $error_transient, $decrypted->get_error_message(), DAY_IN_SECONDS );
+				continue;
+			}
+
+			$value[ $field ] = (string) $decrypted;
+		}
+
+		if ( ! $had_error ) {
+			delete_transient( $error_transient );
+		}
+
+		return $value;
+	}
+}
+
+if ( ! function_exists( 'smg_encrypt_secret_array_fields' ) ) {
+	/**
+	 * Encrypt selected fields before a structured option reaches the database.
+	 * On crypto failure the previous value is re-encrypted when possible; if no
+	 * secure representation can be produced, the secret fields are removed
+	 * rather than written as plaintext.
+	 *
+	 * @param mixed    $new_value       New option value.
+	 * @param mixed    $old_value       Previous runtime option value.
+	 * @param string[] $secret_fields   Secret keys.
+	 * @param string   $error_transient Transient used to surface crypto errors.
+	 * @return mixed
+	 */
+	function smg_encrypt_secret_array_fields( $new_value, $old_value, $secret_fields, $error_transient ) {
+		if ( ! is_array( $new_value ) ) {
+			return $new_value;
+		}
+
+		$had_error = false;
+		foreach ( (array) $secret_fields as $field ) {
+			if ( ! array_key_exists( $field, $new_value ) ) {
+				continue;
+			}
+
+			$secret = is_scalar( $new_value[ $field ] ) ? trim( (string) $new_value[ $field ] ) : '';
+			if ( '' === $secret || smg_is_encrypted_secret( $secret ) ) {
+				$new_value[ $field ] = $secret;
+				continue;
+			}
+
+			$encrypted = smg_encrypt_secret( $secret );
+			if ( is_wp_error( $encrypted ) ) {
+				$had_error = true;
+				set_transient( $error_transient, $encrypted->get_error_message(), DAY_IN_SECONDS );
+
+				$old_secret = is_array( $old_value ) && isset( $old_value[ $field ] ) && is_scalar( $old_value[ $field ] )
+					? trim( (string) $old_value[ $field ] )
+					: '';
+				if ( smg_is_encrypted_secret( $old_secret ) ) {
+					$new_value[ $field ] = $old_secret;
+				} elseif ( '' !== $old_secret ) {
+					$old_encrypted = smg_encrypt_secret( $old_secret );
+					$new_value[ $field ] = is_wp_error( $old_encrypted ) ? '' : $old_encrypted;
+				} else {
+					$new_value[ $field ] = '';
+				}
+				continue;
+			}
+
+			$new_value[ $field ] = $encrypted;
+		}
+
+		if ( ! $had_error ) {
+			delete_transient( $error_transient );
+		}
+		return $new_value;
+	}
+}
+
+if ( ! function_exists( 'smg_decrypt_google_oauth_tokens_for_runtime' ) ) {
+	function smg_decrypt_google_oauth_tokens_for_runtime( $tokens ) {
+		return smg_decrypt_secret_array_fields(
+			$tokens,
+			[ 'access_token', 'refresh_token' ],
+			'smg_google_oauth_tokens_crypto_error'
+		);
+	}
+}
+add_filter( 'option_smg_google_oauth_tokens', 'smg_decrypt_google_oauth_tokens_for_runtime', 10, 1 );
+
+if ( ! function_exists( 'smg_encrypt_google_oauth_tokens_option_value' ) ) {
+	function smg_encrypt_google_oauth_tokens_option_value( $new_value, $old_value ) {
+		return smg_encrypt_secret_array_fields(
+			$new_value,
+			$old_value,
+			[ 'access_token', 'refresh_token' ],
+			'smg_google_oauth_tokens_crypto_error'
+		);
+	}
+}
+add_filter( 'pre_update_option_smg_google_oauth_tokens', 'smg_encrypt_google_oauth_tokens_option_value', 10, 2 );
+
+if ( ! function_exists( 'smg_maybe_migrate_google_oauth_tokens' ) ) {
+	function smg_maybe_migrate_google_oauth_tokens() {
+		if ( get_option( 'smg_google_oauth_tokens_migrated_v1', false ) ) {
+			return;
+		}
+
+		$tokens = get_option( 'smg_google_oauth_tokens', [] );
+		if ( ! is_array( $tokens ) || ( empty( $tokens['access_token'] ) && empty( $tokens['refresh_token'] ) ) ) {
+			add_option( 'smg_google_oauth_tokens_migrated_v1', '1', '', 'no' );
+			return;
+		}
+
+		// Re-saving through pre_update_option encrypts legacy plaintext tokens.
+		update_option( 'smg_google_oauth_tokens', $tokens, 'no' );
+		add_option( 'smg_google_oauth_tokens_migrated_v1', '1', '', 'no' );
+	}
+}
+add_action( 'admin_init', 'smg_maybe_migrate_google_oauth_tokens', 3 );
+
+if ( ! function_exists( 'smg_decrypt_license_key_for_runtime' ) ) {
+	function smg_decrypt_license_key_for_runtime( $stored_value ) {
+		$stored_value = is_scalar( $stored_value ) ? trim( (string) $stored_value ) : '';
+		if ( '' === $stored_value || ! smg_is_encrypted_secret( $stored_value ) ) {
+			return $stored_value;
+		}
+
+		$decrypted = smg_decrypt_secret( $stored_value );
+		if ( is_wp_error( $decrypted ) ) {
+			set_transient( 'smg_license_key_crypto_error', $decrypted->get_error_message(), DAY_IN_SECONDS );
+			return '';
+		}
+
+		delete_transient( 'smg_license_key_crypto_error' );
+		return trim( (string) $decrypted );
+	}
+}
+add_filter( 'option_smg_license_key', 'smg_decrypt_license_key_for_runtime', 10, 1 );
+
+if ( ! function_exists( 'smg_encrypt_license_key_option_value' ) ) {
+	function smg_encrypt_license_key_option_value( $new_value, $old_value ) {
+		$new_value = is_scalar( $new_value ) ? trim( sanitize_text_field( (string) $new_value ) ) : '';
+		if ( '' === $new_value || smg_is_encrypted_secret( $new_value ) ) {
+			return $new_value;
+		}
+
+		$encrypted = smg_encrypt_secret( $new_value );
+		if ( ! is_wp_error( $encrypted ) ) {
+			delete_transient( 'smg_license_key_crypto_error' );
+			return $encrypted;
+		}
+
+		set_transient( 'smg_license_key_crypto_error', $encrypted->get_error_message(), DAY_IN_SECONDS );
+		$old_value = is_scalar( $old_value ) ? trim( (string) $old_value ) : '';
+		if ( smg_is_encrypted_secret( $old_value ) ) {
+			return $old_value;
+		}
+		if ( '' !== $old_value ) {
+			$old_encrypted = smg_encrypt_secret( $old_value );
+			if ( ! is_wp_error( $old_encrypted ) ) {
+				return $old_encrypted;
+			}
+		}
+
+		// Fail closed: never persist a plaintext license key after crypto failure.
+		return '';
+	}
+}
+add_filter( 'pre_update_option_smg_license_key', 'smg_encrypt_license_key_option_value', 10, 2 );
+
+if ( ! function_exists( 'smg_maybe_migrate_license_key_secret' ) ) {
+	function smg_maybe_migrate_license_key_secret() {
+		if ( get_option( 'smg_license_key_migrated_v1', false ) ) {
+			return;
+		}
+
+		$license_key = get_option( 'smg_license_key', '' );
+		if ( '' !== trim( (string) $license_key ) ) {
+			// Re-saving through pre_update_option encrypts a legacy plaintext key.
+			update_option( 'smg_license_key', $license_key, 'no' );
+		}
+		add_option( 'smg_license_key_migrated_v1', '1', '', 'no' );
+	}
+}
+add_action( 'admin_init', 'smg_maybe_migrate_license_key_secret', 4 );
+
 if ( ! function_exists( 'smg_get_masked_secret_placeholder' ) ) {
 	/**
 	 * Build a non-sensitive placeholder that confirms a secret is already saved.
@@ -494,26 +706,7 @@ if ( ! function_exists( 'smg_get_gemini_api_key' ) ) {
 	}
 }
 
-if ( ! function_exists( 'smg_gemini_key_encryption_admin_notice' ) ) {
-	function smg_gemini_key_encryption_admin_notice() {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-
-		$message = get_transient( 'smg_gemini_api_key_decryption_error' );
-		if ( ! is_string( $message ) || '' === $message ) {
-			return;
-		}
-		?>
-		<div class="notice notice-error">
-			<p><strong><?php esc_html_e( 'SEO Magic could not access the saved Gemini API key.', 'seo-magico' ); ?></strong></p>
-			<p><?php echo esc_html( $message ); ?> <?php esc_html_e( 'Open SEO Magic settings and enter the key again.', 'seo-magico' ); ?></p>
-		</div>
-		<?php
-	}
-}
-add_action( 'admin_notices', 'smg_gemini_key_encryption_admin_notice' );
-
+// Gemini credential status is displayed inline in its settings field only.
 
 if ( ! function_exists( 'smg_settings_secret_encryption_admin_notice' ) ) {
 	function smg_settings_secret_encryption_admin_notice() {
@@ -535,3 +728,33 @@ if ( ! function_exists( 'smg_settings_secret_encryption_admin_notice' ) ) {
 }
 add_action( 'admin_notices', 'smg_settings_secret_encryption_admin_notice' );
 
+
+if ( ! function_exists( 'smg_operational_secret_encryption_admin_notice' ) ) {
+	function smg_operational_secret_encryption_admin_notice() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$oauth_message   = get_transient( 'smg_google_oauth_tokens_crypto_error' );
+		$license_message = get_transient( 'smg_license_key_crypto_error' );
+
+		if ( is_string( $oauth_message ) && '' !== $oauth_message ) {
+			?>
+			<div class="notice notice-error">
+				<p><strong><?php esc_html_e( 'SEO Magic could not securely access the saved Google authorization tokens.', 'seo-magico' ); ?></strong></p>
+				<p><?php esc_html_e( 'Reconnect the Google account from Backlink Audit before using Search Console features.', 'seo-magico' ); ?></p>
+			</div>
+			<?php
+		}
+
+		if ( is_string( $license_message ) && '' !== $license_message ) {
+			?>
+			<div class="notice notice-error">
+				<p><strong><?php esc_html_e( 'SEO Magic could not securely access the saved Pro license key.', 'seo-magico' ); ?></strong></p>
+				<p><?php esc_html_e( 'Open SEO Magic → License and enter the license key again.', 'seo-magico' ); ?></p>
+			</div>
+			<?php
+		}
+	}
+}
+add_action( 'admin_notices', 'smg_operational_secret_encryption_admin_notice' );

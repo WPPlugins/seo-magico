@@ -4,66 +4,91 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
+require_once __DIR__ . '/core/model-presentation.php';
+require_once __DIR__ . '/core/gemini-access.php';
+
+if ( ! function_exists( 'smg__proxy_retry_after' ) ) {
+	function smg__proxy_retry_after( $json_data, $http_code ) {
+		$maximum = defined( 'DAY_IN_SECONDS' ) ? DAY_IN_SECONDS : 86400;
+		$retry   = 0;
+		if ( is_array( $json_data ) && isset( $json_data['retry_after'] ) && is_numeric( $json_data['retry_after'] ) ) {
+			$retry = max( 0, min( $maximum, absint( $json_data['retry_after'] ) ) );
+		}
+		return 429 === (int) $http_code && 0 === $retry ? 30 : $retry;
+	}
+}
+
+if ( ! function_exists( 'smg_compat_strimwidth' ) ) {
+	/**
+	 * Truncate text safely when the optional mbstring extension is unavailable.
+	 * The fallback counts Unicode grapheme clusters; mbstring retains its exact display-width behavior.
+	 *
+	 * @param string $value     Text to truncate.
+	 * @param int    $width     Maximum width.
+	 * @param string $trimmarker Marker appended when truncation is needed.
+	 * @return string Valid UTF-8 text, or an empty string if invalid input cannot be repaired safely.
+	 */
+	function smg_compat_strimwidth( $value, $width, $trimmarker = '' ) {
+		$value      = (string) $value;
+		$width      = max( 0, (int) $width );
+		$trimmarker = (string) $trimmarker;
+
+		if ( function_exists( 'mb_strimwidth' ) ) {
+			return mb_strimwidth( $value, 0, $width, $trimmarker );
+		}
+
+		if ( 1 !== preg_match( '//u', $value ) ) {
+			if ( function_exists( 'wp_check_invalid_utf8' ) ) {
+				$value = wp_check_invalid_utf8( $value, true );
+			}
+			if ( ! is_string( $value ) || 1 !== preg_match( '//u', $value ) ) {
+				$value = function_exists( 'iconv' ) ? @iconv( 'UTF-8', 'UTF-8//IGNORE', (string) $value ) : false;
+			}
+			if ( ! is_string( $value ) || 1 !== preg_match( '//u', $value ) ) {
+				return '';
+			}
+		}
+
+		if ( 1 !== preg_match( '//u', $trimmarker ) ) {
+			$trimmarker = function_exists( 'iconv' ) ? @iconv( 'UTF-8', 'UTF-8//IGNORE', $trimmarker ) : '';
+			if ( ! is_string( $trimmarker ) || 1 !== preg_match( '//u', $trimmarker ) ) {
+				$trimmarker = '';
+			}
+		}
+
+		if ( false === preg_match_all( '/\X/u', $value, $value_matches ) || false === preg_match_all( '/\X/u', $trimmarker, $marker_matches ) ) {
+			return '';
+		}
+
+		$characters = $value_matches[0];
+		$marker      = $marker_matches[0];
+		if ( count( $characters ) <= $width ) {
+			return $value;
+		}
+
+		$marker_width = count( $marker );
+		if ( $marker_width >= $width ) {
+			return implode( '', array_slice( $marker, 0, $width ) );
+		}
+
+		return implode( '', array_slice( $characters, 0, $width - $marker_width ) ) . $trimmarker;
+	}
+}
+
 // =============================================================================
 // COMMUNICATION FUNCTIONS WITH THE GOOGLE GEMINI API
 // =============================================================================
 
 function smg_test_gemini_api( $api_key ) {
-	$smg_ai_guard = function_exists( 'smg_ai_operation_guard' ) ? smg_ai_operation_guard( 'gemini_key_test' ) : null;
-	if ( is_wp_error( $smg_ai_guard ) ) {
-		return $smg_ai_guard;
-	}
 
-	$api_key = trim( (string) $api_key );
-	if ( empty( $api_key ) ) {
-		return new WP_Error( 'api_key_missing', __( 'An API key was not provided for the test.', 'seo-magico' ), [ 'status' => 400, 'status_code' => 400, 'retryable' => false ] );
+  $guard = function_exists( 'smg_ai_operation_guard' ) ? smg_ai_operation_guard( 'gemini_key_test' ) : null;
+  if ( is_wp_error( $guard ) ) return $guard;
+  if ( function_exists( 'smg_ai_is_cancelled' ) && smg_ai_is_cancelled() ) return smg_ai_cancelled_error();
+  $api_key = smg_normalize_gemini_access_key( $api_key );
+  if ( ! smg_gemini_access_key_format_valid( $api_key ) ) return new WP_Error( 'invalid_api_key_format', __( 'Copy a complete Gemini API key from Google AI Studio.', 'seo-magico' ), [ 'status' => 400, 'status_code' => 400, 'retryable' => false ] );
+  // Provider access can be checked on any host. QA generation remains isolated.
+  return smg_vnext_generation_service_enabled() ? SMG_VNext_Client::check_gemini_key( $api_key ) : smg_check_gemini_access_direct( $api_key );
 	}
-	if ( function_exists( 'smg_ai_is_cancelled' ) && smg_ai_is_cancelled() ) {
-		return smg_ai_cancelled_error();
-	}
-
-	$start_time = microtime( true );
-	$url        = 'https://generativelanguage.googleapis.com/v1beta/models?key=' . rawurlencode( $api_key );
-	$args       = [
-		'method'  => 'GET',
-		'timeout' => function_exists( 'smg_ai_http_timeout' ) ? smg_ai_http_timeout( 'gemini_test' ) : 15,
-	];
-	$response   = wp_remote_get( $url, $args );
-	$latency    = round( ( microtime( true ) - $start_time ) * 1000 );
-
-	if ( function_exists( 'smg_ai_is_cancelled' ) && smg_ai_is_cancelled() ) {
-		return smg_ai_cancelled_error();
-	}
-	if ( is_wp_error( $response ) ) {
-		$is_timeout = function_exists( 'smg_ai_is_timeout_error' ) && smg_ai_is_timeout_error( $response );
-		return new WP_Error(
-			$is_timeout ? 'provider_timeout' : 'provider_unavailable',
-			$is_timeout ? __( 'The Gemini connection test timed out. Please try again manually.', 'seo-magico' ) : __( 'Gemini could not be reached. Please try again.', 'seo-magico' ),
-			[ 'status' => $is_timeout ? 504 : 503, 'status_code' => $is_timeout ? 504 : 503, 'retryable' => true ]
-		);
-	}
-
-	$response_code = (int) wp_remote_retrieve_response_code( $response );
-	$body          = (string) wp_remote_retrieve_body( $response );
-	$data          = json_decode( $body, true );
-	if ( 200 !== $response_code ) {
-		$error_message = is_array( $data ) && ! empty( $data['error']['message'] )
-			? sanitize_text_field( (string) $data['error']['message'] )
-			: __( 'Unexpected API response.', 'seo-magico' );
-		$error_code = 429 === $response_code ? 'provider_rate_limited' : ( $response_code >= 500 ? 'provider_unavailable' : 'api_test_failed' );
-		$status     = in_array( $response_code, [ 400, 401, 403, 404, 429, 500, 502, 503, 504 ], true ) ? $response_code : ( $response_code >= 500 ? 503 : 400 );
-		return new WP_Error( $error_code, $error_message, [ 'status' => $status, 'status_code' => $response_code, 'retryable' => in_array( $status, [ 429, 500, 502, 503, 504 ], true ), 'retry_after' => 429 === $status ? 30 : 0 ] );
-	}
-	if ( ! is_array( $data ) ) {
-		return new WP_Error( 'provider_invalid_response', __( 'Gemini returned invalid JSON during the connection test.', 'seo-magico' ), [ 'status' => 502, 'status_code' => 502, 'retryable' => true ] );
-	}
-
-	return [
-		'status'  => 'success',
-		'latency' => $latency,
-		'message' => __( 'Connection with the Gemini API was successful.', 'seo-magico' ),
-	];
-}
 
 if ( ! function_exists( 'smg_get_gemini_api_key_fingerprint' ) ) {
 	function smg_get_gemini_api_key_fingerprint( $api_key ) {
@@ -140,6 +165,8 @@ if ( ! function_exists( 'smg_get_gemini_api_validation_state' ) ) {
 
 		if (
 			$should_attempt_validation &&
+			// Outside the provisioned QA service, check Google only on an explicit test/save.
+			smg_vnext_generation_service_enabled() &&
 			is_admin() &&
 			current_user_can( 'manage_options' ) &&
 			( ! function_exists( 'wp_doing_ajax' ) || ! wp_doing_ajax() )
@@ -188,7 +215,7 @@ if ( ! function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {
 			$error_code = $result->get_error_code();
 			$error_data = $result->get_error_data();
 			$status     = 'invalid';
-			$http_code  = is_array( $error_data ) && isset( $error_data['status_code'] ) ? intval( $error_data['status_code'] ) : 0;
+			$http_code  = is_array( $error_data ) ? intval( $error_data['status_code'] ?? $error_data['status'] ?? 0 ) : 0;
 
 			if ( ! in_array( $http_code, [ 400, 401, 403 ], true ) && ! in_array( $error_code, [ 'api_test_failed', 'api_key_missing' ], true ) ) {
 				$status = 'unverified';
@@ -201,7 +228,10 @@ if ( ! function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {
 			$detail_message = trim( (string) $result->get_error_message() );
 			$message        = $detail_message ? $base_message . ' ' . $detail_message : $base_message;
 
-			$state = smg_store_gemini_api_validation_state( $api_key, $status, $message );
+			$saved_key = function_exists( 'smg_get_gemini_api_key' ) ? smg_get_gemini_api_key() : '';
+			$state = is_string( $saved_key ) && hash_equals( $saved_key, $api_key )
+				? smg_store_gemini_api_validation_state( $api_key, $status, $message )
+				: [ 'status' => $status, 'message' => $message ];
 			$state['error_code']  = sanitize_key( (string) $error_code );
 			$state['http_status'] = $http_code > 0 ? $http_code : ( is_array( $error_data ) && isset( $error_data['status'] ) ? intval( $error_data['status'] ) : 503 );
 			$state['retryable']   = is_array( $error_data ) && isset( $error_data['retryable'] ) ? (bool) $error_data['retryable'] : 'unverified' === $status;
@@ -211,11 +241,10 @@ if ( ! function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {
 			return $state;
 		}
 
-		return smg_store_gemini_api_validation_state(
-			$api_key,
-			'valid',
-			__( 'Gemini API key validated successfully. SEO Magic is ready to use.', 'seo-magico' )
-		);
+		$saved_key = function_exists( 'smg_get_gemini_api_key' ) ? smg_get_gemini_api_key() : '';
+		return is_string( $saved_key ) && hash_equals( $saved_key, $api_key )
+			? smg_store_gemini_api_validation_state( $api_key, 'valid', smg_gemini_access_success_message() )
+			: [ 'status' => 'valid', 'message' => smg_gemini_access_success_message() ];
 	}
 }
 
@@ -266,25 +295,137 @@ function smg_gemini_rate_limiter( $model ) {
 	);
 }
 
+/**
+ * Extract a complete JSON value from a Gemini text response without making up data.
+ * Accept optional code fences/prose and only repair unambiguous JSON formatting
+ * issues (trailing commas or literal control characters inside quoted strings).
+ * Never silently close a truncated object or fabricate missing keys.
+ */
 function smg_extract_json_from_response( $text ) {
-	$pattern = '/```json\s*([\s\S]*?)\s*```/';
-	preg_match( $pattern, $text, $matches );
-	if ( isset( $matches[1] ) ) {
-		$json_string = $matches[1];
-	} else {
-		$start_pos = strpos( $text, '{' );
-		$end_pos   = strrpos( $text, '}' );
-		if ( false === $start_pos || false === $end_pos ) {
+	$text = preg_replace( '/^\xEF\xBB\xBF/', '', trim( (string) $text ) );
+	if ( '' === $text || strlen( $text ) > 1048576 ) {
+		return null;
+	}
+
+	$decode = static function ( $candidate ) {
+		$decoded = json_decode( $candidate, true );
+		if ( is_array( $decoded ) ) {
+			return $decoded;
+		}
+
+		// This is a format-only repair. Never rewrite values or invent missing JSON.
+		$repaired = '';
+		$in_string = false;
+		$escaped = false;
+		$length = strlen( $candidate );
+		for ( $i = 0; $i < $length; $i++ ) {
+			$char = $candidate[ $i ];
+			if ( $in_string ) {
+				if ( $escaped ) {
+					$repaired .= $char;
+					$escaped = false;
+				} elseif ( '\\' === $char ) {
+					$repaired .= $char;
+					$escaped = true;
+				} elseif ( '"' === $char ) {
+					$repaired .= $char;
+					$in_string = false;
+				} else {
+					$ord = ord( $char );
+					$repaired .= $ord < 32 ? sprintf( '\\u%04x', $ord ) : $char;
+				}
+				continue;
+			}
+			if ( '"' === $char ) {
+				$in_string = true;
+				$repaired .= $char;
+				continue;
+			}
+			if ( ',' === $char ) {
+				$j = $i + 1;
+				while ( $j < $length && ctype_space( $candidate[ $j ] ) ) {
+					$j++;
+				}
+				if ( $j < $length && ( '}' === $candidate[ $j ] || ']' === $candidate[ $j ] ) ) {
+					continue;
+				}
+			}
+			$repaired .= $char;
+		}
+		if ( $in_string || $escaped ) {
 			return null;
 		}
-		$json_string = substr( $text, $start_pos, $end_pos - $start_pos + 1 );
+		$decoded = json_decode( $repaired, true );
+		return is_array( $decoded ) ? $decoded : null;
+	};
+
+	$decoded = $decode( $text );
+	if ( is_array( $decoded ) ) {
+		return $decoded;
 	}
-	return json_decode( $json_string, true );
+
+	$candidates = [];
+	if ( preg_match_all( '/```(?:json)?\s*([\s\S]*?)\s*```/i', $text, $fences ) ) {
+		$candidates = $fences[1];
+	}
+
+	// Find complete, balanced top-level objects/arrays; braces inside JSON
+	// string values must not be treated as delimiters.
+	$length = strlen( $text );
+	$start = -1;
+	$stack = [];
+	$in_string = false;
+	$escaped = false;
+	for ( $i = 0; $i < $length; $i++ ) {
+		$char = $text[ $i ];
+		if ( $start < 0 ) {
+			if ( '{' === $char || '[' === $char ) {
+				$start = $i;
+				$stack = [ '{' === $char ? '}' : ']' ];
+				$in_string = false;
+				$escaped = false;
+			}
+			continue;
+		}
+		if ( $in_string ) {
+			if ( $escaped ) {
+				$escaped = false;
+			} elseif ( '\\' === $char ) {
+				$escaped = true;
+			} elseif ( '"' === $char ) {
+				$in_string = false;
+			}
+			continue;
+		}
+		if ( '"' === $char ) {
+			$in_string = true;
+		} elseif ( '{' === $char || '[' === $char ) {
+			$stack[] = '{' === $char ? '}' : ']';
+		} elseif ( '}' === $char || ']' === $char ) {
+			if ( empty( $stack ) || $char !== array_pop( $stack ) ) {
+				$start = -1;
+				$stack = [];
+				continue;
+			}
+			if ( empty( $stack ) ) {
+				$candidates[] = substr( $text, $start, $i - $start + 1 );
+				$start = -1;
+			}
+		}
+	}
+
+	foreach ( $candidates as $candidate ) {
+		$decoded = $decode( trim( $candidate ) );
+		if ( is_array( $decoded ) ) {
+			return $decoded;
+		}
+	}
+	return null;
 }
 
 if ( ! function_exists( 'smg_get_recommended_gemini_model' ) ) {
 	function smg_get_recommended_gemini_model() {
-		return 'gemini-3.1-flash-lite-preview';
+		return 'gemini-3.8-flash';
 	}
 }
 
@@ -292,12 +433,10 @@ if ( ! function_exists( 'smg_get_gemini_rpm_limit' ) ) {
 	function smg_get_gemini_rpm_limit( $model ) {
 		$model  = function_exists( 'smg_normalize_gemini_model' ) ? smg_normalize_gemini_model( $model ) : trim( (string) $model );
 		$limits = [
-			'gemini-3.1-flash-lite-preview' => 15,
-			'gemini-2.5-flash-lite'         => 10,
-			'gemini-3-flash-preview'        => 5,
-			'gemini-2.5-flash'              => 5,
-			'gemini-2.5-pro'                => 2,
-			'gemini-3.1-pro-preview'        => 2,
+			// Project/tier limits vary in Gemini. Keep the local guard conservative;
+			// Gemini remains the source of truth and returns 429 when the project limit is lower.
+			'gemini-3.8-flash'      => 5,
+			'gemini-3.5-flash-lite' => 10,
 		];
 
 		return isset( $limits[ $model ] ) ? (int) $limits[ $model ] : 5;
@@ -313,39 +452,74 @@ if ( ! function_exists( 'smg_normalize_gemini_model' ) ) {
 		}
 
 		$compat_map = [
-			'gemini-1.5-flash'                       => 'gemini-3.1-flash-lite-preview',
-			'gemini-1.5-pro'                         => 'gemini-2.5-pro',
-			'gemini-2.0-flash'                       => 'gemini-3.1-flash-lite-preview',
-			'gemini-2.0-flash-001'                   => 'gemini-3.1-flash-lite-preview',
-			'gemini-2.0-flash-lite'                  => 'gemini-2.5-flash-lite',
-			'gemini-2.0-flash-lite-001'              => 'gemini-2.5-flash-lite',
-			'gemini-2.0-flash-lite-preview'          => 'gemini-2.5-flash-lite',
-			'gemini-2.0-flash-lite-preview-02-05'    => 'gemini-2.5-flash-lite',
-			'gemini-2.5-flash-preview-09-25'         => 'gemini-3.1-flash-lite-preview',
-			'gemini-2.5-flash-lite-preview-06-17'    => 'gemini-2.5-flash-lite',
-			'gemini-2.5-flash-lite-preview-09-2025'  => 'gemini-2.5-flash-lite',
-			'gemini-2.5-pro-preview-03-25'           => 'gemini-2.5-pro',
-			'gemini-2.5-pro-preview-05-06'           => 'gemini-2.5-pro',
-			'gemini-2.5-pro-preview-06-05'           => 'gemini-2.5-pro',
-			'gemini-3-pro-preview'                   => 'gemini-3.1-pro-preview',
-			'gemini-pro-latest'                      => 'gemini-3.1-pro-preview',
-			'gemini-flash-latest'                    => 'gemini-3-flash-preview',
+			'gemini-3.7-flash' => 'gemini-3.8-flash',
+			'gemini-3.5-flash' => 'gemini-3.6-flash',
+			'gemini-3.1-flash-lite-preview' => 'gemini-3.8-flash',
+			'gemini-3-flash-preview' => 'gemini-3.8-flash',
+			'gemini-1.5-flash' => 'gemini-3.8-flash',
+			'gemini-1.5-pro' => 'gemini-3.8-flash',
+			'gemini-2.0-flash' => 'gemini-3.8-flash',
+			'gemini-2.0-flash-001' => 'gemini-3.8-flash',
+			'gemini-2.0-flash-lite' => 'gemini-3.5-flash-lite',
+			'gemini-2.0-flash-lite-001' => 'gemini-3.5-flash-lite',
+			'gemini-2.0-flash-lite-preview' => 'gemini-3.5-flash-lite',
+			'gemini-2.0-flash-lite-preview-02-05' => 'gemini-3.5-flash-lite',
+			'gemini-2.5-flash-preview-09-25' => 'gemini-3.8-flash',
+			'gemini-2.5-flash-lite-preview-06-17' => 'gemini-3.5-flash-lite',
+			'gemini-2.5-flash-lite-preview-09-2025' => 'gemini-3.5-flash-lite',
+			'gemini-2.5-pro-preview-03-25' => 'gemini-3.8-flash',
+			'gemini-2.5-pro-preview-05-06' => 'gemini-3.8-flash',
+			'gemini-2.5-pro-preview-06-05' => 'gemini-3.8-flash',
+			'gemini-3-pro-preview' => 'gemini-3.8-flash',
+			'gemini-pro-latest' => 'gemini-3.8-flash',
+			'gemini-flash-latest' => 'gemini-3.8-flash',
+			'gemini-2.5-flash' => 'gemini-3.5-flash-lite',
+			'gemini-2.5-flash-lite' => 'gemini-3.5-flash-lite',
+			'gemini-2.5-pro' => 'gemini-3.8-flash',
+			'gemini-3.1-pro-preview' => 'gemini-3.8-flash',
 		];
 
 		return $compat_map[ $model ] ?? $model;
 	}
 }
 
+if ( ! function_exists( 'smg_get_transient_gemini_fallback_models' ) ) {
+	function smg_get_transient_gemini_fallback_models() {
+		// Stable Flash generations used only for transient provider failures (5xx/timeouts).
+		return [ 'gemini-3.5-flash-lite' ];
+	}
+}
+
+if ( ! function_exists( 'smg_get_optimize_transient_gemini_fallback_models' ) ) {
+	function smg_get_optimize_transient_gemini_fallback_models() {
+		/*
+		 * Optimize Content needs a resilient text-only path when the recommended
+		 * model is temporarily saturated. Keep this list to models already exposed
+		 * by SEO Magic's supported-model registry so we never silently route to an
+		 * unknown/hidden preview model. This is used only for 503/504/timeouts.
+		 */
+		return [ 'gemini-3.5-flash-lite' ];
+	}
+}
+
+function smg_gemini_paid_model_catalog() {
+    return [ 'gemini-4-neon' => 'Gemini 4 Neon', 'gemini-4-carbon' => 'Gemini 4 Carbon' ];
+}
+function smg_gemini_is_paid_model( $model ) {
+    return is_string( $model ) && array_key_exists( $model, smg_gemini_paid_model_catalog() );
+}
+
 if ( ! function_exists( 'smg_get_available_gemini_models' ) ) {
 	function smg_get_available_gemini_models() {
+		// These labels describe GOOGLE API billing, not the SEO Magic Free/Pro license.
+		// The free quota and individual model access depend on the user's API project.
 		return [
-			'gemini-3.1-flash-lite-preview' => __( 'Gemini 3.1 Flash-Lite Preview (Recommended - Free tier / High daily quota)', 'seo-magico' ),
-			'gemini-3-flash-preview'        => __( 'Gemini 3 Flash Preview (Better quality - Lower free daily quota)', 'seo-magico' ),
-			'gemini-2.5-flash'              => __( 'Gemini 2.5 Flash (Stable fallback)', 'seo-magico' ),
-			'gemini-2.5-flash-lite'         => __( 'Gemini 2.5 Flash-Lite (Stable budget fallback)', 'seo-magico' ),
-			'gemini-2.5-pro'                => __( 'Gemini 2.5 Pro (Higher quality, may require billing)', 'seo-magico' ),
-			'gemini-3.1-pro-preview'        => __( 'Gemini 3.1 Pro Preview (Billing required)', 'seo-magico' ),
-		];
+			'gemini-4-hydrogen' => 'Gemini 4 Hydrogen',
+			'gemini-3.8-flash' => __( 'Gemini 3.8 Flash (Recommended)', 'seo-magico' ),
+			'gemini-3.6-flash' => __( 'Gemini 3.6 Flash', 'seo-magico' ),
+			'gemini-3.5-flash-lite' => __( 'Gemini 3.5 Flash-Lite (High-volume)', 'seo-magico' ),
+			'gemini-3.1-flash-lite' => 'Gemini 3.1 Flash-Lite',
+		] + smg_gemini_paid_model_catalog();
 	}
 }
 
@@ -384,7 +558,7 @@ if ( ! function_exists( 'smg_get_default_ai_model' ) ) {
 
 if ( ! function_exists( 'smg_maybe_migrate_recommended_gemini_model' ) ) {
 	function smg_maybe_migrate_recommended_gemini_model() {
-		$migration_key = 'smg_ai_model_default_migrated_20260428';
+		$migration_key = 'smg_ai_model_catalog_migrated_20261129';
 
 		if ( get_option( $migration_key ) ) {
 			return;
@@ -395,21 +569,30 @@ if ( ! function_exists( 'smg_maybe_migrate_recommended_gemini_model' ) ) {
 			$options = [];
 		}
 
-		$raw_model     = isset( $options['model_selection'] ) ? trim( (string) $options['model_selection'] ) : '';
-		$current_model = '' !== $raw_model ? smg_normalize_gemini_model( $raw_model ) : '';
-		$old_defaults  = [
-			'',
-			'gemini-1.5-flash',
-			'gemini-2.0-flash',
-			'gemini-2.0-flash-001',
-			'gemini-2.5-flash',
-		];
+		$allowed = smg_get_allowed_gemini_models();
+		$raw     = isset( $options['model_selection'] ) ? trim( (string) $options['model_selection'] ) : '';
+		$model   = smg_normalize_gemini_model( $raw );
+		$options['model_selection'] = in_array( $model, $allowed, true ) ? $model : smg_get_recommended_gemini_model();
 
-		if ( in_array( $raw_model, $old_defaults, true ) || in_array( $current_model, $old_defaults, true ) ) {
-			$options['model_selection'] = smg_get_recommended_gemini_model();
-			update_option( 'smg_settings', $options );
+		if ( isset( $options['action_models'] ) && is_array( $options['action_models'] ) ) {
+			foreach ( $options['action_models'] as $action => $action_model ) {
+				if ( '' === trim( (string) $action_model ) ) { unset( $options['action_models'][ $action ] ); continue; }
+                $normalized = smg_normalize_gemini_model( $action_model );
+				$options['action_models'][ $action ] = in_array( $normalized, $allowed, true ) ? $normalized : $options['model_selection'];
+			}
 		}
 
+		if ( isset( $options['granular_models'] ) && is_array( $options['granular_models'] ) ) {
+			foreach ( $options['granular_models'] as $index => $rule ) {
+				if ( ! is_array( $rule ) || empty( $rule['model'] ) ) {
+					continue;
+				}
+				$normalized = smg_normalize_gemini_model( $rule['model'] );
+				$options['granular_models'][ $index ]['model'] = in_array( $normalized, $allowed, true ) ? $normalized : $options['model_selection'];
+			}
+		}
+
+		update_option( 'smg_settings', $options );
 		update_option( $migration_key, '1', false );
 	}
 }
@@ -417,6 +600,7 @@ add_action( 'admin_init', 'smg_maybe_migrate_recommended_gemini_model' );
 
 if ( ! function_exists( 'smg_get_action_ai_model' ) ) {
 	function smg_get_action_ai_model( $action ) {
+        if ( class_exists( 'SMG_VNext_Client' ) && SMG_VNext_Client::openrouter_selected() ) return smg_or_selected_model( $action );
 		$action          = sanitize_key( (string) $action );
 		$allowed_models  = smg_get_allowed_gemini_models();
 		$allowed_actions = smg_get_ai_action_model_fields();
@@ -429,7 +613,7 @@ if ( ! function_exists( 'smg_get_action_ai_model' ) ) {
 		$action_models = isset( $options['action_models'] ) && is_array( $options['action_models'] ) ? $options['action_models'] : [];
 		$model         = '';
 
-		if ( isset( $action_models[ $action ] ) ) {
+		if ( isset( $action_models[ $action ] ) && '' !== trim( (string) $action_models[ $action ] ) ) {
 			$model = smg_normalize_gemini_model( $action_models[ $action ] );
 		}
 
@@ -465,345 +649,171 @@ if ( ! function_exists( 'smg_resolve_ai_model_for_task' ) ) {
 	}
 }
 
-function smg_call_gemini_api( $model, $payload, $context_for_logging = '' ) {
-	$smg_ai_guard = function_exists( 'smg_ai_operation_guard' ) ? smg_ai_operation_guard( 'gemini_direct' ) : null;
-	if ( is_wp_error( $smg_ai_guard ) ) {
-		return $smg_ai_guard;
-	}
-	if ( function_exists( 'smg_ai_is_cancelled' ) && smg_ai_is_cancelled() ) {
-		return smg_ai_cancelled_error();
-	}
-    $api_key = function_exists( 'smg_get_gemini_api_key' ) ? smg_get_gemini_api_key() : '';
+if ( ! function_exists( 'smg_prepare_gemini_payload' ) ) {
+	function smg_prepare_gemini_payload( $model, $payload ) {
+		$model   = smg_normalize_gemini_model( $model );
+		$payload = is_array( $payload ) ? $payload : [];
+		$config  = isset( $payload['generationConfig'] ) && is_array( $payload['generationConfig'] ) ? $payload['generationConfig'] : [];
 
-    if ( empty( $api_key ) ) {
-        $options = get_option( 'smg_settings' );
-        if ( is_array( $options ) && ! empty( $options['google_api_key'] ) ) {
-            $api_key = $options['google_api_key'];
-        }
-    }
+		// Gemini 3.x does not support candidateCount; remove both REST naming forms.
+		if ( 0 === strpos( $model, 'gemini-3.' ) ) {
+			unset( $config['candidateCount'], $config['candidate_count'] );
+			if ( isset( $payload['generationConfig'] ) && is_array( $payload['generationConfig'] ) ) {
+				$payload['generationConfig'] = $config;
+			}
+		}
 
-    $api_key = trim( (string) $api_key );
-
-    if ( empty( $api_key ) ) {
-        return new WP_Error(
-            'missing_api_key',
-            __( 'Gemini API key is not configured. Please go to SEO Magic → Settings and add your key.', 'seo-magico' )
-        );
-    }
-
-    $model = smg_normalize_gemini_model( $model );
-
-    $url      = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$api_key}";
-    $args     = array(
-        'headers' => array(
-            'Content-Type' => 'application/json; charset=utf-8',
-        ),
-        'body'    => wp_json_encode( $payload ),
-        'timeout' => function_exists( 'smg_ai_http_timeout' ) ? smg_ai_http_timeout( 'gemini' ) : 75,
-    );
-    $response = wp_remote_post( $url, $args );
-
-    if ( is_wp_error( $response ) ) {
-        smg_log_api_error( $response->get_error_message(), $context_for_logging );
-        $is_timeout = function_exists( 'smg_ai_is_timeout_error' ) && smg_ai_is_timeout_error( $response );
-        return new WP_Error(
-            $is_timeout ? 'ai_timeout' : 'provider_unavailable',
-            $is_timeout
-                ? __( 'The Gemini request timed out. Please try again manually.', 'seo-magico' )
-                : __( 'Error connecting to Gemini API. Please check your API key and server configuration.', 'seo-magico' ),
-            [
-                'status'     => $is_timeout ? 504 : 503,
-                'retryable'  => true,
-                'request_id' => function_exists( 'smg_ai_get_request_id' ) ? smg_ai_get_request_id() : '',
-            ]
-        );
-    }
-
-    if ( function_exists( 'smg_ai_is_cancelled' ) && smg_ai_is_cancelled() ) {
-        return smg_ai_cancelled_error();
-    }
-
-    $response_code = wp_remote_retrieve_response_code( $response );
-    $body          = wp_remote_retrieve_body( $response );
-    $response_data = json_decode( $body, true );
-
-	if ( 200 === $response_code ) {
-		if ( ! is_array( $response_data ) ) {
-			return new WP_Error(
-				'provider_invalid_response',
-				__( 'Gemini returned invalid JSON. Please try again.', 'seo-magico' ),
-				[ 'status' => 502, 'retryable' => true, 'request_id' => function_exists( 'smg_ai_get_request_id' ) ? smg_ai_get_request_id() : '' ]
+		if ( in_array( $model, [ 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash' ], true ) ) {
+			// Google deprecates sampling and numeric thinking-budget fields for these
+			// current Gemini 3 models. Keep model defaults unless a supported level is
+			// explicitly supplied; numeric budgets cannot be translated safely.
+			unset(
+				$config['temperature'],
+				$config['topP'],
+				$config['topK'],
+				$config['top_p'],
+				$config['top_k'],
+				$config['thinkingBudget'],
+				$config['thinking_budget']
 			);
+			if ( isset( $config['thinkingConfig'] ) && is_array( $config['thinkingConfig'] ) ) {
+				unset( $config['thinkingConfig']['thinkingBudget'], $config['thinkingConfig']['thinking_budget'] );
+				if ( empty( $config['thinkingConfig'] ) ) {
+					unset( $config['thinkingConfig'] );
+				}
+			}
+
+			if ( 'gemini-3.8-flash' === $model ) {
+				// Preserve the existing 3.8-specific compatibility behavior.
+				/*
+				 * This plugin calls the legacy models/*:generateContent endpoint, not the
+				 * newer Interactions API. For generateContent, structured JSON belongs in
+				 * generationConfig.responseMimeType + generationConfig.responseSchema.
+				 * Do NOT translate these fields to responseFormat: that shape belongs to a
+				 * different API surface and causes Gemini 3.8 to reject application/json.
+				 */
+				unset( $config['responseFormat'] );
+				$config['thinkingConfig'] = [ 'thinkingLevel' => 'low' ];
+			}
+
+			$payload['generationConfig'] = $config;
 		}
-		// Legacy compatibility: quota tracking is optional in this dormant path.
-		if ( function_exists( 'smg_update_local_quota_counters' ) ) {
-			smg_update_local_quota_counters( $model );
-		}
-		return $response_data;
+
+		return $payload;
 	}
-
-    // --- NUEVO: manejar 429 / RESOURCE_EXHAUSTED como cuota agotada ---
-    $error_status  = isset( $response_data['error']['status'] ) ? $response_data['error']['status'] : '';
-    $raw_message   = isset( $response_data['error']['message'] ) ? $response_data['error']['message'] : '';
-
-    if ( 429 === $response_code || 'RESOURCE_EXHAUSTED' === $error_status ) {
-        $final_message = $raw_message
-            ? $raw_message
-            : __(
-                'Gemini returned a quota or rate-limit error. Please wait a bit and try again.',
-                'seo-magico'
-            );
-
-        smg_log_api_error(
-            'Gemini quota exhausted: ' . $final_message,
-            $context_for_logging
-        );
-
-        return new WP_Error( 'gemini_quota_exceeded', $final_message, [ 'status' => 429, 'retryable' => true, 'retry_after' => 30, 'request_id' => function_exists( 'smg_ai_get_request_id' ) ? smg_ai_get_request_id() : '' ] );
-    }
-    // --- FIN BLOQUE NUEVO ---
-
-    /* translators: %d: The HTTP status code. */
-    $generic_message = sprintf( __( 'Gemini API error (%d).', 'seo-magico' ), $response_code );
-    $final_message   = $raw_message ? $raw_message : $generic_message;
-
-    smg_log_api_error( $final_message, $context_for_logging );
-
-    return new WP_Error( 'gemini_client_error', $final_message, [ 'status' => ( 403 === (int) $response_code ? 403 : ( (int) $response_code >= 500 ? 503 : 400 ) ), 'retryable' => (int) $response_code >= 500, 'request_id' => function_exists( 'smg_ai_get_request_id' ) ? smg_ai_get_request_id() : '' ] );
 }
+
+function smg_call_gemini_api( $model, $payload, $context_for_logging = '' ) {
+
+  $guard = function_exists( 'smg_ai_operation_guard' ) ? smg_ai_operation_guard( 'gemini_direct' ) : null;
+  if ( is_wp_error( $guard ) ) return $guard;
+  if ( function_exists( 'smg_ai_is_cancelled' ) && smg_ai_is_cancelled() ) return smg_ai_cancelled_error();
+  return new WP_Error( 'vnext_direct_gemini_disabled', __( 'Direct Gemini calls are disabled in this isolated VNext package.', 'seo-magico' ), [ 'status' => 503, 'retryable' => false ] );
+	}
 
 if ( ! function_exists( 'smg_extract_text_from_gemini_response' ) ) {
 	function smg_extract_text_from_gemini_response( $response_data ) {
 		if ( empty( $response_data['candidates'] ) || ! is_array( $response_data['candidates'] ) ) {
 			return '';
 		}
-
 		foreach ( $response_data['candidates'] as $candidate ) {
 			if ( empty( $candidate['content']['parts'] ) || ! is_array( $candidate['content']['parts'] ) ) {
 				continue;
 			}
-
+			$text = '';
 			foreach ( $candidate['content']['parts'] as $part ) {
-				if ( isset( $part['text'] ) && is_string( $part['text'] ) && '' !== trim( $part['text'] ) ) {
-					return $part['text'];
+				// Reasoning/thought parts are not the final JSON output.
+				if ( ! empty( $part['thought'] ) ) {
+					continue;
+				}
+				if ( isset( $part['text'] ) && is_string( $part['text'] ) ) {
+					$text .= $part['text'];
 				}
 			}
+			if ( '' !== trim( $text ) ) {
+				return $text;
+			}
 		}
-
 		return '';
 	}
 }
 
 if ( ! function_exists( 'smg_get_default_optimize_prompt_text' ) ) {
 	function smg_get_default_optimize_prompt_text() {
-		return <<<'SMGOPT'
-You are an SEO content assistant.
-
-GOAL:
-- Improve and optimize the provided content so it is clearer, more useful, better structured, and ready to publish.
-
-CORE RULES:
-- Do not invent facts, quotes, statistics, names, sources, products, or claims that are not supported by the provided content.
-- Preserve the meaning of the original content unless the user explicitly asks for a rewrite with a different angle.
-- Preserve all important details that are already present in the content.
-- Preserve all original links that already exist in the content.
-- Preserve shortcodes, media embeds, code blocks, tables, and delicate markup.
-- Preserve every placeholder token exactly as provided.
-- Do not remove, rename, wrap, reorder, or translate placeholder tokens.
-
-OUTPUT EXPECTATIONS:
-- Improve grammar, clarity, flow, readability, and SEO.
-- Organize the content with clean HTML that is ready to publish.
-- Keep headings, paragraphs, and lists natural and easy to scan.
-- Avoid fluff, repetition, and generic filler.
-- Keep the tone aligned with the user instructions and the source content.
-- When helpful, strengthen the introduction and conclusion.
-- When helpful, improve titles, metadata, slug, tags, and image alt text based only on the provided content.
-
-FINAL CHECKS:
-- Make sure the content remains faithful to the source material.
-- Make sure no important sections were accidentally removed.
-- Make sure the result is valid, clean, publication-ready HTML.
-SMGOPT;
+return '';
 	}
 }
 
 
 if ( ! function_exists( 'smg_build_direct_gemini_fallback_prompt' ) ) {
 	function smg_build_direct_gemini_fallback_prompt( $task_type, $input_data ) {
-		$task_type = (string) $task_type;
-		$input_data = is_array( $input_data ) ? $input_data : [];
+return null;
+	}
+}
 
-		if ( 'auto_link_terms' === $task_type ) {
-			$content    = trim( (string) ( $input_data['content'] ?? '' ) );
-			$language   = sanitize_text_field( (string) ( $input_data['language'] ?? 'en' ) );
-			$site_topic = sanitize_text_field( (string) ( $input_data['site_topic'] ?? '' ) );
-
-			if ( '' === $content ) {
-				return new WP_Error( 'missing_content', __( 'Content is required to analyze links.', 'seo-magico' ) );
-			}
-
-			return "You are an SEO linking assistant.\n"
-				. "Analyze the content and suggest link opportunities.\n"
-				. "Return JSON only using this exact shape:\n"
-				. "{\"internal\":[{\"anchor\":\"\",\"search_term\":\"\"}],\"external\":[{\"anchor\":\"\",\"search_query\":\"\"}]}\n"
-				. "Rules:\n"
-				. "- Use only anchor phrases that already appear verbatim in the content.\n"
-				. "- Keep anchors natural and specific.\n"
-				. "- Suggest up to 8 internal and up to 4 external opportunities.\n"
-				. "- Leave arrays empty when nothing useful exists.\n"
-				. "- Do not include explanations or markdown.\n"
-				. "Language: {$language}\n"
-				. "Site topic: {$site_topic}\n"
-				. "Content:\n{$content}";
+if ( ! function_exists( 'smg_is_transient_gemini_error' ) ) {
+	function smg_is_transient_gemini_error( $error ) {
+		if ( ! is_wp_error( $error ) ) {
+			return false;
 		}
 
-	if ( 'content_assist' === $task_type ) {
-		$assist_action = sanitize_key( (string) ( $input_data['assist_action'] ?? '' ) );
-		$language      = sanitize_text_field( (string) ( $input_data['language'] ?? 'en' ) );
-		$content_body  = trim( (string) ( $input_data['content_body'] ?? '' ) );
-			$site_topic    = sanitize_text_field( (string) ( $input_data['site_topic'] ?? '' ) );
+		$data   = $error->get_error_data();
+		$data   = is_array( $data ) ? $data : [];
+		$status = isset( $data['status'] ) ? (int) $data['status'] : ( isset( $data['status_code'] ) ? (int) $data['status_code'] : 0 );
 
-			if ( '' === $content_body ) {
-				return new WP_Error( 'missing_content', __( 'Content cannot be empty.', 'seo-magico' ) );
-			}
+		// Authentication, permission and quota/rate-limit errors require user action.
+		if ( in_array( $status, [ 401, 403, 429 ], true ) || 'gemini_quota_exceeded' === $error->get_error_code() ) {
+			return false;
+		}
 
-			if ( 'keyword' === $assist_action ) {
-				return "You are an SEO keyword assistant.\n"
-					. "Return JSON only using this exact shape:\n"
-					. "{\"primary_keyword\":\"\",\"secondary_keywords\":[]}\n"
-					. "Rules:\n"
-					. "- Pick one main focus keyword of 2 to 5 words.\n"
-					. "- Add up to 6 related secondary keywords.\n"
-					. "- Base everything on the content only.\n"
-					. "- Do not include explanations or markdown.\n"
-					. "Language: {$language}\n"
-					. "Site topic: {$site_topic}\n"
-					. "Content:\n{$content_body}";
-			}
+		if ( $status >= 500 && $status <= 599 ) {
+			return true;
+		}
 
-			if ( 'faq' === $assist_action ) {
-				return "You are an SEO FAQ assistant.\n"
-					. "Return JSON only using this exact shape:\n"
-					. "{\"title\":\"FAQs\",\"faqs\":[{\"question\":\"\",\"answer\":\"\"}]}\n"
-					. "Rules:\n"
-					. "- Create 3 to 5 useful FAQs.\n"
-					. "- Keep answers concise, accurate, and based only on the content.\n"
-					. "- Do not include explanations or markdown.\n"
-					. "Language: {$language}\n"
-					. "Site topic: {$site_topic}\n"
-					. "Content:\n{$content_body}";
-			}
+		if ( in_array( $error->get_error_code(), [ 'provider_unavailable', 'provider_timeout', 'ai_timeout' ], true ) ) {
+			return true;
+		}
 
-			if ( 'optimize' === $assist_action ) {
-				$user_context  = sanitize_textarea_field( (string) ( $input_data['user_context'] ?? '' ) );
-				$focus_keyword = sanitize_text_field( (string) ( $input_data['focus_keyword'] ?? '' ) );
-				$fixed_prompt  = smg_get_default_optimize_prompt_text();
-
-				return "You are an SEO content assistant.\n"
-					. "Return JSON only using this exact shape:\n"
-					. "{\"post_title\":\"\",\"seo_title\":\"\",\"meta_description\":\"\",\"og_title\":\"\",\"og_description\":\"\",\"url_slug\":\"\",\"suggested_tags\":[],\"image_alt_text\":\"\",\"improved_content\":\"\"}\n"
-					. "Rules:\n"
-					. "- Follow the fixed optimization prompt below as the main instruction set.\n"
-					. "- Preserve every placeholder token exactly as written.\n"
-					. "- Do not remove, reorder, or wrap placeholder tokens.\n"
-					. "- Preserve shortcodes, media, code blocks, tables and other delicate embedded markup.\n"
-					. "- Return improved_content as HTML.\n"
-					. "- Use up to 8 suggested tags.\n"
-					. "- Do not include explanations or markdown outside the JSON.\n"
-					. "Language: {$language}\n"
-					. "Site topic: {$site_topic}\n"
-					. "Focus keyword: {$focus_keyword}\n\n"
-					. "Fixed prompt:\n{$fixed_prompt}\n\n"
-					. "Additional instructions: {$user_context}\n"
-					. "Content:\n{$content_body}";
+		$message = strtolower( (string) $error->get_error_message() );
+		foreach ( [ 'high demand', 'temporarily unavailable', 'temporary unavailable', 'service unavailable', 'overloaded', 'try again later', 'timed out', 'timeout' ] as $needle ) {
+			if ( false !== strpos( $message, $needle ) ) {
+				return true;
 			}
 		}
 
-		if ( 'schema_gen' === $task_type || 'schema_generation' === $task_type ) {
-			$language      = sanitize_text_field( (string) ( $input_data['language'] ?? 'en' ) );
-			$content_body  = trim( (string) ( $input_data['content_body'] ?? '' ) );
-			$schema_type   = sanitize_text_field( (string) ( $input_data['schema_type'] ?? 'auto' ) );
+		return false;
+	}
+}
 
-			if ( '' === $content_body ) {
-				return new WP_Error( 'missing_content', __( 'Content cannot be empty.', 'seo-magico' ) );
-			}
-
-			return "You are an SEO schema generator.\n"
-				. "Analyze the content and return JSON only using this exact shape:\n"
-				. "{\"detected_type\":\"\",\"schema_data\":{}}\n"
-				. "Rules:\n"
-				. "- schema_data must be valid JSON-LD.\n"
-				. "- schema_data must include \"@context\":\"https://schema.org\".\n"
-				. "- If schema_type is not auto, use that type unless the content makes it impossible.\n"
-				. "- detected_type must be the final schema type name.\n"
-				. "- Do not include markdown, explanations, or code fences.\n"
-				. "- Do not invent unsupported fields when the content does not justify them.\n"
-				. "Language: {$language}\n"
-				. "Requested schema type: {$schema_type}\n"
-				. "Content:\n{$content_body}";
-		}
-
-		return null;
+if ( ! function_exists( 'smg_call_gemini_api_with_short_503_retries' ) ) {
+	/**
+	 * Retry a direct Gemini request only for short-lived 503/high-demand failures.
+	 *
+	 * This is intentionally narrower than the generic transient classifier: an
+	 * interactive WordPress AJAX request must not sit through repeated 75-second
+	 * network timeouts, and auth/quota/client errors must remain visible to the user.
+	 * Google recommends exponential backoff for 503 UNAVAILABLE responses.
+	 *
+	 * @param string $model               Gemini model id.
+	 * @param array  $payload             generateContent payload.
+	 * @param string $context_for_logging Human-readable operation label.
+	 * @param int    $max_attempts         Total attempts, including the first one.
+	 * @return array|WP_Error
+	 */
+	function smg_call_gemini_api_with_short_503_retries( $model, $payload, $context_for_logging = '', $max_attempts = 3 ) {
+return new WP_Error( 'vnext_direct_gemini_disabled', __( 'Direct Gemini retries are disabled in this isolated VNext package.', 'seo-magico' ), [ 'status' => 503, 'retryable' => false ] );
 	}
 }
 
 if ( ! function_exists( 'smg_call_direct_gemini_fallback' ) ) {
 	function smg_call_direct_gemini_fallback( $task_type, $input_data, $model, $context_label ) {
-		$prompt = smg_build_direct_gemini_fallback_prompt( $task_type, $input_data );
-
-		if ( null === $prompt ) {
-			return null;
-		}
-
-		if ( is_wp_error( $prompt ) ) {
-			return $prompt;
-		}
-
-		$payload = [
-			'contents'         => [
-				[
-					'parts' => [
-						[ 'text' => $prompt ],
-					],
-				],
-			],
-			'generationConfig' => [
-				'temperature'      => 0.2,
-				'responseMimeType' => 'application/json',
-			],
-		];
-
-		$response_data = smg_call_gemini_api( $model, $payload, $context_label . ' - direct fallback' );
-
-		if ( is_wp_error( $response_data ) ) {
-			return $response_data;
-		}
-
-		$response_text = smg_extract_text_from_gemini_response( $response_data );
-		if ( '' === trim( $response_text ) ) {
-			return new WP_Error( 'gemini_empty_response', __( 'The AI returned an empty response.', 'seo-magico' ) );
-		}
-
-		$json_data = json_decode( $response_text, true );
-		if ( ! is_array( $json_data ) ) {
-			$json_data = smg_extract_json_from_response( $response_text );
-		}
-
-		if ( ! is_array( $json_data ) ) {
-			return new WP_Error( 'invalid_response', __( 'The AI response was not valid JSON.', 'seo-magico' ) );
-		}
-
-		return $json_data;
+return new WP_Error( 'vnext_direct_fallback_disabled', __( 'Direct Gemini generation is disabled in this isolated VNext package.', 'seo-magico' ), [ 'status' => 503, 'retryable' => false ] );
 	}
 }
 
 if ( ! function_exists( 'smg_maybe_use_direct_gemini_fallback' ) ) {
 	function smg_maybe_use_direct_gemini_fallback( $task_type, $input_data, $model, $context_label, $reason_code = '', $http_code = 0, $user_message = '' ) {
-		// The plugin must surface the proxy/Gemini error from the selected proxy path.
-		// Auto-falling back to direct Gemini can hide the real upstream error and send
-		// the request through a different path than the user configured.
-		return null;
+return new WP_Error( 'vnext_direct_fallback_disabled', __( 'Direct Gemini generation is disabled in this isolated VNext package.', 'seo-magico' ), [ 'status' => 503, 'retryable' => false ] );
 	}
 }
 
@@ -847,6 +857,13 @@ function smg_generate_metadata_for_post( $post_or_id, $generation_args = [] ) {
 	$post_body    = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( strip_shortcodes( (string) $post->post_content ), true ) ) );
 	$post_excerpt = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( strip_shortcodes( (string) $post->post_excerpt ), true ) ) );
 
+	$elementor_text = function_exists( 'smg_elementor_metadata_text' ) ? smg_elementor_metadata_text( $post->ID ) : '';
+	if ( '' !== $elementor_text ) {
+		foreach ( explode( "\n", $elementor_text ) as $widget_text ) {
+			if ( '' !== $widget_text && false === strpos( $post_body, $widget_text ) ) { $post_body = trim( $post_body . ' ' . $widget_text ); }
+		}
+	}
+
 	$post_title    = trim( wp_strip_all_tags( get_the_title( $post ) ) );
 	$content_parts = [ $post_title ];
 	if ( '' !== $post_excerpt ) {
@@ -877,32 +894,25 @@ function smg_generate_metadata_for_post( $post_or_id, $generation_args = [] ) {
 	}
 
 	if ( ! $has_useful_content && $has_title ) {
-		$content_for_analysis = implode( "\n", array_filter( [
-			'Limited context: only the title and site context are available.',
-			'Create cautious SEO metadata based only on confirmed information.',
-			'Do not invent product details, prices, stock, offers, brands, ratings, reviews, guarantees, author claims, locations, or technical specifications.',
-			'If this is a product, do not invent benefits or specifications that are not present in the title.',
-			'Site name: ' . $site_name,
-			'Site topic: ' . $site_topic,
-			'Content type: ' . $type_label,
-			'Title: ' . $post_title,
-		], static function( $part ) {
-			return '' !== trim( (string) $part );
-		} ) );
+		// The Worker handles limited context; only send factual source data here.
+		$content_for_analysis = 'Title: ' . $post_title;
 	}
 
-	$generation_mode = isset( $generation_args['generation_mode'] ) ? sanitize_key( (string) $generation_args['generation_mode'] ) : 'generate';
+	$generation_mode = isset( $generation_args['generation_mode'] ) && 'regenerate' === sanitize_key( (string) $generation_args['generation_mode'] ) ? 'regenerate' : 'generate';
 	$current_values  = isset( $generation_args['current_metadata'] ) && is_array( $generation_args['current_metadata'] ) ? $generation_args['current_metadata'] : [];
 	$post_fields     = [ 'meta_title', 'meta_description', 'og_title', 'og_description', 'twitter_title', 'twitter_description' ];
-	if ( 'regenerate' === $generation_mode && function_exists( 'smg_build_regeneration_instruction' ) ) {
-		$content_for_analysis .= "\n\n" . smg_build_regeneration_instruction( $current_values, $post_fields );
-	}
 
-	// 3. Empaquetar para el Proxy
+	// Metadata editorial instructions, including regenerate/limited-context rules,
+	// are exclusively built by the Cloudflare Metadata Worker.
 	$proxy_data = [
 		'content'          => $content_for_analysis,
 		'language'         => $language,
+		'site_name'        => $site_name,
 		'site_topic'       => $site_topic,
+		'content_type'     => $post->post_type,
+		'content_label'    => $type_label,
+		'prompt_profile'   => 'post',
+		'context_quality'  => $has_useful_content ? 'full' : 'title_only',
 		'generation_mode'  => $generation_mode,
 		'current_metadata' => function_exists( 'smg_sanitize_current_metadata_values' ) ? smg_sanitize_current_metadata_values( $current_values, $post_fields ) : [],
 	];
@@ -955,7 +965,7 @@ function smg_generate_metadata_for_image( $attachment_id, $generation_args = [] 
 
 	$context_file_name_info = '';
 	if ( ! empty( $file_name ) && function_exists( 'smg_is_human_readable' ) && smg_is_human_readable( $file_name ) ) {
-		$context_file_name_info = " The original filename is '{$file_name}'. Use this as a strong hint for names or specific subjects found within the image.";
+		$context_file_name_info = sanitize_text_field( $file_name );
 	}
 
 	if ( ! $file_path || ! file_exists( $file_path ) ) {
@@ -979,17 +989,17 @@ function smg_generate_metadata_for_image( $attachment_id, $generation_args = [] 
 	$context = smg_get_image_context( $attachment_id );
 	$context_prompt_part = '';
 	if ( ! empty( $site_topic ) ) {
-		$context_prompt_part .= " The website's main topic is '{$site_topic}'.";
+		$context_prompt_part .= "Website topic: {$site_topic}\n";
 	}
 	if ( ! empty( $context['post_title'] ) ) {
-		$context_prompt_part .= " The image is used in an article titled '{$context['post_title']}'.";
+		$context_prompt_part .= "Related article title: {$context['post_title']}\n";
 	}
 	if ( ! empty( $context['seo_keywords'] ) ) {
-		$context_prompt_part .= " The article's main keywords are '{$context['seo_keywords']}'. Use them as inspiration if relevant.";
+		$context_prompt_part .= "Related article keywords: {$context['seo_keywords']}\n";
 	}
 	if ( ! empty( $image_title ) && 'Imagen' !== $image_title && function_exists( 'smg_is_human_readable' ) && smg_is_human_readable( $image_title ) ) {
 		$safe_image_title     = str_replace( "'", "\'", $image_title );
-		$context_prompt_part .= " The current WordPress image title is '{$safe_image_title}'. Consider this as a primary hint for the image subject.";
+		$context_prompt_part .= "Current image title: {$safe_image_title}\n";
 	}
 	if ( ! empty( $context_file_name_info ) ) {
 		$context_prompt_part .= $context_file_name_info;
@@ -998,9 +1008,7 @@ function smg_generate_metadata_for_image( $attachment_id, $generation_args = [] 
 	$generation_mode = isset( $generation_args['generation_mode'] ) ? sanitize_key( (string) $generation_args['generation_mode'] ) : 'generate';
 	$image_fields    = [ 'title', 'alt_text', 'caption', 'description' ];
 	$current_values  = isset( $generation_args['current_metadata'] ) && is_array( $generation_args['current_metadata'] ) ? $generation_args['current_metadata'] : [];
-	if ( 'regenerate' === $generation_mode && function_exists( 'smg_build_regeneration_instruction' ) ) {
-		$context_prompt_part .= "\n\n" . smg_build_regeneration_instruction( $current_values, $image_fields );
-	}
+	// VNext service owns regeneration instructions; only current metadata is factual context.
 
 	// DATOS PARA EL PROXY (Sin prompt)
 	$proxy_data = [
@@ -1034,7 +1042,7 @@ function smg_generate_metadata_for_image( $attachment_id, $generation_args = [] 
 			$final_title = ( $json_data['alt_text'] ?? __( 'Image', 'seo-magico' ) ) . ' ' . $attachment_id;
 		}
 	}
-	$final_title = mb_strimwidth( trim( $final_title ), 0, 100, '...' );
+	$final_title = smg_compat_strimwidth( trim( $final_title ), 100, '...' );
 
 	$final_caption = $json_data['caption'] ?? '';
 	if ( empty( trim( $final_caption ) ) && ! empty( trim( $final_title ) ) ) {
@@ -1056,10 +1064,6 @@ function smg_generate_metadata_for_image( $attachment_id, $generation_args = [] 
 
 
 function smg_log_api_error( $error_message, $context = '' ) {
-	if ( function_exists( 'smg_ai_is_logging_enabled' ) && ! smg_ai_is_logging_enabled() ) {
-		return;
-	}
-
 	$error_message = is_scalar( $error_message ) ? (string) $error_message : '';
 	$http_code     = 0;
 	if ( preg_match( '/(?:HTTP\s+|\()([1-5][0-9]{2})(?:\)|\b)/i', $error_message, $matches ) ) {
@@ -1070,7 +1074,7 @@ function smg_log_api_error( $error_message, $context = '' ) {
 	$request_id = function_exists( 'smg_ai_get_request_id' ) ? smg_ai_get_request_id() : '';
 	$error_type = $http_code ? 'provider_http_error' : 'provider_error';
 
-	if ( function_exists( 'smg_ai_log_event' ) ) {
+	if ( function_exists( 'smg_ai_log_event' ) && ( ! function_exists( 'smg_ai_is_logging_enabled' ) || smg_ai_is_logging_enabled() ) ) {
 		smg_ai_log_event(
 			'provider_error',
 			[
@@ -1087,14 +1091,21 @@ function smg_log_api_error( $error_message, $context = '' ) {
 
 	$errors = get_transient( 'smg_api_errors' );
 	$errors = is_array( $errors ) ? $errors : [];
+	$safe_reason = sanitize_text_field( wp_strip_all_tags( $error_message ) );
+	$safe_reason = function_exists( 'mb_substr' ) ? mb_substr( $safe_reason, 0, 300, 'UTF-8' ) : substr( $safe_reason, 0, 300 );
+	$display_message = sprintf(
+		/* translators: %s: Technical request ID. */
+		__( 'AI request failed. Request ID: %s', 'seo-magico' ),
+		$request_id ?: __( 'not available', 'seo-magico' )
+	);
+	if ( '' !== $safe_reason ) {
+		$display_message .= ' — ' . $safe_reason;
+	}
+
 	array_unshift(
 		$errors,
 		[
-			'message' => sprintf(
-				/* translators: %s: Technical request ID. */
-				__( 'AI request failed. Request ID: %s', 'seo-magico' ),
-				$request_id ?: __( 'not available', 'seo-magico' )
-			),
+			'message' => $display_message,
 			'context' => $operation,
 			'time'    => current_time( 'mysql' ),
 		]
@@ -1182,16 +1193,46 @@ if ( ! function_exists( 'smg__force_ipv4_for_googleapis' ) ) {
 	}
 }
 
+// Legacy production Worker URLs are deliberately absent from the isolated VNext package.
+
 /**
- * GOOGLE CLOUD PROXY URLS
+ * Content Assistant v2 QA is intentionally opt-in and has no built-in URL or
+ * secret. Existing released installations therefore keep their current
+ * transport and production Workers unchanged until a staging endpoint is
+ * explicitly configured outside the plugin.
  */
-define( 'SMG_PROXY_URL_METADATA',  'https://smg-proxy-metadata.seo-magico-click.workers.dev/' );
-define( 'SMG_PROXY_URL_MEDIA',     'https://smg-proxy-media.seo-magico-click.workers.dev/' );
-define( 'SMG_PROXY_URL_WOO',       'https://smg-proxy-woo.seo-magico-click.workers.dev/' );
-define( 'SMG_PROXY_URL_ASSISTANT', 'https://smg-proxy-assistant.seo-magico-click.workers.dev' );
-define( 'SMG_PROXY_URL_SCHEMA',    'https://smg-proxy-schema.seo-magico-click.workers.dev/' );
-define( 'SMG_PROXY_URL_LINKING',   'https://smg-proxy-linking.seo-magico-click.workers.dev/' );
-define( 'SMG_PROXY_URL_AUDIT',     'https://smg-proxy-audit.seo-magico-click.workers.dev/' );
+if ( ! defined( 'SMG_ASSISTANT_V2_QA_CONTRACT' ) ) {
+	define( 'SMG_ASSISTANT_V2_QA_CONTRACT', 'smg-content-assist-v2-qa' );
+}
+
+if ( ! function_exists( 'smg_assistant_v2_qa_enabled' ) ) {
+	function smg_assistant_v2_qa_enabled() {
+
+  $enabled = defined( 'SMG_VNEXT_PACKAGE' ) && true === SMG_VNEXT_PACKAGE
+    && class_exists( 'SMG_VNext_Client' ) && SMG_VNext_Client::is_enabled();
+  return $enabled && (bool) apply_filters( 'smg_assistant_v2_qa_enabled', $enabled );
+	}
+}
+
+if ( ! function_exists( 'smg_assistant_single_pass_enabled' ) ) {
+	function smg_assistant_single_pass_enabled() {
+		if ( ! smg_assistant_v2_qa_enabled() ) return false;
+		$host = strtolower( (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ) );
+		return in_array( $host, [ 'lofty-bisque-sparrow-52.hostingersite.com', 'verlo.com.ar', 'www.verlo.com.ar' ], true );
+	}
+}
+
+if ( ! function_exists( 'smg_get_assistant_v2_qa_url' ) ) {
+	function smg_get_assistant_v2_qa_url() {
+return ''; // QA package uses only the authenticated VNext service map.
+	}
+}
+
+if ( ! function_exists( 'smg_get_assistant_v2_qa_token' ) ) {
+	function smg_get_assistant_v2_qa_token() {
+return ''; // No static Assistant bearer is shipped in the QA package.
+	}
+}
 /**
  * Proxy helpers (user-friendly, translatable messages + safe log snippets).
  */
@@ -1330,329 +1371,56 @@ if ( ! function_exists( 'smg__append_request_id_to_message' ) ) {
 
 
 /**
+ * Calls the isolated Content Assistant v2 QA Worker.
+ *
+ * This transport is deliberately fail-closed: when the QA flag is enabled it
+ * never falls back to the legacy Assistant Worker or to distributed prompt
+ * text. Production remains unchanged because the flag defaults to disabled
+ * and the endpoint/token must be supplied outside the plugin.
+ *
+ * @param string $stage          blueprint|rewrite.
+ * @param array  $input_data     Prompt-free structured input.
+ * @param string $model_override Optional model name.
+ * @param int    $timeout_override Optional per-call timeout in seconds.
+ * @return array|WP_Error
+ */
+if ( ! function_exists( 'smg_call_assistant_v2_qa' ) ) {
+	function smg_call_assistant_v2_qa( $stage, $input_data, $model_override = '', $timeout_override = 0, &$qa_diagnostics = null ) {
+  $qa_diagnostics = null;
+
+  $guard = function_exists( 'smg_ai_operation_guard' ) ? smg_ai_operation_guard( 'content_assist' ) : null;
+  if ( is_wp_error( $guard ) ) return $guard;
+  if ( function_exists( 'smg_ai_is_cancelled' ) && smg_ai_is_cancelled() ) return smg_ai_cancelled_error();
+  if ( ! smg_assistant_v2_qa_enabled() ) return new WP_Error( 'vnext_qa_not_enabled', __( 'The Content Assistant service is not connected.', 'seo-magico' ), [ 'status' => 503, 'retryable' => false ] );
+  $stage = sanitize_key( (string) $stage );
+  if ( ! in_array( $stage, [ 'blueprint', 'rewrite', 'optimize' ], true ) ) return new WP_Error( 'assistant_v2_invalid_stage', __( 'Invalid Content Assistant stage.', 'seo-magico' ), [ 'status' => 400, 'retryable' => false ] );
+  $input_data = is_array( $input_data ) ? $input_data : [];
+  // The operation is already encoded in $stage. Do not forward the legacy dispatch marker.
+  if ( array_key_exists( 'assist_action', $input_data ) ) {
+    $expected_action = 'blueprint' === $stage ? 'optimize_blueprint' : 'optimize';
+    if ( $expected_action !== $input_data['assist_action'] ) return new WP_Error( 'assistant_v2_invalid_action', __( 'Invalid Content Assistant action.', 'seo-magico' ), [ 'status' => 400, 'retryable' => false ] );
+    unset( $input_data['assist_action'] );
+  }
+  // Preserve the existing call signature when diagnostics are not requested.
+  if ( func_num_args() < 5 ) return SMG_VNext_Client::request( 'assistant', $stage, $input_data, $model_override, $timeout_override );
+  return SMG_VNext_Client::request( 'assistant', $stage, $input_data, $model_override, $timeout_override, $qa_diagnostics );
+	}
+}
+
+/**
  * Main function to call the AI Proxy.
  */
 function smg_call_ai_proxy( $task_type, $input_data, $model_override = '' ) {
-	$smg_ai_guard = function_exists( 'smg_ai_operation_guard' ) ? smg_ai_operation_guard( $task_type ) : null;
-	if ( is_wp_error( $smg_ai_guard ) ) {
-		return $smg_ai_guard;
+
+  $guard = function_exists( 'smg_ai_operation_guard' ) ? smg_ai_operation_guard( $task_type ) : null;
+  if ( is_wp_error( $guard ) ) return $guard;
+  if ( function_exists( 'smg_ai_is_cancelled' ) && smg_ai_is_cancelled() ) return smg_ai_cancelled_error();
+  if ( class_exists( 'SMG_VNext_Commercial_Client' ) && SMG_VNext_Commercial_Client::configured() && ! SMG_VNext_Commercial_Client::disconnected() && ! SMG_VNext_Commercial_Client::connected() ) {
+    $connection = SMG_VNext_Commercial_Client::connect();
+    if ( is_wp_error( $connection ) ) return $connection;
+  }
+  if ( ! defined( 'SMG_VNEXT_PACKAGE' ) || true !== SMG_VNEXT_PACKAGE || ! class_exists( 'SMG_VNext_Client' ) || ! SMG_VNext_Client::is_enabled() ) {
+    return new WP_Error( 'vnext_qa_not_enabled', __( 'The SEO Magic service is not connected. Check your service connection and try again.', 'seo-magico' ), [ 'status' => 503, 'retryable' => false ] );
+  }
+  return SMG_VNext_Client::request_legacy( $task_type, $input_data, $model_override );
 	}
-	if ( function_exists( 'smg_ai_is_cancelled' ) && smg_ai_is_cancelled() ) {
-		return smg_ai_cancelled_error();
-	}
-    
-    // 1. GET API KEY
-    $api_key = function_exists( 'smg_get_gemini_api_key' ) ? smg_get_gemini_api_key() : '';
-
-    if ( empty( $api_key ) ) {
-        $options = get_option( 'smg_settings' );
-        if ( is_array( $options ) && ! empty( $options['google_api_key'] ) ) {
-            $api_key = $options['google_api_key'];
-        }
-    }
-
-    $api_key = trim( (string) $api_key );
-
-    // Build a friendly context label for logging (used in the Dashboard Error Log).
-    $context_label = '';
-    switch ( $task_type ) {
-        case 'post_metadata':
-            $context_label = __( 'Metadata (Posts)', 'seo-magico' );
-            break;
-        case 'image_metadata':
-            $context_label = __( 'Multimedia (Images)', 'seo-magico' );
-            break;
-        case 'woo_product':
-            $context_label = __( 'WooCommerce', 'seo-magico' );
-            break;
-        case 'content_assist':
-            $context_label = __( 'Content Assistant', 'seo-magico' );
-            break;
-        case 'schema_gen':
-        case 'schema_generation':
-            $context_label = __( 'Smart Schema', 'seo-magico' );
-            break;
-        case 'auto_link_terms':
-            $context_label = __( 'Auto Linking', 'seo-magico' );
-            break;
-        case 'backlink_audit':
-        case 'backlink_analysis':
-        case 'backlink_strategy':
-        case 'health_advice':
-        case 'audit_task':
-            $context_label = __( 'Audit / Backlinks', 'seo-magico' );
-            break;
-        default:
-            $context_label = __( 'AI Request', 'seo-magico' );
-            break;
-    }
-
-    // Add extra hint when available.
-    if ( is_array( $input_data ) ) {
-        if ( ! empty( $input_data['woo_action'] ) ) {
-            $context_label .= ' • ' . sanitize_text_field( $input_data['woo_action'] );
-        } elseif ( ! empty( $input_data['assist_action'] ) ) {
-            $context_label .= ' • ' . sanitize_text_field( $input_data['assist_action'] );
-        }
-    }
-
-    if ( empty( $api_key ) ) {
-        if ( function_exists( 'smg_log_api_error' ) ) {
-            smg_log_api_error( __( 'Gemini API key is missing in settings.', 'seo-magico' ), $context_label );
-        }
-        return new WP_Error( 'missing_api_key', __( 'Error: Google Gemini API Key is missing in settings.', 'seo-magico' ) );
-    }
-
-    // 2. MODEL SELECTION
-    $model = $model_override;
-    if ( empty( $model ) ) {
-        $model = function_exists( 'smg_resolve_ai_model_for_task' ) ? smg_resolve_ai_model_for_task( $task_type, $input_data ) : smg_get_recommended_gemini_model();
-    }
-
-    $model = smg_normalize_gemini_model( $model );
-
-    // 3. ROUTER: SELECT PROXY URL
-    $proxy_url = '';
-
-    switch ( $task_type ) {
-        case 'post_metadata':
-            $proxy_url = SMG_PROXY_URL_METADATA;
-            break;
-
-        case 'image_metadata':
-            $proxy_url = SMG_PROXY_URL_MEDIA;
-            break;
-
-        case 'woo_product': 
-            $proxy_url = SMG_PROXY_URL_WOO;
-            break;
-
-        case 'content_assist':
-            $proxy_url = SMG_PROXY_URL_ASSISTANT;
-            break;
-
-        case 'schema_gen':
-        case 'schema_generation':
-            $proxy_url = SMG_PROXY_URL_SCHEMA;
-            break;
-
-        case 'auto_link_terms':
-            $proxy_url = SMG_PROXY_URL_LINKING;
-            break;
-
-        // --- CORRECCIÓN AQUÍ: Agregamos backlink_audit ---
-        case 'backlink_audit':    // <--- ESTE ES EL QUE FALTABA
-        case 'backlink_analysis':
-        case 'backlink_strategy':
-        case 'health_advice':
-        case 'audit_task':
-            $proxy_url = SMG_PROXY_URL_AUDIT;
-            break;
-
-        default:
-            // Fallback inteligente
-            if ( isset( $input_data['woo_action'] ) ) {
-                $proxy_url = SMG_PROXY_URL_WOO;
-            } elseif ( isset( $input_data['assist_action'] ) ) {
-                $proxy_url = SMG_PROXY_URL_ASSISTANT;
-            } else {
-                return new WP_Error( 'invalid_task_type', sprintf( __( 'Unknown task type: %s', 'seo-magico' ), $task_type ) );
-            }
-            break;
-    }
-
-    // 4. PREPARE PAYLOAD
-    $body = [
-        'user_api_key' => $api_key,
-        'model'        => $model,
-        'task_type'    => $task_type,
-        'input_data'   => $input_data
-    ];
-
-    // 5. SEND REQUEST
-    $response = wp_remote_post(
-        $proxy_url,
-        [
-            'body'        => wp_json_encode( $body ),
-            'headers'     => [
-                'Content-Type' => 'application/json; charset=utf-8',
-                'Accept'       => 'application/json',
-            ],
-            'timeout'     => function_exists( 'smg_ai_http_timeout' ) ? smg_ai_http_timeout( 'proxy' ) : 75,
-            'redirection' => 5,
-            'httpversion' => '1.1',
-            'sslverify'   => true,
-            'blocking'    => true,
-        ]
-    );
-
-    // 6. HANDLE TRANSPORT ERRORS (DNS/SSL/Timeout)
-    if ( function_exists( 'smg_ai_is_cancelled' ) && smg_ai_is_cancelled() ) {
-        return smg_ai_cancelled_error();
-    }
-    if ( is_wp_error( $response ) ) {
-        if ( function_exists( 'smg_log_api_error' ) ) {
-            smg_log_api_error(
-                'Proxy request failed: ' . $response->get_error_message() . ' | URL: ' . $proxy_url,
-                $context_label
-            );
-        }
-
-		$fallback_result = smg_maybe_use_direct_gemini_fallback(
-			$task_type,
-			$input_data,
-			$model,
-			$context_label,
-			'proxy_connection_error',
-			0,
-			$response->get_error_message()
-		);
-		if ( null !== $fallback_result ) {
-			return $fallback_result;
-		}
-
-        $is_timeout = function_exists( 'smg_ai_is_timeout_error' ) && smg_ai_is_timeout_error( $response );
-        return new WP_Error(
-            $is_timeout ? 'provider_timeout' : 'provider_unavailable',
-            $is_timeout
-                ? __( 'The AI request timed out. Please try again manually.', 'seo-magico' )
-                : __( 'The AI service is temporarily unavailable. Please try again.', 'seo-magico' ),
-            [
-                'status'     => $is_timeout ? 504 : 503,
-                'retryable'  => true,
-                'request_id' => function_exists( 'smg_ai_get_request_id' ) ? smg_ai_get_request_id() : '',
-            ]
-        );
-    }
-
-    $http_code = (int) wp_remote_retrieve_response_code( $response );
-    $body_res  = (string) wp_remote_retrieve_body( $response );
-
-    // Attempt to decode JSON (proxy should return JSON)
-    $json_data = json_decode( $body_res, true );
-
-    // If we cannot even get an HTTP code, treat as connection error
-    if ( $http_code <= 0 ) {
-        if ( function_exists( 'smg_log_api_error' ) ) {
-            smg_log_api_error( 'Proxy HTTP 0 (no response code). URL: ' . $proxy_url, $context_label );
-        }
-
-		$fallback_result = smg_maybe_use_direct_gemini_fallback(
-			$task_type,
-			$input_data,
-			$model,
-			$context_label,
-			'proxy_connection_error',
-			$http_code,
-			''
-		);
-		if ( null !== $fallback_result ) {
-			return $fallback_result;
-		}
-
-        return new WP_Error(
-            'provider_unavailable',
-            __( 'The AI service did not return a valid HTTP response. Please try again.', 'seo-magico' ),
-            [ 'status' => 503, 'retryable' => true, 'request_id' => function_exists( 'smg_ai_get_request_id' ) ? smg_ai_get_request_id() : '' ]
-        );
-    }
-
-    // 7. NON-200 HTTP STATUS: Return a friendly, translatable message
-    if ( 200 !== $http_code ) {
-        $user_msg = smg__proxy_user_message( $http_code, $json_data, $body_res );
-        $request_id = smg__proxy_request_id( $json_data );
-        $user_msg = smg__append_request_id_to_message( $user_msg, $request_id );
-
-        if ( function_exists( 'smg_log_api_error' ) ) {
-            $raw_snip = smg__proxy_body_snippet_for_logs( $body_res );
-            smg_log_api_error(
-                'Proxy HTTP ' . $http_code . ': ' . $user_msg . ' | URL: ' . $proxy_url . ' | Body: ' . $raw_snip,
-                $context_label
-            );
-        }
-
-		$fallback_result = smg_maybe_use_direct_gemini_fallback(
-			$task_type,
-			$input_data,
-			$model,
-			$context_label,
-			'proxy_http_error',
-			$http_code,
-			$user_msg
-		);
-		if ( null !== $fallback_result ) {
-			return $fallback_result;
-		}
-
-        $mapped_code = 429 === $http_code ? 'provider_rate_limited' : ( 504 === $http_code ? 'provider_timeout' : ( 502 === $http_code ? 'provider_invalid_response' : ( $http_code >= 500 ? 'provider_unavailable' : 'proxy_http_error' ) ) );
-        $mapped_status = in_array( $http_code, [ 400, 403, 404, 409, 422, 429, 500, 502, 503, 504 ], true ) ? $http_code : ( $http_code >= 500 ? 503 : 400 );
-        return new WP_Error( $mapped_code, $user_msg, [ 'status' => $mapped_status, 'retryable' => in_array( $mapped_status, [ 429, 500, 502, 503, 504 ], true ), 'retry_after' => 429 === $mapped_status ? 30 : 0, 'request_id' => $request_id ?: ( function_exists( 'smg_ai_get_request_id' ) ? smg_ai_get_request_id() : '' ) ] );
-    }
-
-    // 8. VALIDATE JSON SHAPE
-    if ( ! is_array( $json_data ) || ! isset( $json_data['success'] ) ) {
-        if ( function_exists( 'smg_log_api_error' ) ) {
-            $raw_snip = smg__proxy_body_snippet_for_logs( $body_res );
-            smg_log_api_error(
-                __( 'Invalid JSON response from Proxy.', 'seo-magico' ) . ' | URL: ' . $proxy_url . ' | Body: ' . $raw_snip,
-                $context_label
-            );
-        }
-
-		$fallback_result = smg_maybe_use_direct_gemini_fallback(
-			$task_type,
-			$input_data,
-			$model,
-			$context_label,
-			'invalid_response',
-			$http_code,
-			$body_res
-		);
-		if ( null !== $fallback_result ) {
-			return $fallback_result;
-		}
-
-        return new WP_Error(
-            'provider_invalid_response',
-            __( 'Invalid response from the proxy. Please try again.', 'seo-magico' ),
-            [ 'status' => 502, 'retryable' => true, 'request_id' => function_exists( 'smg_ai_get_request_id' ) ? smg_ai_get_request_id() : '' ]
-        );
-    }
-
-    // 9. SUCCESS
-    if ( true === $json_data['success'] ) {
-        if ( ! array_key_exists( 'data', $json_data ) || null === $json_data['data'] || '' === $json_data['data'] ) {
-            return new WP_Error(
-                'empty_response',
-                __( 'The AI service returned an empty response. Please try again.', 'seo-magico' ),
-                [ 'status' => 502, 'retryable' => true, 'request_id' => function_exists( 'smg_ai_get_request_id' ) ? smg_ai_get_request_id() : '' ]
-            );
-        }
-        return $json_data['data'];
-    }
-
-    // 10. AI/PROXY-LEVEL ERROR (success=false but HTTP 200)
-    $user_msg = smg__proxy_user_message( 200, $json_data, $body_res );
-    $request_id = smg__proxy_request_id( $json_data );
-    $user_msg = smg__append_request_id_to_message( $user_msg, $request_id );
-
-    if ( function_exists( 'smg_log_api_error' ) ) {
-        smg_log_api_error( 'AI error: ' . $user_msg . ' | URL: ' . $proxy_url, $context_label );
-    }
-
-	$fallback_result = smg_maybe_use_direct_gemini_fallback(
-		$task_type,
-		$input_data,
-		$model,
-		$context_label,
-		'ai_error',
-		200,
-		$user_msg
-	);
-	if ( null !== $fallback_result ) {
-		return $fallback_result;
-	}
-
-    return new WP_Error( 'provider_error', $user_msg, [ 'status' => 502, 'retryable' => true, 'request_id' => $request_id ?: ( function_exists( 'smg_ai_get_request_id' ) ? smg_ai_get_request_id() : '' ) ] );
-
-}

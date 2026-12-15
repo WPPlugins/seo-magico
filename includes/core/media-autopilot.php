@@ -2,7 +2,9 @@
 /**
  * SEO Magic core module: Media Autopilot.
  *
- * Automatic image metadata generation hooks.
+ * Automatic image metadata generation hooks. Upload/update requests only
+ * schedule background work; Gemini is never called synchronously from the
+ * attachment request itself.
  *
  * @package SeoMagico
  */
@@ -12,112 +14,92 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Hooks into the upload of a new attachment.
+ * Schedule a single asynchronous Autopilot pass for an attachment.
  *
- * @param int $attachment_id The ID of the attachment.
+ * @param int $attachment_id Attachment ID.
  */
-function smg_autopilot_handle_image_upload( $attachment_id ) {
-	// 1. Check for global lock. If manually saving, do nothing.
+function smg_autopilot_schedule_attachment( $attachment_id ) {
+if ( function_exists( 'smg_vnext_autopilot_is_paused' ) && smg_vnext_autopilot_is_paused() ) return;
+
 	global $smg_is_manual_saving;
-	if ( ! empty( $smg_is_manual_saving ) && true === $smg_is_manual_saving ) {
+
+	$attachment_id = (int) $attachment_id;
+	if ( $attachment_id <= 0 || ( ! empty( $smg_is_manual_saving ) && true === $smg_is_manual_saving ) ) {
 		return;
 	}
 
-	// Check if it's a handled image type
 	$mime_type    = get_post_mime_type( $attachment_id );
 	$raster_mimes = smg_get_raster_image_mime_types();
 	if ( ! $mime_type || ! in_array( $mime_type, $raster_mimes, true ) ) {
 		return;
 	}
 
-	// Load options and check if the function is enabled
-	$options                      = get_option( 'smg_settings', [] );
-	$is_master_enabled            = ! empty( $options['autopilot_enabled'] ) && 'on' === $options['autopilot_enabled'];
-	$is_upload_generation_enabled = ! empty( $options['autopilot_image_upload_generation'] ) && 'on' === $options['autopilot_image_upload_generation'];
-
-	if ( ! $is_master_enabled || ! $is_upload_generation_enabled ) {
+	$options = get_option( 'smg_settings', [] );
+	if ( ! function_exists( 'smg_autopilot_is_image_generation_enabled' ) || ! smg_autopilot_is_image_generation_enabled( $options ) ) {
 		return;
 	}
 
-	smg_log_to_file( "Autopilot: Starting metadata generation for new image ID {$attachment_id}.", 'Autopilot Upload' );
-
-	$result = smg_generate_metadata_for_image( $attachment_id );
-
-	if ( is_wp_error( $result ) ) {
-		smg_log_to_file( "Autopilot: Error generating metadata for ID {$attachment_id}. Error: " . $result->get_error_message(), 'Autopilot Upload Error' );
+	$missing_fields = function_exists( 'smg_autopilot_get_missing_attachment_fields' )
+		? smg_autopilot_get_missing_attachment_fields( $attachment_id, get_post( $attachment_id ), $options )
+		: [];
+	if ( empty( $missing_fields ) ) {
 		return;
 	}
 
-	update_post_meta( $attachment_id, '_smg_autopilot_processed', true );
-	smg_save_metadata_for_image_id( $attachment_id, $result );
-	smg_log_to_file( "Autopilot: Metadata successfully generated and saved for ID {$attachment_id}.", 'Autopilot Upload Success' );
+	$args = [ $attachment_id ];
+	if ( ! wp_next_scheduled( 'smg_async_process_attachment', $args ) ) {
+		wp_schedule_single_event( time() + 5, 'smg_async_process_attachment', $args );
+	}
+}
+
+/**
+ * New uploads: schedule generation after WordPress finishes the upload request.
+ *
+ * @param int $attachment_id Attachment ID.
+ */
+function smg_autopilot_handle_image_upload( $attachment_id ) {
+	smg_autopilot_schedule_attachment( $attachment_id );
 }
 add_action( 'add_attachment', 'smg_autopilot_handle_image_upload', 10, 1 );
 
-
 /**
- * Hooks into metadata generation when an image is updated.
+ * Attachment metadata updates can happen while thumbnails are being created.
+ * Schedule the same background task instead of calling Gemini in this filter.
  *
- * @param array $metadata The attachment metadata array.
- * @param int $attachment_id The ID of the attachment.
- * @return array The filtered metadata array.
+ * @param array $metadata      Attachment metadata.
+ * @param int   $attachment_id Attachment ID.
+ * @return array Unmodified attachment metadata.
  */
 function smg_autopilot_handle_image_update( $metadata, $attachment_id ) {
-	// 1. Check the global lock. If manually saving, do nothing.
-	global $smg_is_manual_saving;
-	if ( ! empty( $smg_is_manual_saving ) && true === $smg_is_manual_saving ) {
-		return $metadata; // Stop loop: manual save in progress.
-	}
-
-	// Check 2: Did we just process it?
-	if ( get_post_meta( $attachment_id, '_smg_autopilot_processed', true ) ) {
-		delete_post_meta( $attachment_id, '_smg_autopilot_processed' );
-		return $metadata;
-	}
-
-	// Check 3: Is Autopilot enabled?
-	$options                      = get_option( 'smg_settings', [] );
-	$is_master_enabled            = ! empty( $options['autopilot_enabled'] ) && 'on' === $options['autopilot_enabled'];
-	$is_upload_generation_enabled = ! empty( $options['autopilot_image_upload_generation'] ) && 'on' === $options['autopilot_image_upload_generation'];
-
-	if ( ! $is_master_enabled || ! $is_upload_generation_enabled ) {
-		return $metadata; // Autopilot disabled
-	}
-
-	// Check 4: Is it a valid image?
-	$mime_type    = get_post_mime_type( $attachment_id );
-	$raster_mimes = smg_get_raster_image_mime_types();
-	if ( ! $mime_type || ! in_array( $mime_type, $raster_mimes, true ) ) {
-		return $metadata; // Not a raster image
-	}
-
-	// Mark as processed BEFORE calling the AI
-	update_post_meta( $attachment_id, '_smg_autopilot_processed', true );
-
-	$result = smg_generate_metadata_for_image( $attachment_id );
-
-	if ( is_wp_error( $result ) ) {
-		smg_log_to_file( "Autopilot (update): Error generating metadata for ID {$attachment_id}. Error: " . $result->get_error_message(), 'Autopilot Upload Error' );
-		return $metadata;
-	}
-
-	// Save data (without calling the main save function to prevent loops)
-	$update_args = [
-		'ID'           => $attachment_id,
-		'post_title'   => sanitize_text_field( $result['title'] ?? '' ),
-		'post_excerpt' => sanitize_text_field( $result['caption'] ?? '' ),
-		'post_content' => sanitize_textarea_field( $result['description'] ?? '' ),
-	];
-
-	wp_update_post( $update_args );
-	update_post_meta( $attachment_id, '_wp_attachment_image_alt', sanitize_text_field( $result['alt_text'] ?? '' ) );
-	$coverage_score = smg_calculate_coverage_for_image_id( $attachment_id );
-	update_post_meta( $attachment_id, '_smg_coverage_score', $coverage_score );
-
-	smg_log_to_file( "Autopilot (update): Metadata successfully generated and saved for ID {$attachment_id}.", 'Autopilot Upload Success' );
-
+	smg_autopilot_schedule_attachment( $attachment_id );
 	return $metadata;
 }
 add_filter( 'wp_update_attachment_metadata', 'smg_autopilot_handle_image_update', 99, 2 );
 
+/**
+ * Execute the scheduled attachment generation pass.
+ *
+ * @param int $attachment_id Attachment ID.
+ */
+function smg_execute_async_attachment_processing( $attachment_id ) {
+	$attachment_id = (int) $attachment_id;
+	if ( $attachment_id <= 0 || ! function_exists( 'smg_autopilot_fill_missing_fields_for_attachment' ) ) {
+		return;
+	}
 
+	$result = smg_autopilot_fill_missing_fields_for_attachment( $attachment_id );
+	if ( is_wp_error( $result ) ) {
+		if ( function_exists( 'smg_log_to_file' ) ) {
+			smg_log_to_file(
+				'Autopilot: Error generating metadata for image ID ' . $attachment_id . '. Error: ' . $result->get_error_message(),
+				'Autopilot Upload Error'
+			);
+		}
+		return;
+	}
+
+	if ( true === $result && function_exists( 'smg_log_to_file' ) ) {
+		smg_log_to_file( 'Autopilot: Image ID ' . $attachment_id . ' processed successfully.', 'Autopilot Upload Success' );
+	}
+}
+add_action( 'smg_async_process_attachment', 'smg_execute_async_attachment_processing', 10, 1 );

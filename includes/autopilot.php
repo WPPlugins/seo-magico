@@ -10,12 +10,78 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 add_action( 'smg_autopilot_cron_event', 'smg_run_autopilot_scan' );
 
+function smg_vnext_autopilot_is_paused() {
+  return defined( 'SMG_VNEXT_PACKAGE' ) && true === SMG_VNEXT_PACKAGE
+    && ( ! class_exists( 'SMG_VNext_Client' ) || ! SMG_VNext_Client::is_enabled() );
+}
+
 function smg_autopilot_is_enabled( $options ) {
 	return ! empty( $options['autopilot_enabled'] ) && 'on' === $options['autopilot_enabled'];
 }
 
 function smg_autopilot_is_image_generation_enabled( $options ) {
 	return smg_autopilot_is_enabled( $options ) && ! empty( $options['autopilot_image_upload_generation'] ) && 'on' === $options['autopilot_image_upload_generation'];
+}
+
+
+/**
+ * Calculate a bounded retry delay for transient Autopilot failures.
+ *
+ * @param int $attempt Retry attempt number (1-based).
+ * @return int Delay in seconds.
+ */
+function smg_autopilot_retry_delay( $attempt ) {
+	$attempt = max( 1, (int) $attempt );
+	return min( DAY_IN_SECONDS, 5 * MINUTE_IN_SECONDS * ( 2 ** min( $attempt - 1, 9 ) ) );
+}
+
+/**
+ * Store retry metadata for a post without permanently excluding it.
+ *
+ * @param int      $post_id Post ID.
+ * @param WP_Error $error   Generation error.
+ */
+function smg_autopilot_mark_post_failure( $post_id, $error ) {
+	$attempt = (int) get_post_meta( $post_id, '_smg_autopilot_retry_count', true ) + 1;
+	update_post_meta( $post_id, '_smg_optimized', 'error' );
+	update_post_meta( $post_id, '_smg_autopilot_retry_count', $attempt );
+	update_post_meta( $post_id, '_smg_autopilot_retry_after', time() + smg_autopilot_retry_delay( $attempt ) );
+	update_post_meta( $post_id, '_smg_autopilot_last_error', sanitize_text_field( $error->get_error_message() ) );
+}
+
+/**
+ * Clear post retry state after a successful/no-op Autopilot pass.
+ *
+ * @param int $post_id Post ID.
+ */
+function smg_autopilot_clear_post_retry( $post_id ) {
+	delete_post_meta( $post_id, '_smg_autopilot_retry_count' );
+	delete_post_meta( $post_id, '_smg_autopilot_retry_after' );
+	delete_post_meta( $post_id, '_smg_autopilot_last_error' );
+}
+
+/**
+ * Store retry metadata for an attachment generation failure.
+ *
+ * @param int      $attachment_id Attachment ID.
+ * @param WP_Error $error         Generation error.
+ */
+function smg_autopilot_mark_attachment_failure( $attachment_id, $error ) {
+	$attempt = (int) get_post_meta( $attachment_id, '_smg_autopilot_retry_count', true ) + 1;
+	update_post_meta( $attachment_id, '_smg_autopilot_retry_count', $attempt );
+	update_post_meta( $attachment_id, '_smg_autopilot_retry_after', time() + smg_autopilot_retry_delay( $attempt ) );
+	update_post_meta( $attachment_id, '_smg_autopilot_last_error', sanitize_text_field( $error->get_error_message() ) );
+}
+
+/**
+ * Clear attachment retry state after a successful/no-op Autopilot pass.
+ *
+ * @param int $attachment_id Attachment ID.
+ */
+function smg_autopilot_clear_attachment_retry( $attachment_id ) {
+	delete_post_meta( $attachment_id, '_smg_autopilot_retry_count' );
+	delete_post_meta( $attachment_id, '_smg_autopilot_retry_after' );
+	delete_post_meta( $attachment_id, '_smg_autopilot_last_error' );
 }
 
 function smg_autopilot_get_missing_post_fields( $post_id, $existing_metadata, $options ) {
@@ -60,6 +126,8 @@ function smg_autopilot_get_missing_attachment_fields( $attachment_id, $attachmen
 }
 
 function smg_run_autopilot_scan() {
+if ( smg_vnext_autopilot_is_paused() ) return;
+
 	$options = get_option( 'smg_settings', [] );
 	if ( ! smg_autopilot_is_enabled( $options ) ) {
 		return;
@@ -86,11 +154,36 @@ function smg_autopilot_process_posts_batch( $options ) {
 		'post_type'      => smg_get_active_post_types(),
 		'post_status'    => 'publish',
 		'posts_per_page' => 5,
+		'orderby'        => 'ID',
+		'order'          => 'ASC',
+		// Include never-processed posts and transient failures whose backoff has expired.
 		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 		'meta_query'     => [
+			'relation' => 'AND',
 			[
-				'key'     => '_smg_optimized',
-				'compare' => 'NOT EXISTS',
+				'relation' => 'OR',
+				[
+					'key'     => '_smg_optimized',
+					'compare' => 'NOT EXISTS',
+				],
+				[
+					'key'     => '_smg_optimized',
+					'value'   => 'error',
+					'compare' => '=',
+				],
+			],
+			[
+				'relation' => 'OR',
+				[
+					'key'     => '_smg_autopilot_retry_after',
+					'compare' => 'NOT EXISTS',
+				],
+				[
+					'key'     => '_smg_autopilot_retry_after',
+					'value'   => time(),
+					'type'    => 'NUMERIC',
+					'compare' => '<=',
+				],
 			],
 		],
 	];
@@ -121,39 +214,63 @@ function smg_autopilot_process_images_batch( $options ) {
 		return;
 	}
 
-	$args = [
+	$scan_page = max( 1, (int) get_option( 'smg_autopilot_image_scan_page', 1 ) );
+	$scan_size = 50;
+	$max_ai    = 5;
+	$args      = [
 		'post_type'      => 'attachment',
 		'post_status'    => 'inherit',
 		'post_mime_type' => smg_get_raster_image_mime_types(),
-		'posts_per_page' => 25,
-		'orderby'        => 'date',
-		'order'          => 'DESC',
+		'posts_per_page' => $scan_size,
+		'paged'          => $scan_page,
+		'orderby'        => 'ID',
+		'order'          => 'ASC',
+		'fields'         => 'ids',
+		'no_found_rows'  => true,
 	];
 
-	$images_to_fix_query = new WP_Query( $args );
-	$processed_images    = 0;
+	$query      = new WP_Query( $args );
+	$image_ids  = array_map( 'intval', $query->posts );
+	$ai_attempt = 0;
 
-	if ( $images_to_fix_query->have_posts() ) {
-		foreach ( $images_to_fix_query->posts as $image ) {
-			if ( $processed_images >= 5 ) {
-				break;
-			}
+	foreach ( $image_ids as $attachment_id ) {
+		if ( $ai_attempt >= $max_ai ) {
+			break;
+		}
 
-			$path = get_attached_file( $image->ID );
-			if ( ! $path || ! file_exists( $path ) ) {
-				continue;
-			}
+		$retry_after = (int) get_post_meta( $attachment_id, '_smg_autopilot_retry_after', true );
+		if ( $retry_after > time() ) {
+			continue;
+		}
 
-			if ( empty( smg_autopilot_get_missing_attachment_fields( $image->ID, $image, $options ) ) ) {
-				continue;
-			}
+		$path = get_attached_file( $attachment_id );
+		if ( ! $path || ! file_exists( $path ) ) {
+			continue;
+		}
 
-			smg_autopilot_fill_missing_fields_for_attachment( $image->ID );
-			++$processed_images;
-			sleep( 5 );
+		$attachment_post = get_post( $attachment_id );
+		if ( ! $attachment_post || empty( smg_autopilot_get_missing_attachment_fields( $attachment_id, $attachment_post, $options ) ) ) {
+			continue;
+		}
+
+		++$ai_attempt;
+		smg_autopilot_fill_missing_fields_for_attachment( $attachment_id );
+		sleep( 5 );
+	}
+
+	/*
+	 * Keep the same page while it still yielded five AI jobs. On the next run,
+	 * completed items no longer qualify and failed items are in backoff, so the
+	 * remaining candidates in that page get a turn. Otherwise advance through
+	 * the whole Media Library and wrap back to page one at the end.
+	 */
+	if ( $ai_attempt < $max_ai ) {
+		if ( count( $image_ids ) < $scan_size ) {
+			update_option( 'smg_autopilot_image_scan_page', 1, false );
+		} else {
+			update_option( 'smg_autopilot_image_scan_page', $scan_page + 1, false );
 		}
 	}
-	wp_reset_postdata();
 }
 
 function smg_autopilot_process_archive_batch( $options ) {
@@ -273,6 +390,8 @@ function smg_execute_async_post_processing( $post_id ) {
 
 add_action( 'save_post', 'smg_schedule_async_post_save', 20, 2 );
 function smg_schedule_async_post_save( $post_id, $post ) {
+if ( smg_vnext_autopilot_is_paused() ) return;
+
 	global $smg_is_manual_saving;
 	if ( ! empty( $smg_is_manual_saving ) && true === $smg_is_manual_saving ) {
 		return;
@@ -281,10 +400,14 @@ function smg_schedule_async_post_save( $post_id, $post ) {
 	if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $post_id ) || ! in_array( $post->post_type, smg_get_active_post_types(), true ) ) {
 		return;
 	}
-	wp_schedule_single_event( time(), 'smg_async_process_post', [ $post_id ] );
+	if ( ! wp_next_scheduled( 'smg_async_process_post', [ $post_id ] ) ) {
+		wp_schedule_single_event( time() + 5, 'smg_async_process_post', [ $post_id ] );
+	}
 }
 
 function smg_autopilot_fill_missing_fields_for_post( $post_id, $post = null ) {
+if ( smg_vnext_autopilot_is_paused() ) return;
+
 	if ( ! $post ) {
 		$post = get_post( $post_id );
 	}
@@ -306,12 +429,13 @@ function smg_autopilot_fill_missing_fields_for_post( $post_id, $post = null ) {
 
 	if ( empty( $missing_fields ) ) {
 		update_post_meta( $post_id, '_smg_optimized', '1' );
+		smg_autopilot_clear_post_retry( $post_id );
 		return;
 	}
 
 	$generated_metadata = smg_generate_metadata_for_post( $post_id );
 	if ( is_wp_error( $generated_metadata ) ) {
-		update_post_meta( $post_id, '_smg_optimized', 'error' );
+		smg_autopilot_mark_post_failure( $post_id, $generated_metadata );
 		return;
 	}
 
@@ -319,38 +443,52 @@ function smg_autopilot_fill_missing_fields_for_post( $post_id, $post = null ) {
 	$has_changed      = false;
 
 	foreach ( $missing_fields as $field_key ) {
-		if ( isset( $generated_metadata[ $field_key ] ) ) {
+		if ( isset( $generated_metadata[ $field_key ] ) && '' !== trim( (string) $generated_metadata[ $field_key ] ) ) {
 			$metadata_to_save[ $field_key ] = $generated_metadata[ $field_key ];
 			$has_changed                    = true;
 		}
 	}
 
-	if ( $has_changed ) {
-		smg_save_metadata_for_post_id( $post_id, $metadata_to_save );
+	if ( ! $has_changed ) {
+		$error = new WP_Error( 'smg_autopilot_empty_post_metadata', __( 'The AI did not return any of the enabled missing post fields.', 'seo-magico' ) );
+		smg_autopilot_mark_post_failure( $post_id, $error );
+		return;
 	}
+
+	smg_save_metadata_for_post_id( $post_id, $metadata_to_save );
+
+	$remaining_metadata = smg_get_metadata_for_post_id( $post_id );
+	$remaining_fields   = smg_autopilot_get_missing_post_fields( $post_id, $remaining_metadata, $options );
+	if ( ! empty( $remaining_fields ) ) {
+		$error = new WP_Error( 'smg_autopilot_partial_post_metadata', __( 'Some enabled post fields are still missing and will be retried automatically.', 'seo-magico' ) );
+		smg_autopilot_mark_post_failure( $post_id, $error );
+		return;
+	}
+
 	update_post_meta( $post_id, '_smg_optimized', '1' );
+	smg_autopilot_clear_post_retry( $post_id );
 }
 
 function smg_autopilot_fill_missing_fields_for_attachment( $attachment_id ) {
+if ( smg_vnext_autopilot_is_paused() ) return false;
+
 	$options = get_option( 'smg_settings', [] );
 	if ( ! smg_autopilot_is_image_generation_enabled( $options ) ) {
-		return;
+		return false;
 	}
-	if ( ! wp_attachment_is_image( $attachment_id ) ) {
-		return;
-	}
-	if ( 'image/svg+xml' === get_post_mime_type( $attachment_id ) ) {
-		return;
+	if ( ! wp_attachment_is_image( $attachment_id ) || 'image/svg+xml' === get_post_mime_type( $attachment_id ) ) {
+		return false;
 	}
 
 	$attachment_post = get_post( $attachment_id );
 	if ( ! $attachment_post ) {
-		return;
+		return false;
 	}
 
 	$missing_fields = smg_autopilot_get_missing_attachment_fields( $attachment_id, $attachment_post, $options );
 	if ( empty( $missing_fields ) ) {
-		return;
+		smg_autopilot_clear_attachment_retry( $attachment_id );
+		return true;
 	}
 
 	$existing_data = [
@@ -361,22 +499,33 @@ function smg_autopilot_fill_missing_fields_for_attachment( $attachment_id ) {
 	];
 	$generated_data = smg_generate_metadata_for_image( $attachment_id );
 	if ( is_wp_error( $generated_data ) ) {
-		return;
+		smg_autopilot_mark_attachment_failure( $attachment_id, $generated_data );
+		return $generated_data;
 	}
 
 	$final_data       = $existing_data;
 	$data_has_changed = false;
 
 	foreach ( array_keys( $missing_fields ) as $field_key ) {
-		if ( isset( $generated_data[ $field_key ] ) ) {
+		if ( isset( $generated_data[ $field_key ] ) && '' !== trim( (string) $generated_data[ $field_key ] ) ) {
 			$final_data[ $field_key ] = $generated_data[ $field_key ];
 			$data_has_changed         = true;
 		}
 	}
 
-	if ( $data_has_changed ) {
-		smg_save_metadata_for_image_id( $attachment_id, $final_data );
+	if ( ! $data_has_changed ) {
+		$error = new WP_Error( 'smg_autopilot_empty_image_metadata', __( 'The AI did not return any of the enabled missing image fields.', 'seo-magico' ) );
+		smg_autopilot_mark_attachment_failure( $attachment_id, $error );
+		return $error;
 	}
+
+	$saved = smg_save_metadata_for_image_id( $attachment_id, $final_data );
+	if ( is_wp_error( $saved ) ) {
+		smg_autopilot_mark_attachment_failure( $attachment_id, $saved );
+		return $saved;
+	}
+	smg_autopilot_clear_attachment_retry( $attachment_id );
+	return true;
 }
 
 // =============================================================================

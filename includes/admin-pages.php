@@ -5,9 +5,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Load admin interface modules
+require_once plugin_dir_path( __FILE__ ) . 'admin/welcome.php';
 require_once plugin_dir_path( __FILE__ ) . 'admin/menu.php';
 require_once plugin_dir_path( __FILE__ ) . 'admin/page-renderer.php';
 require_once plugin_dir_path( __FILE__ ) . 'admin/settings-api.php';
+require_once plugin_dir_path( __FILE__ ) . 'admin/openrouter-preview.php';
 
 /**
  * Handlers for actions that are not AJAX or Settings API.
@@ -22,16 +24,16 @@ function smg_handle_save_api_key() {
         isset($_POST['_wpnonce']) && wp_verify_nonce(sanitize_key(wp_unslash($_POST['_wpnonce'])), 'smg_options_group-options')
     ) {
         if (current_user_can('manage_options')) {
-            $sanitized_key = trim( sanitize_text_field( wp_unslash( $_POST['smg_gemini_api_key'] ) ) );
+            $sanitized_key = is_string( $_POST['smg_gemini_api_key'] ) ? smg_normalize_gemini_access_key( wp_unslash( $_POST['smg_gemini_api_key'] ) ) : null;
             $saved_key     = function_exists( 'smg_get_gemini_api_key' ) ? smg_get_gemini_api_key() : '';
 
             // The secret field renders blank. Only a newly entered value replaces the saved key.
             if ( '' !== $sanitized_key ) {
-                $storage_result = function_exists( 'smg_store_gemini_api_key' ) ? smg_store_gemini_api_key( $sanitized_key ) : new WP_Error( 'smg_secure_storage_unavailable', __( 'Secure Gemini API key storage is unavailable.', 'seo-magico' ) );
-                if ( is_wp_error( $storage_result ) ) {
-                    add_settings_error( 'smg_gemini_api_key', 'smg_gemini_api_key_storage_failed', $storage_result->get_error_message(), 'error' );
-                } elseif ( function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {
-                    smg_validate_and_store_gemini_api_key( $sanitized_key );
+                // Same transactional candidate check as Welcome; keep a working key on rejection.
+                $result = smg_welcome_connect( $sanitized_key );
+                if ( ! in_array( $result, [ 'connected', 'connected_local' ], true ) ) {
+                    $messages = smg_welcome_connection_messages();
+                    add_settings_error( 'smg_gemini_api_key', 'smg_gemini_api_key_check_failed', $messages[$result], 'error' );
                 }
             } elseif ( '' === $saved_key && function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {
                 smg_validate_and_store_gemini_api_key( '' );

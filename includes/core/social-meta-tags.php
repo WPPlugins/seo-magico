@@ -47,6 +47,21 @@ function smg_custom_og_image_for_rank_math( $image_url, $object = null ) {
 	return $image_url;
 }
 
+/** Preserve Rank Math's explicit Twitter image; inherit the custom OG image only when requested. */
+function smg_custom_twitter_image_for_rank_math( $image_url, $object = null ) {
+	if ( ! is_singular() ) {
+		return $image_url;
+	}
+	$post_id = get_the_ID();
+	if ( ! $post_id || 'on' !== get_post_meta( $post_id, 'rank_math_twitter_use_facebook', true ) ) {
+		return $image_url;
+	}
+	if ( get_post_meta( $post_id, 'rank_math_twitter_image_id', true ) || get_post_meta( $post_id, 'rank_math_twitter_image', true ) ) {
+		return $image_url;
+	}
+	return smg_custom_og_image_for_rank_math( $image_url, $object );
+}
+
 /**
  * Directly outputs the Open Graph tags for the custom image.
  */

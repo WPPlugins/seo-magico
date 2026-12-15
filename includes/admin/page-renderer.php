@@ -47,30 +47,34 @@ if ( ! function_exists( 'smg_get_activity_type_label' ) ) {
 
 if ( ! function_exists( 'smg_render_gemini_api_onboarding_notice' ) ) {
 	function smg_render_gemini_api_onboarding_notice( $settings_url = '', $cta_label = '', $render_inline_setup = true ) {
-		if ( function_exists( 'smg_is_gemini_api_configured' ) && smg_is_gemini_api_configured() ) {
+		if ( smg_active_ai_ready() ) {
 			return;
 		}
 
+        if ( SMG_VNext_Client::openrouter_selected() ) {
+            echo '<div class="smg-card"><p>' . esc_html__( 'OpenRouter generation is not enabled on this installation.', 'seo-magico' ) . '</p><a class="button" href="' . esc_url( admin_url( 'admin.php?page=smg-settings' ) ) . '">' . esc_html__( 'Settings', 'seo-magico' ) . '</a></div>';
+            return;
+        }
 		$settings_url = $settings_url ? $settings_url : ( function_exists( 'smg_get_settings_page_url' ) ? smg_get_settings_page_url() : admin_url( 'admin.php?page=smg-settings' ) );
 		$cta_label    = $cta_label ? $cta_label : __( 'Configure Gemini API', 'seo-magico' );
-		$docs_url     = function_exists( 'smg_get_gemini_api_documentation_url' ) ? smg_get_gemini_api_documentation_url() : 'https://aistudio.google.com/api-keys';
+		$docs_url     = function_exists( 'smg_get_gemini_api_documentation_url' ) ? smg_get_gemini_api_documentation_url() : 'https://aistudio.google.com/apikey';
 		$tutorial_url = smg_get_tutorial_video_url( 'gemini_api' );
 		$validation   = function_exists( 'smg_get_gemini_api_validation_state' ) ? smg_get_gemini_api_validation_state() : [ 'status' => 'missing', 'message' => '' ];
 		$current_api_key = function_exists( 'smg_get_gemini_api_key' ) ? smg_get_gemini_api_key() : '';
 		$api_placeholder = function_exists( 'smg_get_masked_secret_placeholder' ) ? smg_get_masked_secret_placeholder( $current_api_key, __( 'Paste your Google Gemini API key from Google AI Studio', 'seo-magico' ) ) : __( 'Paste your Google Gemini API key from Google AI Studio', 'seo-magico' );
 		$status       = sanitize_key( (string) ( $validation['status'] ?? 'missing' ) );
 		$detail       = sanitize_text_field( (string) ( $validation['message'] ?? '' ) );
-		$title        = __( 'Set up your Gemini API key first', 'seo-magico' );
-		$lead         = __( 'Before using SEO Magic, add your Google Gemini API key. This activates the plugin features.', 'seo-magico' );
+		$title        = __( 'Connect Gemini to start AI-powered SEO tasks', 'seo-magico' );
+		$lead         = __( 'SEO Magic Free uses your Google Gemini API key for AI generation. Create or choose a key in Google AI Studio, paste it below, test access, then save it.', 'seo-magico' );
 		$state_class  = 'smg-gemini-onboarding-state--info';
 
 		if ( 'invalid' === $status ) {
 			$title       = __( 'This Gemini API key is not valid yet', 'seo-magico' );
-			$lead        = __( 'SEO Magic is still locked because the saved value does not appear to be a valid Gemini API key.', 'seo-magico' );
+			$lead        = __( 'The saved key was rejected. Check that you copied the complete key and that its Google project can access the Gemini API, then enter it again.', 'seo-magico' );
 			$state_class = 'smg-gemini-onboarding-state--error';
 		} elseif ( 'unverified' === $status ) {
 			$title       = __( 'We could not validate your Gemini API key yet', 'seo-magico' );
-			$lead        = __( 'SEO Magic stays locked until we can validate a working Gemini API key.', 'seo-magico' );
+			$lead        = __( 'We could not confirm access yet. Check your key and Google project, then try again later if the connection may be temporary.', 'seo-magico' );
 			$state_class = 'smg-gemini-onboarding-state--warning';
 		}
 		?>
@@ -81,7 +85,7 @@ if ( ! function_exists( 'smg_render_gemini_api_onboarding_notice' ) ) {
 			<?php if ( 'missing' !== $status && '' !== $detail && $detail !== $lead ) : ?>
 				<p class="smg-gemini-onboarding-state <?php echo esc_attr( $state_class ); ?>"><?php echo esc_html( $detail ); ?></p>
 			<?php endif; ?>
-			<p><strong><?php esc_html_e( 'Important:', 'seo-magico' ); ?></strong> <?php esc_html_e( 'Gemini API key = key for AI features.', 'seo-magico' ); ?></p>
+			<p><strong><?php esc_html_e( 'Setup steps:', 'seo-magico' ); ?></strong> <?php esc_html_e( '1. Get a key in Google AI Studio. 2. Paste it below and test API access. 3. Save the key to unlock AI generation.', 'seo-magico' ); ?></p>
 			<?php if ( $render_inline_setup ) : ?>
 				<form action="<?php echo esc_url( admin_url( 'admin.php?page=smg-settings' ) ); ?>" method="post" class="smg-gemini-onboarding-form smg-gemini-api-form-scope">
 					<?php wp_nonce_field( 'smg_options_group-options' ); ?>
@@ -89,8 +93,8 @@ if ( ! function_exists( 'smg_render_gemini_api_onboarding_notice' ) ) {
 					<input type="hidden" name="action" value="update">
 					<input type="hidden" name="smg_inline_gemini_setup" value="1">
 					<div class="smg-api-key-wrapper">
-						<input type="password" id="smg_gemini_api_key_setup" name="smg_gemini_api_key" value="" class="regular-text smg-gemini-api-input" placeholder="<?php echo esc_attr( $api_placeholder ); ?>" autocomplete="new-password" spellcheck="false">
-						<button type="button" class="button button-secondary smg-test-api-btn"><?php esc_html_e( 'Test Connection', 'seo-magico' ); ?></button>
+						<input type="password" id="smg_gemini_api_key_setup" name="smg_gemini_api_key" value="" class="regular-text smg-gemini-api-input" placeholder="<?php echo esc_attr( $api_placeholder ); ?>" autocomplete="new-password" spellcheck="false" data-has-saved-key="<?php echo '' !== trim( (string) $current_api_key ) ? '1' : '0'; ?>">
+						<button type="button" class="button button-secondary smg-test-api-btn"><?php esc_html_e( 'Test API Access', 'seo-magico' ); ?></button>
 						<button type="submit" class="button button-primary"><?php esc_html_e( 'Save Gemini API Key', 'seo-magico' ); ?></button>
 					</div>
 					<div class="smg-api-test-result" aria-live="polite"></div>
@@ -106,6 +110,15 @@ if ( ! function_exists( 'smg_render_gemini_api_onboarding_notice' ) ) {
 					<a href="<?php echo esc_url( $tutorial_url ); ?>" class="button button-secondary smg-tutorial-link" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Watch video tutorial', 'seo-magico' ); ?></a>
 				</div>
 			<?php endif; ?>
+			<p class="description smg-gemini-setup-security"><?php esc_html_e( 'The access test does not generate content. When saved, your API key is encrypted in the WordPress database. Google controls API access, usage limits, and any charges for your project.', 'seo-magico' ); ?></p>
+			<details class="smg-gemini-setup-help">
+				<summary><?php esc_html_e( 'Having trouble connecting?', 'seo-magico' ); ?></summary>
+				<ul>
+					<li><?php esc_html_e( 'If the key is rejected, copy the complete key again and check access to the Gemini API for its Google project.', 'seo-magico' ); ?></li>
+					<li><?php esc_html_e( 'If you reach a usage limit, review the current limits for your project in Google AI Studio; access can vary.', 'seo-magico' ); ?></li>
+					<li><?php esc_html_e( 'If the request times out or the service is unavailable, try again later and check whether your host allows outbound HTTPS connections.', 'seo-magico' ); ?></li>
+				</ul>
+			</details>
 		</div>
 		<?php
 	}
@@ -117,8 +130,8 @@ if ( ! function_exists( 'smg_render_gemini_api_onboarding_notice' ) ) {
 // ==========================================================
 function smg_render_dashboard_page() {
 	$is_pro          = smg_is_pro_active();
-	$is_gemini_ready = function_exists( 'smg_is_gemini_api_configured' ) ? smg_is_gemini_api_configured() : false;
-	$docs_url        = function_exists( 'smg_get_pro_upgrade_url' ) ? smg_get_pro_upgrade_url() : 'https://seomagic.click/';
+	$is_gemini_ready = smg_active_ai_ready();
+	$docs_url        = function_exists( 'smg_get_pro_upgrade_url' ) ? smg_get_pro_upgrade_url() : 'https://seomagic.click/pricing/';
 
 	$post_analysis_results  = function_exists( 'smg_get_seo_analysis_results' ) ? smg_get_seo_analysis_results() : [
 		'coverage_percentage' => 0,
@@ -145,7 +158,7 @@ function smg_render_dashboard_page() {
 		<div class="smg-header smg-header-transparent">
 			<h1><?php esc_html_e( 'Dashboard', 'seo-magico' ); ?></h1>
 			<div class="smg-header-controls">
-				<button id="smg-run-analysis" class="smg-button-gradient" <?php disabled( ! $is_gemini_ready ); ?>>
+				<button id="smg-run-analysis" class="smg-button-gradient">
 					<span class="dashicons dashicons-update"></span> <?php esc_html_e( 'Analyze and Recalculate', 'seo-magico' ); ?>
 				</button>
 				<a id="smg-force-reset-link" href="<?php echo esc_url( $reset_url ); ?>"><?php esc_html_e( 'Force Reset', 'seo-magico' ); ?></a>
@@ -295,7 +308,11 @@ function smg_render_dashboard_page() {
 								$custom_label = $entry_data['label'];
 							} elseif ( ! empty( $entry_data['domain'] ) && is_string( $entry_data['domain'] ) ) {
 								$custom_label = $entry_data['domain'];
-							}
+							} elseif ( ! $item_id && ! empty( $entry_data['generated_fields']['post_title'] ) && is_string( $entry_data['generated_fields']['post_title'] ) ) {
+                                $custom_label = $entry_data['generated_fields']['post_title'];
+                            } elseif ( ! $item_id && 'content_assist_optimize' === ( $entry['item_type'] ?? '' ) ) {
+                                $custom_label = __( 'Unsaved content', 'seo-magico' );
+                            }
 
 							$item_title = $custom_label ? $custom_label : ( $item_id ? get_the_title( $item_id ) : __( 'Unknown Item', 'seo-magico' ) );
 							$edit_link  = $item_id ? get_edit_post_link( $item_id ) : null;
@@ -327,7 +344,7 @@ function smg_render_dashboard_page() {
 		?>
 		<div class="smg-card smg-error-report-card">
 			<h2><span class="dashicons dashicons-warning"></span> <?php esc_html_e( 'Recent AI Error Log', 'seo-magico' ); ?></h2>
-			<p class="description"><?php esc_html_e( 'Recent errors from AI requests (Gemini / Proxy) are shown here.', 'seo-magico' ); ?></p>
+			<p class="description"><?php esc_html_e( 'Recent AI errors and request diagnostics are shown here.', 'seo-magico' ); ?></p>
 
 			<?php if ( empty( $api_errors ) ) : ?>
 				<p class="description"><?php esc_html_e( 'No recent errors logged.', 'seo-magico' ); ?></p>
@@ -344,6 +361,7 @@ function smg_render_dashboard_page() {
 					<?php endforeach; ?>
 				</ul>
 			<?php endif; ?>
+			<?php if ( function_exists( 'smg_render_transport_history' ) ) smg_render_transport_history(); ?>
 		</div>
 		</div>
 
@@ -358,12 +376,34 @@ function smg_render_dashboard_page() {
 // ==========================================================
 // Función para renderizar la página de Metadata SEO (Posts)
 // ==========================================================
+if ( ! function_exists( 'smg_render_manual_edit_gemini_notice' ) ) {
+	/**
+	 * Explain that manual metadata work remains available when Gemini is not configured.
+	 */
+	function smg_render_manual_edit_gemini_notice( $is_metadata_page = false ) {
+		$settings_url = function_exists( 'smg_get_settings_page_url' ) ? smg_get_settings_page_url() : admin_url( 'admin.php?page=smg-settings' );
+		?>
+		<div class="notice notice-info smg-manual-edit-gemini-notice">
+			<p><strong><?php esc_html_e( 'Manual editing is available without Gemini.', 'seo-magico' ); ?></strong>
+			<?php
+			if ( $is_metadata_page ) {
+				esc_html_e( 'You can edit and save metadata manually with SEO Magic or an active supported SEO integration. Connect and validate Gemini only to use AI generation.', 'seo-magico' );
+			} else {
+				esc_html_e( 'You can edit and save image fields manually. Connect and validate Gemini only to use AI generation.', 'seo-magico' );
+			}
+			?>
+			<a href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Configure Gemini', 'seo-magico' ); ?></a></p>
+		</div>
+		<?php
+	}
+}
+
 function smg_render_posts_page() {
 	$active_post_types_slugs = function_exists( 'smg_get_active_post_types' ) ? smg_get_active_post_types() : [ 'post', 'page' ];
 	$active_archive_options  = function_exists( 'smg_get_active_archive_options' ) ? smg_get_active_archive_options() : [];
 	$theme                   = get_user_meta( get_current_user_id(), 'smg_admin_theme', true );
 	$theme_class             = 'dark' === $theme ? 'smg-dark-theme' : 'smg-light-theme';
-	$is_gemini_ready         = function_exists( 'smg_is_gemini_api_configured' ) ? smg_is_gemini_api_configured() : false;
+	$is_gemini_ready         = smg_active_ai_ready();
 	$tutorial_url            = smg_get_tutorial_video_url( 'metadata' );
 	?>
 	<div class="wrap smg-modern-wrap <?php echo esc_attr( $theme_class ); ?>" id="smg-main-wrapper">
@@ -388,16 +428,16 @@ function smg_render_posts_page() {
 		<?php
 		if ( ! $is_gemini_ready ) {
 			smg_render_gemini_api_onboarding_notice();
+			smg_render_manual_edit_gemini_notice( true );
 		}
 		?>
-		<div class="<?php echo $is_gemini_ready ? '' : 'smg-gemini-gated-content'; ?>">
 		<div class="smg-card">
 			<div class="smg-toolbar">
 				<div class="alignleft actions bulkactions">
 					<label for="bulk-action-selector-top" class="screen-reader-text"><?php esc_html_e( 'Select bulk action', 'seo-magico' ); ?></label>
 					<select name="action" id="smg-bulk-action-selector">
 						<option value="-1"><?php esc_html_e( 'Bulk actions', 'seo-magico' ); ?></option>
-						<option value="generate_seo"><?php esc_html_e( 'Generate SEO with AI', 'seo-magico' ); ?></option>
+						<option value="generate_seo" <?php disabled( ! $is_gemini_ready ); ?>><?php esc_html_e( 'Generate SEO with AI', 'seo-magico' ); ?></option>
 					</select>
 					<input type="submit" id="smg-doaction" class="button action" value="<?php esc_attr_e( 'Apply', 'seo-magico' ); ?>">
 				</div>
@@ -450,7 +490,6 @@ function smg_render_posts_page() {
 			</table>
 			<div id="smg-posts-pagination" class="tablenav bottom"></div>
 		</div>
-		</div>
 		<div id="smg-notification-container"></div>
 		<?php smg_render_modal_html(); ?>
 		<?php
@@ -466,7 +505,7 @@ function smg_render_posts_page() {
 function smg_render_media_page() {
 	$theme       = get_user_meta( get_current_user_id(), 'smg_admin_theme', true );
 	$theme_class = 'dark' === $theme ? 'smg-dark-theme' : 'smg-light-theme';
-	$is_gemini_ready = function_exists( 'smg_is_gemini_api_configured' ) ? smg_is_gemini_api_configured() : false;
+	$is_gemini_ready = smg_active_ai_ready();
 	$tutorial_url = smg_get_tutorial_video_url( 'media' );
 	?>
 	<div class="wrap smg-modern-wrap <?php echo esc_attr( $theme_class ); ?>" id="smg-main-wrapper">
@@ -491,17 +530,17 @@ function smg_render_media_page() {
 		<?php
 		if ( ! $is_gemini_ready ) {
 			smg_render_gemini_api_onboarding_notice();
+			smg_render_manual_edit_gemini_notice();
 		}
 		?>
 
-		<div class="<?php echo $is_gemini_ready ? '' : 'smg-gemini-gated-content'; ?>">
 		<div class="smg-card">
 			<div class="smg-toolbar">
 				<div class="alignleft actions bulkactions">
 					<label for="bulk-action-selector-top" class="screen-reader-text"><?php esc_html_e( 'Select bulk action', 'seo-magico' ); ?></label>
 					<select name="action" id="smg-bulk-action-selector">
 						<option value="-1"><?php esc_html_e( 'Bulk actions', 'seo-magico' ); ?></option>
-						<option value="generate_seo"><?php esc_html_e( 'Generate SEO with AI', 'seo-magico' ); ?></option>
+						<option value="generate_seo" <?php disabled( ! $is_gemini_ready ); ?>><?php esc_html_e( 'Generate SEO with AI', 'seo-magico' ); ?></option>
 					</select>
 					<input type="submit" id="smg-doaction" class="button action" value="<?php esc_attr_e( 'Apply', 'seo-magico' ); ?>">
 				</div>
@@ -528,7 +567,6 @@ function smg_render_media_page() {
 				<tbody id="smg-media-table-body"></tbody>
 			</table>
 			<div id="smg-media-pagination" class="tablenav bottom"></div>
-		</div>
 		</div>
 		<div id="smg-notification-container"></div>
 		<?php smg_render_modal_html(); ?>
@@ -572,6 +610,7 @@ function smg_render_assistant_page() {
 	$post_id     = isset( $_GET['load_post_id'] ) ? absint( wp_unslash( $_GET['load_post_id'] ) ) : 0;
 
 	$initial_title       = '';
+	$initial_post_type   = '';
 	$initial_content     = '';
 	$initial_image_id    = 0;
 	$initial_image_url   = '';
@@ -589,6 +628,7 @@ function smg_render_assistant_page() {
 
 		if ( $initial_post && in_array( $initial_post->post_type, $allowed_post_types, true ) ) {
 			$initial_title    = $initial_post->post_title;
+			$initial_post_type = $initial_post->post_type;
 			$assistant_handler = $GLOBALS['smg_ajax_assistant_handler'] ?? null;
 			if ( $assistant_handler instanceof SMG_Ajax_Assistant_Handler ) {
 				$assistant_state   = $assistant_handler->get_gutenberg_assistant_state( $initial_post->post_content, $post_id );
@@ -613,8 +653,22 @@ function smg_render_assistant_page() {
 		$post_id = 0;
 	}
 
-	$is_gemini_ready = function_exists( 'smg_is_gemini_api_configured' ) ? smg_is_gemini_api_configured() : false;
-	$docs_url        = function_exists( 'smg_get_pro_upgrade_url' ) ? smg_get_pro_upgrade_url() : 'https://seomagic.click/';
+	// Use the same allowed types as the assistant's server-side capability check.
+	$assistant_types = function_exists( 'smg_get_assistant_allowed_post_types' ) ? smg_get_assistant_allowed_post_types() : [ 'post', 'page' ];
+	$assistant_type_options = [];
+	$creatable_types = [];
+	foreach ( $assistant_types as $type_slug ) {
+		$type_object = get_post_type_object( $type_slug );
+		if ( ! $type_object || in_array( $type_slug, [ 'product', 'attachment' ], true ) ) { continue; }
+		$create_cap = $type_object->cap->create_posts ?? $type_object->cap->edit_posts;
+		$can_create = current_user_can( $create_cap ) && post_type_supports( $type_slug, 'editor' ) && post_type_supports( $type_slug, 'title' );
+		$assistant_type_options[ $type_slug ] = [ 'label' => $type_object->labels->singular_name, 'can_create' => $can_create ];
+		if ( $can_create ) { $creatable_types[] = $type_slug; }
+	}
+	$selected_assistant_type = $initial_post_type ?: ( in_array( 'post', $creatable_types, true ) ? 'post' : ( $creatable_types[0] ?? '' ) );
+
+	$is_gemini_ready = smg_active_ai_ready();
+	$docs_url        = function_exists( 'smg_get_pro_upgrade_url' ) ? smg_get_pro_upgrade_url() : 'https://seomagic.click/pricing/';
 
 	// --- DETECCIÓN PRO ---
 	$is_pro = smg_is_pro_active();
@@ -640,6 +694,9 @@ function smg_render_assistant_page() {
 
 		<div class="smg-header smg-header-transparent">
 			<h1><?php esc_html_e( 'AI Content Assistant', 'seo-magico' ); ?></h1>
+			<?php if ( function_exists( 'smg_assistant_v2_qa_enabled' ) && smg_assistant_v2_qa_enabled() ) : ?>
+				<p class="description"><?php esc_html_e( 'Optimize reviews the structure and rewrites the selected content. Review the result before saving.', 'seo-magico' ); ?></p>
+			<?php endif; ?>
 			<div class="smg-header-controls">
 				<?php
 				$icon_svg = ( 'dark' === $theme ) ? 'sun.svg' : 'moon.svg';
@@ -676,6 +733,15 @@ function smg_render_assistant_page() {
 
 				<div class="smg-assistant-main-column">
 
+					<div class="smg-field-group">
+						<label for="smg-assistant-post-type" class="smg-label-strong"><?php esc_html_e( 'Content Type', 'seo-magico' ); ?></label>
+						<select id="smg-assistant-post-type" class="large-text" <?php disabled( $post_id > 0 ); ?>>
+							<?php if ( '' === $selected_assistant_type ) : ?><option value="" selected disabled>—</option><?php endif; ?>
+							<?php foreach ( $assistant_type_options as $type_slug => $type_option ) : ?>
+								<option value="<?php echo esc_attr( $type_slug ); ?>" <?php selected( $selected_assistant_type, $type_slug ); ?> <?php disabled( ! $type_option['can_create'] && $post_id === 0 ); ?>><?php echo esc_html( $type_option['label'] ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</div>
 					<div class="smg-field-group">
 						<label for="smg-assistant-title" class="smg-label-strong"><?php esc_html_e( 'Post Title', 'seo-magico' ); ?></label>
 						<input type="text" id="smg-assistant-title" class="large-text" value="<?php echo esc_attr( $initial_title ); ?>">
@@ -805,6 +871,7 @@ function smg_render_assistant_page() {
 
 				</div>
 			</div>
+            <p class="description"><strong><?php esc_html_e( 'AI Provider', 'seo-magico' ); ?>:</strong> <?php echo esc_html( smg_ai_setup_provider() === 'openrouter' ? 'OpenRouter' : 'Google Gemini' ); ?> &nbsp;·&nbsp; <strong><?php esc_html_e( 'AI Model', 'seo-magico' ); ?>:</strong> <code><?php echo esc_html( smg_get_action_ai_model( 'content_assistant' ) ); ?></code></p>
 			<div id="smg-step-1-controls">
 				<button type="button" id="smg-assistant-save-button" class="button button-secondary">
 					<?php echo $post_id > 0 ? esc_html__( 'Update Post & Continue', 'seo-magico' ) : esc_html__( 'Save as Draft & Continue', 'seo-magico' ); ?>
@@ -816,6 +883,13 @@ function smg_render_assistant_page() {
 				</button>
 			</div>
 
+			<?php if ( ( ! defined( 'SMG_VNEXT_RELEASE_PACKAGE' ) || SMG_VNEXT_RELEASE_PACKAGE !== true ) && current_user_can( 'manage_options' ) && isset( $_GET['smg_qa'] ) && is_string( $_GET['smg_qa'] ) && '1' === wp_unslash( $_GET['smg_qa'] ) ) : ?>
+				<div id="smg-assistant-qa-tools" style="margin-top:12px;">
+				<label><input type="checkbox" id="smg-assistant-qa-diagnostics" /> <?php esc_html_e( 'Enable QA details for this Optimize request only (admin)', 'seo-magico' ); ?></label>
+				<button type="button" class="button button-small" id="smg-assistant-inspect-source" style="margin-left:10px;"><?php esc_html_e( 'Check source without AI', 'seo-magico' ); ?></button>
+				<pre id="smg-assistant-source-check-result" style="display:none;white-space:pre-wrap;overflow-wrap:anywhere;"></pre>
+			</div>
+			<?php endif; ?>
 			<div id="smg-step-2-fields"></div>
 		</div>
 
@@ -894,7 +968,7 @@ function smg_render_assistant_page() {
 function smg_render_auto_linking_page() {
 	$theme       = get_user_meta( get_current_user_id(), 'smg_admin_theme', true );
 	$theme_class = 'dark' === $theme ? 'smg-dark-theme' : 'smg-light-theme';
-	$is_gemini_ready = function_exists( 'smg_is_gemini_api_configured' ) ? smg_is_gemini_api_configured() : false;
+	$is_gemini_ready = smg_active_ai_ready();
 
 	// --- INICIO DE LA MODIFICACIÓN (Proteger página PRO) ---
 	if ( ! smg_is_pro_active() ) {
@@ -934,13 +1008,13 @@ function smg_render_auto_linking_page() {
 				</button>
 			</div>
 		</div>
-		<?php
-		if ( ! $is_gemini_ready ) {
-			smg_render_gemini_api_onboarding_notice();
-		}
-		?>
-
-		<div class="<?php echo $is_gemini_ready ? '' : 'smg-gemini-gated-content'; ?>">
+		<div>
+		<p><?php esc_html_e( 'Find internal links using published content on your site. Local mode does not need Gemini or Google Search.', 'seo-magico' ); ?></p>
+		<p><label for="smg-linking-mode"><?php esc_html_e( 'Suggestion mode:', 'seo-magico' ); ?></label>
+		<select id="smg-linking-mode">
+			<option value="local" selected><?php esc_html_e( 'Local internal links (no API)', 'seo-magico' ); ?></option>
+			<option value="ai" <?php disabled( ! $is_gemini_ready ); ?>><?php esc_html_e( 'AI suggestions (optional external search if configured)', 'seo-magico' ); ?></option>
+		</select></p>
 		<div class="smg-card">
 			<div class="smg-toolbar">
 				<div class="search-box smg-autolink-search-box">
@@ -997,10 +1071,14 @@ function smg_render_auto_linking_page() {
 // Función para renderizar la página de Ajustes
 // ==========================================================
 function smg_render_settings_page() {
+	$ai_setup = smg_ai_setup_provider();
+
 	// --- INICIO DE LA MODIFICACIÓN (Comprobación de licencia) ---
 	$is_pro          = smg_is_pro_active();
-	$is_gemini_ready = function_exists( 'smg_is_gemini_api_configured' ) ? smg_is_gemini_api_configured() : false;
-	$docs_url        = function_exists( 'smg_get_pro_upgrade_url' ) ? smg_get_pro_upgrade_url() : 'https://seomagic.click/';
+	$is_gemini_ready = smg_active_ai_ready();
+	$is_openrouter_ready = smg_active_ai_ready();
+	$is_provider_ready = 'openrouter' === $ai_setup ? $is_openrouter_ready : $is_gemini_ready;
+	$docs_url        = function_exists( 'smg_get_pro_upgrade_url' ) ? smg_get_pro_upgrade_url() : 'https://seomagic.click/pricing/';
 	// --- FIN DE LA MODIFICACIÓN ---
 
 	$theme       = get_user_meta( get_current_user_id(), 'smg_admin_theme', true );
@@ -1015,7 +1093,7 @@ function smg_render_settings_page() {
 		<div class="smg-header smg-header-transparent">
 			<h1><?php esc_html_e( 'Settings', 'seo-magico' ); ?></h1>
 			<div class="smg-header-controls">
-				<button type="submit" form="smg-settings-form" class="smg-button-gradient" <?php disabled( ! $is_gemini_ready ); ?>>
+				<button type="submit" form="smg-settings-form" class="smg-button-gradient">
 					<span class="dashicons dashicons-saved smg-button-icon"></span> <?php esc_html_e( 'Save Changes', 'seo-magico' ); ?>
 				</button>
 					<?php
@@ -1042,15 +1120,13 @@ function smg_render_settings_page() {
 		// Renderiza cualquier mensaje acumulado
 		settings_errors( 'smg_settings_messages' );
 		?>
+		<?php smg_render_ai_setup_selector( 'smg-settings' ); ?>
 
 		<?php
-		if ( ! $is_gemini_ready ) {
+		if ( 'gemini' === $ai_setup && ! $is_provider_ready ) {
 			smg_render_gemini_api_onboarding_notice( '#smg_gemini_api_key_setup', __( 'Set Up Gemini API', 'seo-magico' ), true );
 		}
 		?>
-		<div class="notice notice-info is-dismissible smg-notice-info">
-			<p><strong><?php esc_html_e( 'Privacy note:', 'seo-magico' ); ?></strong> <?php esc_html_e( 'AI requests send selected content/context to Gemini through SEO Magic proxy Workers. Secrets are not printed on the frontend or included in normal settings exports. Review AI output before publishing.', 'seo-magico' ); ?></p>
-		</div>
 		 
 		<?php if ( isset( $_GET['smg_import_success'] ) ) : ?>
 			<div class="notice notice-success is-dismissible smg-notice-success"><p><strong><?php esc_html_e( 'Settings imported successfully.', 'seo-magico' ); ?></strong></p></div>
@@ -1058,10 +1134,12 @@ function smg_render_settings_page() {
 			<div class="notice notice-error is-dismissible smg-notice-error"><p><strong><?php esc_html_e( 'Error importing settings. Please make sure you are uploading a valid JSON file from this plugin.', 'seo-magico' ); ?></strong></p></div>
 		<?php endif; ?>
 
+		<?php if ( 'openrouter' === $ai_setup ) smg_render_openrouter_preview(); ?>
 		<form action="options.php" method="post" id="smg-settings-form">
 			<?php settings_fields( 'smg_options_group' ); ?>
-			<div class="<?php echo $is_gemini_ready ? '' : 'smg-gemini-gated-content smg-settings-locked'; ?>">
-			<div class="smg-card smg-settings-general-card <?php echo $is_gemini_ready ? '' : 'smg-settings-general-card--locked'; ?>">
+			<?php if ( 'gemini' === $ai_setup ) : ?><div class="smg-card"><h2>Google Gemini</h2><table class="form-table" role="presentation"><?php do_settings_fields( 'smg_settings_page', 'smg_ai_provider_section' ); ?></table></div><?php endif; ?>
+			<div class="<?php echo $is_provider_ready ? '' : 'smg-gemini-gated-content smg-settings-locked'; ?>">
+			<div class="smg-card smg-settings-general-card <?php echo $is_provider_ready ? '' : 'smg-settings-general-card--locked'; ?>">
 				<h2><?php esc_html_e( 'General Settings', 'seo-magico' ); ?></h2>
 				<p class="description"><?php esc_html_e( 'Configure the main behavior of the plugin, integrations, and content types.', 'seo-magico' ); ?></p>
 				<table class="form-table" role="presentation">
@@ -1108,17 +1186,17 @@ function smg_render_settings_page() {
 
 			</div>
 
-			<div class="smg-card">
+			<?php if ( 'gemini' === $ai_setup ) : ?><div class="smg-card">
 				<h2><?php esc_html_e( 'AI Model Rules (Advanced)', 'seo-magico' ); ?></h2>
 				<?php
 				if ( function_exists( 'smg_render_granular_controls_ui' ) ) {
 					smg_render_granular_controls_ui(); }
 				?>
-			</div>
+			</div><?php endif; ?>
 			</div>
 		</form>
 
-		<div class="<?php echo $is_gemini_ready ? '' : 'smg-gemini-gated-content smg-settings-locked'; ?>">
+		<div class="<?php echo $is_provider_ready ? '' : 'smg-gemini-gated-content smg-settings-locked'; ?>">
 		<div class="smg-card">
 			<h2><?php esc_html_e( 'Import / Export Settings', 'seo-magico' ); ?></h2>
 			<p class="description"><?php esc_html_e( 'Export your settings to a file for backup or to migrate them to another site.', 'seo-magico' ); ?></p>
@@ -1154,7 +1232,7 @@ function smg_render_settings_page() {
 function smg_render_backlink_audit_page() {
 	$theme       = get_user_meta( get_current_user_id(), 'smg_admin_theme', true );
 	$theme_class = 'dark' === $theme ? 'smg-dark-theme' : 'smg-light-theme';
-	$is_gemini_ready = function_exists( 'smg_is_gemini_api_configured' ) ? smg_is_gemini_api_configured() : false;
+
 
 	// --- INICIO DE LA MODIFICACIÓN (Proteger página PRO) ---
 	if ( ! smg_is_pro_active() ) {
@@ -1164,11 +1242,7 @@ function smg_render_backlink_audit_page() {
 			if ( function_exists( 'smg_render_plugin_header_banner' ) ) {
 				smg_render_plugin_header_banner(); }
 			?>
-			<?php
-			if ( ! $is_gemini_ready ) {
-				smg_render_gemini_api_onboarding_notice();
-			}
-			?>
+
 			<?php smg_render_pro_upsell_notice( __( 'Backlink Audit', 'seo-magico' ) ); ?>
 		</div>
 		<?php
@@ -1176,6 +1250,8 @@ function smg_render_backlink_audit_page() {
 	}
 	// --- FIN DE LA MODIFICACIÓN ---
 
+	$backlink_options = get_option( 'smg_settings', [] );
+	$backlink_remote_ready = smg_active_ai_ready() && ! empty( $backlink_options['google_search_api_key'] );
 	$is_gsc_connected = class_exists( 'SMG_Google_Auth_Handler' ) && SMG_Google_Auth_Handler::smg_is_connected();
 	?>
 	<div class="wrap smg-modern-wrap <?php echo esc_attr( $theme_class ); ?>" id="smg-main-wrapper">
@@ -1202,24 +1278,20 @@ function smg_render_backlink_audit_page() {
 				</button>
 			</div>
 		</div>
-		<?php
-		if ( ! $is_gemini_ready ) {
-			smg_render_gemini_api_onboarding_notice();
-		}
-		?>
+
 <div id="smg-backlink-info" class="notice notice-info is-dismissible smg-notice-info">
 	<p><strong><?php esc_html_e( 'Important:', 'seo-magico' ); ?></strong>
-		<?php esc_html_e( 'For this tool to function correctly, please ensure the following APIs are enabled in your Google Cloud Project:', 'seo-magico' ); ?>
+		<?php esc_html_e( 'Local review requires only an imported file. It does not discover backlinks, visit domains, or verify link safety.', 'seo-magico' ); ?>
 	</p>
 	<ul class="smg-notice-list">
 		<li><strong>Google Search Console export:</strong> <?php esc_html_e( 'Use the Links report export as CSV/TXT for the backlink audit.', 'seo-magico' ); ?></li>
-		<li><strong>Safe Browsing API:</strong> <?php esc_html_e( 'To check domain security (uses Google Search API Key).', 'seo-magico' ); ?></li>
+		<li><strong>Safe Browsing API:</strong> <?php esc_html_e( 'Optional external analysis sends domains to Google Safe Browsing and Gemini and may visit the domain homepage. Requires configured keys for those services.', 'seo-magico' ); ?></li>
 	</ul>
 	<p><?php esc_html_e( 'Note: Google does not expose the full backlink export through the Search Console API, so this tool analyzes the CSV/TXT file you upload.', 'seo-magico' ); ?></p>
 	<p><strong><?php esc_html_e( 'Disavow caution:', 'seo-magico' ); ?></strong> <?php esc_html_e( 'Do not disavow links based only on this score. Use disavow only when you have clear evidence of spammy or artificial links at scale, or a manual action/risk. Review links manually before taking action.', 'seo-magico' ); ?></p>
 </div>
 
-		<div class="<?php echo $is_gemini_ready ? '' : 'smg-gemini-gated-content'; ?>">
+		<div>
 
 		<div id="smg-backlink-connect-card" class="smg-card" style="display:none;">
 			<h2 class="smg-card-title-no-margin"><?php esc_html_e( 'Connect to Google Search Console', 'seo-magico' ); ?></h2>
@@ -1249,6 +1321,8 @@ function smg_render_backlink_audit_page() {
 				<div class="smg-gsc-uploader-wrapper">
 					<a href="https://search.google.com/search-console/links" target="_blank" class="button button-secondary"><?php esc_html_e( 'Go to Google Search Console', 'seo-magico' ); ?></a>
 					<form id="smg-backlink-uploader-form">
+                        <label><input type="checkbox" id="smg-backlink-remote-mode" <?php disabled( ! $backlink_remote_ready ); ?>> <?php esc_html_e( 'Include external checks and AI (optional; sends domains externally)', 'seo-magico' ); ?></label>
+                        <p><?php esc_html_e( 'UTF-8 CSV/TXT, up to 2 MB and 20,000 lines. Displays up to 100 referring hosts. Imported counts are not verified links. External checks require configured keys.', 'seo-magico' ); ?></p>
 						<input type="file" id="smg-backlink-file-input" name="backlink_file" accept=".csv,.txt">
 						<button type="submit" class="button button-primary"><?php esc_html_e( 'Analyze File', 'seo-magico' ); ?></button>
 					</form>
@@ -1256,6 +1330,7 @@ function smg_render_backlink_audit_page() {
 			</div>
 
 			<div id="smg-backlink-results-area">
+                <p id="smg-backlink-import-summary" role="status"></p>
 				<div class="smg-toolbar">
 					<div class="alignleft actions bulkactions">
 						<button id="smg-export-disavow-button" class="button button-secondary" disabled>
@@ -1288,14 +1363,15 @@ function smg_render_backlink_audit_page() {
 						<tr>
 							<th id="cb" class="manage-column column-cb check-column"><input id="cb-select-all-1" type="checkbox"></th>
 							<th class="manage-column column-primary sortable" data-sort-by="domain"><a href="#"><span><?php esc_html_e( 'Linking Domain', 'seo-magico' ); ?></span><span class="sorting-indicator"></span></a></th>
-							<th class="manage-column sortable smg-col-backlink-count" data-sort-by="link_count"><a href="#"><span><?php esc_html_e( 'Links/Clicks', 'seo-magico' ); ?></span><span class="sorting-indicator"></span></a></th>
+							<th class="manage-column sortable smg-col-backlink-count" data-sort-by="link_count"><a href="#"><span><?php esc_html_e( 'Imported count', 'seo-magico' ); ?></span><span class="sorting-indicator"></span></a></th>
 							<th class="manage-column sortable sorted desc smg-col-backlink-risk" data-sort-by="risk"><a href="#"><span><?php esc_html_e( 'Risk', 'seo-magico' ); ?></span><span class="sorting-indicator"></span></a></th>
-							<th class="smg-col-backlink-analysis"><?php esc_html_e( 'AI Analysis', 'seo-magico' ); ?></th>
+							<th class="smg-col-safe-browsing"><?php esc_html_e( 'Safe Browsing', 'seo-magico' ); ?></th>
+							<th class="smg-col-backlink-analysis"><?php esc_html_e( 'Evidence / analysis', 'seo-magico' ); ?></th>
 							<th class="manage-column sortable smg-col-backlink-rec" data-sort-by="recommendation"><a href="#"><span><?php esc_html_e( 'Recommendation', 'seo-magico' ); ?></span><span class="sorting-indicator"></span></a></th>
 						</tr>
 					</thead>
 					<tbody id="smg-backlinks-table-body">
-						<tr><td colspan="6" class="smg-table-no-results"><em><?php esc_html_e( 'Upload a CSV or TXT backlink export to begin.', 'seo-magico' ); ?></em></td></tr>
+						<tr><td colspan="7" class="smg-table-no-results"><em><?php esc_html_e( 'Upload a CSV or TXT backlink export to begin.', 'seo-magico' ); ?></em></td></tr>
 					</tbody>
 				</table>
 				<div id="smg-backlinks-pagination" class="tablenav bottom"></div>
@@ -1314,7 +1390,9 @@ function smg_render_backlink_audit_page() {
 function smg_render_site_health_audit_page() {
 	$theme       = get_user_meta( get_current_user_id(), 'smg_admin_theme', true );
 	$theme_class = 'dark' === $theme ? 'smg-dark-theme' : 'smg-light-theme';
-	$is_gemini_ready = function_exists( 'smg_is_gemini_api_configured' ) ? smg_is_gemini_api_configured() : false;
+	$smg_settings = get_option( 'smg_settings', [] );
+	$smg_settings = is_array( $smg_settings ) ? $smg_settings : [];
+	$has_google_search_api_key = '' !== trim( (string) ( $smg_settings['google_search_api_key'] ?? '' ) );
 
 	// --- INICIO BLOQUEO PRO BONITO ---
 	// Usamos la función nueva smg_is_pro_active() y mostramos el aviso bonito
@@ -1328,9 +1406,6 @@ function smg_render_site_health_audit_page() {
 			
 			<?php
 			// Llamamos a la función de upsell que acabamos de corregir arriba
-			if ( ! $is_gemini_ready ) {
-				smg_render_gemini_api_onboarding_notice();
-			}
 			smg_render_pro_upsell_notice( __( 'Site Health Audit', 'seo-magico' ) );
 			?>
 		</div>
@@ -1348,7 +1423,7 @@ function smg_render_site_health_audit_page() {
 		<div class="smg-header smg-header-transparent">
 			<h1><?php esc_html_e( 'Site Health Audit', 'seo-magico' ); ?><span class="smg-pro-label">PRO</span></h1>
 			<div class="smg-header-controls">
-				<button id="smg-run-site-health-audit" class="smg-button-gradient" <?php disabled( ! $is_gemini_ready ); ?>>
+				<button id="smg-run-site-health-audit" class="smg-button-gradient">
 					<span class="dashicons dashicons-update"></span> <?php esc_html_e( 'Analyze Site Health', 'seo-magico' ); ?>
 				</button>
 				<?php
@@ -1361,23 +1436,18 @@ function smg_render_site_health_audit_page() {
 				</button>
 			</div>
 		</div>
-		<?php
-		if ( ! $is_gemini_ready ) {
-			smg_render_gemini_api_onboarding_notice();
-		}
-		?>
-
-		<div class="notice notice-info is-dismissible smg-notice-info">
-			<p><strong><?php esc_html_e( 'API Key Required:', 'seo-magico' ); ?></strong> <?php esc_html_e( 'This tool uses the Google PageSpeed Insights API, which requires the "Google Search API Key" configured in the plugin settings.', 'seo-magico' ); ?> <a href="<?php echo esc_url( admin_url( 'admin.php?page=smg-settings' ) ); ?>"><?php esc_html_e( 'Go to Settings', 'seo-magico' ); ?></a></p>
-			<p><?php esc_html_e( 'Ensure the PageSpeed Insights API is enabled in your Google Cloud Project.', 'seo-magico' ); ?></p>
+		<div class="smg-card">
+			<p><?php esc_html_e( 'Local audit: checks saved metadata, stored links and image markup, and saved SEO Magic Schema. No Gemini or Google key required. Up to 500 published candidates per run; known noindex items are excluded; this is not a crawl of public HTML.', 'seo-magico' ); ?></p>
+			<label><input id="smg-sh-include-pagespeed" type="checkbox" <?php disabled( ! $has_google_search_api_key ); ?>> <?php esc_html_e( 'Also run Google PageSpeed Insights (mobile homepage, optional)', 'seo-magico' ); ?></label>
+			<?php if ( ! $has_google_search_api_key ) : ?>
+			<p><?php esc_html_e( 'PageSpeed requires the configured Google API key and enabled PageSpeed Insights API.', 'seo-magico' ); ?> <a href="<?php echo esc_url( admin_url( 'admin.php?page=smg-settings' ) ); ?>"><?php esc_html_e( 'Settings', 'seo-magico' ); ?></a></p>
+			<?php endif; ?>
 		</div>
 
-		<div class="<?php echo $is_gemini_ready ? '' : 'smg-gemini-gated-content'; ?>">
 		<div id="smg-site-health-results" class="smg-dashboard-grid smg-site-health-grid" style="display:block!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;">
 			<div class="smg-card smg-placeholder-card" style="display:flex!important;align-items:center!important;width:100%!important;max-width:none!important;min-height:116px!important;box-sizing:border-box!important;grid-column:1/-1!important;">
 				<p><?php esc_html_e( 'Click "Analyze Site Health" to start the audit.', 'seo-magico' ); ?></p>
 			</div>
-		</div>
 		</div>
 
 		<div id="smg-notification-container"></div>
@@ -1410,7 +1480,7 @@ if ( ! function_exists( 'smg_render_plugin_header_banner' ) ) {
 			<nav class="smg-top-banner-nav">
 				<a href="<?php echo esc_url( $docs_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Documentation', 'seo-magico' ); ?></a>
 				<?php if ( ! $is_pro ) : ?>
-					<a href="<?php echo esc_url( function_exists( 'smg_get_pro_upgrade_url' ) ? smg_get_pro_upgrade_url() : 'https://seomagic.click/' ); ?>" class="smg-kofi-button" target="_blank" rel="noopener noreferrer">
+					<a href="<?php echo esc_url( function_exists( 'smg_get_pro_upgrade_url' ) ? smg_get_pro_upgrade_url() : 'https://seomagic.click/pricing/' ); ?>" class="smg-kofi-button" target="_blank" rel="noopener noreferrer">
 						<span><?php esc_html_e( 'Buy License', 'seo-magico' ); ?></span>
 					</a>
 				<?php endif; ?>
@@ -1451,7 +1521,7 @@ if ( ! function_exists( 'smg_get_active_post_types' ) ) {
  */
 if ( ! function_exists( 'smg_render_pro_upsell_notice' ) ) {
 	function smg_render_pro_upsell_notice( $feature_name = '' ) {
-		$pro_link  = function_exists( 'smg_get_pro_upgrade_url' ) ? smg_get_pro_upgrade_url() : 'https://seomagic.click/';
+		$pro_link  = function_exists( 'smg_get_pro_upgrade_url' ) ? smg_get_pro_upgrade_url() : 'https://seomagic.click/pricing/';
 		$docs_url  = function_exists( 'smg_get_documentation_url' ) ? smg_get_documentation_url() : 'https://seomagic.click/documentation/';
 		?>
 		<div class="smg-card smg-pro-upsell-page" style="max-width: 600px; margin: 50px auto; padding: 40px; text-align: center;">

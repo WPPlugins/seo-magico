@@ -269,6 +269,26 @@ if ( ! function_exists( 'smg_ai_error_payload' ) ) {
 	}
 }
 
+if ( ! function_exists( 'smg_vnext_metadata_diagnostics_enabled' ) ) {
+	function smg_vnext_metadata_diagnostics_enabled() {
+		if ( ! defined( 'SMG_VNEXT_PACKAGE' ) || true !== SMG_VNEXT_PACKAGE
+			|| ! defined( 'SMG_VNEXT_QA_ENABLED' ) || true !== SMG_VNEXT_QA_ENABLED
+			|| ! function_exists( 'current_user_can' ) || ! current_user_can( 'manage_options' )
+			|| ! function_exists( 'is_admin' ) || ! is_admin() ) {
+			return false;
+		}
+
+		$host = wp_parse_url( home_url( '/' ), PHP_URL_HOST );
+		$action = isset( $_POST['action'] ) && is_string( $_POST['action'] ) ? sanitize_key( wp_unslash( $_POST['action'] ) ) : '';
+		$field  = isset( $_POST['field_id'] ) && is_string( $_POST['field_id'] ) ? sanitize_key( wp_unslash( $_POST['field_id'] ) ) : '';
+
+		return 'lofty-bisque-sparrow-52.hostingersite.com' === strtolower( (string) $host )
+			&& ( in_array( $action, [ 'smg_generate_from_ui', 'smg_generate_archive_from_ui' ], true )
+				|| ( in_array( $action, [ 'smg_generate_in_modal', 'smg_generate_archive_in_modal' ], true )
+					&& in_array( $field, [ '', 'all', 'meta_title', 'meta_description', 'og_title', 'og_description', 'twitter_title', 'twitter_description' ], true ) ) );
+	}
+}
+
 if ( ! function_exists( 'smg_ai_error_status' ) ) {
 	function smg_ai_error_status( $error_code, $error_data = [] ) {
 		if ( is_array( $error_data ) && ! empty( $error_data['status'] ) ) {
@@ -326,6 +346,161 @@ if ( ! function_exists( 'smg_ai_error_status' ) ) {
 	}
 }
 
+/**
+ * Show Optimize diagnostic data only to administrators on explicitly diagnostic
+ * installations. Ordinary editors should never receive rejected draft content
+ * or internal overlap metrics through the AJAX response.
+ */
+if ( ! function_exists( 'smg_optimize_diagnostics_enabled' ) ) {
+	function smg_optimize_diagnostics_enabled() {
+		if ( defined( 'SMG_VNEXT_RELEASE_PACKAGE' ) && SMG_VNEXT_RELEASE_PACKAGE === true ) return false;
+		// Explicit per-request opt-in only. Never leak rejected drafts to ordinary users,
+		// including when WP_DEBUG happens to be enabled on the server.
+		if ( ! current_user_can( 'manage_options' ) || ! is_admin() ) {
+			return false;
+		}
+		$action = isset( $_POST['action'] ) && is_string( $_POST['action'] )
+			? sanitize_key( wp_unslash( $_POST['action'] ) ) : '';
+		return in_array( $action, [ 'smg_assistant_optimize_content', 'smg_assistant_async_start', 'smg_assistant_async_poll' ], true )
+			&& isset( $_POST['smg_optimize_qa_diagnostics'] )
+			&& is_string( $_POST['smg_optimize_qa_diagnostics'] )
+			&& '1' === wp_unslash( $_POST['smg_optimize_qa_diagnostics'] );
+	}
+}
+
+if ( ! function_exists( 'smg_ai_sanitize_qa_blueprint_diagnostics' ) ) {
+	/**
+	 * Accept only the fixed, content-free diagnostic schema for the isolated
+	 * blueprint-limits-after-fallback failure. Never forward arbitrary Worker data.
+	 */
+	function smg_ai_sanitize_qa_blueprint_diagnostics( $raw ) {
+		if ( ! is_array( $raw ) || 'blueprint' !== ( $raw['stage'] ?? '' ) ) {
+			return null;
+		}
+		$model = static function ( $value ) {
+			$value = is_string( $value ) ? $value : '';
+			return preg_match( '/^gemini-[a-z0-9._-]{1,56}$/i', $value ) ? $value : '';
+		};
+		$token = static function ( $value, $max = 80 ) {
+			$value = is_string( $value ) ? $value : '';
+			return preg_match( '/^[a-z0-9_-]{1,' . (int) $max . '}$/i', $value ) ? $value : '';
+		};
+		$status = static function ( $value ) {
+			return is_int( $value ) && $value >= 100 && $value <= 599 ? $value : null;
+		};
+		$classifications = [
+			'provider_response_received', 'network_error', 'timeout', 'transient_http_error',
+			'provider_http_error', 'truncated_output', 'invalid_provider_envelope',
+			'provider_response_rejected', 'provider_failure', 'contract_rejected_limits',
+		];
+		$requested_model = $model( $raw['requested_model'] ?? '' );
+		$model_used      = $model( $raw['model_used'] ?? '' );
+		if ( '' === $requested_model || '' === $model_used || ! isset( $raw['attempts'] ) || ! is_array( $raw['attempts'] ) || 2 !== count( $raw['attempts'] ) ) {
+			return null;
+		}
+		$attempts = [];
+		foreach ( array_values( $raw['attempts'] ) as $attempt ) {
+			if ( ! is_array( $attempt ) ) { return null; }
+			$attempt_model = $model( $attempt['model'] ?? '' );
+			$class         = $token( $attempt['classification'] ?? '', 40 );
+			$error_code    = '' === ( $attempt['error_code'] ?? '' ) ? '' : $token( $attempt['error_code'], 80 );
+			if ( '' === $attempt_model || '' === $class || ! in_array( $class, $classifications, true ) || ( '' !== ( $attempt['error_code'] ?? '' ) && '' === $error_code ) ) {
+				return null;
+			}
+			$attempts[] = [
+				'model'          => $attempt_model,
+				'http_status'    => $status( $attempt['http_status'] ?? null ),
+				'worker_status'  => $status( $attempt['worker_status'] ?? null ),
+				'classification' => $class,
+				'error_code'     => $error_code,
+			];
+		}
+		if ( $requested_model !== $attempts[0]['model'] || $model_used !== $attempts[1]['model']
+			|| 'contract_rejected_limits' !== $attempts[1]['classification']
+			|| 'blueprint_contract_limits_after_fallback' !== $attempts[1]['error_code'] ) {
+			return null;
+		}
+		$fallback = $raw['fallback_reason'] ?? null;
+		if ( ! is_array( $fallback ) || 'primary_transient_failure' !== ( $fallback['code'] ?? '' )
+			|| $attempts[0]['classification'] !== ( $fallback['classification'] ?? '' )
+			|| $attempts[0]['error_code'] !== ( $fallback['error_code'] ?? '' )
+			|| $attempts[0]['http_status'] !== $status( $fallback['http_status'] ?? null )
+			|| $attempts[0]['worker_status'] !== $status( $fallback['worker_status'] ?? null ) ) {
+			return null;
+		}
+		$fallback_reason = [
+			'code'           => 'primary_transient_failure',
+			'classification' => $attempts[0]['classification'],
+			'error_code'     => $attempts[0]['error_code'],
+			'http_status'    => $attempts[0]['http_status'],
+			'worker_status'  => $attempts[0]['worker_status'],
+		];
+		$field_pattern = '/^(?:article_goal|audience|tone|global_concepts|global_claims|examples|warnings|steps|qualifiers)(?:\[\d+\])?(?:\.(?:subject|relation|object|certainty|attribution))?$|^fact_ledger\[\d+\]\.(?:brief|certainty|negation|condition|attribution)$|^segments\[\d+\]\.(?:purpose|concepts|claims|required_terms|examples|warnings|steps|qualifiers)(?:\[\d+\])?(?:\.(?:subject|relation|object|certainty|attribution))?$/';
+		$limits = [];
+		if ( isset( $raw['limit_violations'] ) && is_array( $raw['limit_violations'] ) ) {
+			foreach ( array_slice( array_values( $raw['limit_violations'] ), 0, 24 ) as $limit ) {
+				if ( ! is_array( $limit ) || ! is_string( $limit['id'] ?? null )
+					|| ! is_string( $limit['field'] ?? null ) || ! preg_match( $field_pattern, $limit['field'] )
+					|| ! is_int( $limit['observed'] ?? null ) || ! is_int( $limit['maximum'] ?? null )
+					|| $limit['observed'] < 0 || $limit['observed'] > 100000 || $limit['maximum'] < 0 || $limit['maximum'] > 10000
+					|| $limit['observed'] <= $limit['maximum'] ) {
+					return null;
+				}
+				$schema_field = preg_replace( '/\[\d+\]/', '[*]', $limit['field'] );
+				$expected_ids = [ $schema_field . '.max_words', $schema_field . '.max_items', $schema_field . '.max_unique_items' ];
+				if ( ! in_array( $limit['id'], $expected_ids, true ) ) { return null; }
+				$limits[] = [
+					'id'       => $limit['id'],
+					'field'    => $limit['field'],
+					'observed' => $limit['observed'],
+					'maximum'  => $limit['maximum'],
+				];
+			}
+		}
+		if ( empty( $limits ) ) { return null; }
+		return [
+			'stage'            => 'blueprint',
+			'requested_model'  => $requested_model,
+			'model_used'       => $model_used,
+			'fallback_reason'  => $fallback_reason,
+			'attempts'         => $attempts,
+			'limit_violations' => $limits,
+		];
+	}
+}
+
+if ( ! function_exists( 'smg_vnext_functional_qa_host' ) ) {
+	function smg_vnext_functional_qa_host() {
+		return defined( 'SMG_VNEXT_PACKAGE' ) && true === SMG_VNEXT_PACKAGE
+			&& defined( 'SMG_VNEXT_QA_ENABLED' ) && true === SMG_VNEXT_QA_ENABLED
+			&& 'lofty-bisque-sparrow-52.hostingersite.com' === strtolower( (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ) );
+	}
+}
+
+if ( ! function_exists( 'smg_vnext_functional_qa_diagnostics' ) ) {
+	function smg_vnext_functional_qa_diagnostics( $data ) {
+		if ( ! smg_vnext_functional_qa_host() || ! is_array( $data ) || ! in_array( $data['vnext_service'] ?? '', [ 'assistant', 'woo' ], true ) ) { return null; }
+		$issues = [ 'rewrite_envelope_invalid', 'rewrite_blueprint_invalid', 'rewrite_coverage_count', 'rewrite_coverage_duplicate', 'rewrite_coverage_ids_or_order', 'rewrite_reference_evidence_nonempty', 'rewrite_evidence_empty', 'rewrite_evidence_too_long', 'rewrite_evidence_not_found', 'rewrite_inline_link_invalid', 'woo_transactional_cta', 'woo_description_too_long' ];
+		$models = smg_get_allowed_gemini_models();
+		$model = static function ( $value ) use ( $models ) { return is_string( $value ) && in_array( $value, $models, true ) ? $value : ''; };
+		$stages = [ 'provider', 'response.validation', 'request.processing', 'transport', 'response' ];
+		$classes = [ 'timeout', 'rate_limit', 'daily_quota', 'provider_unavailable', 'provider_server_error', 'provider_rejected_request', 'provider_error', 'empty_response', 'invalid_json', 'malformed_json', 'response_limit', 'success', 'truncated' ];
+		$http = static function ( $value ) { return is_int( $value ) && $value >= 100 && $value <= 599 ? $value : 0; };
+		$attempts = null;
+		if ( isset( $data['attempts'] ) && is_array( $data['attempts'] ) ) {
+			$attempts = [];
+			foreach ( array_slice( $data['attempts'], 0, 2 ) as $attempt ) {
+				if ( ! is_array( $attempt ) || '' === $model( $attempt['model'] ?? '' ) ) { continue; }
+				$attempts[] = [ 'model' => $model( $attempt['model'] ), 'http' => $http( $attempt['http'] ?? 0 ), 'classification' => in_array( $attempt['classification'] ?? '', $classes, true ) ? $attempt['classification'] : 'provider_error' ];
+			}
+		}
+		$stage = $data['stage'] ?? $data['vnext_stage'] ?? '';
+		return [ 'service' => $data['vnext_service'], 'stage' => in_array( $stage, $stages, true ) ? $stage : '',
+			'http' => $http( $data['vnext_http_status'] ?? 0 ), 'model_requested' => $model( $data['model_requested'] ?? $data['model_in_request'] ?? '' ), 'model_used' => $model( $data['model_used'] ?? '' ),
+			'validation_issue' => in_array( $data['validation_issue'] ?? '', $issues, true ) ? $data['validation_issue'] : '', 'attempts' => $attempts ];
+	}
+}
+
 if ( ! function_exists( 'smg_ai_normalize_error' ) ) {
 	function smg_ai_normalize_error( $error, $fallback_code = 'internal_error', $fallback_message = '' ) {
 		if ( is_wp_error( $error ) ) {
@@ -352,17 +527,156 @@ if ( ! function_exists( 'smg_ai_normalize_error' ) ) {
 		$retry_after = isset( $data['retry_after'] ) ? absint( $data['retry_after'] ) : ( in_array( $status, [ 409, 429 ], true ) ? 5 : 0 );
 		$request_id  = ! empty( $data['request_id'] ) ? sanitize_text_field( $data['request_id'] ) : smg_ai_get_request_id();
 
+		$payload = smg_ai_error_payload(
+			$code,
+			$message,
+			[
+				'retryable'  => $retryable,
+				'retry_after' => $retry_after,
+				'request_id' => $request_id,
+			]
+		);
+
+		// Retain only bounded machine-readable causes of unconfirmed media operations.
+		if ( 'bulk_outcome_unknown' === $code && ! empty( $data['cause_code'] ) ) {
+			$payload['cause_code'] = substr( sanitize_key( $data['cause_code'] ), 0, 64 );
+			$payload['cause_http'] = max( 0, min( 599, (int) ( $data['cause_http'] ?? 0 ) ) );
+		}
+		// Content-free diagnostics only in the isolated QA administrator's AJAX response.
+		if ( current_user_can( 'manage_options' ) && is_admin() ) {
+			$functional_qa = smg_vnext_functional_qa_diagnostics( $data );
+			if ( is_array( $functional_qa ) ) { $payload['qa_vnext_diagnostics'] = $functional_qa; }
+		}
+
+		// Metadata diagnostics are limited to metadata generation QA actions and
+		// administrators on the exact Lofty staging host. Only fixed, allowlisted
+		// fields cross to the browser; provider bodies, prompts and credentials do not.
+		if ( smg_vnext_metadata_diagnostics_enabled() ) {
+			$allowed_models = smg_get_allowed_gemini_models();
+			$settings = get_option( 'smg_settings', [] );
+			$configured_model = function_exists( 'smg_get_action_ai_model' )
+				? (string) smg_get_action_ai_model( 'meta' )
+				: ( is_array( $settings ) ? (string) ( $settings['model_selection'] ?? '' ) : '' );
+			if ( function_exists( 'smg_normalize_gemini_model' ) ) {
+				$configured_model = smg_normalize_gemini_model( $configured_model );
+			}
+			$configured_model = in_array( $configured_model, $allowed_models, true ) ? $configured_model : '';
+
+			$safe_model = static function( $candidate ) use ( $allowed_models ) {
+				$candidate = is_string( $candidate ) ? $candidate : '';
+				return in_array( $candidate, $allowed_models, true ) ? $candidate : '';
+			};
+			$attempts = [];
+			if ( isset( $data['attempts'] ) && is_array( $data['attempts'] ) ) {
+				foreach ( array_slice( $data['attempts'], 0, 2 ) as $attempt ) {
+					if ( ! is_array( $attempt ) ) {
+						continue;
+					}
+					$attempt_class = isset( $attempt['classification'] ) && is_string( $attempt['classification'] )
+						&& preg_match( '/^[a-z_]{2,40}$/', $attempt['classification'] ) ? $attempt['classification'] : 'provider_error';
+					$attempt_http = isset( $attempt['http'] ) && is_numeric( $attempt['http'] ) ? (int) $attempt['http'] : 0;
+					$attempts[] = [
+						'model'          => $safe_model( $attempt['model'] ?? '' ),
+						'http_status'   => 100 <= $attempt_http && 599 >= $attempt_http ? $attempt_http : 0,
+						'classification' => $attempt_class,
+					];
+				}
+			}
+
+			$vnext_http_status = 0;
+			if ( ! empty( $data['vnext_response_received'] ) && isset( $data['vnext_http_status'] ) ) {
+				$candidate_status = (int) $data['vnext_http_status'];
+				$vnext_http_status = 100 <= $candidate_status && 599 >= $candidate_status ? $candidate_status : 0;
+			}
+			$worker_stage = isset( $data['stage'] ) && is_string( $data['stage'] )
+				&& preg_match( '/^[a-z0-9._-]{1,64}$/', $data['stage'] ) ? $data['stage'] : '';
+			$vnext_stage = isset( $data['vnext_stage'] ) && in_array( $data['vnext_stage'], [ 'transport', 'response' ], true )
+				? $data['vnext_stage'] : '';
+
+			$next_action = 'review_qa_logs';
+			if ( in_array( $code, [ 'missing_api_key', 'api_key_missing', 'provider_key_rejected', 'invalid_provider_credential' ], true ) ) {
+				$next_action = 'check_api_key';
+			} elseif ( 429 === $status || ! empty( $data['retry_after'] ) || in_array( $code, [ 'provider_rate_limited', 'provider_daily_quota_exhausted', 'gemini_quota_exceeded' ], true ) ) {
+				$next_action = 'wait_then_retry';
+			} elseif ( in_array( $code, [ 'vnext_transport_error', 'provider_timeout', 'provider_transport_error', 'provider_unavailable', 'provider_server_error' ], true ) ) {
+				$next_action = 'check_service';
+			} elseif ( in_array( $code, [ 'unsupported_model', 'invalid_model' ], true ) ) {
+				$next_action = 'check_model';
+			}
+
+			$payload['qa_diagnostics'] = [
+				'service'                   => 'metadata',
+				'error_code'                => $code,
+				'vnext_http_status'         => $vnext_http_status,
+				'vnext_stage'               => $vnext_stage,
+				'worker_stage'              => $worker_stage,
+				'configured_model'          => $configured_model,
+				'model_in_request'          => $safe_model( $data['model_in_request'] ?? '' ),
+				'model_requested_by_worker' => $safe_model( $data['model_requested'] ?? '' ),
+				'model_used_by_provider'    => $safe_model( $data['model_used'] ?? '' ),
+				'provider_attempts'         => $attempts,
+				'provider_attempt_count'    => isset( $data['attempts'] ) && is_array( $data['attempts'] ) ? count( $attempts ) : null,
+				'provider_diagnostic'       => isset( $data['provider_diagnostic'] ) && is_array( $data['provider_diagnostic'] ) ? $data['provider_diagnostic'] : null,
+				'retry_after'               => isset( $payload['retry_after'] ) ? (int) $payload['retry_after'] : 0,
+				'request_id'                => preg_match( '/^[a-f0-9-]{36}$/i', (string) $payload['request_id'] ) ? $payload['request_id'] : '',
+				'next_action'               => $next_action,
+			];
+		}
+
+		// Limited, opt-in diagnostics for the authorized Content Assistant editor.
+		// Never attach drafts to unrelated errors or persist rejected content in logs.
+		if ( 'provider_rewrite_too_similar' === $code && smg_optimize_diagnostics_enabled() ) {
+			$payload['overlap_percent'] = isset( $data['overlap_percent'] ) ? round( (float) $data['overlap_percent'], 1 ) : 0;
+			if ( isset( $data['overlap_diagnostics'] ) && is_array( $data['overlap_diagnostics'] ) ) {
+				$payload['overlap_diagnostics'] = [];
+				foreach ( $data['overlap_diagnostics'] as $metric => $value ) {
+					if ( in_array( $metric, [ 'source_hash', 'candidate_hash' ], true ) ) {
+						$payload['overlap_diagnostics'][ $metric ] = substr( preg_replace( '/[^a-f0-9]/', '', (string) $value ), 0, 16 );
+					} elseif ( is_numeric( $value ) ) {
+						$payload['overlap_diagnostics'][ sanitize_key( $metric ) ] = (int) $value;
+					}
+				}
+			}
+			$payload['rejected_preview'] = isset( $data['rejected_preview'] ) ? substr( (string) $data['rejected_preview'], 0, 20000 ) : '';
+		}
+		// Only the explicitly opted-in administrator on the isolated Assistant
+		// QA route may inspect the SINGLE offending statement when an absolute
+		// claim fails. Never log this fragment or expose the full provider output.
+		if ( 'provider_unsupported_absolute_claim' === $code
+			&& function_exists( 'smg_assistant_v2_qa_enabled' )
+			&& smg_assistant_v2_qa_enabled()
+			&& smg_optimize_diagnostics_enabled()
+			&& isset( $data['rejected_preview'] )
+			&& is_string( $data['rejected_preview'] ) ) {
+			$payload['rejected_preview'] = substr( $data['rejected_preview'], 0, 320 );
+		}
+		// Only the opted-in administrator on an isolated QA transport may inspect
+		// stage/status/model. Never include the full source, prompts or model output.
+		if ( function_exists( 'smg_assistant_v2_qa_enabled' ) && smg_assistant_v2_qa_enabled() && smg_optimize_diagnostics_enabled() ) {
+			if ( isset( $data['qa_stage'] ) ) {
+				$payload['qa_stage'] = substr( preg_replace( '/[^a-z0-9._-]/', '', strtolower( (string) $data['qa_stage'] ) ), 0, 48 );
+				$payload['qa_http_status'] = $status;
+				$payload['qa_model'] = substr( preg_replace( '/[^a-zA-Z0-9._-]/', '', (string) ( $data['qa_model'] ?? '' ) ), 0, 64 );
+			}
+		}
+		if ( 'blueprint_contract_limits_after_fallback' === $code
+			&& function_exists( 'smg_assistant_v2_qa_enabled' ) && smg_assistant_v2_qa_enabled()
+			&& smg_optimize_diagnostics_enabled()
+			&& function_exists( 'smg_ai_sanitize_qa_blueprint_diagnostics' ) ) {
+			$diagnostics = smg_ai_sanitize_qa_blueprint_diagnostics( $data['qa_diagnostics'] ?? null );
+			if ( is_array( $diagnostics ) ) {
+				$payload['qa_worker_stage']     = $diagnostics['stage'];
+				$payload['qa_requested_model']  = $diagnostics['requested_model'];
+				$payload['qa_model_used']       = $diagnostics['model_used'];
+				$payload['qa_fallback_reason']  = $diagnostics['fallback_reason'];
+				$payload['qa_attempts']         = $diagnostics['attempts'];
+				$payload['qa_limit_violations'] = $diagnostics['limit_violations'];
+			}
+		}
+
 		return [
 			'status'  => $status,
-			'payload' => smg_ai_error_payload(
-				$code,
-				$message,
-				[
-					'retryable'  => $retryable,
-					'retry_after' => $retry_after,
-					'request_id' => $request_id,
-				]
-			),
+			'payload' => $payload,
 		];
 	}
 }
@@ -371,6 +685,12 @@ if ( ! function_exists( 'smg_send_ajax_error' ) ) {
 	function smg_send_ajax_error( $error, $status_code = 0 ) {
 		$normalized = smg_ai_normalize_error( $error );
 		$status     = $status_code ? (int) $status_code : (int) $normalized['status'];
+		if ( function_exists( 'smg_log_api_error' ) ) {
+			$code = sanitize_key( $normalized['payload']['error_code'] ?? 'internal_error' );
+			if ( preg_match( '/^(?:provider_|vnext_|gemini_|proxy_|ai_timeout)/', $code ) || in_array( $code, [ 'invalid_response', 'empty_response' ], true ) ) {
+				smg_log_api_error( 'HTTP ' . $status . ' ' . $code, 'AI request' );
+			}
+		}
 		wp_send_json_error( $normalized['payload'], $status );
 	}
 }
@@ -759,6 +1079,18 @@ if ( ! function_exists( 'smg_ai_http_timeout' ) ) {
 	}
 }
 
+if ( ! function_exists( 'smg_assistant_async_qa_timeout' ) ) {
+	/**
+	 * Bound one isolated QA provider call below the known interactive edge
+	 * deadline. This is intentionally separate from the legacy synchronous
+	 * timeout and is only used by the opt-in async QA job runner.
+	 */
+	function smg_assistant_async_qa_timeout() {
+		$timeout = (int) apply_filters( 'smg_assistant_async_qa_timeout', 45 );
+		return max( 10, min( 50, $timeout ) );
+	}
+}
+
 if ( ! function_exists( 'smg_ai_disable_wp_fatal_handler_for_ai_ajax' ) ) {
 	function smg_ai_disable_wp_fatal_handler_for_ai_ajax( $should_handle, $error ) {
 		if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() && is_array( $error ) && smg_ai_is_fatal_error_type( $error['type'] ?? 0 ) ) {
@@ -826,6 +1158,8 @@ if ( ! function_exists( 'smg_ai_register_ajax_guards' ) ) {
 			'smg_generate_image_fields_for_modal',
 			'smg_generate_single_image_field',
 			'smg_assistant_optimize_content',
+			'smg_assistant_async_start',
+			'smg_assistant_async_poll',
 			'smg_assistant_generate_faq',
 			'smg_assistant_generate_smart_schema',
 			'smg_assistant_suggest_keyword',

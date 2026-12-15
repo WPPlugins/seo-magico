@@ -172,13 +172,13 @@ let smgInitialTechData = null; // NUEVO
              // FIX: Removed inline styles
              var cardHtml = `
                 <div class="smg-card smg-health-card smg-overall-score-card ${overallScoreClass}">
-                     <h3>Overall Site SEO Score <small>(Calculated by SEO Magic)</small></h3>
+                     <h3>Local SEO Checklist <small>(Heuristic, stored content)</small></h3>
                      <div class="smg-health-score-main ${overallScoreClass}">
                          ${scoreDisplay}
-                         <span class="smg-health-score-label">Weighted Score</span>
+                         <span class="smg-health-score-label">Local Score</span>
                      </div>
                      <p>
-                         Based on: Avg. Internal Post Score (${internalScoreDisplay}/100) and PageSpeed Mobile Performance (${psScore}/100).
+                         Average for items with complete local checks (${internalScoreDisplay}/100). PageSpeed is separate; this is not a Google ranking score.
                      </p>
                 </div>`;
              $siteHealthResultsContainer.append(cardHtml);
@@ -281,10 +281,10 @@ let smgInitialTechData = null; // NUEVO
                  <div class="smg-card smg-health-card">
                      <h4><span class="dashicons dashicons-hammer"></span> Basic Technical SEO</h4>
                      <ul class="smg-health-metric-list">
-                          <li><span>robots.txt File:</span> ${robotsHtml}</li>
-                          <li><span>Site Indexable by Search Engines:</span> ${indexableHtml}</li>
+                          <li><span>robots.txt (not checked locally):</span> ${robotsHtml}</li>
+                          <li><span>Search Engine Visibility Setting:</span> ${indexableHtml}</li>
                           <hr class="smg-health-separator">
-                          <li><span>HTTPS (SSL) Enabled:</span> ${sslHtml}</li>
+                          <li><span>Site URL Uses HTTPS:</span> ${sslHtml}</li>
                           <li><span>PHP Version:</span> ${phpHtml}</li>
                           <li><span>Object Cache:</span> ${objectCacheHtml}</li>
                           <li><span>PHP Memory Limit:</span> ${memoryHtml}</li>
@@ -299,7 +299,7 @@ let smgInitialTechData = null; // NUEVO
             // FIX: Removed inline styles
             var containerHtml = `
                 <div class="smg-card smg-health-card" id="smg-prioritized-list-card">
-                    <h4><span class="dashicons dashicons-list-view"></span> Content Requiring Attention <small>(Sorted by lowest score)</small></h4>
+                    <h4><span class="dashicons dashicons-list-view"></span> Local Content Findings <small>(Sorted by lowest checklist score)</small></h4>
                     <div class="tablenav top smg-health-filter-bar">
                         <div class="alignleft actions">
                             <label for="smg-health-posttype-filter" class="screen-reader-text">Content Type</label>
@@ -312,7 +312,7 @@ let smgInitialTechData = null; // NUEVO
                         <thead>
                             <tr>
                                 <th class="smg-priority-col-title">Title</th>
-                                <th class="smg-priority-col-score">Calculated Score</th>
+                                <th class="smg-priority-col-score">Local Score</th>
                                 <th class="smg-priority-col-actions">Quick Actions</th>
                             </tr>
                         </thead>
@@ -415,7 +415,7 @@ function displayPriorityPage(page) {
         }
 
         var title      = item.title ? item.title : 'No Title';
-        var score      = (typeof item.score === 'number') ? item.score : 0;
+        var score      = (typeof item.score === 'number') ? item.score : null;
         var scoreClass = (typeof getScoreClass === 'function') ? getScoreClass(score) : '';
         var linkTitle  = isProduct ? 'Edit Product' : 'Edit in SEO Magic Assistant';
         var btnLabel   = isProduct ? 'Edit Product' : 'Edit';
@@ -426,9 +426,14 @@ function displayPriorityPage(page) {
         var $tdTitle = $('<td/>');
         var $a = $('<a/>', { href: editUrl, title: linkTitle, text: title });
         $tdTitle.append($('<strong/>').append($a));
+        if (Array.isArray(item.issues) && item.issues.length) {
+            var $issues = $('<ul/>');
+            item.issues.forEach(function(issue) { $issues.append($('<li/>').text(String(issue))); });
+            $tdTitle.append($issues);
+        }
 
         var $tdScore = $('<td/>', { 'class': 'smg-priority-cell-score' })
-            .append($('<span/>', { 'class': 'smg-score-badge ' + scoreClass, text: score + '/100' }));
+            .append($('<span/>', { 'class': 'smg-score-badge ' + scoreClass, text: score === null ? 'N/A' : score + '/100' }));
 
         var $tdActions = $('<td/>', { 'class': 'smg-priority-cell-actions' })
             .append($('<a/>', { 'class': 'button button-small button-secondary', href: editUrl, text: btnLabel }));
@@ -451,20 +456,27 @@ function displayPriorityPage(page) {
           shIsRunning = true;
           const $btn = $(this);
           const $icon = $btn.find('.dashicons');
-          $btn.prop('disabled', true);
-          $icon.removeClass('dashicons-update').addClass('dashicons-update smg-spin');
-          // FIX: Removed inline style, added class
-          $siteHealthResultsContainer
-            .html('<div class="smg-card smg-loading-card"><p><span class="spinner is-active smg-spinner-inline"></span>Starting Site Health… (Running PageSpeed...)</p></div>');
+          let shContentDone = false;
+          const includePageSpeed = $('#smg-sh-include-pagespeed').is(':checked');
+          $('#smg-sh-include-pagespeed').data('available', !$('#smg-sh-include-pagespeed').prop('disabled'));
+          let shPageSpeedDone = !includePageSpeed;
+          let shAvailable = 0;
+          let shChecked = 0;
+          let shLatestOverallScore = null;
+          let shLatestInternalScore = null;
 
-          // --- Funciones anidadas solo para el proceso de lotes ---
+          $btn.prop('disabled', true);
+          $('#smg-sh-include-pagespeed').prop('disabled', true);
+          $icon.removeClass('dashicons-update').addClass('dashicons-update smg-spin');
+          $siteHealthResultsContainer
+            .html('<div class="smg-card smg-loading-card"><p><span class="spinner is-active smg-spinner-inline"></span>Starting Site Health…</p></div>');
+
           function renderProgressBar(processed, total) {
                 var percentage = total > 0 ? (processed / total) * 100 : 0;
                 var text = (smg_main_ajax.i18n.processingContent || 'Processing content... ({processed} of {total})')
                     .replace('{processed}', processed)
                     .replace('{total}', total);
-                
-                // FIX: Removed inline styles
+
                 var barHtml = `
                     <div class="smg-card" id="smg-sh-progress-card">
                         <div class="smg-sh-progress-header">
@@ -494,80 +506,121 @@ function displayPriorityPage(page) {
 
                 $('#smg-sh-progress-text').text(text);
                 $('#smg-sh-progress-percent').text(Math.round(percentage) + '%');
-                // FIX: Removed static background-color
                 $('#smg-sh-progress-bar').css('width', percentage + '%');
+            }
+
+            function renderCurrentResults() {
+                $siteHealthResultsContainer.find('.smg-card:not(#smg-sh-progress-card)').remove();
+                renderOverallScoreCard(shLatestOverallScore, shLatestInternalScore, window.smgInitialPsData);
+                if (includePageSpeed && shPageSpeedDone) renderPageSpeedCard(window.smgInitialPsData, 'Mobile');
+                $siteHealthResultsContainer.append($('<div/>', {'class':'smg-card'}).append($('<p/>').text('Stored content checked: ' + shChecked + ' / ' + shAvailable + ' candidates. Maximum 500 per run. No public HTML crawl; missing saved metadata may have provider defaults.')));
+                renderTechSeoCard(window.smgInitialTechData || {});
+                renderPrioritizedListContainer();
+                if (window.fullPrioritizedList && window.fullPrioritizedList.length) {
+                    displayPriorityPage(1);
+                }
+            }
+
+            function finishIfReady() {
+                if (!shContentDone || !shPageSpeedDone) return;
+                shIsRunning = false;
+                $btn.prop('disabled', false);
+                if (includePageSpeed || $('#smg-sh-include-pagespeed').data('available')) $('#smg-sh-include-pagespeed').prop('disabled', false);
+                $icon.removeClass('smg-spin');
+                if (window.smgShowNotification) smgShowNotification('Site Health complete!', 'success');
             }
 
             function fail(msg){
                 shIsRunning = false;
                 $btn.prop('disabled', false);
+                if (includePageSpeed || $('#smg-sh-include-pagespeed').data('available')) $('#smg-sh-include-pagespeed').prop('disabled', false);
                 $icon.removeClass('smg-spin');
-                // FIX: Removed inline style
-                $siteHealthResultsContainer.html('<div class="smg-card smg-error-card"><p><strong>Error:</strong> '+ (msg || 'Unknown') +'</p></div>');
-                if (window.smgShowNotification) smgShowNotification('Error: ' + (msg || 'Unknown'), 'error');
+                var safeMsg = msg || 'Unknown';
+                $siteHealthResultsContainer.empty().append(
+                    $('<div/>', {'class':'smg-card smg-error-card'}).append(
+                        $('<p/>').append($('<strong/>').text('Error: '), document.createTextNode(safeMsg))
+                    )
+                );
+                if (window.smgShowNotification) smgShowNotification('Error: ' + safeMsg, 'error');
+            }
+
+            function runPageSpeed() {
+                $.post(smg_main_ajax.ajax_url, { action:'smg_sh_pagespeed', nonce: smg_main_ajax.nonce, job_id: shJobId }, function(resp){
+                    if (!resp || !resp.success) {
+                        var msg = resp && resp.data && resp.data.message ? resp.data.message : 'PageSpeed request failed.';
+                        window.smgInitialPsData = {error: msg};
+                    } else {
+                        window.smgInitialPsData = resp.data.pagespeed_mobile || {error:'PageSpeed unavailable.'};
+                        if (resp.data.overall_site_score !== undefined && resp.data.overall_site_score !== null) {
+                            shLatestOverallScore = resp.data.overall_site_score;
+                        }
+                        if (resp.data.average_internal_score !== undefined && resp.data.average_internal_score !== null) {
+                            shLatestInternalScore = resp.data.average_internal_score;
+                        }
+                    }
+                    shPageSpeedDone = true;
+                    renderCurrentResults();
+                    finishIfReady();
+                }).fail(function(){
+                    window.smgInitialPsData = {error:'Communication error while running PageSpeed.'};
+                    shPageSpeedDone = true;
+                    renderCurrentResults();
+                    finishIfReady();
+                });
             }
 
             function pollNextBatch() {
                 $.post(smg_main_ajax.ajax_url, { action:'smg_sh_next_batch', nonce: smg_main_ajax.nonce, job_id: shJobId }, function(resp){
                   if (!resp || !resp.success) { fail(resp && resp.data && resp.data.message); return; }
                   const d = resp.data;
-                  
+
                   if (d.progress) {
                       updateProgressBar(d.progress.processed, d.progress.total);
                   }
-                  
+
                   if (d.partial) {
-                    $siteHealthResultsContainer.find('.smg-card:not(#smg-sh-progress-card)').remove();
-                    
-                    renderOverallScoreCard(d.partial.overall_site_score ?? null, d.partial.average_internal_score ?? null, window.smgInitialPsData);
-                    renderPageSpeedCard(window.smgInitialPsData || {error:'Pending…'}, 'Mobile');
-					                    renderTechSeoCard(window.smgInitialTechData || {});
-                    renderPrioritizedListContainer(); 
+                    shChecked = Number(d.partial.posts_checked) || 0;
+                    if (d.partial.overall_site_score !== undefined && d.partial.overall_site_score !== null) {
+                        shLatestOverallScore = d.partial.overall_site_score;
+                    }
+                    if (d.partial.average_internal_score !== undefined && d.partial.average_internal_score !== null) {
+                        shLatestInternalScore = d.partial.average_internal_score;
+                    }
 
                     if (Array.isArray(d.partial.prioritized_list_delta) && d.partial.prioritized_list_delta.length) {
                       window.fullPrioritizedList = (window.fullPrioritizedList || []).concat(d.partial.prioritized_list_delta);
-                      window.fullPrioritizedList.sort((a, b) => (a.score || 0) - (b.score || 0));
-                      displayPriorityPage(1); // Llama a la función que ahora es global
+                      window.fullPrioritizedList.sort((a, b) => (a.score ?? 101) - (b.score ?? 101));
                     }
+                    renderCurrentResults();
                   }
 
                   if (d.status === 'running') {
                     setTimeout(pollNextBatch, 800);
                   } else {
-                    shIsRunning = false;
-                    $btn.prop('disabled', false);
-                    $icon.removeClass('smg-spin');
-                    if (window.smgShowNotification) smgShowNotification('Site Health complete!', 'success');
+                    shContentDone = true;
+                    if (includePageSpeed) runPageSpeed();
+                    else finishIfReady();
                   }
                 }).fail(function(){ fail('Comm error on next batch'); });
             }
-            // --- Fin funciones anidadas ---
 
-
-          // 1) START: crea job con lotes
-          $.post(smg_main_ajax.ajax_url, { action:'smg_sh_start', nonce: smg_main_ajax.nonce }, function(resp){
+          $.post(smg_main_ajax.ajax_url, { action:'smg_sh_start', nonce: smg_main_ajax.nonce, include_pagespeed: includePageSpeed ? '1' : '0' }, function(resp){
             if (!resp || !resp.success) { fail(resp && resp.data && resp.data.message); return; }
             shJobId = resp.data.job_id;
+            shAvailable = Number(resp.data.available_content) || 0;
 
             $siteHealthResultsContainer.empty();
-            renderProgressBar(resp.data.progress.processed, resp.data.progress.total); 
+            renderProgressBar(resp.data.progress.processed, resp.data.progress.total);
 
-            window.smgInitialPsData = resp.data.initial_data ? resp.data.initial_data.pagespeed_mobile : null;
+            window.smgInitialPsData = null;
             window.smgInitialTechData = resp.data.initial_data ? resp.data.initial_data.internal_data_summary : null;
+            window.fullPrioritizedList = [];
 
-            renderOverallScoreCard(null, null, window.smgInitialPsData);
-            renderPageSpeedCard(window.smgInitialPsData || {error:'Pending...'}, 'Mobile');
-            renderTechSeoCard(window.smgInitialTechData || {});
-            renderPrioritizedListContainer(); 
-            window.fullPrioritizedList = []; 
-
+            renderCurrentResults();
             pollNextBatch();
 
           }).fail(function(){ fail('Comm error on start'); });
-        
-        // Cierre del handler $runAuditButton.on('click', ...)
-        }); 
-        
+        });
 
         // ---------------------------------------------------------------
         // ---------------------------------------------------------------
@@ -624,6 +677,42 @@ function displayPriorityPage(page) {
         // =========================================================================
          var $testApiKeyButtons = $('.smg-test-api-btn, #smg-test-api-btn');
 
+         function getApiKeyTestHint(errorData, statusCode) {
+            var code = errorData ? String(errorData.error_code || errorData.code || '') : '';
+            var i18n = (window.smg_main_ajax && smg_main_ajax.i18n) ? smg_main_ajax.i18n : {};
+            var rateLimitCodes = ['provider_rate_limited', 'gemini_quota_exceeded', 'rate_limit_exceeded'];
+            var connectionCodes = ['provider_timeout', 'provider_unavailable', 'proxy_connection_error', 'provider_invalid_response'];
+
+            if (code === 'permission_denied') {
+                return i18n.apiPermissionHint || '';
+            }
+            if (code === 'api_key_missing') {
+                return i18n.apiKeyRequired || '';
+            }
+            if (rateLimitCodes.indexOf(code) !== -1 || parseInt(statusCode, 10) === 429) {
+                return i18n.apiRateLimitHint || '';
+            }
+            if (code === 'api_test_failed' || parseInt(statusCode, 10) === 400 || parseInt(statusCode, 10) === 401 || parseInt(statusCode, 10) === 403) {
+                return i18n.apiKeyRejectedHint || '';
+            }
+            if (connectionCodes.indexOf(code) !== -1 || parseInt(statusCode, 10) === 0 || parseInt(statusCode, 10) >= 500) {
+                return i18n.apiConnectionHint || '';
+            }
+            return i18n.apiTestGenericHint || '';
+         }
+
+         function renderApiKeyTestError($container, message, hint) {
+            var i18n = (window.smg_main_ajax && smg_main_ajax.i18n) ? smg_main_ajax.i18n : {};
+            var $error = $('<div>').addClass('smg-api-test-error');
+            $('<strong>').text(i18n.connectionError || 'Connection Error:').appendTo($error);
+            $('<br>').appendTo($error);
+            $('<small>').text(message || i18n.error || 'Error').appendTo($error);
+            if (hint) {
+                $('<p>').text(hint).appendTo($error);
+            }
+            $container.empty().append($error);
+         }
+
          if ($testApiKeyButtons.length) {
              $('body').on('click', '.smg-test-api-btn, #smg-test-api-btn', function() {
                 var $btn = $(this);
@@ -636,33 +725,45 @@ function displayPriorityPage(page) {
                 if (!$apiKeyResultContainer.length) {
                     $apiKeyResultContainer = $('#smg-api-test-result');
                 }
-                var apiKey = $apiInput.val();
+                var apiKey = $.trim(String($apiInput.val() || ''));
+                var i18n = (window.smg_main_ajax && smg_main_ajax.i18n) ? smg_main_ajax.i18n : {};
+                var hasSavedKey = '1' === String($apiInput.attr('data-has-saved-key') || '0');
+
+                if (!apiKey && !hasSavedKey) {
+                    renderApiKeyTestError($apiKeyResultContainer, i18n.apiKeyRequired || 'Paste a Gemini API key before testing access.', '');
+                    return;
+                }
+
+                var testPayload = { action: 'smg_test_api_connection', nonce: smg_main_ajax.nonce };
+                if (apiKey) {
+                    testPayload.api_key = apiKey;
+                }
+
                 $btn.prop('disabled', true);
+                $apiKeyResultContainer.attr('aria-busy', 'true');
                 // FIX: Removed inline style, added class
                 $apiKeyResultContainer.html('<p class="smg-api-test-testing"><em>' + (smg_main_ajax.i18n.testing || 'Testing...') + '</em></p>').slideDown();
                 $.ajax({
                     url: smg_main_ajax.ajax_url,
                     type: 'POST',
-                    data: { action: 'smg_test_api_connection', nonce: smg_main_ajax.nonce, api_key: apiKey },
+                    data: testPayload,
                     success: function(response) {
                         if (response.success) {
-                            // FIX: Removed inline style, added class
-                            var html = '<div class="smg-api-test-success">' +
-                                '<strong>' + response.data.message + '</strong>';
+                            var $success = $('<div>').addClass('smg-api-test-success');
+                            $('<strong>').text((response.data && response.data.message) ? response.data.message : '').appendTo($success);
+                            $('<p>').text(i18n.apiTestSuccessNextStep || 'If this is a new key, save it to store it and enable AI tasks.').appendTo($success);
 
                             if (response.data && response.data.latency !== undefined && response.data.latency !== null) {
-                                html += '<br><small>Latency: ' + response.data.latency + 'ms</small>';
+                                var latency = parseInt(response.data.latency, 10);
+                                if (!isNaN(latency)) {
+                                    $('<small>').text((i18n.responseTime || 'Response time') + ': ' + latency + 'ms').appendTo($success);
+                                }
                             }
 
-                            html += '</div>';
-                            $apiKeyResultContainer.html(html);
+                            $apiKeyResultContainer.empty().append($success);
                         } else {
-                            // FIX: Removed inline style, added class
-                            var errorHtml = '<div class="smg-api-test-error">' +
-                                '<strong>' + (smg_main_ajax.i18n.connectionError || 'Connection Error:') + '</strong><br>' +
-                                '<small>' + response.data.message + '</small>' +
-                                '</div>';
-                            $apiKeyResultContainer.html(errorHtml);
+                            var responseData = response.data || {};
+                            renderApiKeyTestError($apiKeyResultContainer, responseData.message || i18n.error || 'Error', getApiKeyTestHint(responseData, responseData.status));
                         }
                     },
                     error: function(jqXHR) {
@@ -670,10 +771,12 @@ function displayPriorityPage(page) {
                         var message = window.SMGAIOperations && typeof window.SMGAIOperations.getErrorMessage === 'function'
                             ? window.SMGAIOperations.getErrorMessage(jqXHR, null, fallback)
                             : fallback;
-                        $apiKeyResultContainer.html('<div class="smg-api-test-error"><strong>' + $('<div>').text(message).html() + '</strong></div>');
+                        var responseData = jqXHR.responseJSON && jqXHR.responseJSON.data ? jqXHR.responseJSON.data : {};
+                        renderApiKeyTestError($apiKeyResultContainer, message, getApiKeyTestHint(responseData, jqXHR.status));
                     },
                     complete: function() {
                         $btn.prop('disabled', false);
+                        $apiKeyResultContainer.attr('aria-busy', 'false');
                     }
                 });
             });
@@ -704,8 +807,24 @@ function displayPriorityPage(page) {
         var $rulesWrapper = $('#smg-granular-controls-wrapper');
         if ($rulesWrapper.length) {
              var $rulesBody = $('#smg-rules-body');
+            function getModelOptionsHtml() {
+                var select = document.createElement('select');
+                (smg_main_ajax.ai_model_groups || []).forEach(function(group) {
+                    var optgroup = document.createElement('optgroup');
+                    optgroup.label = group.label;
+                    Object.keys(group.options || {}).forEach(function(id) {
+                        var option = document.createElement('option');
+                        option.value = id;
+                        option.textContent = group.options[id][0];
+                        option.disabled = !!group.options[id][1];
+                        optgroup.appendChild(option);
+                    });
+                    select.appendChild(optgroup);
+                });
+                return select.innerHTML;
+            }
             function createRuleRow(index) {
-                // FIX: Removed inline styles, added classes
+                // Model options are supplied by PHP so Free/Pro use one canonical model registry.
                 var rowHtml = `
                     <tr class="smg-rule-row">
                         <td class="smg-rule-sort-handle">
@@ -723,12 +842,7 @@ function displayPriorityPage(page) {
                         </td>
                         <td>
                             <select name="smg_settings[granular_models][${index}][model]">
-                                <option value="gemini-3.1-flash-lite-preview">${smg_main_ajax.i18n.gemini31FlashLitePreview || 'Gemini 3.1 Flash-Lite Preview (Recommended - Free tier / High daily quota)'}</option>
-                                <option value="gemini-3-flash-preview">${smg_main_ajax.i18n.gemini3FlashPreview || 'Gemini 3 Flash Preview (Better quality - Lower free daily quota)'}</option>
-                                <option value="gemini-2.5-flash">${smg_main_ajax.i18n.gemini25Flash || 'Gemini 2.5 Flash (Stable fallback)'}</option>
-                                <option value="gemini-2.5-flash-lite">${smg_main_ajax.i18n.gemini25FlashLite || 'Gemini 2.5 Flash-Lite (Stable budget fallback)'}</option>
-                                <option value="gemini-2.5-pro">${smg_main_ajax.i18n.gemini25Pro || 'Gemini 2.5 Pro (Higher quality, may require billing)'}</option>
-                                <option value="gemini-3.1-pro-preview">${smg_main_ajax.i18n.gemini31ProPreview || 'Gemini 3.1 Pro Preview (Billing required)'}</option>
+                                ${getModelOptionsHtml()}
                             </select>
                         </td>
                         <td class="smg-rule-actions">

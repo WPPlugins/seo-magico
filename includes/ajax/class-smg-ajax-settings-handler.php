@@ -29,9 +29,23 @@ class SMG_Ajax_Settings_Handler {
             smg_send_ajax_error( new WP_Error( 'permission_denied', __( 'You do not have permission to perform this action.', 'seo-magico' ), [ 'status' => 403, 'retryable' => false ] ) );
         }
 
-        $api_key = isset($_POST['api_key']) ? trim( sanitize_text_field( wp_unslash( $_POST['api_key'] ) ) ) : '';
+        $api_key = isset( $_POST['api_key'] ) ? ( is_string( $_POST['api_key'] ) ? smg_normalize_gemini_access_key( wp_unslash( $_POST['api_key'] ) ) : null ) : '';
+        if ( null === $api_key ) {
+            smg_send_ajax_error( new WP_Error( 'invalid_api_key_format', __( 'Copy a complete Gemini API key from Google AI Studio.', 'seo-magico' ), [ 'status' => 400, 'retryable' => false ] ) );
+            return;
+        }
         if ( '' === $api_key && function_exists( 'smg_get_gemini_api_key' ) ) {
             $api_key = smg_get_gemini_api_key();
+        }
+
+        if ( '' === trim( (string) $api_key ) ) {
+            smg_send_ajax_error(
+                new WP_Error(
+                    'api_key_missing',
+                    __( 'Paste a Gemini API key before testing access.', 'seo-magico' ),
+                    [ 'status' => 400, 'retryable' => false ]
+                )
+            );
         }
 
         if ( function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {

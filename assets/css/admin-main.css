@@ -212,6 +212,64 @@
     color: #8c1d27;
 }
 
+.smg-gemini-setup-help {
+    max-width: 760px;
+    margin-top: 14px;
+}
+
+.smg-gemini-setup-help summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.smg-gemini-setup-help li {
+    margin: 6px 0;
+}
+
+.smg-gemini-next-tasks {
+    align-items: center;
+}
+
+.smg-api-test-success,
+.smg-api-test-error {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-left: 4px solid;
+    border-radius: 4px;
+}
+
+.smg-api-test-success {
+    border-color: #16834a;
+    background: #edfaef;
+    color: #14532d;
+}
+
+.smg-api-test-error {
+    border-color: #c93535;
+    background: #fff1f0;
+    color: #7f1d1d;
+}
+
+.smg-api-test-success p,
+.smg-api-test-error p {
+    margin: 6px 0 0;
+}
+
+.smg-api-test-success small {
+    display: block;
+    margin-top: 6px;
+}
+
+.smg-dark-theme .smg-api-test-success {
+    background: rgba(22, 131, 74, 0.18);
+    color: #b9f6ca;
+}
+
+.smg-dark-theme .smg-api-test-error {
+    background: rgba(201, 53, 53, 0.18);
+    color: #fecaca;
+}
+
 .smg-gemini-gated-content {
     position: relative;
     opacity: 0.55;
@@ -502,3 +560,13 @@
     margin: 0 6px 0 0;
     vertical-align: middle;
 }
+
+
+
+/* Terminal bulk summaries stay outside the AJAX table. */
+.smg-batch-dismissible { position: relative; padding-right: 42px !important; }
+.smg-batch-dismissible .smg-batch-dismiss { position: absolute; top: 0; right: 0; }
+.smg-batch-dismissible ul { list-style: disc; margin: 8px 0 12px 20px; }
+
+/* Assistant content type uses the full available editor column. */
+#smg-admin #smg-assistant-post-type, #smg-assistant-post-type { width: 100%; max-width: none; box-sizing: border-box; }

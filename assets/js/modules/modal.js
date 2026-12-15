@@ -5,14 +5,32 @@
 (function($) {
     'use strict';
 
-    function smgModalAjaxError(jqXHR, fallback) {
+    function smgModalAjaxError(jqXHR, fallback, response) {
         if (window.SMGAIOperations && typeof window.SMGAIOperations.getErrorMessage === 'function') {
-            return window.SMGAIOperations.getErrorMessage(jqXHR, null, fallback);
+            return window.SMGAIOperations.getErrorMessage(jqXHR, response || null, fallback);
+        }
+        if (response && response.data && response.data.message) {
+            return response.data.message;
         }
         if (jqXHR && jqXHR.responseJSON && jqXHR.responseJSON.data && jqXHR.responseJSON.data.message) {
             return jqXHR.responseJSON.data.message;
         }
         return fallback;
+    }
+
+    function smgMetadataRequestError(jqXHR, response, fallback) {
+        var errorData = response && response.data ? response.data : null;
+        var message = smgModalAjaxError(jqXHR, fallback, response);
+        var details = '';
+
+        if (!errorData && jqXHR && jqXHR.responseJSON && jqXHR.responseJSON.data) {
+            errorData = jqXHR.responseJSON.data;
+        }
+        if (window.SMGAIOperations && typeof window.SMGAIOperations.formatMetadataQADiagnostics === 'function') {
+            details = window.SMGAIOperations.formatMetadataQADiagnostics(errorData, jqXHR && jqXHR.status);
+        }
+
+        return message + details;
     }
 
     $(document).ready(function() {
@@ -36,12 +54,38 @@
             return (smg_main_ajax && smg_main_ajax.i18n && smg_main_ajax.i18n[key]) ? smg_main_ajax.i18n[key] : fallback;
         }
 
+        function isGeminiReady() {
+            return !(window.smg_main_ajax && smg_main_ajax.gemini_ready === false);
+        }
+
+        function notifyGeminiRequired() {
+            if (window.smgShowNotification) {
+                window.smgShowNotification(smgI18n('geminiRequiredForGeneration', 'Connect Gemini in SEO Magic Settings to use AI generation. Manual editing remains available.'), 'info');
+            }
+        }
+
+        function gateAiGenerationControls($container) {
+            if (isGeminiReady()) {
+                return;
+            }
+
+            var message = smgI18n('geminiRequiredForGeneration', 'Connect Gemini in SEO Magic Settings to use AI generation. Manual editing remains available.');
+            $container.find('.smg-generate-in-modal-button, .smg-generate-all-button, .smg-generate-image-in-modal-button, .smg-generate-image-field-button')
+                .prop('disabled', true)
+                .attr('aria-disabled', 'true')
+                .attr('title', message);
+
+            if (!$container.find('.smg-gemini-required-notice').length) {
+                $('<p/>', { 'class': 'notice notice-info smg-gemini-required-notice', text: message }).prependTo($container);
+            }
+        }
+
         function normalizeMetaValue(value) {
             return $('<div/>').html(value === undefined || value === null ? '' : String(value)).text().replace(/\s+/g, ' ').trim().toLowerCase();
         }
 
         function escapeMetaValue(value) {
-            return $('<div/>').text(value === undefined || value === null ? '' : String(value)).html();
+            return $('<div/>').text(value === undefined || value === null ? '' : String(value)).html().replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
         function prepareMetadataForForm(meta, fields) {
@@ -158,19 +202,16 @@
             $saveButton.text(smg_main_ajax.i18n.saving).prop('disabled', true);
             var context = $modal.data('context');
             var data;
-            var fields = {
-                'meta_title': $('#smg-meta-title').val(),
-                'meta_description': $('#smg-meta-description').val(),
-                'og_title': $('#smg-og-title').val(),
-                'og_description': $('#smg-og-description').val(),
-                'twitter_title': $('#smg-twitter-title').val(),
-                'twitter_description': $('#smg-twitter-description').val()
-            };
+
 
             if (context === 'post') {
+                if ($modal.find('#smg-modal-body .smg-modal-form-fields :input.large-text').length !== 6) {
+                    $saveButton.text(smg_main_ajax.i18n.saveChanges).prop('disabled', false);
+                    return;
+                }
                 data = {
                     action: 'smg_save_post_meta', nonce: smg_main_ajax.nonce, post_id: currentPostId,
-                    metadata: fields
+                    metadata: getCurrentPostMetadata()
                 };
             } else if (context === 'archive') {
                 data = {
@@ -294,6 +335,7 @@
                     if(response.success) {
                         var formHtml = getPostFieldsHtml(response.data); // Usar la función reutilizable
                         $('#smg-modal-body').html(formHtml);
+                        gateAiGenerationControls($('#smg-modal-body'));
                         $('#smg-modal-body').find('input.large-text, textarea.large-text').each(function() {
                             var rules = { min: $(this).data('min'), max: $(this).data('max') };
                             updateCharCounter($(this), rules);
@@ -325,6 +367,7 @@
                 success: function(response) {
                     if(response.success) {
                         $('#smg-modal-body').html(getArchiveFieldsHtml(response.data));
+                        gateAiGenerationControls($('#smg-modal-body'));
                         $('#smg-modal-body').find('textarea.large-text').each(function() {
                             var rules = { min: $(this).data('min'), max: $(this).data('max') };
                             updateCharCounter($(this), rules);
@@ -356,7 +399,12 @@
         });
         // --- FIN DE LA MODIFICACIÓN ---
 
-        $modal.on('click', '.smg-generate-in-modal-button, .smg-generate-all-button', function() {
+        $modal.on('click', '.smg-generate-in-modal-button, .smg-generate-all-button', function(e) {
+            if (!isGeminiReady()) {
+                e.preventDefault();
+                notifyGeminiRequired();
+                return;
+            }
             var context = $modal.data('context');
             if (context !== 'post' && context !== 'product' && context !== 'archive') return;
             if (context === 'product') {
@@ -428,11 +476,11 @@
                             }
                         }
                     } else { 
-                        if (window.smgShowNotification) window.smgShowNotification(smg_main_ajax.i18n.errorGenerating.replace('{message}', response.data.message), 'error'); 
+                        if (window.smgShowNotification) window.smgShowNotification(smgMetadataRequestError(null, response, smg_main_ajax.i18n.unknownError), 'error'); 
                     }
                 },
                 error: function(jqXHR) {
-                    if (window.smgShowNotification) window.smgShowNotification(smgModalAjaxError(jqXHR, smg_main_ajax.i18n.communicationErrorGenerating), 'error');
+                    if (window.smgShowNotification) window.smgShowNotification(smgMetadataRequestError(jqXHR, null, smg_main_ajax.i18n.communicationErrorGenerating), 'error');
                 },
                 complete: function() {
                     $allBtns.prop('disabled', false);
@@ -482,6 +530,7 @@
                             '</div>' +
                         '</div>';
                         $('#smg-modal-body').html(formHtml);
+                        gateAiGenerationControls($('#smg-modal-body'));
                     } else { 
                         // FIX: Removed inline style, added class
                         $('#smg-modal-body').html('<p class="smg-error-text">' + smg_main_ajax.i18n.errorLoadingMetadata + '</p>'); 
@@ -495,7 +544,12 @@
         }
         $('body').on('click', '.smg-edit-button-media', function(e) { e.preventDefault(); openAndPopulateImageModal($(this).data('id'), $(this).data('title')); });
         
-        $modal.on('click', '.smg-generate-image-in-modal-button', function() {
+        $modal.on('click', '.smg-generate-image-in-modal-button', function(e) {
+            if (!isGeminiReady()) {
+                e.preventDefault();
+                notifyGeminiRequired();
+                return;
+            }
             if ($modal.data('context') !== 'image') return;
             var $btn = $(this);
             var originalHtml = $btn.html();
@@ -533,8 +587,13 @@
             });
         });
 
-        $modal.on('click', '.smg-generate-image-field-button', function() {
+        $modal.on('click', '.smg-generate-image-field-button', function(e) {
             // ... (código del generador de campos de imagen no cambia) ...
+            if (!isGeminiReady()) {
+                e.preventDefault();
+                notifyGeminiRequired();
+                return;
+            }
             if ($modal.data('context') !== 'image') return;
             var $btn = $(this);
             var fieldId = $btn.data('field');

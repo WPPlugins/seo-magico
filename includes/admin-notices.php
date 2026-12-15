@@ -5,6 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 add_action( 'admin_notices', 'smg_display_review_notice' );
+
 /**
  * Checks conditions and displays the review notice if appropriate.
  */

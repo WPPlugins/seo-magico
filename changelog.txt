@@ -1,6 +1,78 @@
+= 1.8.3 =
+* Improved Content Assistant: independently editable visible post title and SEO fields, protected segment editing, and safe previews when the original body requires no changes.
+* Preserve links, figures, factual qualifications and original formatting during content optimization.
+* Remove exact consecutive duplicate standalone plain-text paragraphs and report removals in the preview.
+* Verify image title, alt text, caption and description after saving; report persistence failures accurately.
+* Improved batch pacing, cancellation, provider diagnostics and handling of incomplete or interrupted requests.
+* OpenRouter integration remains a restricted preview: free-model generation is available only on authorized test installations. Paid models are not selectable in this build.
+
+= 1.8.2.20 =
+* QA: Remove exact consecutive standalone plain-text paragraph duplicates locally, with explicit preview reporting. Preserve protected formatting, facts and conflicting editorial proposals.
+
+= 1.8.2.19 =
+* QA: Allow an explicitly unchanged editorial body with a complete title and SEO proposal for manual review. Keep rejecting unsafe edits and preserve source content.
+
+= 1.8.2.18 =
+* QA: Verify image metadata persistence, report save failures, and safely optimize editable lines in plain-text content with protected links and formatting.
+
+= 1.8.2.17 =
+* QA: OpenRouter metadata and media pacing, escalating cooldown after HTTP 429, visible metadata countdown and protection against immediate manual resubmission.
+
+= 1.8.2.16 =
+* QA: show OpenRouter free versus paid models clearly, keep generation selectable on free models, and explain the USD 1 authorization limit for API keys.
+
+= 1.8.2.15 =
+* QA: normalize misspelled factual cues, preview the proposed title alongside content, identify unsaved generations in activity, and expand the content type selector.
+
+= 1.8.2.14 =
+* QA: editable post title and dynamic post type selection.
+
+= 1.8.2.13 =
+* QA: request structured segment edits in Assistant; reconstruct original content locally and retain unsafe or unchanged fragments.
+* Add model settings link for exhausted quota; correct numeric extraction across adjacent HTML blocks.
+
+= 1.8.2.12 =
+* Make all Gemini model options directly selectable, including paid-only models. Google project billing governs access; no extra consent setting.
+* Record every outbound AI request before transport and preserve the underlying cause of unconfirmed image requests.
+
+= 1.8.2.11 =
+* Extend the Gemini QA catalog with Hydrogen and 3.1 Flash-Lite; require explicit authorization for Neon and Carbon.
+* Expand provider and default-model selectors to the available width, with localized API quota and billing help.
+* Recover asynchronous Assistant status polling after temporary HTTP errors without restarting the optimization; log local validation failures separately.
+
+= 1.8.2.10 =
+* Refresh and reorder media and metadata tables once after bulk processing, preserving dismissible results.
+* Continue after unconfirmed timeouts with a cooldown; hide experimental Gemini choices.
+
+= 1.8.2.9 =
+* QA9: keep metadata selections stable; continue after individual provider failures with rate-limit cooldowns and a cancellable batch summary.
+* Move request diagnostics to the existing Dashboard error log.
+
+= 1.8.2.6 =
+* QA: free OpenRouter model catalog, provider-specific preferences, shared provider selector CSS, safe request diagnostics and selected-model Assistant retries.
+
 SEO Magic - Complete Changelog
 
+= 1.8.2 =
+* QA2: safe static Elementor text editing by widget and text segment, with snapshot validation.
+* QA2: continue sequential image batches after individual failures; report outcomes and stop automatically on exhausted quota.
+* QA2: localized batch summaries, errors and Elementor notices.
+* Simplified image batch cancellation and stopped automatic replay of ambiguous AI requests.
+* Clearer provider quota, truncated-response and timeout messages.
+* Extract known Elementor widget text for metadata; protect Elementor content from unsafe Assistant writes.
+* Welcome is the first submenu entry.
+
+= 1.8.1 =
+* Connect to the site-verified SEO Magic service with your own Gemini API key, without a Free license.
+* Improved Welcome setup, local SEO overview, and connection controls.
+* Improved AI content optimization, factual safeguards, and preservation of Gutenberg layouts and inline links.
+* Improved existing-site Pro license reconnection, explicit activation and release, and private update compatibility.
+* Updated WordPress 7.2 compatibility metadata.
+
 = 1.8 =
+* Compatibility: Removed Gemini 2.5 from the selectable model catalog and transient fallback chain after Google limited 2.5 access for new projects; legacy saved 2.5 selections migrate to Gemini 3.8 Flash or Gemini 3.5 Flash-Lite.
+* Resilience: Content Assistant classifies provider high-demand/unavailable responses as transient even when the upstream status shape is inconsistent, and retries on Gemini 3.5 Flash-Lite without masking quota/authentication errors.
+* Quality: Optimize Content now allows up to three guarded rewrite attempts, forces similarity retries through Gemini 3.5 Flash-Lite, and strengthens the fresh-writing constraint before accepting a rewrite.
 * Fix: Replaced TinyMCE-dependent Gutenberg marker attributes with an out-of-band block map generated from the canonical `post_content` through `parse_blocks()`.
 * Safety: Content Assistant and the AI now receive only a text projection of editable paragraphs, headings and list items; all layout, media, button, embed and third-party blocks remain server-side.
 * Safety: The backend validates the source hash, editable block paths and normalized structural outline before reinserting text into the original Gutenberg tree.

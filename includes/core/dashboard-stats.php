@@ -107,7 +107,7 @@ if ( ! function_exists( 'smg_get_content_attention_snapshot' ) ) {
 	 */
 	function smg_get_content_attention_snapshot( $force_refresh = false ) {
 		$cache_key          = 'smg_content_attention_snapshot_v1';
-		$integration        = smg_get_active_seo_integration();
+		$integration        = smg_get_metadata_provider();
 		$meta_keys          = smg_get_seo_meta_keys( $integration );
 		$active_post_types  = array_values( array_filter( array_map( 'sanitize_key', (array) smg_get_active_post_types() ), 'post_type_exists' ) );
 		$archive_options    = array_values( array_map( 'sanitize_key', (array) smg_get_active_archive_options() ) );
@@ -161,6 +161,9 @@ if ( ! function_exists( 'smg_get_content_attention_snapshot' ) ) {
 				$cached_score = get_post_meta( $post_id, '_smg_coverage_score', true );
 				if ( '' === $cached_score || (int) $cached_score !== $score ) {
 					update_post_meta( $post_id, '_smg_coverage_score', $score );
+				}
+				if ( get_post_meta( $post_id, '_smg_coverage_provider', true ) !== $integration ) {
+					update_post_meta( $post_id, '_smg_coverage_provider', $integration );
 				}
 				if ( $score < 100 ) {
 					$post_issue_ids[] = (int) $post_id;
@@ -271,7 +274,7 @@ function smg_get_image_seo_analysis() {
 }
 
 function smg_calculate_coverage_for_post_id( $post_id, $keys = null ) {
-	$integration = smg_get_active_seo_integration();
+	$integration = smg_get_metadata_provider();
 	$fields      = smg_normalize_seo_fields_to_check( $keys, $integration );
 	$total_fields = count( $fields );
 	if ( 0 === $total_fields ) {
@@ -294,7 +297,7 @@ function smg_get_display_coverage_for_post_id( $post_id ) {
 	}
 
 	$cached_score = get_post_meta( $post_id, '_smg_coverage_score', true );
-	$needs_recalc = ( '' === $cached_score || null === $cached_score );
+	$needs_recalc = ( '' === $cached_score || null === $cached_score || get_post_meta( $post_id, '_smg_coverage_provider', true ) !== smg_get_metadata_provider() );
 
 	if ( ! $needs_recalc && 0 === (int) $cached_score ) {
 		$metadata = smg_get_metadata_for_post_id( $post_id );
@@ -309,6 +312,7 @@ function smg_get_display_coverage_for_post_id( $post_id ) {
 	if ( $needs_recalc ) {
 		$live_score = smg_calculate_coverage_for_post_id( $post_id );
 		update_post_meta( $post_id, '_smg_coverage_score', $live_score );
+		update_post_meta( $post_id, '_smg_coverage_provider', smg_get_metadata_provider() );
 		return (int) $live_score;
 	}
 

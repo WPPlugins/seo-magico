@@ -1,16 +1,18 @@
+
 msgid ""
 msgstr ""
 "Project-Id-Version: SEO Magic\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2025-11-20 01:51-0300\n"
 "PO-Revision-Date: 2025-11-20 14:01-0300\n"
 "Last-Translator: \n"
-"Language-Team: Chinese (Simplified)\n"
 "Language: zh_CN\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
+"Language-Team: Chinese (Simplified)\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Poedit 3.5\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: includes/admin-notices.php:39
 msgid "You are doing great with SEO Magic!"
@@ -18,12 +20,14 @@ msgstr "使用 SEO Magic，您做得太棒了！"
 
 #. translators: %d: The number of AI generations.
 #: includes/admin-notices.php:44
-#, php-format
+#, php-format, python-format
 msgid "You have successfully generated SEO metadata over %d times. That is amazing!"
 msgstr "您已成功生成 SEO 元数据超过 %d 次。太神奇了！"
 
 #: includes/admin-notices.php:49
-msgid "If you are enjoying the plugin, could you please take a moment to leave a review? It would mean a lot to us and be very motivating!"
+msgid ""
+"If you are enjoying the plugin, could you please take a moment to leave a review? It would mean a"
+" lot to us and be very motivating!"
 msgstr "如果您喜欢这个插件，能花点时间留个好评吗？这对我们意义重大，也是极大的鼓励！"
 
 #: includes/admin-notices.php:52
@@ -39,7 +43,10 @@ msgid "I already did :)"
 msgstr "我已经评价过了 :)"
 
 #: includes/admin/admin-granular-controls-ui.php:16
-msgid "Define rules to use a specific AI model based on content type or category. Rules are applied in order of priority (the first one that matches will be used). If no rule matches, the default model will be used."
+msgid ""
+"Define rules to use a specific AI model based on content type or category. Rules are applied in "
+"order of priority (the first one that matches will be used). If no rule matches, the default "
+"model will be used."
 msgstr "定义基于内容类型或类别的特定 AI 模型使用规则。规则按优先级顺序应用（将使用第一个匹配的规则）。如果没有规则匹配，将使用默认模型。"
 
 #: includes/admin/admin-granular-controls-ui.php:23
@@ -107,8 +114,7 @@ msgstr "多媒体 SEO"
 msgid "Auto-Linking"
 msgstr "自动链接"
 
-#: includes/admin/menu.php:51 includes/admin/page-renderer.php:916
-#: includes/admin/page-renderer.php:931
+#: includes/admin/menu.php:51 includes/admin/page-renderer.php:916 includes/admin/page-renderer.php:931
 msgid "Backlink Audit"
 msgstr "反向链接审计"
 
@@ -286,7 +292,9 @@ msgid "Disabled"
 msgstr "已禁用"
 
 #: includes/admin/page-renderer.php:171
-msgid "Autopilot has not been configured yet. Enable it in the settings to start optimizing content automatically."
+msgid ""
+"Autopilot has not been configured yet. Enable it in the settings to start optimizing content "
+"automatically."
 msgstr "自动驾驶尚未配置。在设置中启用它以开始自动优化内容。"
 
 #: includes/admin/page-renderer.php:172
@@ -299,7 +307,7 @@ msgstr "最新 AI 生成记录"
 
 #. translators: %d: Number of log entries shown (e.g., 10).
 #: includes/admin/page-renderer.php:185
-#, php-format
+#, php-format, python-format
 msgid "Showing the last %d generations performed by the AI."
 msgstr "显示 AI 执行的最后 %d 次生成。"
 
@@ -329,7 +337,7 @@ msgstr "内容"
 
 #: includes/admin/page-renderer.php:225
 msgid "Recent AI Error Log"
-msgstr "最近 AI 错误日志"
+msgstr "最近的 AI 错误日志"
 
 #: includes/admin/page-renderer.php:226
 msgid "Recent communication errors with the Gemini API are shown here."
@@ -390,7 +398,7 @@ msgstr "搜索媒体："
 
 #: includes/admin/page-renderer.php:371
 msgid "Search..."
-msgstr "搜索..."
+msgstr "搜索…"
 
 #: includes/admin/page-renderer.php:381
 msgid "Thumbnail"
@@ -412,8 +420,7 @@ msgstr "加载中..."
 msgid "Cancel"
 msgstr "取消"
 
-#: includes/admin/page-renderer.php:417 includes/admin/page-renderer.php:788
-#: includes/enqueue.php:306
+#: includes/admin/page-renderer.php:417 includes/admin/page-renderer.php:788 includes/enqueue.php:306
 msgid "Save Changes"
 msgstr "保存更改"
 
@@ -431,10 +438,12 @@ msgstr "请稍候，AI 正在工作。"
 
 #: includes/admin/page-renderer.php:481
 msgid "Content Editor & Optimizer"
-msgstr "内容编辑器与优化器"
+msgstr "内容编辑与优化"
 
 #: includes/admin/page-renderer.php:482
-msgid "Write new content or load an existing post. Use the panel on the right to analyze and optimize it in real-time."
+msgid ""
+"Write new content or load an existing post. Use the panel on the right to analyze and optimize it"
+" in real-time."
 msgstr "编写新内容或加载现有文章。使用右侧面板实时分析和优化。"
 
 #: includes/admin/page-renderer.php:489
@@ -642,7 +651,9 @@ msgid "Autopilot"
 msgstr "自动驾驶"
 
 #: includes/admin/page-renderer.php:859
-msgid "Use the main switch to enable or disable the feature. When active, select which specific fields you want the AI to generate automatically."
+msgid ""
+"Use the main switch to enable or disable the feature. When active, select which specific fields "
+"you want the AI to generate automatically."
 msgstr "使用主开关启用或禁用此功能。激活后，选择您希望 AI 自动生成的特定字段。"
 
 #: includes/admin/page-renderer.php:869
@@ -686,7 +697,9 @@ msgid "Important:"
 msgstr "重要提示："
 
 #: includes/admin/page-renderer.php:951
-msgid "For this tool to function correctly, please ensure the following APIs are enabled in your Google Cloud Project:"
+msgid ""
+"For this tool to function correctly, please ensure the following APIs are enabled in your Google "
+"Cloud Project:"
 msgstr "为使此工具正常运行，请确保您的 Google Cloud 项目中启用了以下 API："
 
 #: includes/admin/page-renderer.php:954
@@ -698,7 +711,9 @@ msgid "To check domain security (uses Google Search API Key)."
 msgstr "用于检查域名安全性（使用 Google Search API Key）。"
 
 #: includes/admin/page-renderer.php:957
-msgid "Note: Fetching linking sites via API might not return the exact same comprehensive list as the GSC web interface export due to API limitations."
+msgid ""
+"Note: Fetching linking sites via API might not return the exact same comprehensive list as the "
+"GSC web interface export due to API limitations."
 msgstr "注意：由于 API 限制，通过 API 获取链接站点可能无法返回与 GSC 网页界面导出完全相同的全面列表。"
 
 #: includes/admin/page-renderer.php:966
@@ -706,7 +721,9 @@ msgid "Connect to Google Search Console"
 msgstr "连接到 Google Search Console"
 
 #: includes/admin/page-renderer.php:967
-msgid "To audit your backlinks automatically, you need to grant permission to read data from your Google Search Console account."
+msgid ""
+"To audit your backlinks automatically, you need to grant permission to read data from your Google"
+" Search Console account."
 msgstr "要自动审计您的反向链接，您需要授予读取 Google Search Console 账户数据的权限。"
 
 #: includes/admin/page-renderer.php:970
@@ -718,7 +735,9 @@ msgid "Fetch Linking Domains via API"
 msgstr "通过 API 获取链接域名"
 
 #: includes/admin/page-renderer.php:981
-msgid "Select your verified property from Google Search Console to attempt fetching linking domains automatically."
+msgid ""
+"Select your verified property from Google Search Console to attempt fetching linking domains "
+"automatically."
 msgstr "从 Google Search Console 选择已验证的资源，尝试自动获取链接域名。"
 
 #: includes/admin/page-renderer.php:983
@@ -734,7 +753,9 @@ msgid "Or Upload CSV File (Fallback)"
 msgstr "或上传 CSV 文件（备选）"
 
 #: includes/admin/page-renderer.php:993
-msgid "If the API method fails or returns incomplete data, you can download the \"Top linking sites\" report from GSC as CSV and upload it here."
+msgid ""
+"If the API method fails or returns incomplete data, you can download the \"Top linking sites\" "
+"report from GSC as CSV and upload it here."
 msgstr "如果 API 方法失败或返回不完整数据，您可以从 GSC 下载“热门链接网站”报告为 CSV 并在此处上传。"
 
 #: includes/admin/page-renderer.php:995
@@ -798,7 +819,9 @@ msgid "API Key Required:"
 msgstr "需要 API 密钥："
 
 #: includes/admin/page-renderer.php:1106
-msgid "This tool uses the Google PageSpeed Insights API, which requires the \"Google Search API Key\" configured in the plugin settings."
+msgid ""
+"This tool uses the Google PageSpeed Insights API, which requires the \"Google Search API Key\" "
+"configured in the plugin settings."
 msgstr "此工具使用 Google PageSpeed Insights API，需要在插件设置中配置“Google Search API Key”。"
 
 #: includes/admin/page-renderer.php:1106
@@ -819,7 +842,7 @@ msgstr "SEO Magic 徽标"
 
 #. translators: %s: El nombre de la característica
 #: includes/admin/page-renderer.php:1191
-#, php-format
+#, php-format, python-format
 msgid "%s is a PRO Feature"
 msgstr "%s 是 PRO 功能"
 
@@ -828,7 +851,9 @@ msgid "This is a PRO Feature"
 msgstr "这是 PRO 功能"
 
 #: includes/admin/page-renderer.php:1198
-msgid "You need an active license to use this powerful feature. Please activate your license or get one from our site."
+msgid ""
+"You need an active license to use this powerful feature. Please activate your license or get one "
+"from our site."
 msgstr "您需要激活的许可证才能使用此强大功能。请激活您的许可证或从我们的网站获取。"
 
 #: includes/admin/page-renderer.php:1203 includes/license-handler.php:254
@@ -917,8 +942,10 @@ msgstr "测试连接"
 
 #. translators: %s: Link to Google AI Studio.
 #: includes/admin/settings-api.php:62
-#, php-format
-msgid "This is the main key for all AI generations. You can get one for free from <a href=\"%s\" target=\"_blank\">Google AI Studio</a>."
+#, php-format, python-format
+msgid ""
+"This is the main key for all AI generations. You can get one for free from <a href=\"%s\" "
+"target=\"_blank\">Google AI Studio</a>."
 msgstr "这是所有 AI 生成的主要密钥。您可以从 <a href=\"%s\" target=\"_blank\">Google AI Studio</a> 免费获取。"
 
 #: includes/admin/settings-api.php:72 includes/admin/settings-api.php:96
@@ -932,9 +959,16 @@ msgstr "输入您的 Google API 密钥"
 
 #. translators: %s: Link to Google Cloud Console.
 #: includes/admin/settings-api.php:82
-#, php-format
-msgid "Required for Auto-Linking, Backlink Audit (Safe Browsing), and Site Health Audit (PageSpeed). Get one from the <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> and ensure you have enabled the <strong>Custom Search API</strong>, <strong>Safe Browsing API</strong>, and <strong>PageSpeed Insights API</strong>."
-msgstr "自动链接、反向链接审计（安全浏览）和站点健康审计（PageSpeed）所需。请从 <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> 获取，并确保已启用 <strong>Custom Search API</strong>、<strong>Safe Browsing API</strong> 和 <strong>PageSpeed Insights API</strong>。"
+#, php-format, python-format
+msgid ""
+"Required for Auto-Linking, Backlink Audit (Safe Browsing), and Site Health Audit (PageSpeed). Get"
+" one from the <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> and ensure you have "
+"enabled the <strong>Custom Search API</strong>, <strong>Safe Browsing API</strong>, and "
+"<strong>PageSpeed Insights API</strong>."
+msgstr ""
+"自动链接、反向链接审计（安全浏览）和站点健康审计（PageSpeed）所需。请从 <a href=\"%s\" target=\"_blank\">Google Cloud "
+"Console</a> 获取，并确保已启用 <strong>Custom Search API</strong>、<strong>Safe Browsing API</strong> 和 "
+"<strong>PageSpeed Insights API</strong>。"
 
 #: includes/admin/settings-api.php:101
 msgid "Enter your Programmable Search Engine ID"
@@ -942,8 +976,10 @@ msgstr "输入您的 Programmable Search Engine ID"
 
 #. translators: %s: Link to Programmable Search Engine.
 #: includes/admin/settings-api.php:106
-#, php-format
-msgid "Required for the Auto-Linking Assistant to find external links. Create one at <a href=\"%s\" target=\"_blank\">Programmable Search Engine</a>."
+#, php-format, python-format
+msgid ""
+"Required for the Auto-Linking Assistant to find external links. Create one at <a href=\"%s\" "
+"target=\"_blank\">Programmable Search Engine</a>."
 msgstr "自动链接助手查找外部链接所需。请在 <a href=\"%s\" target=\"_blank\">Programmable Search Engine</a> 创建一个。"
 
 #: includes/admin/settings-api.php:126
@@ -952,9 +988,14 @@ msgstr "输入您的 OAuth 客户端 ID"
 
 #. translators: %s: Link to Google Cloud Console Credentials.
 #: includes/admin/settings-api.php:131
-#, php-format
-msgid "Required for the Backlink Audit tool. Create credentials in the <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> and ensure you have enabled the <strong>Google Search Console API</strong>."
-msgstr "反向链接审计工具所需。请在 <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> 创建凭据，并确保已启用 <strong>Google Search Console API</strong>。"
+#, php-format, python-format
+msgid ""
+"Required for the Backlink Audit tool. Create credentials in the <a href=\"%s\" "
+"target=\"_blank\">Google Cloud Console</a> and ensure you have enabled the <strong>Google Search "
+"Console API</strong>."
+msgstr ""
+"反向链接审计工具所需。请在 <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> 创建凭据，并确保已启用 "
+"<strong>Google Search Console API</strong>。"
 
 #: includes/admin/settings-api.php:142
 msgid "You MUST add the following URL as an \"Authorized redirect URI\" in your Google Cloud credentials:"
@@ -973,7 +1014,9 @@ msgid "e.g., technology updates, medical research summaries, or small business m
 msgstr "例如：关于科技的突发新闻、医学研究摘要或初学者钩针图案。"
 
 #: includes/admin/settings-api.php:175
-msgid "Briefly describe your site's main topic. This will provide crucial context to the AI for generating more relevant and specialized metadata."
+msgid ""
+"Briefly describe your site's main topic. This will provide crucial context to the AI for "
+"generating more relevant and specialized metadata."
 msgstr "简要描述您站点的主要话题。这将为 AI 生成更相关和专业的元数据提供关键上下文。"
 
 #: includes/admin/settings-api.php:185
@@ -1005,11 +1048,15 @@ msgid "Activate PRO License to use this feature."
 msgstr "激活 PRO 许可证以使用此功能。"
 
 #: includes/admin/settings-api.php:235
-msgid "No content types selected for scanning. Please select content types in the \"Scan Content Types\" setting above."
+msgid ""
+"No content types selected for scanning. Please select content types in the \"Scan Content Types\""
+" setting above."
 msgstr "未选择要扫描的内容类型。请在上面的“扫描内容类型”设置中选择内容类型。"
 
 #: includes/admin/settings-api.php:239
-msgid "Select which ACF fields should be read by the AI for each content type. Only simple text-based fields are shown."
+msgid ""
+"Select which ACF fields should be read by the AI for each content type. Only simple text-based "
+"fields are shown."
 msgstr "选择 AI 应读取每个内容类型的哪些 ACF 字段。仅显示基于简单文本的字段。"
 
 #: includes/admin/settings-api.php:290
@@ -1054,7 +1101,9 @@ msgid "Choose the SEO plugin where the data will be saved. Only active plugins a
 msgstr "选择保存数据的 SEO 插件。只能选择已激活的插件。"
 
 #: includes/admin/settings-api.php:351
-msgid "Warning: More than one active SEO plugin detected. It is recommended to use only one to avoid conflicts."
+msgid ""
+"Warning: More than one active SEO plugin detected. It is recommended to use only one to avoid "
+"conflicts."
 msgstr "警告：检测到多个激活的 SEO 插件。建议仅使用一个以避免冲突。"
 
 #: includes/admin/settings-api.php:360
@@ -1283,13 +1332,11 @@ msgstr "目标文章没有有效链接。"
 msgid "Could not insert the link. The phrase might already be linked or was not found in the content."
 msgstr "无法插入链接。该短语可能已链接或在内容中未找到。"
 
-#: includes/ajax/class-smg-ajax-linking-handler.php:286
-#: includes/enqueue.php:394
+#: includes/ajax/class-smg-ajax-linking-handler.php:286 includes/enqueue.php:394
 msgid "Link inserted successfully!"
 msgstr "链接插入成功！"
 
-#: includes/ajax/class-smg-ajax-media-handler.php:98
-#: includes/ajax/class-smg-ajax-media-handler.php:135
+#: includes/ajax/class-smg-ajax-media-handler.php:98 includes/ajax/class-smg-ajax-media-handler.php:135
 #: includes/ajax/class-smg-ajax-media-handler.php:156
 #: includes/ajax/class-smg-ajax-media-handler.php:176
 msgid "Permission denied or invalid attachment ID."
@@ -1353,12 +1400,18 @@ msgstr "无法读取上传的文件。"
 
 #. translators: %s: The URL to activate the Google API.
 #: includes/ajax/class-smg-google-auth-handler.php:550
-#, php-format
-msgid "The <strong>Google Search Console API</strong> is not enabled. Please <a href=\"%s\" target=\"_blank\">click here to enable it</a>, wait a few minutes, and then refresh this page."
-msgstr "<strong>Google Search Console API</strong> 未启用。请<a href=\"%s\" target=\"_blank\">点击此处启用</a>，等待几分钟，然后刷新此页面。"
+#, php-format, python-format
+msgid ""
+"The <strong>Google Search Console API</strong> is not enabled. Please <a href=\"%s\" "
+"target=\"_blank\">click here to enable it</a>, wait a few minutes, and then refresh this page."
+msgstr ""
+"<strong>Google Search Console API</strong> 未启用。请<a href=\"%s\" "
+"target=\"_blank\">点击此处启用</a>，等待几分钟，然后刷新此页面。"
 
 #: includes/ajax/class-smg-google-auth-handler.php:558
-msgid "No sites found in your Google Search Console account. Make sure the connected account has access to at least one property."
+msgid ""
+"No sites found in your Google Search Console account. Make sure the connected account has access "
+"to at least one property."
 msgstr "在您的 Google Search Console 账户中未找到站点。请确保连接的账户至少有权访问一个资源。"
 
 #: includes/ajax/class-smg-google-auth-handler.php:575
@@ -1394,7 +1447,7 @@ msgstr "模型 %2$s 已达到每分钟请求限制 (%1$d RPM)。正在等待重�
 
 #. translators: %s: The AI model name.
 #: includes/api-calls.php:85
-#, php-format
+#, php-format, python-format
 msgid "Could not obtain a lock for %s model to check the rate limit. The system may be busy."
 msgstr "无法获取 %s 模型的锁以检查速率限制。系统可能繁忙。"
 
@@ -1404,13 +1457,13 @@ msgstr "未配置 Gemini API 密钥。"
 
 #. translators: %s: The reason provided by the API.
 #: includes/api-calls.php:144
-#, php-format
+#, php-format, python-format
 msgid "The AI returned an empty or blocked response. (Reason: %s)"
 msgstr "AI 返回了空响应或被阻止的响应。（原因：%s）"
 
 #. translators: %d: The HTTP status code.
 #: includes/api-calls.php:174
-#, php-format
+#, php-format, python-format
 msgid "Client error (%d)."
 msgstr "客户端错误 (%d)。"
 
@@ -1430,8 +1483,8 @@ msgstr "AI 返回了空响应。"
 msgid "The AI response was not valid JSON."
 msgstr "AI 响应不是有效的 JSON。"
 
-#: includes/api-calls.php:437 includes/api-calls.php:490
-#: includes/api-calls.php:532 includes/api-calls.php:710
+#: includes/api-calls.php:437 includes/api-calls.php:490 includes/api-calls.php:532
+#: includes/api-calls.php:710
 msgid "This feature requires the PRO version."
 msgstr "此功能需要 PRO 版本。"
 
@@ -1481,7 +1534,7 @@ msgstr "未找到要重新计算的项目。"
 
 #. translators: %d: total number of items.
 #: includes/cli-commands.php:53
-#, php-format
+#, php-format, python-format
 msgid "Recalculating %d item"
 msgid_plural "Recalculating %d items"
 msgstr[0] "正在重新计算 %d 个项目"
@@ -1496,25 +1549,25 @@ msgstr "请提供有效的文章或图片 ID。"
 
 #. translators: %d: The ID of the item that was not found.
 #: includes/cli-commands.php:111
-#, php-format
+#, php-format, python-format
 msgid "No item found with ID %d."
 msgstr "未找到 ID 为 %d 的项目。"
 
 #. translators: %d: The ID of the image being processed.
 #: includes/cli-commands.php:119
-#, php-format
+#, php-format, python-format
 msgid "Generating metadata for image ID %d..."
 msgstr "正在为图片 ID %d 生成元数据..."
 
 #. translators: %d: The ID of the content item being processed.
 #: includes/cli-commands.php:129
-#, php-format
+#, php-format, python-format
 msgid "Generating metadata for content ID %d..."
 msgstr "正在为内容 ID %d 生成元数据..."
 
 #. translators: %d: The ID of the item that was successfully processed.
 #: includes/cli-commands.php:138
-#, php-format
+#, php-format, python-format
 msgid "Metadata generated and saved successfully for item ID %d."
 msgstr "项目 ID %d 的元数据已成功生成并保存。"
 
@@ -1628,6 +1681,7 @@ msgid "On Hold..."
 msgstr "等待中..."
 
 #: includes/enqueue.php:310
+#, python-brace-format
 msgid "Processing {current} of {total}..."
 msgstr "正在处理 {total} 中的 {current}..."
 
@@ -1688,6 +1742,7 @@ msgid "Loading data..."
 msgstr "加载数据中..."
 
 #: includes/enqueue.php:325
+#, python-brace-format
 msgid "Error loading metadata: {message}"
 msgstr "加载元数据出错：{message}"
 
@@ -1696,18 +1751,22 @@ msgid "Data saved successfully."
 msgstr "数据保存成功。"
 
 #: includes/enqueue.php:327
+#, python-brace-format
 msgid "Error saving data: {message}"
 msgstr "保存数据出错：{message}"
 
 #: includes/enqueue.php:328
+#, python-brace-format
 msgid "Error generating: {message}"
 msgstr "生成出错：{message}"
 
 #: includes/enqueue.php:330
+#, python-brace-format
 msgid "Editing: {title}"
 msgstr "正在编辑：{title}"
 
 #: includes/enqueue.php:331
+#, python-brace-format
 msgid "Editing Image: {title}"
 msgstr "正在编辑图片：{title}"
 
@@ -1756,10 +1815,12 @@ msgid "Connection Error:"
 msgstr "连接错误："
 
 #: includes/enqueue.php:343
+#, python-brace-format
 msgid "Processing content... ({processed} of {total})"
 msgstr "处理内容... ({processed} / {total})"
 
 #: includes/enqueue.php:344
+#, python-brace-format
 msgid "Processing images... ({processed} of {total})"
 msgstr "处理图片... ({processed} / {total})"
 
@@ -1772,6 +1833,7 @@ msgid "✅ Excellent quality: The image is over 1200px wide."
 msgstr "✅ 极佳质量：图片宽度超过 1200px。"
 
 #: includes/enqueue.php:347
+#, python-brace-format
 msgid "⚠️ Recommendation: For high quality, use images at least 1200px wide. This one is {width}px."
 msgstr "⚠️ 建议：为获得高质量，请使用宽度至少为 1200px 的图片。此图片为 {width}px。"
 
@@ -1832,6 +1894,7 @@ msgid "Draft created! Redirecting..."
 msgstr "草稿已创建！正在重定向..."
 
 #: includes/enqueue.php:365
+#, python-brace-format
 msgid "Error creating draft: {message}"
 msgstr "创建草稿出错：{message}"
 
@@ -2009,7 +2072,7 @@ msgstr "许可证密钥"
 
 #. translators: %s: Product ID associated with the license.
 #: includes/license-handler.php:242
-#, php-format
+#, php-format, python-format
 msgid "Active for Product ID: %s"
 msgstr "已为产品 ID 激活: %s"
 
@@ -2096,6 +2159,7 @@ msgstr "Maira Foresto"
 #. Author URI of the plugin/theme
 msgid "https://calliope.com.ar/"
 msgstr "https://calliope.com.ar/"
+
 msgid "Set up your Gemini API key first"
 msgstr "先设置你的 Gemini API 密钥"
 
@@ -2108,7 +2172,9 @@ msgstr "这个 Gemini API 密钥尚未有效"
 msgid "We could not validate your Gemini API key yet"
 msgstr "我们暂时无法验证你的 Gemini API 密钥"
 
-msgid "Gemini API key = key for AI features. SEO Magic license = commercial license. They are not the same, and pasting the license here does not activate Gemini."
+msgid ""
+"Gemini API key = key for AI features. SEO Magic license = commercial license. They are not the "
+"same, and pasting the license here does not activate Gemini."
 msgstr "Gemini API 密钥 = 用于 AI 功能的密钥。SEO Magic 许可证 = 商业许可证。它们不是一回事，把许可证粘贴到这里并不会激活 Gemini。"
 
 msgid "How to get your Gemini API"
@@ -2125,3 +2191,422 @@ msgstr "留下五星评价"
 
 msgid "plugin desactivado"
 msgstr "插件已停用"
+
+#: includes/enqueue.php:1
+#, python-brace-format
+msgid ""
+"Images: {completed} optimized, {failed} failed, {skipped} not processed, {uncertain} unconfirmed,"
+" {pending} pending, of {total}."
+msgstr "图片：共 {total} 张，已优化 {completed} 张，失败 {failed} 张，未处理 {skipped} 张，未确认 {uncertain} 张，待处理 {pending} 张。"
+
+#: includes/enqueue.php:1
+msgid "Processing images sequentially."
+msgstr "正在依次处理图片。"
+
+#: includes/enqueue.php:1
+msgid "An unfinished batch was found. Cancel it before starting a new selection."
+msgstr "发现未完成的批次。请取消后再开始新的选择。"
+
+#: includes/enqueue.php:1
+msgid "Waiting before processing the next image."
+msgstr "正在等待处理下一张图片。"
+
+#: includes/enqueue.php:1
+msgid ""
+"The selected Gemini model has exhausted its quota. The batch ended automatically. Choose a model "
+"with available quota in Settings before starting a new batch."
+msgstr "所选 Gemini 模型的配额已耗尽，批次已自动结束。开始新批次前，请在设置中选择有可用配额的模型。"
+
+#: includes/enqueue.php:1
+msgid ""
+"The batch ended because a configuration or permission error prevents further processing. Review "
+"Settings before starting again."
+msgstr "配置或权限错误导致批次结束。重新开始前请检查设置。"
+
+#: includes/enqueue.php:1
+msgid "Batch cancelled. Confirm any unconfirmed image before trying again."
+msgstr "批次已取消。重试前请核查未确认的图片。"
+
+#: includes/enqueue.php:1
+msgid "Open Settings"
+msgstr "打开设置"
+
+#: includes/enqueue.php:1
+msgid "Not processed"
+msgstr "未处理"
+
+#: includes/enqueue.php:1
+msgid "Unconfirmed"
+msgstr "未确认"
+
+#: includes/enqueue.php:1
+msgid "Not processed because the batch was cancelled."
+msgstr "因批次取消而未处理。"
+
+#: includes/enqueue.php:1
+msgid "The image could not be processed."
+msgstr "无法处理该图片。"
+
+#: includes/enqueue.php:1
+msgid "WordPress could not confirm the saved result. Review the image before retrying."
+msgstr "WordPress 无法确认保存结果。重试前请检查图片。"
+
+#: includes/enqueue.php:1
+msgid "The selected Gemini model has exhausted its quota."
+msgstr "所选 Gemini 模型的配额已耗尽。"
+
+#: includes/enqueue.php:1
+msgid "Gemini is temporarily unavailable. This image was skipped."
+msgstr "Gemini 暂时不可用。已跳过此图片。"
+
+#: includes/enqueue.php:1
+msgid "Gemini returned an incomplete response. This image was skipped."
+msgstr "Gemini 返回了不完整的响应。已跳过此图片。"
+
+#: includes/enqueue.php:1
+msgid "Gemini rate-limited this image request."
+msgstr "Gemini 对此图片请求实施了速率限制。"
+
+#: includes/enqueue.php:1
+msgid "This image changed during processing. Its manual edits were kept."
+msgstr "图片在处理期间发生了更改，手动编辑已保留。"
+
+#: includes/enqueue.php:1
+msgid "Only supported static Elementor text is shown here. Widgets, links and design stay unchanged."
+msgstr "此处仅显示受支持的 Elementor 静态文本。小工具、链接和设计保持不变。"
+
+#: includes/enqueue.php:1
+msgid "This Elementor page has no supported static text to optimize. You can still edit its SEO metadata."
+msgstr "此 Elementor 页面没有受支持的静态文本可供优化，但仍可编辑 SEO 元数据。"
+
+#: includes/integrations/elementor-sync.php:1
+msgid ""
+"The Elementor page or its text map changed. Reload the page in Content Assistant before "
+"continuing."
+msgstr "Elementor 页面或其文本映射已更改。请在内容助手中重新加载页面后继续。"
+
+#: includes/integrations/elementor-sync.php:1
+msgid "The proposal changed a protected Elementor text segment. No content was saved."
+msgstr "建议修改了受保护的 Elementor 文本段。未保存任何内容。"
+
+#: includes/integrations/elementor-sync.php:1
+msgid "WordPress could not confirm the Elementor text update. Reload the page before trying again."
+msgstr "WordPress 无法确认 Elementor 文本更新。重试前请重新加载页面。"
+
+#: includes/integrations/elementor-sync.php:1
+msgid "Cancelling…"
+msgstr "正在取消…"
+
+#: includes/integrations/elementor-sync.php:1
+msgid "Image processing finished."
+msgstr "图片处理已完成。"
+
+#: includes/integrations/elementor-sync.php:1
+msgid "Another tab is processing this batch. Cancel it from that tab."
+msgstr "另一标签页正在处理此批次。请在该标签页取消。"
+
+#: includes/integrations/elementor-sync.php:1
+msgid ""
+"Browser storage is unavailable. This batch can run, but its progress may not survive closing this"
+" tab."
+msgstr "浏览器存储不可用。批次可以运行，但关闭标签页可能丢失进度。"
+
+#: includes/enqueue.php:1
+msgid "Edit Manually"
+msgstr "手动编辑"
+
+#: includes/integrations/elementor-sync.php:1
+msgid "The provider connection ended without a confirmed result. Review this image before retrying."
+msgstr "提供商连接结束，结果尚未确认。重试前请检查图片。"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "AI provider setup"
+msgstr "AI 服务提供商设置"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "OpenRouter API access verified and key saved securely. No content was generated."
+msgstr "已验证 OpenRouter API 访问权限并安全保存密钥。未生成任何内容。"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "OpenRouter rejected the key. Check it and try again. Your saved key was not replaced."
+msgstr "OpenRouter 拒绝了该密钥。请检查后重试。已保存的密钥未被替换。"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "OpenRouter API access could not be verified. Your saved key was not replaced."
+msgstr "无法验证 OpenRouter API 访问权限。已保存的密钥未被替换。"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "The key could not be saved securely. Your saved key was not replaced."
+msgstr "无法安全保存密钥。已保存的密钥未被替换。"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "OpenRouter key removed."
+msgstr "已移除 OpenRouter 密钥。"
+
+#: includes/admin/openrouter-preview.php:1
+msgid ""
+"Connection test only. SEO generation still uses your existing Gemini settings until the "
+"OpenRouter service is ready."
+msgstr "仅进行连接测试。在 OpenRouter 服务准备就绪之前，SEO 生成仍使用现有的 Gemini 设置。"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Use your own OpenRouter API key. Model usage is billed by OpenRouter, not SEO Magic."
+msgstr "请使用您自己的 OpenRouter API 密钥。模型用量由 OpenRouter 计费，而非 SEO Magic。"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Create an OpenRouter API key"
+msgstr "创建 OpenRouter API 密钥"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Name the key SEO Magic. Tags are optional."
+msgstr "将密钥命名为 SEO Magic。标签为可选项。"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Choose an expiration date or no expiration."
+msgstr "选择到期日期或永不过期。"
+
+#: includes/admin/openrouter-preview.php:1
+msgid ""
+"For free testing, use a zero-dollar credit limit if available. Do not purchase credits. Free "
+"models have request limits."
+msgstr "免费测试时，如有此选项，请将信用额度设为零美元。请勿购买额度。免费模型有请求次数限制。"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Copy your key and paste it below. Keep it private."
+msgstr "复制密钥并粘贴到下方。请妥善保密。"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Free requests share an account-wide daily limit. Changing free models does not reset this limit."
+msgstr "免费请求共享账户级每日限额。切换免费模型不会重置限额。"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Free models and limits"
+msgstr "免费模型与限额"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Privacy Policy"
+msgstr "隐私政策"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "OpenRouter API Key"
+msgstr "OpenRouter API 密钥"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Key saved; leave blank to test again."
+msgstr "密钥已保存；留空可重新测试。"
+
+#: includes/admin/openrouter-preview.php:1
+msgid ""
+"Testing sends only your API key to OpenRouter to check access. It does not send your content or "
+"generate a response."
+msgstr "测试仅向 OpenRouter 发送 API 密钥以验证访问权限，不发送您的内容，也不生成回复。"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Test and save key"
+msgstr "测试并保存密钥"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Remove OpenRouter key"
+msgstr "移除 OpenRouter 密钥"
+
+msgid "AI Provider"
+msgstr "AI 提供商"
+
+msgid ""
+"Choose your AI provider, then tell SEO Magic what you want to optimize. You can also start with "
+"manual tools."
+msgstr "选择 AI 提供商，然后告诉 SEO Magic 要优化的内容。也可先使用手动工具。"
+
+msgid "Can I finish the guide without an AI key?"
+msgstr "没有 AI 密钥能完成向导吗？"
+
+msgid "Who pays for API usage?"
+msgstr "谁支付 API 使用费用？"
+
+msgid "OpenRouter is selected for AI generation on this QA installation."
+msgstr "此测试安装已选择 OpenRouter 进行 AI 生成。"
+
+msgid "Google Gemini is selected for AI generation."
+msgstr "已选择 Google Gemini 进行 AI 生成。"
+
+msgid "QA generation uses only the automatic free-model router (openrouter/free). No paid fallback."
+msgstr "测试生成仅使用自动免费模型路由器 (openrouter/free)，不会回退到付费模型。"
+
+msgid "Use OpenRouter for AI generation"
+msgstr "使用 OpenRouter 进行 AI 生成"
+
+msgid "Use Google Gemini for AI generation"
+msgstr "使用 Google Gemini 进行 AI 生成"
+
+msgid "OpenRouter generation is not enabled on this installation."
+msgstr "此安装未启用 OpenRouter 生成。"
+
+msgid ""
+"OpenRouter daily free quota is exhausted. Wait for the reset or choose another AI provider in "
+"Settings."
+msgstr "OpenRouter 每日免费配额已用尽。请等待重置或在设置中选择其他 AI 提供商。"
+
+msgid "OpenRouter is temporarily unavailable. Try again later."
+msgstr "OpenRouter 暂时不可用。请稍后重试。"
+
+msgid "OpenRouter is rate limiting requests. Wait before starting a new request."
+msgstr "OpenRouter 正在限制请求频率。请等待后再发起请求。"
+
+msgid "The AI response was incomplete. No draft was saved."
+msgstr "AI 响应不完整。未保存草稿。"
+
+msgid "OpenRouter rejected the request because of your credit limit. Check your OpenRouter account."
+msgstr "OpenRouter 因信用额度限制拒绝请求。请检查账户。"
+
+msgid ""
+"AI generation sends selected content or images through SEO Magic Workers to OpenRouter and its "
+"model providers. Review their privacy policies before enabling generation."
+msgstr "AI 生成会通过 SEO Magic Workers 将选定内容或图像发送给 OpenRouter 及其模型提供商。启用前请查看隐私政策。"
+
+msgid "Automatic — free models"
+msgstr "自动 — 免费模型"
+
+msgid "OpenRouter daily free quota is exhausted."
+msgstr "OpenRouter 每日免费配额已用尽。"
+
+msgid "OpenRouter is temporarily unavailable. This image was skipped."
+msgstr "OpenRouter 暂时不可用。已跳过此图像。"
+
+msgid "The AI response was incomplete. This image was skipped."
+msgstr "AI 响应不完整。已跳过此图像。"
+
+msgid "OpenRouter rate-limited this image request."
+msgstr "OpenRouter 限制了此图像请求的频率。"
+
+msgid ""
+"Personal costs USD 39 for one production website; Agency costs USD 69 for up to ten. Both include"
+" the same Pro tools for 365 days, manual renewal and a 7-day refund guarantee. AI provider "
+"charges are separate. Check the final price at checkout."
+msgstr ""
+"Personal 为一个生产网站 39 美元；Agency 为最多十个网站 69 美元。均包含相同的 Pro 工具，有效期 365 天，手动续订，7 天退款保证。AI "
+"提供商费用另计。请在结账时确认最终价格。"
+
+msgid "Activity"
+msgstr "活动"
+
+msgid "Refresh models"
+msgstr "刷新模型"
+
+msgid "Set a positive API key limit, for example USD 1, without adding credits. Select free models only."
+msgstr "将 API 密钥额度设为正数（例如 1 美元），无需充值。仅选择免费模型。"
+
+msgid "The model list is unavailable. Refresh the models or use the automatic free router."
+msgstr "模型列表暂不可用。请刷新模型或使用免费模型自动路由。"
+
+msgid "Use default model"
+msgstr "使用默认模型"
+
+msgid "Recent AI requests"
+msgstr "最近的 AI 请求"
+
+msgid "The AI provider changed. Start a new request."
+msgstr "AI 服务提供商已更改。请发起新请求。"
+
+msgid "Choose a free OpenRouter model in Settings."
+msgstr "请在设置中选择免费的 OpenRouter 模型。"
+
+msgid "The selected OpenRouter model is unavailable. Choose another free model in Settings."
+msgstr "所选 OpenRouter 模型不可用。请在设置中选择其他免费模型。"
+
+#, python-brace-format
+msgid ""
+"Items: {completed} optimized, {failed} failed, {skipped} not processed, {uncertain} unconfirmed, "
+"of {total}."
+msgstr "项目：已优化 {completed} 个，失败 {failed} 个，未处理 {skipped} 个，未确认 {uncertain} 个，共 {total} 个。"
+
+msgid "Waiting before processing the next item."
+msgstr "等待后处理下一项。"
+
+msgid "Recent AI errors and request diagnostics are shown here."
+msgstr "此处显示最近的 AI 错误和请求诊断信息。"
+
+msgid "No recent errors logged."
+msgstr "未记录近期错误。"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Select an available model"
+msgstr "选择可用模型"
+
+msgid ""
+"Paid models and any billable Gemini usage are charged directly by Google, independently of SEO "
+"Magic Pro. Buying Pro does not require a paid Gemini plan."
+msgstr "付费模型及 Gemini 的任何计费用量均由 Google 直接收费，与 SEO Magic Pro 无关。购买 Pro 不需要 Gemini 付费方案。"
+
+msgid ""
+"Start with 3.8 Flash. Use 3.6 Flash as an alternative or 3.5 Flash-Lite for many short tasks. "
+"Actual access and token limits depend on your Google project."
+msgstr "建议先使用 3.8 Flash。可选择 3.6 Flash 作为替代，或使用 3.5 Flash-Lite 处理大量短任务。实际访问权限和令牌限额取决于您的 Google 项目。"
+
+msgid "Enable paid Gemini models"
+msgstr "启用 Gemini 付费模型"
+
+msgid ""
+"Save changes to enable paid model selection. Google may charge for every request, including "
+"automatic tasks. Paid models are never selected as automatic fallbacks."
+msgstr "保存更改以启用付费模型选择。Google 可能对每次请求收费，包括自动任务。付费模型绝不会被自动选为备用模型。"
+
+msgid "Google API paid only"
+msgstr "仅限 Google 付费 API"
+
+msgid ""
+"Choose your AI provider and then select the model you want to use. Providers offer free and paid "
+"models with different token and request limits. Usage depends on your own API account."
+msgstr "请选择 AI 提供商，然后选择要使用的模型。提供商提供免费和付费模型，其令牌和请求次数限制各不相同。使用情况取决于您自己的 API 账号。"
+
+msgid ""
+"Choose a model based on the tokens and requests available in your API project. Free access is "
+"subject to Google quotas; paid-only models require billing."
+msgstr "请根据 API 项目中可用的令牌和请求次数选择模型。免费访问受 Google 配额限制；仅付费模型需要启用结算。"
+
+msgid "No editable text segments could be safely prepared. Your original content was kept unchanged."
+msgstr "无法安全准备可编辑的文本片段。原始内容保持不变。"
+
+msgid "The AI did not produce any safe text changes. Your original content was kept unchanged."
+msgstr "AI 未生成可安全验证的文本修改。原始内容保持不变。"
+
+msgid "The protected text map could not be reconstructed."
+msgstr "无法重建受保护的文本映射。"
+
+msgid ""
+"Text segments changed: %1$d. Editable segments kept unchanged: %2$d. Other segments kept "
+"unchanged in the edit map: %3$d. Review the proposal before saving."
+msgstr "已修改的文本片段：%1$d。保持不变的可编辑片段：%2$d。编辑映射中其他保持不变的片段：%3$d。保存前请审核建议。"
+
+msgid "Change AI model"
+msgstr "更改 AI 模型"
+
+msgid "Recent Activity"
+msgstr "近期活动"
+
+#, python-format
+msgid "Showing the last %d AI actions performed in the plugin."
+msgstr "显示插件中最近执行的 %d 次 AI 操作。"
+
+msgid "Date"
+msgstr "日期"
+
+msgid "Unsaved content"
+msgstr "未保存的内容"
+
+#: includes/core/metadata.php:129
+msgid "The selected image is no longer available."
+msgstr "所选图片已不可用。"
+
+#: includes/core/metadata.php:129
+msgid ""
+"WordPress could not verify that the image metadata was saved. Review the image before trying "
+"again."
+msgstr "WordPress 无法确认图片元数据是否已保存。请检查图片后再试。"
+
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php
+#, php-format
+msgid "Identical consecutive paragraphs removed: %d."
+msgstr "已删除的连续相同段落：%d 个。"

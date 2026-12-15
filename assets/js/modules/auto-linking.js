@@ -5,6 +5,14 @@
 (function($) {
     'use strict';
 
+    function html(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]; });
+    }
+    function httpUrl(value) {
+        var url = String(value || '');
+        return /^https?:\/\//i.test(url) ? html(url) : '#';
+    }
+
     function getLinkI18n() {
         var localized = (window.smg_main_ajax && smg_main_ajax.i18n) ? smg_main_ajax.i18n : {};
 
@@ -52,6 +60,7 @@
                 orderBy: orderBy,
                 order: order,
                 post_type: postType,
+                context: 'linking',
                 search_term: searchTerm
             },
             success: function(response) {
@@ -59,13 +68,13 @@
                     $tableBody.empty();
                     if (response.data.posts.length > 0) {
                         $.each(response.data.posts, function(index, post) {
-                            var row = `<tr data-id="${post.id}" class="smg-link-row">
-                                <td><a href="${post.link}" target="_blank"><strong>${post.title}</strong></a></td>
-                                <td class="smg-cell-center">${post.word_count} words</td>
-                                <td class="smg-cell-center">${post.internal_link_count}</td>
-                                <td class="smg-cell-center">${post.external_link_count}</td>
+                            var row = `<tr data-id="${html(post.id)}" class="smg-link-row">
+                                <td><a href="${httpUrl(post.link)}" target="_blank" rel="noopener noreferrer"><strong>${html(post.title)}</strong></a></td>
+                                <td class="smg-cell-center">${html(post.word_count)} words</td>
+                                <td class="smg-cell-center">${html(post.internal_link_count)}</td>
+                                <td class="smg-cell-center">${html(post.external_link_count)}</td>
                                 <td class="smg-actions-cell">
-                                    <button class="button button-primary smg-analyze-links-button" data-id="${post.id}">${linkI18n.analyze}</button>
+                                    <button class="button button-primary smg-analyze-links-button" data-id="${html(post.id)}">${html(linkI18n.analyze)}</button>
                                 </td>
                             </tr>`;
                             $tableBody.append(row);
@@ -162,7 +171,7 @@
             $.ajax({
                 url: smg_main_ajax.ajax_url,
                 type: 'POST',
-                data: { action: 'smg_get_linking_suggestions', nonce: smg_main_ajax.nonce, post_id: postId },
+                data: { action: 'smg_get_linking_suggestions', nonce: smg_main_ajax.nonce, post_id: postId, mode: $('#smg-linking-mode').val() === 'ai' ? 'ai' : 'local' },
                 success: function(response) {
                     var colspanValue = 5;
                     var warningMessage = response && response.data && response.data.warning ? response.data.warning : '';
@@ -176,27 +185,27 @@
                             suggestionsHtml += '<ul class="smg-suggestions-list">';
                             $.each(response.data.suggestions, function(i, suggestion) {
                                 suggestionsHtml += '<li>';
-                                suggestionsHtml += '<div class="smg-suggestion-anchor">' + linkI18n.linkPhrase + ' <strong>"' + suggestion.anchor + '"</strong></div>';
+                                suggestionsHtml += '<div class="smg-suggestion-anchor">' + linkI18n.linkPhrase + ' <strong>"' + html(suggestion.anchor) + '"</strong></div>';
                                 suggestionsHtml += '<div class="smg-suggestion-targets"><span>' + linkI18n.suggestions + '</span>';
 
                                 $.each(suggestion.targets, function(j, target) {
-                                    var buttonData = `data-original-post-id="${postId}" data-anchor="${suggestion.anchor}"`;
+                                    var buttonData = `data-original-post-id="${html(postId)}" data-anchor="${html(suggestion.anchor)}"`;
                                     var linkIcon = '';
                                     var itemClass = '';
 
                                     if (target.type === 'external') {
-                                        buttonData += ` data-target-url="${target.link}"`;
+                                        buttonData += ` data-target-url="${httpUrl(target.link)}"`;
                                         // FIX: Removed inline style, added class
                                         linkIcon = '<span class="dashicons dashicons-external smg-link-icon" title="External Link"></span>';
                                         itemClass = 'smg-target-item--external';
                                     } else {
-                                        buttonData += ` data-target-post-id="${target.id}"`;
+                                        buttonData += ` data-target-post-id="${html(target.id)}"`;
                                         itemClass = 'smg-target-item--internal';
                                     }
 
                                     suggestionsHtml += `<div class="smg-target-item ${itemClass}">
-                                        <a href="${target.link}" target="_blank">${linkIcon}${target.title}</a>
-                                        <button class="button button-small smg-insert-link-button" ${buttonData}>${linkI18n.insert}</button>
+                                        <a href="${httpUrl(target.link)}" target="_blank" rel="noopener noreferrer">${linkIcon}${html(target.title)}</a>
+                                        <button class="button button-small smg-insert-link-button" ${buttonData}>${html(linkI18n.insert)}</button>
                                     </div>`;
                                 });
 
@@ -205,12 +214,12 @@
                                 // --- AÑADIR CAMPO PERSONALIZADO (FIX: Removed inline styles) ---
                                 suggestionsHtml += `
                                     <div class="smg-target-item smg-target-item--custom smg-la-custom-item">
-                                        <input type="url" class="smg-custom-link-input" placeholder="${linkI18n.customUrlPlaceholder}">
+                                        <input type="url" class="smg-custom-link-input" placeholder="${html(linkI18n.customUrlPlaceholder)}">
                                         <button class="button button-small smg-insert-custom-link-button" 
-                                                data-original-post-id="${postId}" 
-                                                data-anchor="${suggestion.anchor}" 
+                                                data-original-post-id="${html(postId)}" 
+                                                data-anchor="${html(suggestion.anchor)}" 
                                                 disabled>
-                                            ${linkI18n.insert}
+                                            ${html(linkI18n.insert)}
                                         </button>
                                     </div>
                                 `;

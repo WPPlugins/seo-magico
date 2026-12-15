@@ -103,14 +103,22 @@ function smg_enqueue_ai_operation_coordinator( $dependencies = [ 'jquery' ] ) {
 						'ai_resource_busy'          => __( 'SEO Magic is already processing this content.', 'seo-magico' ),
 						'ai_user_busy'              => __( 'SEO Magic is already processing another request.', 'seo-magico' ),
 						'ai_global_limit'           => __( 'The site-wide AI request limit has been reached.', 'seo-magico' ),
-						'provider_rate_limited'     => __( 'The AI provider quota has been reached. Try again later.', 'seo-magico' ),
-						'gemini_quota_exceeded'     => __( 'The Gemini quota has been reached. Try again later.', 'seo-magico' ),
+
+						'provider_rate_limited' => ( SMG_VNext_Client::openrouter_selected() ? __( 'OpenRouter is rate limiting requests. Wait before starting a new request.', 'seo-magico' ) : __( 'Gemini is rate limiting requests. Wait before starting a new request.', 'seo-magico' ) ),
+
+						'gemini_quota_exceeded' => __( 'The Gemini quota has been reached. Check your quota or choose another available model.', 'seo-magico' ),
 						'ai_timeout'                => __( 'The AI request timed out. Please try again manually.', 'seo-magico' ),
-						'provider_timeout'          => __( 'The AI provider timed out. Please try again manually.', 'seo-magico' ),
-						'provider_unavailable'      => __( 'The AI service is temporarily unavailable.', 'seo-magico' ),
+
+						'provider_timeout' => __( 'The AI provider timed out. Review the result before trying again.', 'seo-magico' ),
+
+						'provider_unavailable' => ( SMG_VNext_Client::openrouter_selected() ? __( 'OpenRouter is temporarily unavailable. Try again later.', 'seo-magico' ) : __( 'Gemini is temporarily unavailable. Try again later.', 'seo-magico' ) ),
 						'proxy_connection_error'    => __( 'SEO Magic could not reach the AI proxy.', 'seo-magico' ),
 						'provider_invalid_response' => __( 'The AI provider returned an invalid response.', 'seo-magico' ),
 						'empty_response'            => __( 'The AI provider returned an empty response.', 'seo-magico' ),
+						'provider_daily_quota_exhausted' => ( SMG_VNext_Client::openrouter_selected() ? __( 'OpenRouter daily free quota is exhausted. Wait for the reset or choose another AI provider in Settings.', 'seo-magico' ) : __( 'The daily Gemini quota is exhausted. Cancel the batch and choose another available model, or wait until the quota resets.', 'seo-magico' ) ),
+						'provider_response_truncated' => ( SMG_VNext_Client::openrouter_selected() ? __( 'The AI response was incomplete. No draft was saved.', 'seo-magico' ) : __( 'Gemini returned an incomplete response. No draft was saved. Try a shorter text or another available model.', 'seo-magico' ) ),
+						'vnext_transport_error' => __( 'SEO Magic could not reach the AI service. Review the result before trying again.', 'seo-magico' ),
+						'elementor_content_protected' => __( 'This page uses Elementor. Generate SEO metadata here and edit its content in Elementor to preserve the design.', 'seo-magico' ),
 						'internal_error'            => __( 'SEO Magic encountered a controlled internal error.', 'seo-magico' ),
 					],
 				],
@@ -128,6 +136,18 @@ add_action( 'admin_enqueue_scripts', 'smg_enqueue_main_ui_scripts' );
 function smg_enqueue_main_ui_scripts( $hook ) {
 	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 	if ( ! $screen ) {
+		return;
+	}
+
+	// Welcome has its own stylesheet and does not initialize AI/admin module scripts.
+	if ( false !== strpos( $screen->id, '_page_smg-license' ) && ! function_exists( 'smg_render_license_page_html' ) ) {
+		wp_enqueue_style( 'smg-welcome', SMG_PLUGIN_URL . 'assets/css/welcome.css', [], SMG_PLUGIN_VERSION );
+		return;
+	}
+	if ( 'seo-magic_page_smg-welcome' === $screen->id || false !== strpos( $screen->id, '_page_smg-welcome' ) ) {
+		wp_enqueue_style( 'smg-welcome', SMG_PLUGIN_URL . 'assets/css/welcome.css', [], SMG_PLUGIN_VERSION );
+        wp_enqueue_style( 'smg-provider-settings', SMG_PLUGIN_URL . 'assets/css/provider-settings.css', [ 'smg-welcome' ], SMG_PLUGIN_VERSION );
+		wp_enqueue_script( 'smg-welcome', SMG_PLUGIN_URL . 'assets/js/welcome.js', [], SMG_PLUGIN_VERSION, true );
 		return;
 	}
 
@@ -247,6 +267,7 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 	if ( file_exists( $css_file_path ) ) {
 		$css_version = filemtime( $css_file_path );
 		wp_enqueue_style( 'smg-admin-main-css', SMG_PLUGIN_URL . 'assets/css/admin-main.css', [], $css_version );
+        wp_enqueue_style( 'smg-provider-settings', SMG_PLUGIN_URL . 'assets/css/provider-settings.css', [ 'smg-admin-main-css' ], SMG_PLUGIN_VERSION );
 	}
 
 	$woo_inline_css = SMG_PLUGIN_PATH . 'assets/css/smg-woo-inline.css';
@@ -279,6 +300,7 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 
 	$modules = [
 		'ui-helpers',
+		'media-bulk-recovery',
 		'request-queue',
 		'modal',
 		'posts-table',
@@ -314,9 +336,12 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 
 			$file_path = $js_modules_path . $handle_name . '.js';
 			if ( file_exists( $file_path ) ) {
-				$version       = filemtime( $file_path );
+				$version       = SMG_PLUGIN_VERSION . '-' . filemtime( $file_path );
 				$script_handle = 'smg-module-' . $handle_name;
 				$current_deps  = array_values( array_filter( [ $ui_helpers_handle, $ai_coordinator_handle ] ) );
+				if ( 'request-queue' === $handle_name ) {
+					$current_deps[] = 'smg-module-media-bulk-recovery';
+				}
 
 				if ( ( 'assistant' === $handle_name || 'seo-analyzer' === $handle_name ) && 'seo-magico_page_smg-assistant' === $screen->id ) {
 					$current_deps[] = 'jquery-ui-autocomplete';
@@ -329,7 +354,7 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 
 		$main_js_path = SMG_PLUGIN_PATH . 'assets/js/admin-main.js';
 		if ( file_exists( $main_js_path ) ) {
-			$version = filemtime( $main_js_path );
+			$version = SMG_PLUGIN_VERSION . '-' . filemtime( $main_js_path );
 			wp_enqueue_script( 'smg-main-init', SMG_PLUGIN_URL . 'assets/js/admin-main.js', $all_module_handles, $version, true );
 		}
 	}
@@ -423,30 +448,37 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 		'nonce'              => wp_create_nonce( $nonce_action ),
 		'nonce_scope'        => $is_assistant_editor ? 'editor' : 'admin',
 		'site_url'           => home_url(),
+		'settings_url'       => admin_url( class_exists( 'SMG_VNext_Client' ) && SMG_VNext_Client::openrouter_selected() ? 'admin.php?page=smg-settings&smg_ai_setup=openrouter' : 'admin.php?page=smg-settings#smg_action_model_image' ),
+		'assistant_settings_url' => current_user_can( 'manage_options' ) ? admin_url( class_exists( 'SMG_VNext_Client' ) && SMG_VNext_Client::openrouter_selected() ? 'admin.php?page=smg-settings#smg-or-assistant' : 'admin.php?page=smg-settings#smg_action_model_content_assistant' ) : '',
+		'metadata_settings_url' => admin_url( class_exists( 'SMG_VNext_Client' ) && SMG_VNext_Client::openrouter_selected() ? 'admin.php?page=smg-settings#smg-or-default' : 'admin.php?page=smg-settings#smg_action_model_meta' ),
+		'current_user_id'    => (int) get_current_user_id(),
 		'stopwords'          => smg_get_stopwords_for_language( $language ),
 		'wand_icon_svg'      => $icon_white_svg,
-		'rpm_limits'         => [
-			'gemini-3.1-flash-lite-preview' => 15,
-			'gemini-2.5-flash-lite'         => 10,
-			'gemini-3-flash-preview'        => 5,
-			'gemini-2.5-flash'              => 5,
-			'gemini-2.5-pro'                => 2,
-			'gemini-3.1-pro-preview'        => 2,
-		],
-		'current_model'      => function_exists( 'smg_get_default_ai_model' ) ? smg_get_default_ai_model() : ( $options['model_selection'] ?? 'gemini-3.1-flash-lite-preview' ),
+		'rpm_limits'         => array_combine(
+			array_keys( function_exists( 'smg_get_available_gemini_models' ) ? smg_get_available_gemini_models() : [ 'gemini-3.8-flash' => 'Gemini 3.8 Flash' ] ),
+			array_map( 'smg_get_gemini_rpm_limit', array_keys( function_exists( 'smg_get_available_gemini_models' ) ? smg_get_available_gemini_models() : [ 'gemini-3.8-flash' => 'Gemini 3.8 Flash' ] ) )
+		),
+		'ai_model_groups'    => smg_gemini_model_groups(),
+		'ai_models'          => function_exists( 'smg_get_available_gemini_models' ) ? smg_get_available_gemini_models() : [ 'gemini-3.8-flash' => 'Gemini 3.8 Flash' ],
+		'current_model'      => function_exists( 'smg_get_default_ai_model' ) ? smg_get_default_ai_model() : ( $options['model_selection'] ?? 'gemini-3.8-flash' ),
+		'gemini_ready'       => smg_active_ai_ready(),
+		'ai_provider'        => SMG_VNext_Client::openrouter_selected() ? 'openrouter' : 'gemini',
 		'current_models'     => [
-			'default'           => function_exists( 'smg_get_default_ai_model' ) ? smg_get_default_ai_model() : ( $options['model_selection'] ?? 'gemini-3.1-flash-lite-preview' ),
-			'meta'              => function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'meta' ) : ( $options['model_selection'] ?? 'gemini-3.1-flash-lite-preview' ),
-			'image'             => function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'image' ) : ( $options['model_selection'] ?? 'gemini-3.1-flash-lite-preview' ),
-			'content_assistant' => function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'content_assistant' ) : ( $options['model_selection'] ?? 'gemini-3.1-flash-lite-preview' ),
-			'faq'               => function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'faq' ) : ( $options['model_selection'] ?? 'gemini-3.1-flash-lite-preview' ),
-			'schema'            => function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'schema' ) : ( $options['model_selection'] ?? 'gemini-3.1-flash-lite-preview' ),
-			'interlinking'      => function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'interlinking' ) : ( $options['model_selection'] ?? 'gemini-3.1-flash-lite-preview' ),
+			'default'           => function_exists( 'smg_get_default_ai_model' ) ? smg_get_default_ai_model() : ( $options['model_selection'] ?? 'gemini-3.8-flash' ),
+			'meta'              => function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'meta' ) : ( $options['model_selection'] ?? 'gemini-3.8-flash' ),
+			'image'             => function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'image' ) : ( $options['model_selection'] ?? 'gemini-3.8-flash' ),
+			'content_assistant' => function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'content_assistant' ) : ( $options['model_selection'] ?? 'gemini-3.8-flash' ),
+			'faq'               => function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'faq' ) : ( $options['model_selection'] ?? 'gemini-3.8-flash' ),
+			'schema'            => function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'schema' ) : ( $options['model_selection'] ?? 'gemini-3.8-flash' ),
+			'interlinking'      => function_exists( 'smg_get_action_ai_model' ) ? smg_get_action_ai_model( 'interlinking' ) : ( $options['model_selection'] ?? 'gemini-3.8-flash' ),
 		],
 		'needs_initial_scan' => $needs_scan,
 		'is_pro'             => smg_is_pro_version_active(),
 		'is_gsc_connected'   => class_exists( 'SMG_Google_Auth_Handler' ) && SMG_Google_Auth_Handler::smg_is_connected(),
 		'load_post_id'       => $load_post_id,
+		'optimize_diagnostics' => false,
+		'can_optimize_diagnostics' => current_user_can( 'manage_options' ) && isset( $_GET['smg_qa'] ) && is_string( $_GET['smg_qa'] ) && '1' === wp_unslash( $_GET['smg_qa'] ),
+		'assistant_async_optimize_enabled' => function_exists( 'smg_assistant_async_optimize_enabled' ) && smg_assistant_async_optimize_enabled(),
 		'granular_options'   => [
 			'post_type'   => $post_type_options,
 			'category'    => $category_options,
@@ -463,6 +495,14 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 			'error'                        => __( 'Error', 'seo-magico' ),
 			'cancel'                       => __( 'Cancel', 'seo-magico' ),
 			'communicationError'           => __( 'Communication error.', 'seo-magico' ),
+			'optimizeSimilarityNotice'   => __( 'We could not produce a sufficiently different version. Your original content is unchanged.', 'seo-magico' ),
+			'optimizeTechnicalDetails'   => __( 'Technical details', 'seo-magico' ),
+			'optimizeRejectedPreview'    => __( 'View rejected draft (read-only)', 'seo-magico' ),
+			'optimizeNotSaved'           => __( 'This draft was not saved or published.', 'seo-magico' ),
+			'optimizeBusyNotice'        => __( 'An optimization is still in progress. Please wait a moment before trying again.', 'seo-magico' ),
+			'optimizeServiceNotice'     => __( 'We could not prepare a new version right now. Your original content is safe. Please try again shortly.', 'seo-magico' ),
+			'optimizeRetryNotice'       => __( 'This optimization could not be completed. Your original content was not changed. Please try again.', 'seo-magico' ),
+			'optimizeFactualNotice'     => __( 'The generated factual brief could not be verified. Your original content was not changed.', 'seo-magico' ),
 			'loading'                      => __( 'Loading...', 'seo-magico' ),
 			'saving'                       => __( 'Saving...', 'seo-magico' ),
 			'saveChanges'                  => __( 'Save Changes', 'seo-magico' ),
@@ -475,6 +515,52 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 			'communicationErrorGenerating' => __( 'Communication error while generating.', 'seo-magico' ),
 			'invalidItemSkipped'           => __( 'An invalid item in the queue was skipped.', 'seo-magico' ),
 			'rateLimitReached'             => __( 'Request limit reached. Pausing for 65 seconds...', 'seo-magico' ),
+			'gatewayTimeout' => __( 'The web server timed out (HTTP 504). Check whether the result was saved before trying again.', 'seo-magico' ),
+			'retryAfterSeconds' => __( 'Wait at least {seconds} seconds before trying again.', 'seo-magico' ),
+			'metadataBatchTotals' => __( 'Items: {completed} optimized, {failed} failed, {skipped} not processed, {uncertain} unconfirmed, of {total}.', 'seo-magico' ),
+			'metadataBatchCooling' => __( 'Waiting before processing the next item.', 'seo-magico' ),
+			'mediaBatchTotals' => __( 'Images: {completed} optimized, {failed} failed, {skipped} not processed, {uncertain} unconfirmed, {pending} pending, of {total}.', 'seo-magico' ),
+			'mediaBatchRunning' => __( 'Processing images sequentially.', 'seo-magico' ),
+			'mediaBatchInterrupted' => __( 'An unfinished batch was found. Cancel it before starting a new selection.', 'seo-magico' ),
+			'mediaBatchCooling' => __( 'Waiting before processing the next image.', 'seo-magico' ),
+			'mediaBatchQuota' => ( class_exists( 'SMG_VNext_Client' ) && SMG_VNext_Client::openrouter_selected() ? __( 'OpenRouter daily free quota is exhausted. Wait for the reset or choose another AI provider in Settings.', 'seo-magico' ) : __( 'The selected Gemini model has exhausted its quota. The batch ended automatically. Choose a model with available quota in Settings before starting a new batch.', 'seo-magico' ) ),
+			'mediaBatchConfig' => __( 'The batch ended because a configuration or permission error prevents further processing. Review Settings before starting again.', 'seo-magico' ),
+			'mediaBatchCancelled' => __( 'Batch cancelled. Confirm any unconfirmed image before trying again.', 'seo-magico' ),
+			'mediaBatchSettings' => __( 'Open Settings', 'seo-magico' ),
+			'assistantChangeModel' => __( 'Change AI model', 'seo-magico' ),
+			'mediaBatchNotProcessed' => __( 'Not processed', 'seo-magico' ),
+			'mediaBatchUnconfirmedLabel' => __( 'Unconfirmed', 'seo-magico' ),
+			'mediaBatchSkippedCancel' => __( 'Not processed because the batch was cancelled.', 'seo-magico' ),
+			'mediaBatchGenericError' => __( 'The image could not be processed.', 'seo-magico' ),
+			'mediaBatchUnconfirmed' => __( 'WordPress could not confirm the saved result. Review the image before retrying.', 'seo-magico' ),
+			'mediaBatchQuotaReason' => ( class_exists( 'SMG_VNext_Client' ) && SMG_VNext_Client::openrouter_selected() ? __( 'OpenRouter daily free quota is exhausted.', 'seo-magico' ) : __( 'The selected Gemini model has exhausted its quota.', 'seo-magico' ) ),
+			'mediaBatchUnavailable' => ( class_exists( 'SMG_VNext_Client' ) && SMG_VNext_Client::openrouter_selected() ? __( 'OpenRouter is temporarily unavailable. This image was skipped.', 'seo-magico' ) : __( 'Gemini is temporarily unavailable. This image was skipped.', 'seo-magico' ) ),
+			'mediaBatchTruncated' => ( class_exists( 'SMG_VNext_Client' ) && SMG_VNext_Client::openrouter_selected() ? __( 'The AI response was incomplete. This image was skipped.', 'seo-magico' ) : __( 'Gemini returned an incomplete response. This image was skipped.', 'seo-magico' ) ),
+			'mediaBatchRateLimited' => ( class_exists( 'SMG_VNext_Client' ) && SMG_VNext_Client::openrouter_selected() ? __( 'OpenRouter rate-limited this image request.', 'seo-magico' ) : __( 'Gemini rate-limited this image request.', 'seo-magico' ) ),
+			'mediaBatchChanged' => __( 'This image changed during processing. Its manual edits were kept.', 'seo-magico' ),
+			'elementorTextNotice' => __( 'Only supported static Elementor text is shown here. Widgets, links and design stay unchanged.', 'seo-magico' ),
+			'elementorNoText' => __( 'This Elementor page has no supported static text to optimize. You can still edit its SEO metadata.', 'seo-magico' ),
+			'mediaGenerate' => __( 'Generate SEO with AI', 'seo-magico' ),
+			'mediaEdit' => __( 'Edit Manually', 'seo-magico' ),
+			'mediaBulkCancelNotice' => __( 'Batch cancelled. Saved image metadata is unchanged. Check the last image before retrying.', 'seo-magico' ),
+			'mediaBulkOtherTab' => __( 'Another tab is processing this batch. Cancel it from that tab.', 'seo-magico' ),
+			'mediaBulkCancelling' => __( 'Cancelling…', 'seo-magico' ),
+			'mediaBulkSummary'             => __( 'Images: {completed} complete, {pending} pending, {failed} failed, out of {total}.', 'seo-magico' ),
+			'mediaBulkPause'               => __( 'Pause after current image', 'seo-magico' ),
+			'mediaBulkResume'              => __( 'Resume processing', 'seo-magico' ),
+			'mediaBulkRetryFailed'         => __( 'Retry failed images', 'seo-magico' ),
+			'mediaBulkClearProgress'       => __( 'Clear saved progress', 'seo-magico' ),
+			'mediaBulkExisting'            => __( 'An unfinished image batch already exists. Resume it or clear its saved progress before starting another.', 'seo-magico' ),
+			'mediaBulkPaused'              => __( 'The image batch is paused. Completed images are saved; remaining progress is preserved.', 'seo-magico' ),
+			'mediaBulkWaiting'             => __( 'The provider asked us to wait before continuing. Your image batch is saved and will resume when the wait ends.', 'seo-magico' ),
+			'mediaBulkRateLimit'           => __( 'The provider rate-limited this request. The batch is paused; after the wait, resume it manually to continue.', 'seo-magico' ),
+			'mediaBulkDailyQuota'          => __( 'The provider daily quota appears exhausted. Processing is paused; try again after the quota resets.', 'seo-magico' ),
+			'mediaBulkBusy'                => __( 'Another SEO Magic task is active in this browser or site. This batch is paused and preserved; resume it after the other task finishes.', 'seo-magico' ),
+			'mediaBulkConfigError'         => __( 'A configuration or permission error stopped this batch. Correct it, then resume the remaining images.', 'seo-magico' ),
+			'mediaBulkInterrupted'         => __( 'The previous browser session ended. Completed images are saved; resume to continue the remaining images.', 'seo-magico' ),
+			'mediaBulkComplete'            => __( 'Image processing finished.', 'seo-magico' ),
+			'mediaBulkClearConfirm'        => __( 'Clear this saved image-batch progress? Already saved image metadata will remain unchanged.', 'seo-magico' ),
+			'mediaBulkStorageWarning'      => __( 'Browser storage is unavailable. This batch can run, but its progress may not survive closing this tab.', 'seo-magico' ),
 			'resumingProcess'              => __( 'Resuming automatic process...', 'seo-magico' ),
 			'bulkProcessCancelled'         => __( 'Bulk process cancelled by user.', 'seo-magico' ),
 			'selectBulkAction'             => __( 'Please select a bulk action.', 'seo-magico' ),
@@ -508,6 +594,15 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 			'errorStartingComm'            => __( 'Error communicating when starting the process.', 'seo-magico' ),
 			'testing'                      => __( 'Testing...', 'seo-magico' ),
 			'connectionError'              => __( 'Connection Error:', 'seo-magico' ),
+			'apiKeyRequired'               => __( 'Paste a Gemini API key before testing access.', 'seo-magico' ),
+			'apiKeyRejectedHint'            => __( 'Check that the complete key was copied and that its Google project can access the Gemini API.', 'seo-magico' ),
+			'apiRateLimitHint'              => __( 'Check the current usage limits for this Google project in AI Studio. Limits and access can vary.', 'seo-magico' ),
+			'apiConnectionHint'             => __( 'This may be temporary. Try again later and check whether your WordPress host allows outbound HTTPS connections.', 'seo-magico' ),
+			'apiPermissionHint'             => __( 'Use an administrator account with permission to manage SEO Magic settings.', 'seo-magico' ),
+			'apiTestGenericHint'            => __( 'Check the key and Google project, then review the error above before trying again.', 'seo-magico' ),
+			'apiTestSuccessNextStep'        => __( 'If this is a new key, save it to store it and enable AI tasks.', 'seo-magico' ),
+			'responseTime'                  => __( 'Response time', 'seo-magico' ),
+			'geminiRequiredForGeneration'   => __( 'Connect and validate a Gemini API key in SEO Magic Settings to use AI generation. Manual editing and saving remain available.', 'seo-magico' ),
 			'processingContent'            => __( 'Processing content... ({processed} of {total})', 'seo-magico' ),
 			'processingArchives'           => __( 'Processing taxonomies and archives... ({processed} of {total})', 'seo-magico' ),
 			'processingImages'             => __( 'Processing images... ({processed} of {total})', 'seo-magico' ),
@@ -524,6 +619,7 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 			'icon'                         => __( 'Icon', 'seo-magico' ),
 			'reviewOptimizationsTitle'     => __( 'Review Optimizations', 'seo-magico' ),
 			'reviewOptimizationsDesc'      => __( 'You can edit if necessary, and then create the draft.', 'seo-magico' ),
+			'postTitle'                    => __( 'Title' ),
 			'seoTitle'                     => __( 'SEO Title', 'seo-magico' ),
 			'friendlyURL'                  => __( 'URL Slug', 'seo-magico' ),
 			'metaDescription'              => __( 'Meta Description', 'seo-magico' ),
@@ -604,12 +700,8 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 			'category'                     => __( 'Category', 'seo-magico' ),
 			'tag'                          => __( 'Tag', 'seo-magico' ),
 			'model'                        => __( 'AI Model', 'seo-magico' ),
-			'gemini25Flash'                => __( 'Gemini 2.5 Flash (Stable fallback)', 'seo-magico' ),
-			'gemini25FlashLite'            => __( 'Gemini 2.5 Flash-Lite (Stable budget fallback)', 'seo-magico' ),
-			'gemini3FlashPreview'          => __( 'Gemini 3 Flash Preview (Better quality - Lower free daily quota)', 'seo-magico' ),
-			'gemini31FlashLitePreview'     => __( 'Gemini 3.1 Flash-Lite Preview (Recommended - Free tier / High daily quota)', 'seo-magico' ),
-			'gemini25Pro'                  => __( 'Gemini 2.5 Pro (Higher quality, may require billing)', 'seo-magico' ),
-			'gemini31ProPreview'           => __( 'Gemini 3.1 Pro Preview (Billing required)', 'seo-magico' ),
+			'gemini38Flash'                => __( 'Gemini 3.8 Flash (Recommended)', 'seo-magico' ),
+			'gemini35FlashLite'            => __( 'Gemini 3.5 Flash-Lite (High-volume)', 'seo-magico' ),
 			'selectValue'                  => __( 'Select a value...', 'seo-magico' ),
 			'addRule'                      => __( 'Add Rule', 'seo-magico' ),
 			'loadingRuleValues'            => __( 'Loading values...', 'seo-magico' ),
@@ -634,6 +726,29 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 	];
 
 	wp_localize_script( 'smg-module-ui-helpers', 'smg_main_ajax', $ajax_data );
+
+	/*
+	 * Content Assistant safety bridge. The Assistant depends on smg_main_ajax for
+	 * all AJAX actions. Localize the same payload on the Assistant handle as well
+	 * so the object is guaranteed to be emitted immediately before assistant.js,
+	 * even if another admin optimization changes how the shared ui-helpers handle
+	 * is printed. This is intentionally limited to the Assistant handle and does
+	 * not alter the payload or permissions.
+	 */
+	if ( wp_script_is( 'smg-module-assistant', 'enqueued' ) ) {
+		$assistant_ajax_json = wp_json_encode(
+			$ajax_data,
+			JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+		);
+
+		if ( is_string( $assistant_ajax_json ) && '' !== $assistant_ajax_json ) {
+			wp_add_inline_script(
+				'smg-module-assistant',
+				'window.smg_main_ajax = ' . $assistant_ajax_json . ';',
+				'before'
+			);
+		}
+	}
 
 	if ( wp_script_is( 'smg-assistant-linking', 'enqueued' ) ) {
 		wp_localize_script(

@@ -66,17 +66,24 @@ if ( ! function_exists( 'smg_update_pro_license_state' ) ) {
 }
 
 if ( ! function_exists( 'smg_verify_pro_license_signature' ) ) {
+	/**
+	 * Verify a server-provided license signature when one exists.
+	 *
+	 * Legacy license responses do not contain a signature and continue to rely on
+	 * the validated remote response plus local hash/domain/product/expiry checks.
+	 * If a future response contains a signature, it is never accepted by default:
+	 * a verifier must explicitly return true through the filter below.
+	 */
 	function smg_verify_pro_license_signature( $state, $license_key ) {
 		$state     = is_array( $state ) ? $state : [];
-		$signature = (string) ( $state['signature'] ?? '' );
+		$signature = trim( (string) ( $state['signature'] ?? '' ) );
 
-		/*
-		 * Phase 2B prepares the verification point without requiring a new license
-		 * server response yet. A future server-side signer should hook this filter
-		 * and validate signature over license_key_hash, domain, product, status,
-		 * expires_at and issued_at.
-		 */
-		return (bool) apply_filters( 'smg_verify_pro_license_signature', true, $state, $license_key, $signature );
+		if ( '' === $signature ) {
+			return true;
+		}
+
+		$verified = apply_filters( 'smg_verify_pro_license_signature', null, $state, $license_key, $signature );
+		return true === $verified;
 	}
 }
 
@@ -108,8 +115,10 @@ if ( ! function_exists( 'smg_maybe_migrate_legacy_pro_state' ) ) {
 	}
 }
 
-if ( ! function_exists( 'smg_is_pro_active' ) ) {
-	function smg_is_pro_active() {
+if ( ! function_exists( 'smg_free_is_pro_active_fallback' ) ) {
+	function smg_free_is_pro_active_fallback() {
+		// In isolated QA the Pro add-on must own authorization; no legacy fallback.
+		if ( defined( 'SMG_VNEXT_PACKAGE' ) && true === SMG_VNEXT_PACKAGE ) return false;
 		$state       = smg_maybe_migrate_legacy_pro_state();
 		$license_key = get_option( 'smg_license_key', '' );
 		$is_active   = false;
@@ -151,6 +160,27 @@ if ( ! function_exists( 'smg_is_pro_active' ) ) {
 		return (bool) apply_filters( 'smg_is_pro_active', $is_active, $state );
 	}
 }
+
+/**
+ * Register Free's compatibility fallback after other plugins have loaded.
+ *
+ * Pro 1.4.7.8 owns the canonical smg_is_pro_active() declaration. Defining
+ * Free's fallback during file load causes a PHP redeclaration fatal when Pro
+ * is active. If Pro is absent, Free still exposes the same compatibility API
+ * after plugins_loaded so the rest of the Free UI can use its license state.
+ */
+if ( ! function_exists( 'smg_register_free_pro_active_fallback' ) ) {
+	function smg_register_free_pro_active_fallback() {
+		if ( function_exists( 'smg_is_pro_active' ) ) {
+			return;
+		}
+
+		function smg_is_pro_active() {
+			return smg_free_is_pro_active_fallback();
+		}
+	}
+}
+add_action( 'plugins_loaded', 'smg_register_free_pro_active_fallback', 30 );
 
 if ( ! function_exists( 'smg_get_pro_required_error_payload' ) ) {
 	function smg_get_pro_required_error_payload( $message = '' ) {
@@ -209,7 +239,7 @@ function smg_is_pro_version_active() {
  */
 if ( ! function_exists( 'smg_get_pro_upgrade_url' ) ) {
 	function smg_get_pro_upgrade_url() {
-		return 'https://seomagic.click/';
+		return 'https://seomagic.click/pricing/';
 	}
 }
 
@@ -221,7 +251,7 @@ if ( ! function_exists( 'smg_get_documentation_url' ) ) {
 
 if ( ! function_exists( 'smg_get_gemini_api_documentation_url' ) ) {
 	function smg_get_gemini_api_documentation_url() {
-		return 'https://aistudio.google.com/api-keys';
+		return 'https://aistudio.google.com/apikey';
 	}
 }
 

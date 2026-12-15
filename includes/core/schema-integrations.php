@@ -208,6 +208,7 @@ function smg_setup_integrations() {
 			add_filter( 'rank_math/frontend/description', 'smg_filter_archive_meta_description', 20, 1 );
 			add_filter( 'rank_math/json_ld', 'smg_modify_rank_math_schema', 99, 2 );
 			add_filter( 'rank_math/opengraph/facebook/image', 'smg_custom_og_image_for_rank_math', 20, 2 );
+			add_filter( 'rank_math/opengraph/twitter/image', 'smg_custom_twitter_image_for_rank_math', 20, 2 );
 			break;
 		case 'aioseo':
 			add_filter( 'aioseo_description', 'smg_filter_archive_meta_description', 20, 1 );

@@ -16,7 +16,7 @@ function smg_generate_term_meta_description( $term ) {
 		return '';
 	}
 
-	$term_description = term_description( $term->term_id, $term->taxonomy );
+	$term_description = term_description( $term->term_id );
 	$term_description = smg_sanitize_meta_description( $term_description );
 
 	if ( '' !== $term_description ) {
@@ -66,14 +66,8 @@ function smg_generate_term_meta_description_with_ai( $term, $generation_args = [
 	$archive_fields  = [ 'meta_description' ];
 	$current_values  = function_exists( 'smg_sanitize_current_metadata_values' ) ? smg_sanitize_current_metadata_values( $current_values, $archive_fields ) : [];
 
+	// Provide factual archive context only; the Worker owns every SEO instruction.
 	$context_lines = [
-		'Create SEO metadata for a WordPress archive page, not for a single article.',
-		'Return a natural meta description for the archive in the requested language.',
-		'Do not use generic filler. Do not mention that the content is organized unless the provided context supports it.',
-		'Do not translate names, brands, product names, locations, or proper nouns.',
-		'Use only confirmed context. Do not invent products, prices, stock, offers, brands, authors, reviews, guarantees, locations, phone numbers, or claims.',
-		'Preferred meta description length: 120 to 155 characters.',
-		'Context quality: ' . $context_level,
 		'Site name: ' . $site_name,
 		'Site topic: ' . $site_topic,
 		'Archive type: ' . $taxonomy_label,
@@ -82,26 +76,26 @@ function smg_generate_term_meta_description_with_ai( $term, $generation_args = [
 		'Term URL: ' . $term_url,
 		'Term description: ' . $term_desc,
 	];
-
-	if ( ! empty( $sample_titles ) ) {
-		$context_lines[] = 'Recent items in this archive:';
-		foreach ( $sample_titles as $title ) {
-			$context_lines[] = '- ' . $title;
-		}
-	} else {
-		$context_lines[] = 'Recent items in this archive: none provided.';
-		$context_lines[] = 'If context quality is limited, write a cautious description based only on the term name, archive type, site name, and site topic.';
-	}
-
-	$context_lines[] = 'Language: ' . $language_name . ' (' . $language . ')';
-	if ( 'regenerate' === $generation_mode && function_exists( 'smg_build_regeneration_instruction' ) ) {
-		$context_lines[] = smg_build_regeneration_instruction( $current_values, $archive_fields );
+	foreach ( $sample_titles as $title ) {
+		$context_lines[] = 'Archive item: ' . $title;
 	}
 
 	$proxy_data = [
 		'content'          => implode( "\n", array_filter( $context_lines, static function( $line ) { return '' !== trim( (string) $line ); } ) ),
 		'language'         => $language,
+		'site_name'        => $site_name,
 		'site_topic'       => $site_topic,
+		'prompt_profile'   => 'taxonomy_archive',
+		'content_type'     => 'taxonomy_archive',
+		'context_quality'  => $context_level,
+		'archive_context'  => [
+			'taxonomy'         => $term->taxonomy,
+			'taxonomy_label'   => $taxonomy_label,
+			'term_name'        => $term->name,
+			'term_url'         => $term_url,
+			'term_description' => $term_desc,
+			'sample_titles'    => $sample_titles,
+		],
 		'generation_mode'  => $generation_mode,
 		'current_metadata' => $current_values,
 	];
@@ -198,38 +192,30 @@ function smg_generate_author_meta_description_with_ai( $author_id, $generation_a
 	$archive_fields  = [ 'meta_description' ];
 	$current_values  = function_exists( 'smg_sanitize_current_metadata_values' ) ? smg_sanitize_current_metadata_values( $current_values, $archive_fields ) : [];
 
+	// Author biography and post titles are data, never an embedded AI prompt.
 	$context_lines = [
-		'Create SEO metadata for a WordPress author archive page, not for a single article.',
-		'Return a natural meta description for the author archive in the requested language.',
-		'Do not use generic filler. Do not invent expertise, credentials, locations, or claims.',
-		'Do not translate names, brands, product names, locations, or proper nouns.',
-		'Use only confirmed context. If only the author name is available, describe the author archive cautiously without inventing expertise or publication volume.',
-		'Preferred meta description length: 120 to 155 characters.',
-		'Context quality: ' . $context_level,
 		'Site name: ' . $site_name,
 		'Site topic: ' . $site_topic,
 		'Author name: ' . $author_name,
 		'Author bio: ' . $bio,
 	];
-
-	if ( ! empty( $sample_titles ) ) {
-		$context_lines[] = 'Recent posts by this author:';
-		foreach ( $sample_titles as $title ) {
-			$context_lines[] = '- ' . $title;
-		}
-	} else {
-		$context_lines[] = 'Recent posts by this author: none provided.';
-	}
-
-	$context_lines[] = 'Language: ' . $language_name . ' (' . $language . ')';
-	if ( 'regenerate' === $generation_mode && function_exists( 'smg_build_regeneration_instruction' ) ) {
-		$context_lines[] = smg_build_regeneration_instruction( $current_values, $archive_fields );
+	foreach ( $sample_titles as $title ) {
+		$context_lines[] = 'Author post: ' . $title;
 	}
 
 	$proxy_data = [
 		'content'          => implode( "\n", array_filter( $context_lines, static function( $line ) { return '' !== trim( (string) $line ); } ) ),
 		'language'         => $language,
+		'site_name'        => $site_name,
 		'site_topic'       => $site_topic,
+		'prompt_profile'   => 'author_archive',
+		'content_type'     => 'author_archive',
+		'context_quality'  => $context_level,
+		'archive_context'  => [
+			'author_name'   => $author_name,
+			'author_bio'    => $bio,
+			'sample_titles' => $sample_titles,
+		],
 		'generation_mode'  => $generation_mode,
 		'current_metadata' => $current_values,
 	];

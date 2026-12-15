@@ -121,7 +121,8 @@ class SMG_CLI_Commands extends WP_CLI_Command {
 			if ( is_wp_error( $result ) ) {
 				WP_CLI::error( $result->get_error_message() );
 			}
-			smg_save_metadata_for_image_id( $item_id, $result );
+			$saved = smg_save_metadata_for_image_id( $item_id, $result );
+			if ( is_wp_error( $saved ) ) WP_CLI::error( $saved->get_error_message() );
 
 		} else {
 			// It's a post or CPT

@@ -117,6 +117,26 @@
     $btn.toggleClass('is-loading', !!loading).prop('disabled', !!loading);
   }
 
+  function clearInlineError($btn){
+    if (!$btn || !$btn.length) return;
+    $('[data-smg-ai-error-for="' + $btn.attr('id') + '"]').remove();
+  }
+
+  function showInlineError($btn, message){
+    if (!$btn || !$btn.length) return;
+    clearInlineError($btn);
+    $('<div>', {
+      class: 'notice notice-error inline smg-ai-inline-error',
+      'data-smg-ai-error-for': $btn.attr('id')
+    }).append($('<p>').text(message || getI18n('apiError', 'API Error'))).insertAfter($btn);
+  }
+
+  function reportActionError($btn, response, fallback){
+    var message = getErrorMessage(response, fallback || getI18n('apiError', 'API Error'));
+    showInlineError($btn, message);
+    notify(message, 'error');
+  }
+
   $(function(){
     if (!window.smgWooInline) return;
 
@@ -145,6 +165,7 @@
 
     $(document).on('click', '#smg-ai-title', function(){
       var $btn = $(this);
+      clearInlineError($btn);
       setLoading($btn, true);
 
       post('smg_woo_generate_title', collectProductContext())
@@ -156,17 +177,18 @@
               notify(getI18n('applied', 'Applied'), 'success');
               return;
             }
-            notify(getI18n('noTitle', 'No title returned'), 'error');
+            reportActionError($btn, null, getI18n('noTitle', 'No title returned'));
             return;
           }
-          notify(getErrorMessage(res), 'error');
+          reportActionError($btn, res);
         })
-        .fail(function(xhr){ notify(getErrorMessage(xhr, getI18n('ajaxError', 'AJAX Communication Error')), 'error'); })
+        .fail(function(xhr){ reportActionError($btn, xhr, getI18n('ajaxError', 'AJAX Communication Error')); })
         .always(function(){ setLoading($btn, false); });
     });
 
     $(document).on('click', '#smg-ai-desc', function(){
       var $btn = $(this);
+      clearInlineError($btn);
       setLoading($btn, true);
 
       post('smg_woo_generate_description', collectProductContext())
@@ -176,14 +198,15 @@
             notify(getI18n('applied', 'Applied'), 'success');
             return;
           }
-          notify(getErrorMessage(res), 'error');
+          reportActionError($btn, res);
         })
-        .fail(function(xhr){ notify(getErrorMessage(xhr, getI18n('ajaxError', 'AJAX Communication Error')), 'error'); })
+        .fail(function(xhr){ reportActionError($btn, xhr, getI18n('ajaxError', 'AJAX Communication Error')); })
         .always(function(){ setLoading($btn, false); });
     });
 
     $(document).on('click', '#smg-ai-short', function(){
       var $btn = $(this);
+      clearInlineError($btn);
       setLoading($btn, true);
 
       post('smg_woo_generate_short_desc', collectProductContext())
@@ -193,14 +216,15 @@
             notify(getI18n('applied', 'Applied'), 'success');
             return;
           }
-          notify(getErrorMessage(res), 'error');
+          reportActionError($btn, res);
         })
-        .fail(function(xhr){ notify(getErrorMessage(xhr, getI18n('ajaxError', 'AJAX Communication Error')), 'error'); })
+        .fail(function(xhr){ reportActionError($btn, xhr, getI18n('ajaxError', 'AJAX Communication Error')); })
         .always(function(){ setLoading($btn, false); });
     });
 
     $(document).on('click', '#smg-ai-tags', function(){
       var $btn = $(this);
+      clearInlineError($btn);
       setLoading($btn, true);
 
       post('smg_woo_suggest_tags', collectProductContext())
@@ -217,12 +241,12 @@
               notify(getI18n('applied', 'Applied'), 'success');
               return;
             }
-            notify(getI18n('noTags', 'No tags were generated'), 'error');
+            reportActionError($btn, null, getI18n('noTags', 'No tags were generated'));
             return;
           }
-          notify(getErrorMessage(res), 'error');
+          reportActionError($btn, res);
         })
-        .fail(function(xhr){ notify(getErrorMessage(xhr, getI18n('ajaxError', 'AJAX Communication Error')), 'error'); })
+        .fail(function(xhr){ reportActionError($btn, xhr, getI18n('ajaxError', 'AJAX Communication Error')); })
         .always(function(){ setLoading($btn, false); });
     });
   });

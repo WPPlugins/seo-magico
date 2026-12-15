@@ -27,6 +27,7 @@ $smg_core_modules = [
 	'image-ai.php',
 	'dashboard-stats.php',
 	'metadata.php',
+	'native-metadata-output.php',
 	'schema-integrations.php',
 	'content-analysis.php',
 	'schema-output.php',

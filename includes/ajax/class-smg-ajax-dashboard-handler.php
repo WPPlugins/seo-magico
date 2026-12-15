@@ -92,7 +92,7 @@ class SMG_Ajax_Dashboard_Handler {
 		$batch_size = (int) apply_filters( 'smg_recalc_batch_size', 120 );
 		$progress   = get_option( 'smg_recalc_progress', [] );
 
-		$integration = function_exists( 'smg_get_active_seo_integration' ) ? smg_get_active_seo_integration() : 'yoast';
+		$integration = smg_get_metadata_provider();
 		$meta_keys   = array_values( smg_get_seo_meta_keys( $integration ) );
 
 		if ( function_exists( 'wp_suspend_cache_addition' ) ) {
@@ -108,6 +108,7 @@ class SMG_Ajax_Dashboard_Handler {
 				if ( $post && current_user_can( 'edit_post', $post_id ) ) {
 					$score = smg_calculate_coverage_for_post_id( $post_id, $meta_keys );
 					update_post_meta( $post_id, '_smg_coverage_score', $score );
+					update_post_meta( $post_id, '_smg_coverage_provider', $integration );
 
 					$word_count = str_word_count( wp_strip_all_tags( $post->post_content ) );
 					update_post_meta( $post_id, '_smg_word_count', $word_count );

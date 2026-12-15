@@ -151,7 +151,7 @@ function smg_get_term_archive_context_status( $term, $sample_titles = null ) {
 		];
 	}
 
-	$term_description = smg_sanitize_meta_description( term_description( $term->term_id, $term->taxonomy ), 260 );
+	$term_description = smg_sanitize_meta_description( term_description( $term->term_id ), 260 );
 	if ( null === $sample_titles ) {
 		$sample_titles = smg_get_sample_titles_for_term( $term, 8 );
 	}
@@ -336,21 +336,7 @@ if ( ! function_exists( 'smg_metadata_values_are_same' ) ) {
 
 if ( ! function_exists( 'smg_build_regeneration_instruction' ) ) {
 	function smg_build_regeneration_instruction( $current_values, $fields ) {
-		$current_values = smg_sanitize_current_metadata_values( $current_values, $fields );
-		$lines          = [
-			'Regeneration request: create a fresh alternative for the metadata fields.',
-			'Do not repeat the existing metadata literally. Keep the same factual meaning and language, but vary phrasing, structure, and wording naturally.',
-			'Existing metadata to avoid repeating:',
-		];
-
-		foreach ( $fields as $field ) {
-			$field = sanitize_key( (string) $field );
-			if ( '' !== ( $current_values[ $field ] ?? '' ) ) {
-				$lines[] = '- ' . $field . ': ' . $current_values[ $field ];
-			}
-		}
-
-		return implode( "\n", $lines );
+return ''; // VNext generation instructions live in the service Worker.
 	}
 }
 

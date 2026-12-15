@@ -46,11 +46,11 @@ function smg_render_link_assistant_metabox($post) {
         return;
     }
 
-    $is_gemini_ready  = function_exists( 'smg_is_gemini_api_configured' ) ? smg_is_gemini_api_configured() : false;
+    $is_gemini_ready  = smg_active_ai_ready();
     $is_pro           = function_exists( 'smg_is_pro_active' ) ? smg_is_pro_active() : false;
     $settings_url     = function_exists( 'smg_get_settings_page_url' ) ? smg_get_settings_page_url() : admin_url( 'admin.php?page=smg-settings' );
-    $docs_url         = function_exists( 'smg_get_gemini_api_documentation_url' ) ? smg_get_gemini_api_documentation_url() : 'https://aistudio.google.com/api-keys';
-    $pro_url          = function_exists( 'smg_get_pro_upgrade_url' ) ? smg_get_pro_upgrade_url() : 'https://seomagic.click/';
+    $docs_url         = function_exists( 'smg_get_gemini_api_documentation_url' ) ? smg_get_gemini_api_documentation_url() : 'https://aistudio.google.com/apikey';
+    $pro_url          = function_exists( 'smg_get_pro_upgrade_url' ) ? smg_get_pro_upgrade_url() : 'https://seomagic.click/pricing/';
     $validation_state = function_exists( 'smg_get_gemini_api_validation_state' ) ? smg_get_gemini_api_validation_state() : [ 'status' => 'missing', 'message' => '' ];
     $status           = sanitize_key( (string) ( $validation_state['status'] ?? 'missing' ) );
     $status_message   = sanitize_text_field( (string) ( $validation_state['message'] ?? '' ) );

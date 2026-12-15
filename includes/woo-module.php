@@ -23,6 +23,9 @@ class SMG_Woo_Module {
             return;
         }
 
+        // Native manual SEO fields; third-party providers retain their own editor.
+        require_once SMG_PLUGIN_PATH . 'includes/woo/product-seo-fields.php';
+
         // Handlers AJAX del módulo Woo (Esto está correcto)
         $ajax = trailingslashit( SMG_PLUGIN_PATH ) . 'includes/woo/class-smg-ajax-woo-handler.php';
         if ( file_exists( $ajax ) ) {

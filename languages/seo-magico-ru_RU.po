@@ -1,16 +1,19 @@
+
 msgid ""
 msgstr ""
 "Project-Id-Version: SEO Magic\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2025-11-20 01:51-0300\n"
 "PO-Revision-Date: 2025-11-20 14:08-0300\n"
 "Last-Translator: \n"
-"Language-Team: Russian\n"
 "Language: ru_RU\n"
+"Language-Team: Russian\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || "
+"n%100>14) ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
-"X-Generator: Poedit 3.5\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: includes/admin-notices.php:39
 msgid "You are doing great with SEO Magic!"
@@ -18,13 +21,17 @@ msgstr "У вас отлично получается с SEO Magic!"
 
 #. translators: %d: The number of AI generations.
 #: includes/admin-notices.php:44
-#, php-format
+#, php-format, python-format
 msgid "You have successfully generated SEO metadata over %d times. That is amazing!"
 msgstr "Вы успешно сгенерировали SEO-метаданные более %d раз. Это потрясающе!"
 
 #: includes/admin-notices.php:49
-msgid "If you are enjoying the plugin, could you please take a moment to leave a review? It would mean a lot to us and be very motivating!"
-msgstr "Если вам нравится плагин, не могли бы вы уделить минутку и оставить отзыв? Для нас это очень важно и мотивирует!"
+msgid ""
+"If you are enjoying the plugin, could you please take a moment to leave a review? It would mean a"
+" lot to us and be very motivating!"
+msgstr ""
+"Если вам нравится плагин, не могли бы вы уделить минутку и оставить отзыв? Для нас это очень "
+"важно и мотивирует!"
 
 #: includes/admin-notices.php:52
 msgid "Yes, let me give a nice review"
@@ -39,8 +46,14 @@ msgid "I already did :)"
 msgstr "Уже сделано :)"
 
 #: includes/admin/admin-granular-controls-ui.php:16
-msgid "Define rules to use a specific AI model based on content type or category. Rules are applied in order of priority (the first one that matches will be used). If no rule matches, the default model will be used."
-msgstr "Определите правила использования конкретной модели ИИ в зависимости от типа контента или рубрики. Правила применяются в порядке приоритета (будет использовано первое совпадение). Если ни одно правило не подходит, будет использована модель по умолчанию."
+msgid ""
+"Define rules to use a specific AI model based on content type or category. Rules are applied in "
+"order of priority (the first one that matches will be used). If no rule matches, the default "
+"model will be used."
+msgstr ""
+"Определите правила использования конкретной модели ИИ в зависимости от типа контента или рубрики."
+" Правила применяются в порядке приоритета (будет использовано первое совпадение). Если ни одно "
+"правило не подходит, будет использована модель по умолчанию."
 
 #: includes/admin/admin-granular-controls-ui.php:23
 msgid "Condition"
@@ -101,14 +114,13 @@ msgstr "SEO метаданные"
 
 #: includes/admin/menu.php:45 includes/admin/page-renderer.php:344
 msgid "Multimedia SEO"
-msgstr "Мультимедиа SEO"
+msgstr "SEO мультимедиа"
 
 #: includes/admin/menu.php:48
 msgid "Auto-Linking"
 msgstr "Авто-перелинковка"
 
-#: includes/admin/menu.php:51 includes/admin/page-renderer.php:916
-#: includes/admin/page-renderer.php:931
+#: includes/admin/menu.php:51 includes/admin/page-renderer.php:916 includes/admin/page-renderer.php:931
 msgid "Backlink Audit"
 msgstr "Аудит обратных ссылок"
 
@@ -286,8 +298,12 @@ msgid "Disabled"
 msgstr "Отключено"
 
 #: includes/admin/page-renderer.php:171
-msgid "Autopilot has not been configured yet. Enable it in the settings to start optimizing content automatically."
-msgstr "Автопилот еще не настроен. Включите его в настройках, чтобы начать автоматическую оптимизацию контента."
+msgid ""
+"Autopilot has not been configured yet. Enable it in the settings to start optimizing content "
+"automatically."
+msgstr ""
+"Автопилот еще не настроен. Включите его в настройках, чтобы начать автоматическую оптимизацию "
+"контента."
 
 #: includes/admin/page-renderer.php:172
 msgid "Configure Autopilot"
@@ -299,7 +315,7 @@ msgstr "Последние генерации ИИ"
 
 #. translators: %d: Number of log entries shown (e.g., 10).
 #: includes/admin/page-renderer.php:185
-#, php-format
+#, php-format, python-format
 msgid "Showing the last %d generations performed by the AI."
 msgstr "Показаны последние %d генераций, выполненных ИИ."
 
@@ -329,7 +345,7 @@ msgstr "Контент"
 
 #: includes/admin/page-renderer.php:225
 msgid "Recent AI Error Log"
-msgstr "Журнал ошибок ИИ"
+msgstr "Журнал недавних ошибок ИИ"
 
 #: includes/admin/page-renderer.php:226
 msgid "Recent communication errors with the Gemini API are shown here."
@@ -349,7 +365,7 @@ msgstr "Массовые действия"
 
 #: includes/admin/page-renderer.php:281 includes/admin/page-renderer.php:363
 msgid "Generate SEO with AI"
-msgstr "Сгенерировать SEO с помощью ИИ"
+msgstr "Создать SEO с помощью ИИ"
 
 #: includes/admin/page-renderer.php:283 includes/admin/page-renderer.php:365
 msgid "Apply"
@@ -390,7 +406,7 @@ msgstr "Поиск медиа:"
 
 #: includes/admin/page-renderer.php:371
 msgid "Search..."
-msgstr "Поиск..."
+msgstr "Поиск…"
 
 #: includes/admin/page-renderer.php:381
 msgid "Thumbnail"
@@ -412,8 +428,7 @@ msgstr "Загрузка..."
 msgid "Cancel"
 msgstr "Отмена"
 
-#: includes/admin/page-renderer.php:417 includes/admin/page-renderer.php:788
-#: includes/enqueue.php:306
+#: includes/admin/page-renderer.php:417 includes/admin/page-renderer.php:788 includes/enqueue.php:306
 msgid "Save Changes"
 msgstr "Сохранить изменения"
 
@@ -434,8 +449,12 @@ msgid "Content Editor & Optimizer"
 msgstr "Редактор и оптимизатор контента"
 
 #: includes/admin/page-renderer.php:482
-msgid "Write new content or load an existing post. Use the panel on the right to analyze and optimize it in real-time."
-msgstr "Напишите новый контент или загрузите существующую запись. Используйте панель справа для анализа и оптимизации в реальном времени."
+msgid ""
+"Write new content or load an existing post. Use the panel on the right to analyze and optimize it"
+" in real-time."
+msgstr ""
+"Напишите новый контент или загрузите существующую запись. Используйте панель справа для анализа и"
+" оптимизации в реальном времени."
 
 #: includes/admin/page-renderer.php:489
 msgid "Post Title"
@@ -623,7 +642,9 @@ msgstr "Настройки Google API"
 
 #: includes/admin/page-renderer.php:831
 msgid "Centralize Google API keys for advanced features like high-authority external linking."
-msgstr "Централизованное управление ключами Google API для продвинутых функций, таких как авторитетные внешние ссылки."
+msgstr ""
+"Централизованное управление ключами Google API для продвинутых функций, таких как авторитетные "
+"внешние ссылки."
 
 #: includes/admin/page-renderer.php:837
 msgid "Activate license to unlock Google API settings."
@@ -642,8 +663,12 @@ msgid "Autopilot"
 msgstr "Автопилот"
 
 #: includes/admin/page-renderer.php:859
-msgid "Use the main switch to enable or disable the feature. When active, select which specific fields you want the AI to generate automatically."
-msgstr "Используйте главный переключатель для включения или отключения функции. Когда она активна, выберите конкретные поля, которые ИИ должен генерировать автоматически."
+msgid ""
+"Use the main switch to enable or disable the feature. When active, select which specific fields "
+"you want the AI to generate automatically."
+msgstr ""
+"Используйте главный переключатель для включения или отключения функции. Когда она активна, "
+"выберите конкретные поля, которые ИИ должен генерировать автоматически."
 
 #: includes/admin/page-renderer.php:869
 msgid "AI Model Rules (Advanced)"
@@ -686,8 +711,12 @@ msgid "Important:"
 msgstr "Важно:"
 
 #: includes/admin/page-renderer.php:951
-msgid "For this tool to function correctly, please ensure the following APIs are enabled in your Google Cloud Project:"
-msgstr "Для корректной работы этого инструмента убедитесь, что в вашем проекте Google Cloud включены следующие API:"
+msgid ""
+"For this tool to function correctly, please ensure the following APIs are enabled in your Google "
+"Cloud Project:"
+msgstr ""
+"Для корректной работы этого инструмента убедитесь, что в вашем проекте Google Cloud включены "
+"следующие API:"
 
 #: includes/admin/page-renderer.php:954
 msgid "To connect your account and fetch data."
@@ -698,16 +727,24 @@ msgid "To check domain security (uses Google Search API Key)."
 msgstr "Для проверки безопасности домена (использует Google Search API Key)."
 
 #: includes/admin/page-renderer.php:957
-msgid "Note: Fetching linking sites via API might not return the exact same comprehensive list as the GSC web interface export due to API limitations."
-msgstr "Примечание: Получение ссылающихся сайтов через API может не возвращать тот же полный список, что и экспорт через веб-интерфейс GSC из-за ограничений API."
+msgid ""
+"Note: Fetching linking sites via API might not return the exact same comprehensive list as the "
+"GSC web interface export due to API limitations."
+msgstr ""
+"Примечание: Получение ссылающихся сайтов через API может не возвращать тот же полный список, что "
+"и экспорт через веб-интерфейс GSC из-за ограничений API."
 
 #: includes/admin/page-renderer.php:966
 msgid "Connect to Google Search Console"
 msgstr "Подключить Google Search Console"
 
 #: includes/admin/page-renderer.php:967
-msgid "To audit your backlinks automatically, you need to grant permission to read data from your Google Search Console account."
-msgstr "Для автоматического аудита обратных ссылок необходимо предоставить разрешение на чтение данных из вашего аккаунта Google Search Console."
+msgid ""
+"To audit your backlinks automatically, you need to grant permission to read data from your Google"
+" Search Console account."
+msgstr ""
+"Для автоматического аудита обратных ссылок необходимо предоставить разрешение на чтение данных из"
+" вашего аккаунта Google Search Console."
 
 #: includes/admin/page-renderer.php:970
 msgid "Connect with Google"
@@ -718,8 +755,12 @@ msgid "Fetch Linking Domains via API"
 msgstr "Получить ссылающиеся домены через API"
 
 #: includes/admin/page-renderer.php:981
-msgid "Select your verified property from Google Search Console to attempt fetching linking domains automatically."
-msgstr "Выберите подтвержденный ресурс из Google Search Console, чтобы попытаться автоматически получить ссылающиеся домены."
+msgid ""
+"Select your verified property from Google Search Console to attempt fetching linking domains "
+"automatically."
+msgstr ""
+"Выберите подтвержденный ресурс из Google Search Console, чтобы попытаться автоматически получить "
+"ссылающиеся домены."
 
 #: includes/admin/page-renderer.php:983
 msgid "Select Site:"
@@ -734,8 +775,12 @@ msgid "Or Upload CSV File (Fallback)"
 msgstr "Или загрузите CSV файл (Альтернатива)"
 
 #: includes/admin/page-renderer.php:993
-msgid "If the API method fails or returns incomplete data, you can download the \"Top linking sites\" report from GSC as CSV and upload it here."
-msgstr "Если метод API не работает или возвращает неполные данные, вы можете скачать отчет «Самые ссылающиеся сайты» из GSC в формате CSV и загрузить его здесь."
+msgid ""
+"If the API method fails or returns incomplete data, you can download the \"Top linking sites\" "
+"report from GSC as CSV and upload it here."
+msgstr ""
+"Если метод API не работает или возвращает неполные данные, вы можете скачать отчет «Самые "
+"ссылающиеся сайты» из GSC в формате CSV и загрузить его здесь."
 
 #: includes/admin/page-renderer.php:995
 msgid "Go to Google Search Console"
@@ -798,8 +843,12 @@ msgid "API Key Required:"
 msgstr "Требуется API ключ:"
 
 #: includes/admin/page-renderer.php:1106
-msgid "This tool uses the Google PageSpeed Insights API, which requires the \"Google Search API Key\" configured in the plugin settings."
-msgstr "Этот инструмент использует API Google PageSpeed Insights, для которого требуется настроить «Google Search API Key» в настройках плагина."
+msgid ""
+"This tool uses the Google PageSpeed Insights API, which requires the \"Google Search API Key\" "
+"configured in the plugin settings."
+msgstr ""
+"Этот инструмент использует API Google PageSpeed Insights, для которого требуется настроить "
+"«Google Search API Key» в настройках плагина."
 
 #: includes/admin/page-renderer.php:1106
 msgid "Go to Settings"
@@ -819,7 +868,7 @@ msgstr "Логотип SEO Magic"
 
 #. translators: %s: El nombre de la característica
 #: includes/admin/page-renderer.php:1191
-#, php-format
+#, php-format, python-format
 msgid "%s is a PRO Feature"
 msgstr "%s — это PRO функция"
 
@@ -828,8 +877,12 @@ msgid "This is a PRO Feature"
 msgstr "Это функция PRO версии"
 
 #: includes/admin/page-renderer.php:1198
-msgid "You need an active license to use this powerful feature. Please activate your license or get one from our site."
-msgstr "Вам нужна активная лицензия для использования этой мощной функции. Пожалуйста, активируйте лицензию или приобретите её на нашем сайте."
+msgid ""
+"You need an active license to use this powerful feature. Please activate your license or get one "
+"from our site."
+msgstr ""
+"Вам нужна активная лицензия для использования этой мощной функции. Пожалуйста, активируйте "
+"лицензию или приобретите её на нашем сайте."
 
 #: includes/admin/page-renderer.php:1203 includes/license-handler.php:254
 msgid "Activate License"
@@ -849,7 +902,7 @@ msgstr "Основная тема сайта"
 
 #: includes/admin/settings-api.php:18
 msgid "Default AI Model"
-msgstr "ИИ модель по умолчанию"
+msgstr "Модель ИИ по умолчанию"
 
 #: includes/admin/settings-api.php:19
 msgid "Generation Language"
@@ -917,9 +970,13 @@ msgstr "Проверить соединение"
 
 #. translators: %s: Link to Google AI Studio.
 #: includes/admin/settings-api.php:62
-#, php-format
-msgid "This is the main key for all AI generations. You can get one for free from <a href=\"%s\" target=\"_blank\">Google AI Studio</a>."
-msgstr "Это основной ключ для всех генераций ИИ. Вы можете получить его бесплатно в <a href=\"%s\" target=\"_blank\">Google AI Studio</a>."
+#, php-format, python-format
+msgid ""
+"This is the main key for all AI generations. You can get one for free from <a href=\"%s\" "
+"target=\"_blank\">Google AI Studio</a>."
+msgstr ""
+"Это основной ключ для всех генераций ИИ. Вы можете получить его бесплатно в <a href=\"%s\" "
+"target=\"_blank\">Google AI Studio</a>."
 
 #: includes/admin/settings-api.php:72 includes/admin/settings-api.php:96
 #: includes/admin/settings-api.php:121 includes/admin/settings-api.php:152
@@ -932,9 +989,17 @@ msgstr "Введите ваш Google API Key"
 
 #. translators: %s: Link to Google Cloud Console.
 #: includes/admin/settings-api.php:82
-#, php-format
-msgid "Required for Auto-Linking, Backlink Audit (Safe Browsing), and Site Health Audit (PageSpeed). Get one from the <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> and ensure you have enabled the <strong>Custom Search API</strong>, <strong>Safe Browsing API</strong>, and <strong>PageSpeed Insights API</strong>."
-msgstr "Требуется для авто-перелинковки, аудита обратных ссылок (Safe Browsing) и аудита здоровья сайта (PageSpeed). Получите его в <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> и убедитесь, что вы включили <strong>Custom Search API</strong>, <strong>Safe Browsing API</strong> и <strong>PageSpeed Insights API</strong>."
+#, php-format, python-format
+msgid ""
+"Required for Auto-Linking, Backlink Audit (Safe Browsing), and Site Health Audit (PageSpeed). Get"
+" one from the <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> and ensure you have "
+"enabled the <strong>Custom Search API</strong>, <strong>Safe Browsing API</strong>, and "
+"<strong>PageSpeed Insights API</strong>."
+msgstr ""
+"Требуется для авто-перелинковки, аудита обратных ссылок (Safe Browsing) и аудита здоровья сайта "
+"(PageSpeed). Получите его в <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> и "
+"убедитесь, что вы включили <strong>Custom Search API</strong>, <strong>Safe Browsing API</strong>"
+" и <strong>PageSpeed Insights API</strong>."
 
 #: includes/admin/settings-api.php:101
 msgid "Enter your Programmable Search Engine ID"
@@ -942,9 +1007,13 @@ msgstr "Введите ID вашей программируемой поиско
 
 #. translators: %s: Link to Programmable Search Engine.
 #: includes/admin/settings-api.php:106
-#, php-format
-msgid "Required for the Auto-Linking Assistant to find external links. Create one at <a href=\"%s\" target=\"_blank\">Programmable Search Engine</a>."
-msgstr "Требуется для помощника авто-перелинковки для поиска внешних ссылок. Создайте его в <a href=\"%s\" target=\"_blank\">Programmable Search Engine</a>."
+#, php-format, python-format
+msgid ""
+"Required for the Auto-Linking Assistant to find external links. Create one at <a href=\"%s\" "
+"target=\"_blank\">Programmable Search Engine</a>."
+msgstr ""
+"Требуется для помощника авто-перелинковки для поиска внешних ссылок. Создайте его в <a "
+"href=\"%s\" target=\"_blank\">Programmable Search Engine</a>."
 
 #: includes/admin/settings-api.php:126
 msgid "Enter your OAuth Client ID"
@@ -952,13 +1021,21 @@ msgstr "Введите ваш OAuth Client ID"
 
 #. translators: %s: Link to Google Cloud Console Credentials.
 #: includes/admin/settings-api.php:131
-#, php-format
-msgid "Required for the Backlink Audit tool. Create credentials in the <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> and ensure you have enabled the <strong>Google Search Console API</strong>."
-msgstr "Требуется для инструмента аудита обратных ссылок. Создайте учетные данные в <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> и убедитесь, что включили <strong>Google Search Console API</strong>."
+#, php-format, python-format
+msgid ""
+"Required for the Backlink Audit tool. Create credentials in the <a href=\"%s\" "
+"target=\"_blank\">Google Cloud Console</a> and ensure you have enabled the <strong>Google Search "
+"Console API</strong>."
+msgstr ""
+"Требуется для инструмента аудита обратных ссылок. Создайте учетные данные в <a href=\"%s\" "
+"target=\"_blank\">Google Cloud Console</a> и убедитесь, что включили <strong>Google Search "
+"Console API</strong>."
 
 #: includes/admin/settings-api.php:142
 msgid "You MUST add the following URL as an \"Authorized redirect URI\" in your Google Cloud credentials:"
-msgstr "Вы ДОЛЖНЫ добавить следующий URL в качестве «Разрешенного URI перенаправления» в ваших учетных данных Google Cloud:"
+msgstr ""
+"Вы ДОЛЖНЫ добавить следующий URL в качестве «Разрешенного URI перенаправления» в ваших учетных "
+"данных Google Cloud:"
 
 #: includes/admin/settings-api.php:157
 msgid "Enter your OAuth Client Secret"
@@ -970,11 +1047,17 @@ msgstr "Секрет клиента (Client Secret) для ваших учетн
 
 #: includes/admin/settings-api.php:173
 msgid "e.g., technology updates, medical research summaries, or small business marketing tips."
-msgstr "например: последние новости технологий, обзоры медицинских исследований или узоры вязания для начинающих."
+msgstr ""
+"например: последние новости технологий, обзоры медицинских исследований или узоры вязания для "
+"начинающих."
 
 #: includes/admin/settings-api.php:175
-msgid "Briefly describe your site's main topic. This will provide crucial context to the AI for generating more relevant and specialized metadata."
-msgstr "Кратко опишите основную тему вашего сайта. Это предоставит ИИ важный контекст для генерации более релевантных и специализированных метаданных."
+msgid ""
+"Briefly describe your site's main topic. This will provide crucial context to the AI for "
+"generating more relevant and specialized metadata."
+msgstr ""
+"Кратко опишите основную тему вашего сайта. Это предоставит ИИ важный контекст для генерации более"
+" релевантных и специализированных метаданных."
 
 #: includes/admin/settings-api.php:185
 msgid "Gemini 2.0 Flash (Recommended)"
@@ -1005,12 +1088,20 @@ msgid "Activate PRO License to use this feature."
 msgstr "Активируйте PRO лицензию, чтобы использовать эту функцию."
 
 #: includes/admin/settings-api.php:235
-msgid "No content types selected for scanning. Please select content types in the \"Scan Content Types\" setting above."
-msgstr "Не выбраны типы контента для сканирования. Пожалуйста, выберите типы контента в настройке «Сканировать типы контента» выше."
+msgid ""
+"No content types selected for scanning. Please select content types in the \"Scan Content Types\""
+" setting above."
+msgstr ""
+"Не выбраны типы контента для сканирования. Пожалуйста, выберите типы контента в настройке "
+"«Сканировать типы контента» выше."
 
 #: includes/admin/settings-api.php:239
-msgid "Select which ACF fields should be read by the AI for each content type. Only simple text-based fields are shown."
-msgstr "Выберите, какие поля ACF должен читать ИИ для каждого типа контента. Показываются только простые текстовые поля."
+msgid ""
+"Select which ACF fields should be read by the AI for each content type. Only simple text-based "
+"fields are shown."
+msgstr ""
+"Выберите, какие поля ACF должен читать ИИ для каждого типа контента. Показываются только простые "
+"текстовые поля."
 
 #: includes/admin/settings-api.php:290
 msgid "No compatible ACF fields (text, textarea, etc.) were found for the selected content types."
@@ -1022,7 +1113,9 @@ msgstr "Совместимый SEO-плагин не обнаружен (Yoast, 
 
 #: includes/admin/settings-api.php:319
 msgid "Please install and activate a compatible plugin for SEO Magic to save the generated metadata."
-msgstr "Пожалуйста, установите и активируйте совместимый плагин, чтобы SEO Magic мог сохранять сгенерированные метаданные."
+msgstr ""
+"Пожалуйста, установите и активируйте совместимый плагин, чтобы SEO Magic мог сохранять "
+"сгенерированные метаданные."
 
 #: includes/admin/settings-api.php:320
 msgid "No plugin detected"
@@ -1051,11 +1144,17 @@ msgstr "All in One SEO (AIOSEO)"
 
 #: includes/admin/settings-api.php:348
 msgid "Choose the SEO plugin where the data will be saved. Only active plugins are selectable."
-msgstr "Выберите SEO-плагин, в который будут сохраняться данные. Доступны для выбора только активные плагины."
+msgstr ""
+"Выберите SEO-плагин, в который будут сохраняться данные. Доступны для выбора только активные "
+"плагины."
 
 #: includes/admin/settings-api.php:351
-msgid "Warning: More than one active SEO plugin detected. It is recommended to use only one to avoid conflicts."
-msgstr "Внимание: Обнаружено более одного активного SEO-плагина. Рекомендуется использовать только один во избежание конфликтов."
+msgid ""
+"Warning: More than one active SEO plugin detected. It is recommended to use only one to avoid "
+"conflicts."
+msgstr ""
+"Внимание: Обнаружено более одного активного SEO-плагина. Рекомендуется использовать только один "
+"во избежание конфликтов."
 
 #: includes/admin/settings-api.php:360
 msgid "Spanish"
@@ -1127,7 +1226,9 @@ msgstr "Как часто Автопилот будет сканировать �
 
 #: includes/admin/settings-api.php:415
 msgid "Generate metadata (Alt Text, Title, etc.) automatically when a new image is uploaded."
-msgstr "Генерировать метаданные (Alt текст, Заголовок и т.д.) автоматически при загрузке нового изображения."
+msgstr ""
+"Генерировать метаданные (Alt текст, Заголовок и т.д.) автоматически при загрузке нового "
+"изображения."
 
 #: includes/admin/settings-api.php:418
 msgid "This feature will process any new image added to the Media Library."
@@ -1283,13 +1384,11 @@ msgstr "Целевая запись не имеет валидной ссылк�
 msgid "Could not insert the link. The phrase might already be linked or was not found in the content."
 msgstr "Не удалось вставить ссылку. Фраза, возможно, уже является ссылкой или не найдена в контенте."
 
-#: includes/ajax/class-smg-ajax-linking-handler.php:286
-#: includes/enqueue.php:394
+#: includes/ajax/class-smg-ajax-linking-handler.php:286 includes/enqueue.php:394
 msgid "Link inserted successfully!"
 msgstr "Ссылка успешно вставлена!"
 
-#: includes/ajax/class-smg-ajax-media-handler.php:98
-#: includes/ajax/class-smg-ajax-media-handler.php:135
+#: includes/ajax/class-smg-ajax-media-handler.php:98 includes/ajax/class-smg-ajax-media-handler.php:135
 #: includes/ajax/class-smg-ajax-media-handler.php:156
 #: includes/ajax/class-smg-ajax-media-handler.php:176
 msgid "Permission denied or invalid attachment ID."
@@ -1353,13 +1452,22 @@ msgstr "Не удалось прочитать загруженный файл."
 
 #. translators: %s: The URL to activate the Google API.
 #: includes/ajax/class-smg-google-auth-handler.php:550
-#, php-format
-msgid "The <strong>Google Search Console API</strong> is not enabled. Please <a href=\"%s\" target=\"_blank\">click here to enable it</a>, wait a few minutes, and then refresh this page."
-msgstr "<strong>Google Search Console API</strong> не включен. Пожалуйста, <a href=\"%s\" target=\"_blank\">нажмите здесь, чтобы включить его</a>, подождите несколько минут и обновите страницу."
+#, php-format, python-format
+msgid ""
+"The <strong>Google Search Console API</strong> is not enabled. Please <a href=\"%s\" "
+"target=\"_blank\">click here to enable it</a>, wait a few minutes, and then refresh this page."
+msgstr ""
+"<strong>Google Search Console API</strong> не включен. Пожалуйста, <a href=\"%s\" "
+"target=\"_blank\">нажмите здесь, чтобы включить его</a>, подождите несколько минут и обновите "
+"страницу."
 
 #: includes/ajax/class-smg-google-auth-handler.php:558
-msgid "No sites found in your Google Search Console account. Make sure the connected account has access to at least one property."
-msgstr "В вашем аккаунте Google Search Console не найдено сайтов. Убедитесь, что подключенный аккаунт имеет доступ хотя бы к одному ресурсу."
+msgid ""
+"No sites found in your Google Search Console account. Make sure the connected account has access "
+"to at least one property."
+msgstr ""
+"В вашем аккаунте Google Search Console не найдено сайтов. Убедитесь, что подключенный аккаунт "
+"имеет доступ хотя бы к одному ресурсу."
 
 #: includes/ajax/class-smg-google-auth-handler.php:575
 msgid "Google OAuth Client ID is not configured in the settings."
@@ -1394,9 +1502,11 @@ msgstr "Достигнут лимит запросов в минуту (%1$d RPM
 
 #. translators: %s: The AI model name.
 #: includes/api-calls.php:85
-#, php-format
+#, php-format, python-format
 msgid "Could not obtain a lock for %s model to check the rate limit. The system may be busy."
-msgstr "Не удалось получить блокировку для модели %s для проверки лимита частоты. Система может быть занята."
+msgstr ""
+"Не удалось получить блокировку для модели %s для проверки лимита частоты. Система может быть "
+"занята."
 
 #: includes/api-calls.php:110
 msgid "The Gemini API key is not configured."
@@ -1404,13 +1514,13 @@ msgstr "Ключ Gemini API не настроен."
 
 #. translators: %s: The reason provided by the API.
 #: includes/api-calls.php:144
-#, php-format
+#, php-format, python-format
 msgid "The AI returned an empty or blocked response. (Reason: %s)"
 msgstr "ИИ вернул пустой или заблокированный ответ. (Причина: %s)"
 
 #. translators: %d: The HTTP status code.
 #: includes/api-calls.php:174
-#, php-format
+#, php-format, python-format
 msgid "Client error (%d)."
 msgstr "Ошибка клиента (%d)."
 
@@ -1430,8 +1540,8 @@ msgstr "ИИ вернул пустой ответ."
 msgid "The AI response was not valid JSON."
 msgstr "Ответ ИИ не был валидным JSON."
 
-#: includes/api-calls.php:437 includes/api-calls.php:490
-#: includes/api-calls.php:532 includes/api-calls.php:710
+#: includes/api-calls.php:437 includes/api-calls.php:490 includes/api-calls.php:532
+#: includes/api-calls.php:710
 msgid "This feature requires the PRO version."
 msgstr "Эта функция требует PRO версию."
 
@@ -1481,7 +1591,7 @@ msgstr "Элементы для пересчета не найдены."
 
 #. translators: %d: total number of items.
 #: includes/cli-commands.php:53
-#, php-format
+#, php-format, python-format
 msgid "Recalculating %d item"
 msgid_plural "Recalculating %d items"
 msgstr[0] "Пересчет %d элемента"
@@ -1498,25 +1608,25 @@ msgstr "Пожалуйста, укажите верный ID записи или
 
 #. translators: %d: The ID of the item that was not found.
 #: includes/cli-commands.php:111
-#, php-format
+#, php-format, python-format
 msgid "No item found with ID %d."
 msgstr "Элемент с ID %d не найден."
 
 #. translators: %d: The ID of the image being processed.
 #: includes/cli-commands.php:119
-#, php-format
+#, php-format, python-format
 msgid "Generating metadata for image ID %d..."
 msgstr "Генерация метаданных для ID изображения %d..."
 
 #. translators: %d: The ID of the content item being processed.
 #: includes/cli-commands.php:129
-#, php-format
+#, php-format, python-format
 msgid "Generating metadata for content ID %d..."
 msgstr "Генерация метаданных для ID контента %d..."
 
 #. translators: %d: The ID of the item that was successfully processed.
 #: includes/cli-commands.php:138
-#, php-format
+#, php-format, python-format
 msgid "Metadata generated and saved successfully for item ID %d."
 msgstr "Метаданные успешно сгенерированы и сохранены для элемента ID %d."
 
@@ -1630,6 +1740,7 @@ msgid "On Hold..."
 msgstr "В ожидании..."
 
 #: includes/enqueue.php:310
+#, python-brace-format
 msgid "Processing {current} of {total}..."
 msgstr "Обработка {current} из {total}..."
 
@@ -1690,6 +1801,7 @@ msgid "Loading data..."
 msgstr "Загрузка данных..."
 
 #: includes/enqueue.php:325
+#, python-brace-format
 msgid "Error loading metadata: {message}"
 msgstr "Ошибка загрузки метаданных: {message}"
 
@@ -1698,18 +1810,22 @@ msgid "Data saved successfully."
 msgstr "Данные успешно сохранены."
 
 #: includes/enqueue.php:327
+#, python-brace-format
 msgid "Error saving data: {message}"
 msgstr "Ошибка сохранения данных: {message}"
 
 #: includes/enqueue.php:328
+#, python-brace-format
 msgid "Error generating: {message}"
 msgstr "Ошибка генерации: {message}"
 
 #: includes/enqueue.php:330
+#, python-brace-format
 msgid "Editing: {title}"
 msgstr "Редактирование: {title}"
 
 #: includes/enqueue.php:331
+#, python-brace-format
 msgid "Editing Image: {title}"
 msgstr "Редактирование изображения: {title}"
 
@@ -1758,10 +1874,12 @@ msgid "Connection Error:"
 msgstr "Ошибка соединения:"
 
 #: includes/enqueue.php:343
+#, python-brace-format
 msgid "Processing content... ({processed} of {total})"
 msgstr "Обработка контента... ({processed} из {total})"
 
 #: includes/enqueue.php:344
+#, python-brace-format
 msgid "Processing images... ({processed} of {total})"
 msgstr "Обработка изображений... ({processed} из {total})"
 
@@ -1774,8 +1892,11 @@ msgid "✅ Excellent quality: The image is over 1200px wide."
 msgstr "✅ Отличное качество: ширина изображения более 1200px."
 
 #: includes/enqueue.php:347
+#, python-brace-format
 msgid "⚠️ Recommendation: For high quality, use images at least 1200px wide. This one is {width}px."
-msgstr "⚠️ Рекомендация: Для высокого качества используйте изображения шириной не менее 1200px. Ширина этого: {width}px."
+msgstr ""
+"⚠️ Рекомендация: Для высокого качества используйте изображения шириной не менее 1200px. Ширина "
+"этого: {width}px."
 
 #: includes/enqueue.php:348
 msgid "No posts found."
@@ -1834,6 +1955,7 @@ msgid "Draft created! Redirecting..."
 msgstr "Черновик создан! Перенаправление..."
 
 #: includes/enqueue.php:365
+#, python-brace-format
 msgid "Error creating draft: {message}"
 msgstr "Ошибка создания черновика: {message}"
 
@@ -2011,7 +2133,7 @@ msgstr "Лицензионный ключ"
 
 #. translators: %s: Product ID associated with the license.
 #: includes/license-handler.php:242
-#, php-format
+#, php-format, python-format
 msgid "Active for Product ID: %s"
 msgstr "Активна для ID продукта: %s"
 
@@ -2098,11 +2220,14 @@ msgstr "Maira Foresto"
 #. Author URI of the plugin/theme
 msgid "https://calliope.com.ar/"
 msgstr "https://calliope.com.ar/"
+
 msgid "Set up your Gemini API key first"
 msgstr "Сначала настройте ключ API Gemini"
 
 msgid "Before using SEO Magic, add your Google Gemini API key. This activates the plugin features."
-msgstr "Перед использованием SEO Magic добавьте свой ключ API Google Gemini. Это активирует функции плагина."
+msgstr ""
+"Перед использованием SEO Magic добавьте свой ключ API Google Gemini. Это активирует функции "
+"плагина."
 
 msgid "This Gemini API key is not valid yet"
 msgstr "Этот ключ API Gemini пока недействителен"
@@ -2110,8 +2235,12 @@ msgstr "Этот ключ API Gemini пока недействителен"
 msgid "We could not validate your Gemini API key yet"
 msgstr "Мы пока не смогли проверить ваш ключ API Gemini"
 
-msgid "Gemini API key = key for AI features. SEO Magic license = commercial license. They are not the same, and pasting the license here does not activate Gemini."
-msgstr "Ключ API Gemini = ключ для функций ИИ. Лицензия SEO Magic = коммерческая лицензия. Это не одно и то же, и вставка лицензии сюда не активирует Gemini."
+msgid ""
+"Gemini API key = key for AI features. SEO Magic license = commercial license. They are not the "
+"same, and pasting the license here does not activate Gemini."
+msgstr ""
+"Ключ API Gemini = ключ для функций ИИ. Лицензия SEO Magic = коммерческая лицензия. Это не одно и "
+"то же, и вставка лицензии сюда не активирует Gemini."
 
 msgid "How to get your Gemini API"
 msgstr "Как получить ключ API Gemini"
@@ -2127,3 +2256,480 @@ msgstr "Оставить отзыв на 5 звезд"
 
 msgid "plugin desactivado"
 msgstr "плагин деактивирован"
+
+#: includes/enqueue.php:1
+#, python-brace-format
+msgid ""
+"Images: {completed} optimized, {failed} failed, {skipped} not processed, {uncertain} unconfirmed,"
+" {pending} pending, of {total}."
+msgstr ""
+"Изображения: {completed} оптимизировано, {failed} с ошибками, {skipped} не обработано, "
+"{uncertain} не подтверждено, {pending} в ожидании, всего {total}."
+
+#: includes/enqueue.php:1
+msgid "Processing images sequentially."
+msgstr "Последовательная обработка изображений."
+
+#: includes/enqueue.php:1
+msgid "An unfinished batch was found. Cancel it before starting a new selection."
+msgstr "Обнаружена незавершённая пакетная обработка. Отмените её перед новым выбором."
+
+#: includes/enqueue.php:1
+msgid "Waiting before processing the next image."
+msgstr "Ожидание перед обработкой следующего изображения."
+
+#: includes/enqueue.php:1
+msgid ""
+"The selected Gemini model has exhausted its quota. The batch ended automatically. Choose a model "
+"with available quota in Settings before starting a new batch."
+msgstr ""
+"Квота выбранной модели Gemini исчерпана. Пакетная обработка завершена автоматически. Перед новым "
+"запуском выберите в настройках модель с доступной квотой."
+
+#: includes/enqueue.php:1
+msgid ""
+"The batch ended because a configuration or permission error prevents further processing. Review "
+"Settings before starting again."
+msgstr ""
+"Обработка завершена из-за ошибки настройки или разрешений. Перед повторным запуском проверьте "
+"настройки."
+
+#: includes/enqueue.php:1
+msgid "Batch cancelled. Confirm any unconfirmed image before trying again."
+msgstr "Обработка отменена. Проверьте неподтверждённые изображения перед повторной попыткой."
+
+#: includes/enqueue.php:1
+msgid "Open Settings"
+msgstr "Открыть настройки"
+
+#: includes/enqueue.php:1
+msgid "Not processed"
+msgstr "Не обработано"
+
+#: includes/enqueue.php:1
+msgid "Unconfirmed"
+msgstr "Не подтверждено"
+
+#: includes/enqueue.php:1
+msgid "Not processed because the batch was cancelled."
+msgstr "Не обработано из-за отмены пакетной обработки."
+
+#: includes/enqueue.php:1
+msgid "The image could not be processed."
+msgstr "Не удалось обработать изображение."
+
+#: includes/enqueue.php:1
+msgid "WordPress could not confirm the saved result. Review the image before retrying."
+msgstr ""
+"WordPress не смог подтвердить сохранённый результат. Проверьте изображение перед повторной "
+"попыткой."
+
+#: includes/enqueue.php:1
+msgid "The selected Gemini model has exhausted its quota."
+msgstr "Квота выбранной модели Gemini исчерпана."
+
+#: includes/enqueue.php:1
+msgid "Gemini is temporarily unavailable. This image was skipped."
+msgstr "Gemini временно недоступен. Изображение пропущено."
+
+#: includes/enqueue.php:1
+msgid "Gemini returned an incomplete response. This image was skipped."
+msgstr "Gemini вернул неполный ответ. Изображение пропущено."
+
+#: includes/enqueue.php:1
+msgid "Gemini rate-limited this image request."
+msgstr "Gemini ограничил частоту запросов для этого изображения."
+
+#: includes/enqueue.php:1
+msgid "This image changed during processing. Its manual edits were kept."
+msgstr "Изображение изменилось во время обработки. Ручные правки сохранены."
+
+#: includes/enqueue.php:1
+msgid "Only supported static Elementor text is shown here. Widgets, links and design stay unchanged."
+msgstr ""
+"Здесь показан только поддерживаемый статический текст Elementor. Виджеты, ссылки и дизайн не "
+"изменяются."
+
+#: includes/enqueue.php:1
+msgid "This Elementor page has no supported static text to optimize. You can still edit its SEO metadata."
+msgstr ""
+"На этой странице Elementor нет поддерживаемого статического текста для оптимизации. Метаданные "
+"SEO по-прежнему можно редактировать."
+
+#: includes/integrations/elementor-sync.php:1
+msgid ""
+"The Elementor page or its text map changed. Reload the page in Content Assistant before "
+"continuing."
+msgstr "Страница Elementor или её карта текста изменилась. Перезагрузите страницу в помощнике по контенту."
+
+#: includes/integrations/elementor-sync.php:1
+msgid "The proposal changed a protected Elementor text segment. No content was saved."
+msgstr "Предложение изменило защищённый текстовый сегмент Elementor. Контент не сохранён."
+
+#: includes/integrations/elementor-sync.php:1
+msgid "WordPress could not confirm the Elementor text update. Reload the page before trying again."
+msgstr ""
+"WordPress не смог подтвердить обновление текста Elementor. Перезагрузите страницу перед повторной"
+" попыткой."
+
+#: includes/integrations/elementor-sync.php:1
+msgid "Cancelling…"
+msgstr "Отмена…"
+
+#: includes/integrations/elementor-sync.php:1
+msgid "Image processing finished."
+msgstr "Обработка изображений завершена."
+
+#: includes/integrations/elementor-sync.php:1
+msgid "Another tab is processing this batch. Cancel it from that tab."
+msgstr "Этот пакет обрабатывается в другой вкладке. Отмените его в той вкладке."
+
+#: includes/integrations/elementor-sync.php:1
+msgid ""
+"Browser storage is unavailable. This batch can run, but its progress may not survive closing this"
+" tab."
+msgstr ""
+"Хранилище браузера недоступно. Обработка возможна, но прогресс может быть потерян при закрытии "
+"вкладки."
+
+#: includes/enqueue.php:1
+msgid "Edit Manually"
+msgstr "Редактировать вручную"
+
+#: includes/integrations/elementor-sync.php:1
+msgid "The provider connection ended without a confirmed result. Review this image before retrying."
+msgstr ""
+"Соединение с провайдером завершилось без подтверждённого результата. Проверьте изображение перед "
+"повторной попыткой."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "AI provider setup"
+msgstr "Настройка поставщика ИИ"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "OpenRouter API access verified and key saved securely. No content was generated."
+msgstr "Доступ к API OpenRouter проверен, ключ безопасно сохранён. Контент не создавался."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "OpenRouter rejected the key. Check it and try again. Your saved key was not replaced."
+msgstr "OpenRouter отклонил ключ. Проверьте его и повторите попытку. Сохранённый ключ не заменён."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "OpenRouter API access could not be verified. Your saved key was not replaced."
+msgstr "Не удалось проверить доступ к API OpenRouter. Сохранённый ключ не заменён."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "The key could not be saved securely. Your saved key was not replaced."
+msgstr "Не удалось безопасно сохранить ключ. Сохранённый ключ не заменён."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "OpenRouter key removed."
+msgstr "Ключ OpenRouter удалён."
+
+#: includes/admin/openrouter-preview.php:1
+msgid ""
+"Connection test only. SEO generation still uses your existing Gemini settings until the "
+"OpenRouter service is ready."
+msgstr ""
+"Только проверка подключения. Для генерации SEO по-прежнему используются текущие настройки Gemini,"
+" пока сервис OpenRouter не будет готов."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Use your own OpenRouter API key. Model usage is billed by OpenRouter, not SEO Magic."
+msgstr ""
+"Используйте собственный ключ API OpenRouter. Использование моделей оплачивается в OpenRouter, а "
+"не в SEO Magic."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Create an OpenRouter API key"
+msgstr "Создать ключ API OpenRouter"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Name the key SEO Magic. Tags are optional."
+msgstr "Назовите ключ SEO Magic. Теги необязательны."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Choose an expiration date or no expiration."
+msgstr "Выберите дату окончания действия или вариант без срока действия."
+
+#: includes/admin/openrouter-preview.php:1
+msgid ""
+"For free testing, use a zero-dollar credit limit if available. Do not purchase credits. Free "
+"models have request limits."
+msgstr ""
+"Для бесплатного тестирования установите лимит в ноль долларов, если это возможно. Не покупайте "
+"кредиты. У бесплатных моделей есть ограничения на запросы."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Copy your key and paste it below. Keep it private."
+msgstr "Скопируйте ключ и вставьте его ниже. Храните его в тайне."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Free requests share an account-wide daily limit. Changing free models does not reset this limit."
+msgstr ""
+"Бесплатные запросы имеют общий суточный лимит на аккаунт. Смена бесплатной модели не сбрасывает "
+"лимит."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Free models and limits"
+msgstr "Бесплатные модели и лимиты"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Privacy Policy"
+msgstr "Политика конфиденциальности"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "OpenRouter API Key"
+msgstr "Ключ API OpenRouter"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Key saved; leave blank to test again."
+msgstr "Ключ сохранён; оставьте поле пустым для повторной проверки."
+
+#: includes/admin/openrouter-preview.php:1
+msgid ""
+"Testing sends only your API key to OpenRouter to check access. It does not send your content or "
+"generate a response."
+msgstr ""
+"При проверке в OpenRouter отправляется только ключ API для проверки доступа. Ваш контент не "
+"отправляется, ответ не генерируется."
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Test and save key"
+msgstr "Проверить и сохранить ключ"
+
+#: includes/admin/openrouter-preview.php:1
+msgid "Remove OpenRouter key"
+msgstr "Удалить ключ OpenRouter"
+
+msgid "AI Provider"
+msgstr "Поставщик ИИ"
+
+msgid ""
+"Choose your AI provider, then tell SEO Magic what you want to optimize. You can also start with "
+"manual tools."
+msgstr ""
+"Выберите поставщика ИИ и укажите, что SEO Magic должен оптимизировать. Можно начать с ручных "
+"инструментов."
+
+msgid "Can I finish the guide without an AI key?"
+msgstr "Можно ли завершить настройку без ключа ИИ?"
+
+msgid "Who pays for API usage?"
+msgstr "Кто оплачивает использование API?"
+
+msgid "OpenRouter is selected for AI generation on this QA installation."
+msgstr "OpenRouter выбран для генерации ИИ в этой тестовой установке."
+
+msgid "Google Gemini is selected for AI generation."
+msgstr "Google Gemini выбран для генерации ИИ."
+
+msgid "QA generation uses only the automatic free-model router (openrouter/free). No paid fallback."
+msgstr ""
+"Тестовая генерация использует только автоматический маршрутизатор бесплатных моделей "
+"(openrouter/free). Без платной замены."
+
+msgid "Use OpenRouter for AI generation"
+msgstr "Использовать OpenRouter для генерации ИИ"
+
+msgid "Use Google Gemini for AI generation"
+msgstr "Использовать Google Gemini для генерации ИИ"
+
+msgid "OpenRouter generation is not enabled on this installation."
+msgstr "Генерация через OpenRouter в этой установке не включена."
+
+msgid ""
+"OpenRouter daily free quota is exhausted. Wait for the reset or choose another AI provider in "
+"Settings."
+msgstr ""
+"Бесплатная дневная квота OpenRouter исчерпана. Дождитесь сброса или выберите другого поставщика "
+"ИИ в настройках."
+
+msgid "OpenRouter is temporarily unavailable. Try again later."
+msgstr "OpenRouter временно недоступен. Попробуйте позже."
+
+msgid "OpenRouter is rate limiting requests. Wait before starting a new request."
+msgstr "OpenRouter ограничивает частоту запросов. Подождите перед новым запросом."
+
+msgid "The AI response was incomplete. No draft was saved."
+msgstr "Ответ ИИ был неполным. Черновик не сохранён."
+
+msgid "OpenRouter rejected the request because of your credit limit. Check your OpenRouter account."
+msgstr "OpenRouter отклонил запрос из-за лимита кредитов. Проверьте свой аккаунт."
+
+msgid ""
+"AI generation sends selected content or images through SEO Magic Workers to OpenRouter and its "
+"model providers. Review their privacy policies before enabling generation."
+msgstr ""
+"Генерация ИИ отправляет выбранный контент или изображения через Workers SEO Magic в OpenRouter и "
+"поставщикам моделей. Перед включением ознакомьтесь с их политиками конфиденциальности."
+
+msgid "Automatic — free models"
+msgstr "Автоматически — бесплатные модели"
+
+msgid "OpenRouter daily free quota is exhausted."
+msgstr "Бесплатная дневная квота OpenRouter исчерпана."
+
+msgid "OpenRouter is temporarily unavailable. This image was skipped."
+msgstr "OpenRouter временно недоступен. Изображение пропущено."
+
+msgid "The AI response was incomplete. This image was skipped."
+msgstr "Ответ ИИ был неполным. Изображение пропущено."
+
+msgid "OpenRouter rate-limited this image request."
+msgstr "OpenRouter ограничил частоту запросов для этого изображения."
+
+msgid ""
+"Personal costs USD 39 for one production website; Agency costs USD 69 for up to ten. Both include"
+" the same Pro tools for 365 days, manual renewal and a 7-day refund guarantee. AI provider "
+"charges are separate. Check the final price at checkout."
+msgstr ""
+"Personal стоит 39 USD за один рабочий сайт; Agency — 69 USD за десять сайтов или меньше. Оба "
+"включают одинаковые инструменты Pro на 365 дней, ручное продление и гарантию возврата 7 дней. "
+"Услуги ИИ оплачиваются отдельно. Итоговая цена при оплате."
+
+msgid "Activity"
+msgstr "Активность"
+
+msgid "Refresh models"
+msgstr "Обновить модели"
+
+msgid "Set a positive API key limit, for example USD 1, without adding credits. Select free models only."
+msgstr ""
+"Установите положительный лимит для ключа API, например 1 доллар США, не пополняя баланс. "
+"Выбирайте только бесплатные модели."
+
+msgid "The model list is unavailable. Refresh the models or use the automatic free router."
+msgstr "Список моделей недоступен. Обновите его или используйте автоматический выбор бесплатных моделей."
+
+msgid "Use default model"
+msgstr "Использовать модель по умолчанию"
+
+msgid "Recent AI requests"
+msgstr "Недавние запросы ИИ"
+
+msgid "The AI provider changed. Start a new request."
+msgstr "Поставщик ИИ изменился. Начните новый запрос."
+
+msgid "Choose a free OpenRouter model in Settings."
+msgstr "Выберите бесплатную модель OpenRouter в настройках."
+
+msgid "The selected OpenRouter model is unavailable. Choose another free model in Settings."
+msgstr "Выбранная модель OpenRouter недоступна. Выберите другую бесплатную модель в настройках."
+
+#, python-brace-format
+msgid ""
+"Items: {completed} optimized, {failed} failed, {skipped} not processed, {uncertain} unconfirmed, "
+"of {total}."
+msgstr ""
+"Элементы: оптимизировано {completed}, ошибок {failed}, не обработано {skipped}, не подтверждено "
+"{uncertain}, всего {total}."
+
+msgid "Waiting before processing the next item."
+msgstr "Ожидание перед обработкой следующего элемента."
+
+msgid "Recent AI errors and request diagnostics are shown here."
+msgstr "Здесь показаны недавние ошибки ИИ и диагностика запросов."
+
+msgid "No recent errors logged."
+msgstr "Недавних ошибок не зарегистрировано."
+
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "Select an available model"
+msgstr "Выберите доступную модель"
+
+msgid ""
+"Paid models and any billable Gemini usage are charged directly by Google, independently of SEO "
+"Magic Pro. Buying Pro does not require a paid Gemini plan."
+msgstr ""
+"Платные модели и любое тарифицируемое использование Gemini оплачиваются напрямую Google, "
+"независимо от SEO Magic Pro. Покупка Pro не требует платного тарифа Gemini."
+
+msgid ""
+"Start with 3.8 Flash. Use 3.6 Flash as an alternative or 3.5 Flash-Lite for many short tasks. "
+"Actual access and token limits depend on your Google project."
+msgstr ""
+"Начните с 3.8 Flash. Используйте 3.6 Flash как альтернативу или 3.5 Flash-Lite для множества "
+"коротких задач. Доступ и лимиты токенов зависят от вашего проекта Google."
+
+msgid "Enable paid Gemini models"
+msgstr "Разрешить платные модели Gemini"
+
+msgid ""
+"Save changes to enable paid model selection. Google may charge for every request, including "
+"automatic tasks. Paid models are never selected as automatic fallbacks."
+msgstr ""
+"Сохраните изменения, чтобы разрешить выбор платных моделей. Google может взимать плату за каждый "
+"запрос, включая автоматические задачи. Платные модели никогда не выбираются автоматически в "
+"качестве замены."
+
+msgid "Google API paid only"
+msgstr "Только платный API Google"
+
+msgid ""
+"Choose your AI provider and then select the model you want to use. Providers offer free and paid "
+"models with different token and request limits. Usage depends on your own API account."
+msgstr ""
+"Выберите поставщика ИИ, а затем нужную модель. Доступны бесплатные и платные модели с разными "
+"лимитами токенов и запросов. Использование зависит от вашей собственной учётной записи API."
+
+msgid ""
+"Choose a model based on the tokens and requests available in your API project. Free access is "
+"subject to Google quotas; paid-only models require billing."
+msgstr ""
+"Выберите модель с учётом доступных токенов и запросов в вашем проекте API. Бесплатный доступ "
+"ограничен квотами Google; для исключительно платных моделей требуется включить оплату."
+
+msgid "No editable text segments could be safely prepared. Your original content was kept unchanged."
+msgstr "Не удалось безопасно подготовить редактируемые фрагменты текста. Исходное содержимое не изменено."
+
+msgid "The AI did not produce any safe text changes. Your original content was kept unchanged."
+msgstr ""
+"ИИ не предложил изменений текста, которые можно было безопасно проверить. Исходное содержимое не "
+"изменено."
+
+msgid "The protected text map could not be reconstructed."
+msgstr "Не удалось восстановить карту защищённого текста."
+
+msgid ""
+"Text segments changed: %1$d. Editable segments kept unchanged: %2$d. Other segments kept "
+"unchanged in the edit map: %3$d. Review the proposal before saving."
+msgstr ""
+"Изменённые фрагменты: %1$d. Редактируемые фрагменты без изменений: %2$d. Другие неизменённые "
+"фрагменты в карте редактирования: %3$d. Проверьте предложение перед сохранением."
+
+msgid "Change AI model"
+msgstr "Изменить модель ИИ"
+
+msgid "Recent Activity"
+msgstr "Недавняя активность"
+
+#, python-format
+msgid "Showing the last %d AI actions performed in the plugin."
+msgstr "Показаны последние %d действий ИИ в плагине."
+
+msgid "Date"
+msgstr "Дата"
+
+msgid "Unsaved content"
+msgstr "Несохранённый контент"
+
+#: includes/core/metadata.php:129
+msgid "The selected image is no longer available."
+msgstr "Выбранное изображение больше недоступно."
+
+#: includes/core/metadata.php:129
+msgid ""
+"WordPress could not verify that the image metadata was saved. Review the image before trying "
+"again."
+msgstr ""
+"WordPress не смог подтвердить сохранение метаданных изображения. Проверьте изображение перед "
+"повторной попыткой."
+
+
+#: includes/ajax/class-smg-ajax-assistant-handler.php
+#, php-format
+msgid "Identical consecutive paragraphs removed: %d."
+msgstr "Удалено одинаковых последовательных абзацев: %d."

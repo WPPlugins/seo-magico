@@ -64,6 +64,7 @@ if ( ! function_exists( 'smg_get_admin_only_ajax_actions' ) ) {
 			'smg_get_recalculation_progress',
 			'smg_sh_start',
 			'smg_sh_next_batch',
+			'smg_sh_pagespeed',
 			'smg_run_site_health_analysis',
 
 			// Posts, archives and metadata screens.
@@ -88,6 +89,8 @@ if ( ! function_exists( 'smg_get_admin_only_ajax_actions' ) ) {
 			// Full Content Assistant admin page.
 			'smg_get_full_post_content',
 			'smg_assistant_optimize_content',
+			'smg_assistant_async_start',
+			'smg_assistant_async_poll',
 			'smg_assistant_save_post',
 			'smg_assistant_direct_save_post',
 			'smg_assistant_generate_faq',

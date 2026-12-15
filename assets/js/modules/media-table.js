@@ -6,11 +6,24 @@
 (function($) {
     'use strict';
 
+    function isGeminiReady() {
+        return !(window.smg_main_ajax && smg_main_ajax.gemini_ready === false);
+    }
+
+    function escapeAttribute(value) {
+        return $('<div/>').text(String(value || '')).html().replace(/"/g, '&quot;');
+    }
+
     /**
      * Loads and renders images in the media table.
      * This function is global (window.smgLoadMedia) to be callable from other modules.
      */
+    function queueBusy() {
+        var q=window.SMG_Queue;
+        return !!(q && (q.isBulkMode || q.isProcessing || q.isPaused || q.queue.length));
+    }
     window.smgLoadMedia = function() {
+        if(queueBusy()) return;
         var $mediaTableBody = $('#smg-media-table-body');
         if (!$mediaTableBody.length) return;
 
@@ -46,15 +59,19 @@
                     if (response.data.images.length > 0) {
                         $.each(response.data.images, function(index, image) {
                             var progressBar = `<div class="smg-progress-bar-container"><div class="smg-progress-bar" style="width:${image.coverage}%;"><span>${image.coverage}%</span></div></div>`;
+                            var generateTitle = isGeminiReady()
+                                ? (smg_main_ajax.i18n.mediaGenerate||'Generate SEO with AI')
+                                : ((smg_main_ajax.i18n && smg_main_ajax.i18n.geminiRequiredForGeneration) || 'Connect Gemini to use AI generation.');
+                            var generateAttrs = isGeminiReady() ? '' : ' disabled aria-disabled="true"';
                             
                           var row = `<tr data-id="${image.id}">
                                 <th class="check-column"><input type="checkbox" name="media[]" value="${image.id}"></th>
                                 <td>${image.thumbnail_html}</td>
-                                <td class="smg-title-cell"><strong>${image.title}</strong><br><small>${image.filename}</small></td>
+                                <td class="smg-title-cell"><strong>${escapeAttribute(image.title)}</strong><br><small>${escapeAttribute(image.filename)}</small></td>
                                 <td>${progressBar}</td>
                                 <td class="smg-actions-cell">
-                                    <div class="smg-row-actions"><button type="button" class="smg-action-button-gradient smg-generate-image-seo-button" title="Generate SEO with AI" data-id="${image.id}"><img src="${smg_main_ajax.icon_urls.icon_white}" alt="Icon" class="smg-action-icon"></button>
-                                    <button type="button" class="button icon smg-edit-button-media smg-action-button-neutral" title="Edit Manually" data-id="${image.id}" data-title="${image.title}"><span class="dashicons dashicons-edit"></span></button></div>
+                                    <div class="smg-row-actions"><button type="button" class="smg-action-button-gradient smg-generate-image-seo-button" title="${escapeAttribute(generateTitle)}"${generateAttrs} data-id="${image.id}"><img src="${smg_main_ajax.icon_urls.icon_white}" alt="Icon" class="smg-action-icon"></button>
+                                    <button type="button" class="button icon smg-edit-button-media smg-action-button-neutral" title="${escapeAttribute(smg_main_ajax.i18n.mediaEdit||'Edit Manually')}" data-id="${image.id}" data-title="${escapeAttribute(image.title)}"><span class="dashicons dashicons-edit"></span></button></div>
                                 </td>
                             </tr>`;
                             
@@ -70,6 +87,7 @@
                         $mediaTableBody.append('<tr><td colspan="5" class="smg-table-no-results">' + noResultsText + '</td></tr>');
                         // --- FIN MODIFICACIÓN ---
                     }
+                    $(document).trigger('smg:media-loaded');
                 } else {
                     // FIX: Removed inline style, added class
                     $mediaTableBody.html('<tr><td colspan="5" class="smg-table-no-results smg-error-text">' + smg_main_ajax.i18n.errorLoadingImages + '</td></tr>');
@@ -102,9 +120,11 @@
         // --- INICIO MODIFICACIÓN: Handler para BÚSQUEDA ---
         var searchTimeout;
         $('body').on('keyup', '#smg-media-search-input', function() {
+            if(queueBusy()) return;
             clearTimeout(searchTimeout);
             // Esperar 500ms después de que el usuario deja de escribir
             searchTimeout = setTimeout(function() {
+                if(queueBusy()) return;
                 $mediaTableBody.data('currentPage', 1); // Resetear a página 1 al buscar
                 window.smgLoadMedia();
             }, 500);
@@ -114,6 +134,7 @@
         // Handler for PAGINATION.
         $('#smg-media-pagination').on('click', 'a.page-numbers', function(e) {
             e.preventDefault();
+            if(queueBusy()) return;
             $mediaTableBody.data('currentPage', $(this).data('page'));
             window.smgLoadMedia();
         });
@@ -121,6 +142,7 @@
         // Handler for column SORTING.
         $mediaTable.on('click', 'th.sortable a', function(e) {
             e.preventDefault();
+            if(queueBusy()) return;
             var $th = $(this).closest('th');
             var newOrderBy = $th.data('sort-by');
             var currentOrderBy = $mediaTableBody.data('orderBy');

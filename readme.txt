@@ -1,10 +1,10 @@
-=== SEO Magic – Free AI SEO Assistant ===
+=== SEO Magic ===
 Contributors: mairaforesto
 Tags: seo, artificial intelligence, meta description, image seo, woocommerce
 Requires at least: 6.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.8
+Stable tag: 1.8.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -114,9 +114,9 @@ Learn more at https://seomagic.click/ and read the documentation at https://seom
 
 1. Install **SEO Magic – Free AI SEO Assistant** from the WordPress Plugins screen, or upload the `seo-magico` folder to `/wp-content/plugins/`.
 2. Activate the plugin.
-3. Open **SEO Magic → Settings**.
-4. Add your Google Gemini API key.
-5. Select your active SEO provider when applicable.
+3. Open **SEO Magic → Welcome** (the guide opens automatically when you first enter the dashboard on a new installation).
+4. Add and test your Google Gemini API key, choose your main settings, or continue without AI.
+5. Review the initial local sample and choose your first SEO task.
 6. Open **Metadata SEO**, **Multimedia SEO** or **Content Assistant**.
 7. Choose one incomplete item, generate a suggestion, review it and save your first improvement.
 
@@ -194,6 +194,27 @@ Use the WordPress.org support forum for SEO Magic Free. Pro support is handled t
 8. Site Health Audit with content priorities and technical SEO information.
 
 == Changelog ==
+
+= 1.8.3 =
+* Improved Content Assistant: independently editable visible post title and SEO fields, protected segment editing, and safe previews when the original body requires no changes.
+* Preserve links, figures, factual qualifications and original formatting during content optimization.
+* Remove exact consecutive duplicate standalone plain-text paragraphs and report removals in the preview.
+* Verify image title, alt text, caption and description after saving; report persistence failures accurately.
+* Improved batch pacing, cancellation, provider diagnostics and handling of incomplete or interrupted requests.
+* OpenRouter integration remains a restricted preview: free-model generation is available only on authorized test installations. Paid models are not selectable in this build.
+
+= 1.8.2 =
+* Simplified image batch cancellation and stopped automatic replay of ambiguous AI requests.
+* Clearer provider quota, truncated-response and timeout messages.
+* Extract known Elementor widget text for metadata; protect Elementor content from unsafe Assistant writes.
+* Welcome is the first submenu entry.
+
+= 1.8.1 =
+* Connect to the site-verified SEO Magic service with your own Gemini API key, without a Free license.
+* Improved Welcome setup, local SEO overview, and connection controls.
+* Improved AI content optimization, factual safeguards, and preservation of Gutenberg layouts and inline links.
+* Improved existing-site Pro license reconnection, explicit activation and release, and private update compatibility.
+* Updated WordPress 7.2 compatibility metadata.
 
 = 1.8 =
 * Fix: Replaced TinyMCE-dependent Gutenberg marker attributes with an out-of-band block map generated from the canonical `post_content` through `parse_blocks()`.
@@ -290,6 +311,12 @@ For the complete version history, see `changelog.txt` included with the plugin.
 
 == Upgrade Notice ==
 
+= 1.8.3 =
+Improved Assistant editing and image metadata persistence, safer bulk operations and clearer AI errors. OpenRouter generation remains restricted to authorized test installations.
+
+= 1.8.1 =
+Connect your own Gemini key to the new site-verified service. Pro users should update Free before installing Pro 1.4.8.
+
 = 1.7.5 =
 
 Adds Gutenberg-safe Content Assistant editing and WordPress 7.1 compatibility. Existing block layouts are preserved and unsafe structural rewrites are rejected instead of saved.
@@ -315,6 +342,14 @@ Adds direct tutorial links for setup, image metadata and SEO metadata workflows.
 Major stability and workflow update. Settings and generated metadata are preserved during the update.
 
 == External Services & Privacy ==
+
+= OpenRouter connection preview (QA only) =
+
+When an administrator explicitly tests an OpenRouter API key in Settings, SEO Magic sends the key as a bearer token to https://openrouter.ai/api/v1/key to verify access. No site content, images or generation prompts are sent. A successfully verified key is encrypted at rest in a separate WordPress option; it can be removed in the same settings screen. OpenRouter generation is disabled by default. The explicitly gated local QA mode (not for production sites) can send selected content or images via the authenticated VNext Workers to the OpenRouter free-model router and its downstream model providers. No paid fallback is permitted. Existing Gemini generation settings remain unchanged unless a QA administrator explicitly activates OpenRouter.
+
+OpenRouter terms: https://openrouter.ai/terms
+OpenRouter privacy policy: https://openrouter.ai/privacy
+
 
 SEO Magic uses external services only for features that require them. Review and configure these integrations before use.
 
@@ -350,6 +385,13 @@ Google Privacy Policy: https://policies.google.com/privacy
 = SEO Magic license server (Pro) =
 
 Pro sends the license key, site URL and basic version information for activation and status checks.
+
+When you connect SEO Magic, the service receives the site origin, random installation identifier, credential hashes and short-lived site proof. Free does not require a license. If Pro is installed and a license is configured, the Registry sends the license key and site proof to the official SEO Magic license server to verify the existing activation; this does not create another activation. Explicit activation and release use the License screen. The site-proof endpoint exposes only a temporary digest. The Registry forwards AI requests and your Gemini API key to the appropriate service and Google when you use an AI feature. Disconnect the service before removing the plugin. Manual editing remains available without a connection. The service connection currently supports public HTTPS single-site installations at the domain root, with OpenSSL, a public IPv4 address and an accessible WordPress REST API. Google charges, if any, are managed by your Google project.
+
+SEO Magic service: https://seomagic.click/
+Registry: https://smg-vnext-registry-qa.seo-magico-click.workers.dev/
+License service: https://seomagic.click/wp-json/smg-vnext-commercial/v1/issue
+
 
 = Optional deactivation feedback =
 

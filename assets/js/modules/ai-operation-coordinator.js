@@ -379,16 +379,113 @@
         var data = extractError(xhr, response);
         var code = String(data.error_code || '');
         var messages = (config.i18n && config.i18n.errors) || {};
-        if (data.message) {
-            return String(data.message);
+        if (messages[code]) return messages[code];
+        if (xhr && Number(xhr.status) === 504) {
+            var i18n = (window.smg_main_ajax && window.smg_main_ajax.i18n) || {};
+            var retry = xhr.getResponseHeader && xhr.getResponseHeader('Retry-After');
+            var seconds = /^\d{1,6}$/.test(String(retry || '')) ? Number(retry) : 0;
+            return (i18n.gatewayTimeout || 'The web server timed out (HTTP 504). Check whether the result was saved before trying again.') + (seconds > 0 ? ' ' + (i18n.retryAfterSeconds || 'Wait at least {seconds} seconds before trying again.').replace('{seconds}', String(seconds)) : '');
         }
-        if (messages[code]) {
-            return messages[code];
-        }
+        if (data.message) return String(data.message);
         if (xhr && xhr.statusText === 'timeout') {
             return messages.ai_timeout || (config.i18n && config.i18n.timeout) || fallback;
         }
         return fallback || (config.i18n && config.i18n.internal) || 'SEO Magic could not complete the request.';
+    }
+
+    function formatMetadataQADiagnostics(data, wordpressHttpStatus) {
+        var diagnostics = data && data.qa_diagnostics;
+        var modelNames = Object.keys(window.smg_main_ajax && window.smg_main_ajax.ai_models || { 'gemini-3.8-flash': '', 'gemini-3.6-flash': '', 'gemini-3.5-flash-lite': '' });
+        var code;
+        var wordpressStatus = Number(wordpressHttpStatus);
+        var vnextStatus;
+        var configuredModel;
+        var modelInRequest;
+        var workerRequestedModel;
+        var providerModel;
+        var workerStage;
+        var vnextStage;
+        var requestId;
+        var attempts = [];
+        var providerSummary = 'not available';
+        var retryAfter;
+        var nextActions = {
+            check_api_key: 'Check the Gemini API key in SEO Magic Settings; do not share it.',
+            wait_then_retry: 'Wait for the rate-limit or quota interval before trying again.',
+            check_service: 'Check Registry QA and the Metadata Worker, then retry only after service recovery.',
+            check_model: 'Verify that the selected model is supported by this QA Worker.',
+            review_qa_logs: 'Use the error code and request ID to inspect QA logs before retrying.'
+        };
+        var nextStep;
+
+        if (!diagnostics || typeof diagnostics !== 'object' || diagnostics.service !== 'metadata') {
+            return '';
+        }
+
+        function safeModel(value) {
+            return typeof value === 'string' && modelNames.indexOf(value) !== -1 ? value : 'not available';
+        }
+
+        code = typeof data.error_code === 'string' && /^[a-z0-9_-]{2,64}$/.test(data.error_code) ? data.error_code : 'not_available';
+        wordpressStatus = Number.isInteger(wordpressStatus) && wordpressStatus >= 100 && wordpressStatus <= 599 ? String(wordpressStatus) : 'not available';
+        vnextStatus = Number(diagnostics.vnext_http_status);
+        vnextStatus = Number.isInteger(vnextStatus) && vnextStatus >= 100 && vnextStatus <= 599 ? String(vnextStatus) : 'not available';
+        configuredModel = safeModel(diagnostics.configured_model);
+        modelInRequest = safeModel(diagnostics.model_in_request);
+        workerRequestedModel = safeModel(diagnostics.model_requested_by_worker);
+        providerModel = safeModel(diagnostics.model_used_by_provider);
+        workerStage = typeof diagnostics.worker_stage === 'string' && /^[a-z0-9._-]{1,64}$/.test(diagnostics.worker_stage) ? diagnostics.worker_stage : 'not available';
+        vnextStage = typeof diagnostics.vnext_stage === 'string' && ['transport', 'response'].indexOf(diagnostics.vnext_stage) !== -1 ? diagnostics.vnext_stage : 'not available';
+        requestId = typeof diagnostics.request_id === 'string' && /^[a-f0-9-]{36}$/i.test(diagnostics.request_id) ? diagnostics.request_id : 'not available';
+        retryAfter = Number(diagnostics.retry_after);
+        retryAfter = Number.isInteger(retryAfter) && retryAfter > 0 && retryAfter <= 86400 ? retryAfter : 0;
+
+        if (Array.isArray(diagnostics.provider_attempts)) {
+            diagnostics.provider_attempts.slice(0, 2).forEach(function (attempt) {
+                if (!attempt || typeof attempt !== 'object') return;
+                var attemptStatus = Number(attempt.http_status);
+                var safeStatus = Number.isInteger(attemptStatus) && attemptStatus >= 100 && attemptStatus <= 599 ? String(attemptStatus) : 'not available';
+                var classification = typeof attempt.classification === 'string' && /^[a-z_]{2,40}$/.test(attempt.classification) ? attempt.classification : 'provider_error';
+                attempts.push(safeModel(attempt.model) + ' HTTP ' + safeStatus + ' (' + classification + ')');
+            });
+        }
+
+        if (diagnostics.provider_diagnostic && typeof diagnostics.provider_diagnostic === 'object' && !Array.isArray(diagnostics.provider_diagnostic)) {
+            var p = diagnostics.provider_diagnostic;
+            var statuses = ['unknown','INVALID_ARGUMENT','FAILED_PRECONDITION','UNAUTHENTICATED','PERMISSION_DENIED','NOT_FOUND','RESOURCE_EXHAUSTED','UNAVAILABLE','DEADLINE_EXCEEDED','INTERNAL','CANCELLED'];
+            var reasons = ['unknown','api_key_invalid','api_key_expired','api_key_service_blocked','service_disabled','model_not_found','model_not_supported','field_violation','region_billing_precondition','invalid_argument','failed_precondition','unauthenticated','permission_denied','not_found','model_unavailable','generation_config_field_invalid','schema_rejected','unauthenticated_http_status','permission_denied_http_status'];
+            var groups = ['unknown','multiple','model','output_schema','generation_config','request_body'];
+            var fields = ['unknown','multiple','generationConfig.responseFormat.text.schema','generationConfig.responseFormat','generationConfig.responseSchema','generationConfig.responseMimeType','generationConfig.maxOutputTokens','generationConfig.thinkingConfig','contents.parts','contents','model'];
+            var evidenceTypes = ['unparseable_response','insufficient_data','inconsistent_error_envelope','http_status','error_info_reason','bad_request_field_violation','allowlisted_message_pattern','provider_status'];
+            var allowed = function (value, choices) { return typeof value === 'string' && choices.indexOf(value) !== -1 ? value : 'unknown'; };
+            var http = Number(p.http_status);
+            providerSummary = 'HTTP ' + (Number.isInteger(http) && http >= 400 && http <= 599 ? String(http) : 'not available')
+                + ', status=' + allowed(p.status, statuses)
+                + ', reason=' + allowed(p.reason_code, reasons)
+                + ', field group=' + allowed(p.field_group, groups)
+                + ', field=' + allowed(p.field_id, fields)
+                + ', evidence=' + allowed(p.evidence, evidenceTypes);
+        }
+
+        nextStep = nextActions[diagnostics.next_action] || nextActions.review_qa_logs;
+        if ('wait_then_retry' === diagnostics.next_action && retryAfter > 0) {
+            nextStep = 'Wait at least ' + retryAfter + ' seconds before retrying.';
+        }
+
+        return ' (QA diagnostics: code=' + code
+            + '; WordPress AJAX HTTP=' + wordpressStatus
+            + '; VNext HTTP=' + vnextStatus
+            + '; service=metadata'
+            + '; VNext stage=' + vnextStage
+            + '; Worker stage=' + workerStage
+            + '; configured model=' + configuredModel
+            + '; model in request=' + modelInRequest
+            + '; Worker-requested model=' + workerRequestedModel
+            + '; provider model used=' + providerModel
+            + '; provider attempts=' + (attempts.length ? attempts.join(', ') : (diagnostics.provider_attempt_count === 0 ? '0' : 'not available'))
+            + '; provider diagnostic=' + providerSummary
+            + '; request ID=' + requestId
+            + '; next step=' + nextStep + ')';
     }
 
     function cancel(operationId, jobId) {
@@ -574,6 +671,7 @@
         isAiAction: isAiAction,
         getErrorData: extractError,
         getErrorMessage: getErrorMessage,
+        formatMetadataQADiagnostics: formatMetadataQADiagnostics,
         cancel: cancel,
         beginJob: beginJob,
         endJob: endJob,

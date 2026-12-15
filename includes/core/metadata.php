@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 function smg_get_metadata_for_post_id( $post_id ) {
-	$integration = smg_get_active_seo_integration();
+	$integration = smg_get_metadata_provider();
 	$keys        = smg_get_seo_meta_keys( $integration );
 	$metadata    = array_fill_keys(
 		[ 'meta_title', 'meta_description', 'og_title', 'og_description', 'twitter_title', 'twitter_description' ],
@@ -26,22 +26,48 @@ function smg_get_metadata_for_post_id( $post_id ) {
 
 function smg_save_metadata_for_post_id( $post_id, $metadata ) {
 	global $wpdb;
-	$integration = smg_get_active_seo_integration();
+	$integration = smg_get_metadata_provider();
 	$meta_keys   = smg_get_seo_meta_keys( $integration );
 
 	if ( empty( $meta_keys ) ) {
 		return;
 	}
 
+	$written = [];
 	foreach ( $metadata as $clean_name => $value ) {
-		if ( isset( $meta_keys[ $clean_name ] ) ) {
+		if ( isset( $meta_keys[ $clean_name ] ) && is_string( $value ) ) {
 			$db_key = $meta_keys[ $clean_name ];
-			update_post_meta( $post_id, $db_key, sanitize_textarea_field( $value ) );
+			$clean_value = sanitize_textarea_field( $value );
+			if ( 'standalone' === $integration && '' === $clean_value ) {
+				delete_post_meta( $post_id, $db_key );
+			} else {
+				update_post_meta( $post_id, $db_key, 'aioseo' === $integration ? $clean_value : wp_slash( $clean_value ) );
+			}
+			if ( 'yoast' === $integration ) {
+				$legacy_keys = smg_get_yoast_legacy_description_keys();
+				// Retire the obsolete key only when this field is explicitly saved and verified.
+				if ( isset( $legacy_keys[ $clean_name ] ) && get_post_meta( $post_id, $db_key, true ) === $clean_value && ( '' === $clean_value || metadata_exists( 'post', $post_id, $db_key ) ) ) {
+					delete_post_meta( $post_id, $legacy_keys[ $clean_name ] );
+				}
+			}
+			$written[ $clean_name ] = $clean_value;
 		}
+	}
+
+	if ( 'rankmath' === $integration && ( ! empty( $written['twitter_title'] ) || ! empty( $written['twitter_description'] ) ) ) {
+		// Rank Math's per-post switch must allow independent Twitter values.
+		update_post_meta( $post_id, 'rank_math_twitter_use_facebook', 'off' );
+	}
+
+	if ( 'standalone' === $integration && ! empty( $written ) ) {
+		// Purge only this post; no global cache flush. LiteSpeed listens when active.
+		clean_post_cache( $post_id );
+		do_action( 'litespeed_purge_post', $post_id );
 	}
 
 	$coverage_score = smg_calculate_coverage_for_post_id( $post_id, array_values( $meta_keys ) );
 	update_post_meta( $post_id, '_smg_coverage_score', $coverage_score );
+	update_post_meta( $post_id, '_smg_coverage_provider', $integration );
 	smg_invalidate_content_attention_snapshot();
 
 	if ( 'aioseo' === $integration ) {
@@ -95,32 +121,40 @@ function smg_save_metadata_for_post_id( $post_id, $metadata ) {
  *
  * @param int $attachment_id The ID of the attachment.
  * @param array $metadata The metadata array to save.
- * @return int The coverage score after saving.
+ * @return int|WP_Error The verified coverage score or a save error.
  */
 function smg_save_metadata_for_image_id( $attachment_id, $metadata ) {
-	// 1. Set the "lock"
-	global $smg_is_manual_saving;
-	$smg_is_manual_saving = true;
-
-	$update_args = [
-		'ID'           => $attachment_id,
+	$post = get_post( $attachment_id );
+	if ( ! $post || 'attachment' !== $post->post_type ) {
+		return new WP_Error( 'invalid_attachment', __( 'The selected image is no longer available.', 'seo-magico' ), [ 'status' => 404, 'retryable' => false ] );
+	}
+	$desired = [
 		'post_title'   => sanitize_text_field( $metadata['title'] ?? '' ),
 		'post_excerpt' => sanitize_text_field( $metadata['caption'] ?? '' ),
 		'post_content' => sanitize_textarea_field( $metadata['description'] ?? '' ),
 	];
-
-	// 2. Perform all updates.
-	// The 'wp_update_attachment_metadata' hook will fire, but the global lock will stop it.
-	wp_update_post( $update_args );
-	update_post_meta( $attachment_id, '_wp_attachment_image_alt', sanitize_text_field( $metadata['alt_text'] ?? '' ) );
-	$coverage_score = smg_calculate_coverage_for_image_id( $attachment_id );
-	update_post_meta( $attachment_id, '_smg_coverage_score', $coverage_score );
-	update_post_meta( $attachment_id, '_smg_autopilot_processed', true ); // Mark as processed
-
-	// 3. Remove the "lock"
-	$smg_is_manual_saving = false;
-
-	return $coverage_score;
+	$alt = sanitize_text_field( $metadata['alt_text'] ?? '' );
+	$error = new WP_Error( 'media_save_unconfirmed', __( 'WordPress could not verify that the image metadata was saved. Review the image before trying again.', 'seo-magico' ), [ 'status' => 500, 'retryable' => false ] );
+	$previous = $GLOBALS['smg_is_manual_saving'] ?? false;
+	$GLOBALS['smg_is_manual_saving'] = true;
+	try {
+		$result = wp_update_post( wp_slash( [ 'ID' => (int) $attachment_id ] + $desired ), true );
+		if ( is_wp_error( $result ) || (int) $result !== (int) $attachment_id ) return $error;
+		update_post_meta( $attachment_id, '_wp_attachment_image_alt', wp_slash( $alt ) );
+		clean_post_cache( $attachment_id );
+		$stored = get_post( $attachment_id );
+		if ( ! $stored || 'attachment' !== $stored->post_type ) return $error;
+		foreach ( $desired as $field => $value ) {
+			if ( (string) $stored->$field !== $value ) return $error;
+		}
+		if ( (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) !== $alt ) return $error;
+		$coverage = smg_calculate_coverage_for_image_id( $attachment_id );
+		update_post_meta( $attachment_id, '_smg_coverage_score', $coverage );
+		update_post_meta( $attachment_id, '_smg_autopilot_processed', true );
+		return $coverage;
+	} finally {
+		$GLOBALS['smg_is_manual_saving'] = $previous;
+	}
 }
 
 

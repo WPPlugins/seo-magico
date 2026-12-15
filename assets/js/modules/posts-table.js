@@ -14,7 +14,15 @@
             .replace(/>/g, '&gt;');
     }
     
+    var tableRequest = null;
+    var tableRequestVersion = 0;
+    var lastQuery = '';
+    function queueBusy() {
+        var q = window.SMG_Queue;
+        return !!(q && (q.isBulkMode || q.isProcessing || q.isPaused || q.queue.length));
+    }
     window.smgLoadPosts = function() {
+        if (queueBusy()) return;
         var $postsTableBody = $('#smg-posts-table-body');
         if (!$postsTableBody.length) return;
 
@@ -24,11 +32,16 @@
         var postsType = $postsTableBody.data('postType') || 'all';
         var searchTerm = $('#smg-metadata-search-input').val() || '';
 
+        var query = JSON.stringify([postsCurrentPage, postsOrderBy, postsOrder, postsType, searchTerm]);
+        var selected = new Set();
+        if (query === lastQuery) $postsTableBody.find('input[type="checkbox"]:checked').each(function() { selected.add(String($(this).data('uid'))); });
+        var version = ++tableRequestVersion;
+        if (tableRequest && tableRequest.readyState !== 4) tableRequest.abort();
         // FIX: Removed inline style, added class
         $postsTableBody.html('<tr><td colspan="5" class="smg-table-loading">' + smg_main_ajax.i18n.loadingContent + '</td></tr>');
         $('#smg-posts-pagination').empty();
         
-        $.ajax({
+        tableRequest = $.ajax({
             url: smg_main_ajax.ajax_url, 
             type: 'POST', 
             data: { 
@@ -41,7 +54,9 @@
                 search_term: searchTerm
             },
             success: function(response) {
+                if (version !== tableRequestVersion) return;
                 if (response.success) {
+                    lastQuery = query;
                     $postsTableBody.empty();
                     $('#smg-posts-table').find('#cb-select-all-1').prop('checked', false);
                     if (response.data.posts.length > 0) {
@@ -55,7 +70,11 @@
                             var editClass = itemType === 'archive' ? 'smg-archive-edit-button' : 'smg-edit-button';
                             var titleAttr = escapeAttr(post.title);
                             var editUrl = post.edit_url || post.link || '';
-                            var generateTitle = (smg_main_ajax.i18n && smg_main_ajax.i18n.generateWithAI) || 'Generate with AI';
+                            var geminiReady = !(window.smg_main_ajax && smg_main_ajax.gemini_ready === false);
+                            var generateTitle = geminiReady
+                                ? ((smg_main_ajax.i18n && smg_main_ajax.i18n.generateWithAI) || 'Generate with AI')
+                                : ((smg_main_ajax.i18n && smg_main_ajax.i18n.geminiRequiredForGeneration) || 'Connect Gemini to use AI generation.');
+                            var generateAttrs = geminiReady ? '' : ' disabled aria-disabled="true"';
                             var editTitle = (smg_main_ajax.i18n && smg_main_ajax.i18n.editManually) || 'Edit manually';
                             var iconAlt = (smg_main_ajax.i18n && smg_main_ajax.i18n.icon) || '';
                             var titleCell = editUrl
@@ -69,14 +88,16 @@
                                 <td>${titleCell}</td>
                                 <td>${progressBar}</td>
                                 <td class="smg-actions-cell">
-                                    <div class="smg-row-actions"><button type="button" class="smg-action-button-gradient smg-generate-button" title="${escapeAttr(generateTitle)}" data-id="${post.id}" data-item-type="${escapeAttr(itemType)}" data-archive-type="${escapeAttr(archiveType)}" data-uid="${escapeAttr(uid)}">
+                                    <div class="smg-row-actions"><button type="button" class="smg-action-button-gradient smg-generate-button" title="${escapeAttr(generateTitle)}"${generateAttrs} data-id="${post.id}" data-item-type="${escapeAttr(itemType)}" data-archive-type="${escapeAttr(archiveType)}" data-uid="${escapeAttr(uid)}">
                                         <img src="${smg_main_ajax.icon_urls.icon_white}" alt="${escapeAttr(iconAlt)}" class="smg-action-icon">
                                     </button>
                                     ${editControl}</div>
                                 </td>
                             </tr>`;
 
-                            $postsTableBody.append(row);
+                            var $newRow = $(row);
+                            if (selected.has(String(uid))) $newRow.find('input[type="checkbox"]').prop('checked', true);
+                            $postsTableBody.append($newRow);
                         });
                         if (window.smgRenderPagination) {
                             window.smgRenderPagination($('#smg-posts-pagination'), response.data.totalPages, response.data.currentPage, response.data.totalItems);
@@ -91,7 +112,8 @@
                     $postsTableBody.html('<tr><td colspan="5" class="smg-table-no-results smg-error-text">' + smg_main_ajax.i18n.errorLoadingContent + '</td></tr>'); 
                 }
             },
-            error: function() { 
+            error: function(xhr, status) {
+                if (status === "abort" || version !== tableRequestVersion) return; 
                 // FIX: Removed inline style, added class
                 $postsTableBody.html('<tr><td colspan="5" class="smg-table-no-results smg-error-text">' + smg_main_ajax.i18n.communicationError + '</td></tr>'); 
             }
@@ -112,14 +134,17 @@
         
         var searchTimeout;
         $('body').on('keyup', '#smg-metadata-search-input', function() {
+            if (queueBusy()) return;
             clearTimeout(searchTimeout);
             searchTimeout = setTimeout(function() {
+                if (queueBusy()) return;
                 $postsTableBody.data('currentPage', 1);
                 window.smgLoadPosts();
             }, 500);
         });
 
         $('#smg-posts-table').closest('.smg-card').find('.smg-filter-buttons').on('click', '.smg-filter-button', function() { 
+            if (queueBusy()) return;
             var $button = $(this); 
             if ($button.hasClass('active')) return; 
             $button.siblings().removeClass('active'); 
@@ -130,10 +155,11 @@
         });
 
 
-        $('#smg-posts-pagination').on('click', 'a.page-numbers', function(e) { e.preventDefault(); $postsTableBody.data('currentPage', $(this).data('page')); window.smgLoadPosts(); });
+        $('#smg-posts-pagination').on('click', 'a.page-numbers', function(e) { e.preventDefault(); if (queueBusy()) return; $postsTableBody.data('currentPage', $(this).data('page')); window.smgLoadPosts(); });
         
         $postsTable.on('click', 'th.sortable a', function(e) { 
             e.preventDefault(); 
+            if (queueBusy()) return;
             var $th = $(this).closest('th'); 
             var newOrderBy = $th.data('sort-by'); 
             var currentOrderBy = $postsTableBody.data('orderBy'); 
@@ -150,24 +176,8 @@
             window.smgLoadPosts(); 
         });
 
-        function canAutoRefreshPostsTable() {
-            if (document.hidden) return false;
-            if ($('#smg-modal-editor:visible').length) return false;
-            if (window.SMG_Queue && (window.SMG_Queue.isBulkMode || window.SMG_Queue.isProcessing || window.SMG_Queue.isPaused)) return false;
-            return true;
-        }
-
-        setInterval(function() {
-            if (canAutoRefreshPostsTable()) {
-                window.smgLoadPosts();
-            }
-        }, 60000);
-
-        $(window).on('focus', function() {
-            if (canAutoRefreshPostsTable()) {
-                window.smgLoadPosts();
-            }
-        });
+        // Never reload on a timer or when the browser regains focus. A refresh
+        // replaces the table and could discard selections and per-item errors.
     });
 
 })(jQuery);

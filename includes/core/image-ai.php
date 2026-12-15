@@ -109,10 +109,26 @@ function smg_get_ai_image_temp_filename( $extension = 'jpg' ) {
 
 	$desired_path = preg_replace( '/\.[a-z0-9]+$/i', '', $temp_path ) . '.' . $extension;
 	if ( $desired_path !== $temp_path ) {
-		@rename( $temp_path, $desired_path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-		if ( file_exists( $desired_path ) ) {
-			$temp_path = $desired_path;
+		// This path was created by PHP in the local writable temporary directory.
+		// Use the direct filesystem implementation, never FTP credentials or an
+		// arbitrary global filesystem instance that could address another host.
+		if ( ! class_exists( 'WP_Filesystem_Base' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
 		}
+		if ( ! class_exists( 'WP_Filesystem_Direct' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+		}
+		$filesystem = new WP_Filesystem_Direct( null );
+		if ( ! $filesystem->move( $temp_path, $desired_path, false ) ) {
+			wp_delete_file( $temp_path );
+			return new WP_Error( 'image_temp_file_failed', __( 'SEO Magic could not create a temporary image file.', 'seo-magico' ), [ 'status' => 500, 'retryable' => false ] );
+		}
+		// The direct implementation may copy then delete. Clean a leftover
+		// source if deletion failed; never delete the original attachment.
+		if ( file_exists( $temp_path ) ) {
+			wp_delete_file( $temp_path );
+		}
+		$temp_path = $desired_path;
 	}
 
 	return $temp_path;

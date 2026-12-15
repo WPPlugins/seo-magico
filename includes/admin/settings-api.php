@@ -10,13 +10,15 @@ add_action( 'admin_init', 'smg_register_settings' );
 
 function smg_register_settings() {
 	register_setting( 'smg_options_group', 'smg_settings', 'smg_sanitize_options' );
+    register_setting( 'smg_options_group', 'smg_or_model_settings', 'smg_or_sanitize_model_settings' );
 
 	// --- SECCIÓN DE AJUSTES GENERALES ---
 	add_settings_section( 'smg_general_section', null, '__return_false', 'smg_settings_page' );
-	add_settings_field( 'smg_gemini_api_key', __( 'Google Gemini API Key', 'seo-magico' ), 'smg_gemini_api_key_callback', 'smg_settings_page', 'smg_general_section' );
+	add_settings_section( 'smg_ai_provider_section', null, '__return_false', 'smg_settings_page' );
+	add_settings_field( 'smg_gemini_api_key', __( 'Google Gemini API Key', 'seo-magico' ), 'smg_gemini_api_key_callback', 'smg_settings_page', 'smg_ai_provider_section' );
 	add_settings_field( 'smg_site_topic', __( 'Main Site Topic', 'seo-magico' ), 'smg_site_topic_callback', 'smg_settings_page', 'smg_general_section' );
-	add_settings_field( 'smg_model_selection', __( 'Default AI Model', 'seo-magico' ), 'smg_model_selection_callback', 'smg_settings_page', 'smg_general_section' );
-	add_settings_field( 'smg_action_models', __( 'Models by Action', 'seo-magico' ), 'smg_action_models_callback', 'smg_settings_page', 'smg_general_section' );
+	add_settings_field( 'smg_model_selection', __( 'Default AI Model', 'seo-magico' ), 'smg_model_selection_callback', 'smg_settings_page', 'smg_ai_provider_section' );
+	add_settings_field( 'smg_action_models', __( 'Models by Action', 'seo-magico' ), 'smg_action_models_callback', 'smg_settings_page', 'smg_ai_provider_section' );
 	add_settings_field( 'smg_language', __( 'Generation Language', 'seo-magico' ), 'smg_language_field_callback', 'smg_settings_page', 'smg_general_section' );
 	add_settings_field( 'smg_integration', __( 'SEO Plugin Integration', 'seo-magico' ), 'smg_integration_field_callback', 'smg_settings_page', 'smg_general_section' );
 	add_settings_field( 'smg_post_types_to_scan', __( 'Scan Content Types', 'seo-magico' ), 'smg_post_types_to_scan_callback', 'smg_settings_page', 'smg_general_section' );
@@ -52,7 +54,8 @@ function smg_register_settings() {
 function smg_gemini_api_key_callback() {
 	$api_key          = function_exists( 'smg_get_gemini_api_key' ) ? smg_get_gemini_api_key() : '';
 	$api_placeholder  = function_exists( 'smg_get_masked_secret_placeholder' ) ? smg_get_masked_secret_placeholder( $api_key, __( 'Paste your Google Gemini API key from Google AI Studio', 'seo-magico' ) ) : __( 'Paste your Google Gemini API key from Google AI Studio', 'seo-magico' );
-	$docs_url         = function_exists( 'smg_get_gemini_api_documentation_url' ) ? smg_get_gemini_api_documentation_url() : 'https://aistudio.google.com/api-keys';
+	$docs_url         = function_exists( 'smg_get_gemini_api_documentation_url' ) ? smg_get_gemini_api_documentation_url() : 'https://aistudio.google.com/apikey';
+	$has_saved_key    = '' !== trim( (string) $api_key );
 	$tutorial_url     = function_exists( 'smg_get_tutorial_video_url' ) ? smg_get_tutorial_video_url( 'gemini_api' ) : 'https://www.youtube.com/watch?v=4282c41Ute8';
 	$validation_state = function_exists( 'smg_get_gemini_api_validation_state' ) ? smg_get_gemini_api_validation_state() : [ 'status' => 'missing', 'message' => '' ];
 	$status           = sanitize_key( (string) ( $validation_state['status'] ?? 'missing' ) );
@@ -60,9 +63,14 @@ function smg_gemini_api_key_callback() {
 	$status_class     = 'smg-gemini-api-status--info';
 	$status_title     = __( 'Add your Gemini API key and save to validate it before SEO Magic unlocks.', 'seo-magico' );
 
-	if ( 'valid' === $status ) {
+	if ( ! $has_saved_key && get_transient( 'smg_gemini_api_key_decryption_error' ) ) {
+		$status = 'invalid';
+		$status_class = 'smg-gemini-api-status--error';
+		$status_title = __( 'Saved Gemini key unavailable. Enter it again and save.', 'seo-magico' );
+		$status_message = '';
+	} elseif ( 'valid' === $status ) {
 		$status_class = 'smg-gemini-api-status--success';
-		$status_title = __( 'Gemini API validated successfully. SEO Magic is unlocked.', 'seo-magico' );
+		$status_title = smg_vnext_generation_service_enabled() ? __( 'Gemini API validated successfully. SEO Magic is unlocked.', 'seo-magico' ) : __( 'Google API access verified. Connect to the SEO Magic service to start generating.', 'seo-magico' );
 	} elseif ( 'invalid' === $status ) {
 		$status_class = 'smg-gemini-api-status--error';
 		$status_title = __( 'This saved value does not look like a valid Gemini API key.', 'seo-magico' );
@@ -73,20 +81,22 @@ function smg_gemini_api_key_callback() {
 	?>
 	<div class="smg-gemini-api-form-scope">
 		<div class="smg-api-key-wrapper">
-			<input type="password" id="smg_gemini_api_key" name="smg_gemini_api_key" value="" class="regular-text smg-gemini-api-input" placeholder="<?php echo esc_attr( $api_placeholder ); ?>" autocomplete="new-password" spellcheck="false">
-			<button type="button" id="smg-test-api-btn" class="button button-secondary smg-test-api-btn"><?php esc_html_e( 'Test Connection', 'seo-magico' ); ?></button>
+			<input type="password" id="smg_gemini_api_key" name="smg_gemini_api_key" value="" class="regular-text smg-gemini-api-input" placeholder="<?php echo esc_attr( $api_placeholder ); ?>" autocomplete="new-password" spellcheck="false" data-has-saved-key="<?php echo $has_saved_key ? '1' : '0'; ?>">
+			<button type="button" id="smg-test-api-btn" class="button button-secondary smg-test-api-btn"><?php esc_html_e( 'Test API Access', 'seo-magico' ); ?></button>
 		</div>
-		<div id="smg-api-test-result" class="smg-api-test-result"></div>
+		<div id="smg-api-test-result" class="smg-api-test-result" aria-live="polite"></div>
 	</div>
 	<p class="description">
 		<?php
 		printf(
 			/* translators: %s: Link to Google AI Studio. */
-			wp_kses_post( __( 'Add your Google Gemini API key here first. This activates the SEO Magic features. You can get one from <a href="%s" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.', 'seo-magico' ) ),
-			'https://aistudio.google.com/api-keys'
+			wp_kses_post( __( 'Add your Google Gemini API key here to enable AI generation. Get or create a key in <a href="%s" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.', 'seo-magico' ) ),
+			esc_url( $docs_url )
 		);
 		?>
 	</p>
+	<p class="description"><?php esc_html_e( 'Saving your key connects this website to SEO Magic and Google. Site address and installation proof are sent to SEO Magic.', 'seo-magico' ); ?></p>
+	<p class="description"><?php esc_html_e( 'Test API Access checks whether the key can reach Gemini; it does not generate content. Save the key after the test. SEO Magic stores the saved key encrypted in the WordPress database.', 'seo-magico' ); ?></p>
 	<p class="description smg-gemini-api-hint">
 		<?php esc_html_e( 'Important: this field is only for your Google Gemini API key.', 'seo-magico' ); ?>
 		<a href="<?php echo esc_url( $docs_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'How to get your Gemini API', 'seo-magico' ); ?></a>
@@ -99,6 +109,9 @@ function smg_gemini_api_key_callback() {
 			<br><?php echo esc_html( $status_message ); ?>
 		<?php endif; ?>
 	</p>
+	<?php if ( class_exists( 'SMG_VNext_Commercial_Client' ) && SMG_VNext_Commercial_Client::configured() && ! smg_vnext_generation_service_enabled() ) : ?>
+		<p><a href="<?php echo esc_url( admin_url( 'options-general.php?page=smg-vnext-commercial' ) ); ?>"><?php esc_html_e( 'Manage SEO Magic service connection', 'seo-magico' ); ?></a></p>
+	<?php endif; ?>
 	<?php
 }
 
@@ -111,11 +124,19 @@ function smg_google_search_api_key_callback() {
 	$key_placeholder = function_exists( 'smg_get_masked_secret_placeholder' ) ? smg_get_masked_secret_placeholder( $key, __( 'Enter your Google API Key', 'seo-magico' ) ) : __( 'Enter your Google API Key', 'seo-magico' );
 	?>
 	<input type="password" name="smg_settings[google_search_api_key]" value="" class="regular-text" placeholder="<?php echo esc_attr( $key_placeholder ); ?>" autocomplete="new-password" spellcheck="false" <?php disabled( ! $is_pro ); ?>>
+	<?php if ( $is_pro && '' !== trim( (string) $key ) ) : ?>
+		<p class="description smg-secret-clear-control">
+			<label>
+				<input type="checkbox" name="smg_settings[clear_google_search_api_key]" value="1">
+				<?php esc_html_e( 'Remove the saved Google Search API Key when saving these settings.', 'seo-magico' ); ?>
+			</label>
+		</p>
+	<?php endif; ?>
 	<p class="description">
 		<?php
 		printf(
 			/* translators: %s: Link to Google Cloud Console. */
-			wp_kses_post( __( 'Required for Auto-Linking, Backlink Audit (Safe Browsing), and Site Health Audit (PageSpeed). Get one from the <a href="%s" target="_blank">Google Cloud Console</a> and ensure you have enabled the <strong>Custom Search JSON API</strong>, <strong>Safe Browsing API</strong>, and <strong>PageSpeed Insights API</strong> for the same Google project.', 'seo-magico' ) ),
+			wp_kses_post( __( 'Not needed for local internal linking. Used by Backlink Audit (Safe Browsing), Site Health Audit (PageSpeed), and optional legacy external-link research. Configure the APIs you use in the <a href="%s" target="_blank" rel="noopener noreferrer">Google Cloud Console</a>.', 'seo-magico' ) ),
 			'https://console.cloud.google.com/apis/dashboard'
 		);
 
@@ -139,7 +160,7 @@ function smg_google_search_engine_id_callback() {
 		<?php
 		printf(
 			/* translators: %s: Link to Programmable Search Engine. */
-			wp_kses_post( __( 'Required for the Auto-Linking Assistant to find external links. Create one at <a href="%s" target="_blank">Programmable Search Engine</a> and make sure it is used with the same Google project where Custom Search JSON API is enabled.', 'seo-magico' ) ),
+			wp_kses_post( __( 'Optional legacy external-link lookup only. Local internal links do not need this ID. Existing Custom Search users can manage their engine at <a href="%s" target="_blank" rel="noopener noreferrer">Programmable Search Engine</a>.', 'seo-magico' ) ),
 			'https://programmablesearchengine.google.com/controlpanel/all'
 		);
 
@@ -215,35 +236,35 @@ function smg_site_topic_callback() {
 }
 
 function smg_model_selection_callback() {
-	$model_selection = function_exists( 'smg_get_default_ai_model' ) ? smg_get_default_ai_model() : 'gemini-3.1-flash-lite-preview';
-	$models          = function_exists( 'smg_get_available_gemini_models' ) ? smg_get_available_gemini_models() : [
-		'gemini-3.1-flash-lite-preview' => __( 'Gemini 3.1 Flash-Lite Preview (Recommended - Free tier / High daily quota)', 'seo-magico' ),
-		'gemini-3-flash-preview'        => __( 'Gemini 3 Flash Preview (Better quality - Lower free daily quota)', 'seo-magico' ),
-		'gemini-2.5-flash'              => __( 'Gemini 2.5 Flash (Stable fallback)', 'seo-magico' ),
-		'gemini-2.5-flash-lite'         => __( 'Gemini 2.5 Flash-Lite (Stable budget fallback)', 'seo-magico' ),
-	];
-	?>
-	<select name="smg_settings[model_selection]" id="smg_model_selection">
-		<?php foreach ( $models as $model_value => $model_label ) : ?>
-			<option value="<?php echo esc_attr( $model_value ); ?>" <?php selected( $model_selection, $model_value ); ?>>
-				<?php echo esc_html( $model_label ); ?>
-			</option>
-		<?php endforeach; ?>
-	</select>
-	<p class="description">
-		<?php esc_html_e( 'This model will be used when an action does not have its own model assigned below.', 'seo-magico' ); ?>
-	</p>
-	<?php
+    if ( class_exists( 'SMG_VNext_Client' ) && SMG_VNext_Client::openrouter_selected() ) {
+        $current = function_exists( 'smg_or_selected_model' ) ? smg_or_selected_model( 'meta' ) : 'openrouter/free';
+        echo '<div class="smg-readonly-provider-model">' . esc_html( $current ) . '</div>';
+        echo '<p class="description">' . esc_html__( 'OpenRouter model selection is managed in the OpenRouter section below. Automatic and free models are selectable there; paid models are listed for reference.', 'seo-magico' ) . '</p>';
+        return;
+    }
+    $model_selection = smg_get_default_ai_model();
+    ?>
+    <p class="description smg-model-choice-help"><?php esc_html_e( 'Choose a model based on the tokens and requests available in your API project. Free access is subject to Google quotas; paid-only models require billing.', 'seo-magico' ); ?></p>
+    <select class="smg-provider-select" name="smg_settings[model_selection]" id="smg_model_selection"><?php smg_render_gemini_model_options( $model_selection ); ?></select>
+    <p class="description"><?php esc_html_e( 'This model will be used when an action does not have its own model assigned below.', 'seo-magico' ); ?></p>
+    <?php smg_render_gemini_billing_help();
 }
 
 function smg_action_models_callback() {
+	if ( class_exists( 'SMG_VNext_Client' ) && SMG_VNext_Client::openrouter_selected() ) {
+        $default_model   = function_exists( 'smg_or_selected_model' ) ? smg_or_selected_model( 'meta' ) : 'openrouter/free';
+        $assistant_model = function_exists( 'smg_or_selected_model' ) ? smg_or_selected_model( 'content_assistant' ) : $default_model;
+        $image_model     = function_exists( 'smg_or_selected_model' ) ? smg_or_selected_model( 'image' ) : 'openrouter/free';
+		echo '<div class="smg-readonly-provider-model">' . esc_html__( 'Default:', 'seo-magico' ) . ' <code>' . esc_html( $default_model ) . '</code><br>' . esc_html__( 'Content Assistant:', 'seo-magico' ) . ' <code>' . esc_html( $assistant_model ) . '</code><br>' . esc_html__( 'Multimedia SEO:', 'seo-magico' ) . ' <code>' . esc_html( $image_model ) . '</code></div>';
+		echo '<p class="description">' . esc_html__( 'OpenRouter per-action model selection is managed in the OpenRouter section below.', 'seo-magico' ) . '</p>';
+		return;
+	}
 	$options          = get_option( 'smg_settings', [] );
 	$action_models    = isset( $options['action_models'] ) && is_array( $options['action_models'] ) ? $options['action_models'] : [];
 	$actions          = function_exists( 'smg_get_ai_action_model_fields' ) ? smg_get_ai_action_model_fields() : [];
-	$models           = function_exists( 'smg_get_available_gemini_models' ) ? smg_get_available_gemini_models() : [];
 	$is_pro           = smg_is_pro_active();
 	$pro_only_actions = [ 'faq', 'schema', 'interlinking' ];
-	$upgrade_url      = function_exists( 'smg_get_pro_upgrade_url' ) ? smg_get_pro_upgrade_url() : 'https://seomagic.click/';
+	$upgrade_url      = function_exists( 'smg_get_pro_upgrade_url' ) ? smg_get_pro_upgrade_url() : 'https://seomagic.click/pricing/';
 	?>
 	<div class="smg-action-models-grid">
 		<?php foreach ( $actions as $action_key => $action_label ) : ?>
@@ -255,11 +276,7 @@ function smg_action_models_callback() {
 				<label for="smg_action_model_<?php echo esc_attr( $action_key ); ?>"><strong><?php echo esc_html( $action_label ); ?></strong></label><br>
 				<select name="smg_settings[action_models][<?php echo esc_attr( $action_key ); ?>]" id="smg_action_model_<?php echo esc_attr( $action_key ); ?>" class="regular-text" <?php disabled( $is_locked ); ?>>
 					<option value=""><?php esc_html_e( 'Use default model', 'seo-magico' ); ?></option>
-					<?php foreach ( $models as $model_value => $model_label ) : ?>
-						<option value="<?php echo esc_attr( $model_value ); ?>" <?php selected( $selected_model, $model_value ); ?>>
-							<?php echo esc_html( $model_label ); ?>
-						</option>
-					<?php endforeach; ?>
+					<?php smg_render_gemini_model_options( $selected_model ); ?>
 				</select>
 				<?php if ( $is_locked ) : ?>
 					<span class="description smg-pro-locked-setting-note">
@@ -276,7 +293,7 @@ function smg_action_models_callback() {
 		<?php endforeach; ?>
 	</div>
 	<p class="description">
-		<?php esc_html_e( 'Assign a specific model to each action. If you leave an action empty, SEO Magic will use the default model.', 'seo-magico' ); ?>
+		<?php esc_html_e( 'Assign a specific model to each action. If you leave an action empty, SEO Magic will use the default model. Model billing/access labels refer to your Google API project.', 'seo-magico' ); ?>
 	</p>
 	<?php if ( ! $is_pro ) : ?>
 		<p class="description smg-pro-locked-settings-summary">
@@ -452,9 +469,8 @@ function smg_integration_field_callback() {
 	$active_plugins = array_values( array_unique( $active_plugins ) );
 
 	if ( empty( $active_plugins ) ) {
-		echo '<p class="smg-error-text">' . esc_html__( 'No compatible SEO plugin detected (Yoast, Rank Math, or AIOSEO).', 'seo-magico' ) . '</p>';
-		echo '<p class="description">' . esc_html__( 'Please install and activate a compatible plugin for SEO Magic to save the generated metadata.', 'seo-magico' ) . '</p>';
-		echo '<select name="smg_settings[integration]" disabled><option>' . esc_html__( 'No plugin detected', 'seo-magico' ) . '</option></select>';
+		echo '<p class="smg-success-text">' . esc_html__( 'SEO Magic standalone metadata is active.', 'seo-magico' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'No external SEO plugin is required. Metadata is saved by SEO Magic. If you activate a supported SEO plugin, its integration takes over; existing metadata is not copied automatically.', 'seo-magico' ) . '</p>';
 	} else {
 		$integration_to_select = $current_integration;
 		if ( count( $active_plugins ) === 1 && ! in_array( $current_integration, $active_plugins, true ) ) {
@@ -493,11 +509,7 @@ function smg_integration_field_callback() {
 function smg_language_field_callback() {
 	$options   = get_option( 'smg_settings' );
 	$language  = function_exists( 'smg_get_default_generation_language_code' ) ? smg_get_default_generation_language_code( $options ) : ( $options['language'] ?? 'en' );
-	$raw_languages = function_exists( 'smg_get_supported_generation_languages' ) ? smg_get_supported_generation_languages() : [ 'en' => 'English' ];
-	$languages     = [];
-	foreach ( $raw_languages as $code => $name ) {
-		$languages[ $code ] = __( $name, 'seo-magico' );
-	}
+	$languages = function_exists( 'smg_get_supported_generation_languages' ) ? smg_get_supported_generation_languages( true ) : [ 'en' => __( 'English', 'seo-magico' ) ];
 	?>
 	<select name="smg_settings[language]">
 	<?php foreach ( $languages as $code => $name ) : ?>
@@ -616,8 +628,15 @@ function smg_sanitize_options( $input ) {
 		}
 	}
 
+	$clear_google_search_api_key = isset( $input['clear_google_search_api_key'] ) && '1' === sanitize_text_field( (string) $input['clear_google_search_api_key'] );
 	$preserve_secret_fields = [ 'google_search_api_key', 'google_oauth_client_secret' ];
 	foreach ( $preserve_secret_fields as $field ) {
+		if ( 'google_search_api_key' === $field && $clear_google_search_api_key ) {
+			// Secret inputs render blank by design, so removal must be an explicit action.
+			// Omitting the field from the new option value deletes the encrypted saved key.
+			continue;
+		}
+
 		$submitted_value = array_key_exists( $field, $input ) ? trim( sanitize_text_field( $input[ $field ] ) ) : '';
 		if ( '' !== $submitted_value ) {
 			$new_options[ $field ] = $submitted_value;
@@ -635,22 +654,18 @@ function smg_sanitize_options( $input ) {
 	}
 
 	$allowed_models = function_exists( 'smg_get_allowed_gemini_models' ) ? smg_get_allowed_gemini_models() : [
-		'gemini-3.1-flash-lite-preview',
-		'gemini-3-flash-preview',
-		'gemini-2.5-flash',
-		'gemini-2.5-flash-lite',
-		'gemini-2.5-pro',
-		'gemini-3.1-pro-preview',
+		'gemini-3.8-flash',
+		'gemini-3.5-flash-lite',
 	];
 	$submitted_default_model = isset( $input['model_selection'] ) ? ( function_exists( 'smg_normalize_gemini_model' ) ? smg_normalize_gemini_model( $input['model_selection'] ) : sanitize_text_field( $input['model_selection'] ) ) : '';
 	if ( '' !== $submitted_default_model && in_array( $submitted_default_model, $allowed_models, true ) ) {
 		$new_options['model_selection'] = $submitted_default_model;
 	} else {
-		$legacy_model = $old_options['model_selection'] ?? 'gemini-3.1-flash-lite-preview';
+		$legacy_model = $old_options['model_selection'] ?? 'gemini-3.8-flash';
 
 		$legacy_model = function_exists( 'smg_normalize_gemini_model' ) ? smg_normalize_gemini_model( $legacy_model ) : $legacy_model;
 
-		$new_options['model_selection'] = in_array( $legacy_model, $allowed_models, true ) ? $legacy_model : 'gemini-3.1-flash-lite-preview';
+		$new_options['model_selection'] = in_array( $legacy_model, $allowed_models, true ) ? $legacy_model : 'gemini-3.8-flash';
 	}
 
 	$allowed_languages = function_exists( 'smg_get_supported_generation_language_codes' ) ? smg_get_supported_generation_language_codes() : [ 'en' ];

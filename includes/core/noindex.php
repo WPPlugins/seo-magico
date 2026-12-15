@@ -20,6 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! function_exists( 'smg_get_noindex_meta_query' ) ) {
 	function smg_get_noindex_meta_query() {
 		$integration = smg_get_active_seo_integration();
+		if ( 'standalone' === smg_get_metadata_provider() ) {
+			return [];
+		}
 
 		$key     = '_yoast_wpseo_meta-robots-noindex'; // Default for Yoast
 		$value   = '1';
@@ -101,7 +104,7 @@ if ( ! function_exists( 'smg_is_post_noindex' ) ) {
 			if ( is_array( $robots ) && in_array( 'noindex', $robots, true ) ) {
 				return true;
 			}
-		} else { // Yoast (default)
+		} elseif ( 'standalone' !== smg_get_metadata_provider() && ( 'yoast' === $integration || ! $integration ) ) {
 			if ( '1' === get_post_meta( $post_id, '_yoast_wpseo_meta-robots-noindex', true ) ) {
 				return true;
 			}

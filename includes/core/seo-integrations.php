@@ -102,6 +102,12 @@ if ( ! function_exists( 'smg_get_active_seo_integration' ) ) {
 	}
 }
 
+/** Metadata has a native storage backend only when no supported provider is active. */
+function smg_get_metadata_provider() {
+	$provider = smg_get_active_seo_integration();
+	return $provider ?: ( empty( smg_get_active_seo_integrations() ) ? 'standalone' : '' );
+}
+
 if ( ! function_exists( 'smg_get_seo_integration_labels' ) ) {
 	function smg_get_seo_integration_labels() {
 		return [
@@ -194,7 +200,7 @@ if ( ! function_exists( 'smg_get_aioseo_row_for_post' ) ) {
 
 if ( ! function_exists( 'smg_get_seo_meta_value' ) ) {
 	function smg_get_seo_meta_value( $post_id, $clean_name, $integration = null ) {
-		$integration = $integration ?: smg_get_active_seo_integration();
+		$integration = $integration ?? smg_get_metadata_provider();
 		$meta_keys   = smg_get_seo_meta_keys( $integration );
 
 		if ( ! isset( $meta_keys[ $clean_name ] ) ) {
@@ -202,6 +208,12 @@ if ( ! function_exists( 'smg_get_seo_meta_value' ) ) {
 		}
 
 		$meta_value = get_post_meta( $post_id, $meta_keys[ $clean_name ], true );
+		if ( 'yoast' === $integration ) {
+			$legacy_keys = smg_get_yoast_legacy_description_keys();
+			if ( isset( $legacy_keys[ $clean_name ] ) && ! metadata_exists( 'post', $post_id, $meta_keys[ $clean_name ] ) ) {
+				$meta_value = get_post_meta( $post_id, $legacy_keys[ $clean_name ], true );
+			}
+		}
 		if ( is_string( $meta_value ) && '' !== trim( $meta_value ) ) {
 			return $meta_value;
 		}
@@ -252,14 +264,23 @@ if ( ! function_exists( 'smg_normalize_seo_fields_to_check' ) ) {
 }
 
 function smg_get_seo_meta_keys( $integration ) {
-	if ( 'yoast' === $integration ) {
+	if ( 'standalone' === $integration ) {
+		return [
+			'meta_title'          => '_smg_native_meta_title',
+			'meta_description'    => '_smg_native_meta_description',
+			'og_title'            => '_smg_native_og_title',
+			'og_description'      => '_smg_native_og_description',
+			'twitter_title'       => '_smg_native_twitter_title',
+			'twitter_description' => '_smg_native_twitter_description',
+		];
+	} elseif ( 'yoast' === $integration ) {
 		return [
 			'meta_title'          => '_yoast_wpseo_title',
 			'meta_description'    => '_yoast_wpseo_metadesc',
 			'og_title'            => '_yoast_wpseo_opengraph-title',
-			'og_description'      => '_yoast_wpseo_opengraph-desc',
+			'og_description'      => '_yoast_wpseo_opengraph-description',
 			'twitter_title'       => '_yoast_wpseo_twitter-title',
-			'twitter_description' => '_yoast_wpseo_twitter-desc',
+			'twitter_description' => '_yoast_wpseo_twitter-description',
 		];
 	} elseif ( 'rankmath' === $integration ) {
 		return [
@@ -283,3 +304,11 @@ function smg_get_seo_meta_keys( $integration ) {
 	return [];
 }
 
+
+/** Historical misspellings written by SEO Magic, not by Yoast. */
+function smg_get_yoast_legacy_description_keys() {
+	return [
+		'og_description'      => '_yoast_wpseo_opengraph-desc',
+		'twitter_description' => '_yoast_wpseo_twitter-desc',
+	];
+}
