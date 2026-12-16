@@ -1217,6 +1217,7 @@ if ( ! function_exists( 'smg_assistant_v2_qa_enabled' ) ) {
 if ( ! function_exists( 'smg_assistant_single_pass_enabled' ) ) {
 	function smg_assistant_single_pass_enabled() {
 		if ( ! smg_assistant_v2_qa_enabled() ) return false;
+        if ( SMG_VNext_Client::openrouter_selected() && SMG_VNext_Commercial_Client::configured() && SMG_VNext_Commercial_Client::connected() ) return true;
 		$host = strtolower( (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ) );
 		return in_array( $host, [ 'lofty-bisque-sparrow-52.hostingersite.com', 'verlo.com.ar', 'www.verlo.com.ar' ], true );
 	}

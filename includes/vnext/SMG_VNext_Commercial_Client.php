@@ -226,6 +226,12 @@ final class SMG_VNext_Commercial_Client {
     public static function is_legacy_existing() {
         $state=self::read();return self::configured()&&self::valid_state($state)&&($state['license_policy']??'')==='legacy_existing';
     }
+    public static function has_configured_ai_key() {
+        if ('openrouter' === get_option('smg_ai_active_provider','gemini')) {
+            return function_exists('smg_or_saved_key') && '' !== smg_or_saved_key();
+        }
+        return function_exists('smg_get_gemini_api_key') && function_exists('smg_gemini_access_key_format_valid') && smg_gemini_access_key_format_valid(smg_get_gemini_api_key());
+    }
     public static function maybe_renew() {
         if(!self::configured()||!current_user_can('manage_options')||get_option(self::DISCONNECTED,false))return;
         if(($_SERVER['REQUEST_METHOD']??'GET')!=='GET')return;
@@ -238,7 +244,7 @@ final class SMG_VNext_Commercial_Client {
         if(!$plugin_page&&(!$existing||!in_array($GLOBALS['pagenow']??'',['post.php','post-new.php','edit.php','upload.php'],true)))return;
         // A previously saved Gemini key / license is an existing configured service;
         // first-time users still opt in by saving/testing their key or activating Pro.
-        if(!$existing&&self::license()===''&&(!function_exists('smg_get_gemini_api_key')||!function_exists('smg_gemini_access_key_format_valid')||!smg_gemini_access_key_format_valid(smg_get_gemini_api_key())))return;
+        if(!$existing&&self::license()===''&&!self::has_configured_ai_key())return;
         if(!self::fresh(self::read(),self::license(),90))self::connect();
     }
     public static function menu() {

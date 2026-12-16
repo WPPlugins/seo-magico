@@ -224,6 +224,9 @@ if ( ! function_exists( 'smg_ai_claim_option_lock' ) ) {
 		}
 
 		$existing = smg_ai_read_option_direct( $option_name );
+		if ( null === $existing ) {
+			return smg_ai_insert_option_lock( $option_name, $payload );
+		}
 		if ( smg_ai_is_expired_lock( $existing ) && smg_ai_delete_option_if_value( $option_name, $existing ) ) {
 			return smg_ai_insert_option_lock( $option_name, $payload );
 		}
@@ -691,6 +694,9 @@ if ( ! function_exists( 'smg_send_ajax_error' ) ) {
 				smg_log_api_error( 'HTTP ' . $status . ' ' . $code, 'AI request' );
 			}
 		}
+		// wp_send_json_error terminates this request. Release only its own locks now,
+		// rather than depending on a later shutdown callback after the response.
+		smg_ai_release_current_operation( 'error_response' );
 		wp_send_json_error( $normalized['payload'], $status );
 	}
 }
@@ -1177,6 +1183,7 @@ if ( ! function_exists( 'smg_ai_register_ajax_guards' ) ) {
 			add_action( 'wp_ajax_' . $action, 'smg_ai_ajax_nonce_guard', 0 );
 		}
 		add_action( 'wp_ajax_smg_cancel_ai_operation', 'smg_ai_ajax_cancel_operation', 0 );
+		add_action( 'wp_ajax_smg_ai_queue_status', 'smg_ai_ajax_queue_status', 0 );
 	}
 }
 add_action( 'init', 'smg_ai_register_ajax_guards', 1 );
@@ -1213,4 +1220,16 @@ if ( ! function_exists( 'smg_ai_ajax_cancel_operation' ) ) {
 			]
 		);
 	}
+}
+
+/** Read only this user's lock. Never release a live request from another process. */
+function smg_ai_ajax_queue_status() {
+    if ( ! wp_verify_nonce( smg_ai_request_value( 'nonce' ), 'smg_ai_ops_nonce' ) || ( ! current_user_can( 'edit_posts' ) && ! current_user_can( 'upload_files' ) && ! current_user_can( 'manage_woocommerce' ) ) ) {
+        wp_send_json_error( [], 403 );
+    }
+    $user_id = get_current_user_id();
+    if ( $user_id <= 0 ) wp_send_json_error( [], 403 );
+    $lock = smg_ai_read_option_direct( smg_ai_option_name( 'user', (string) $user_id ) );
+    $remaining = is_array( $lock ) && (int) ( $lock['user_id'] ?? 0 ) === $user_id ? max( 0, (int) ( $lock['expires_at'] ?? 0 ) - time() ) : 0;
+    wp_send_json_success( [ 'busy' => $remaining > 0, 'remaining' => min( 600, $remaining ) ] );
 }

@@ -24,7 +24,9 @@ if ( ! class_exists( 'SMG_VNext_Client' ) ) {
         public static function openrouter_qa_ready() {
             if ( defined( 'SMG_OPENROUTER_QA_ENABLED' ) && false === SMG_OPENROUTER_QA_ENABLED ) return false;
             $origin = self::site_origin();
-            if ( in_array( $origin, [ 'https://verlo.com.ar', 'https://www.verlo.com.ar' ], true ) ) return SMG_VNext_Commercial_Client::connected() || SMG_VNext_Preview_Client::connected();
+            // Release installations use the signed commercial session. Preview and QA retain their existing origin restrictions.
+            if ( SMG_VNext_Commercial_Client::configured() ) return SMG_VNext_Commercial_Client::connected() && ! SMG_VNext_Commercial_Client::disconnected();
+            if ( in_array( $origin, [ 'https://verlo.com.ar', 'https://www.verlo.com.ar' ], true ) ) return SMG_VNext_Preview_Client::connected();
             return 'https://lofty-bisque-sparrow-52.hostingersite.com' === $origin && self::is_registry_enabled() && self::is_enabled();
         }
 
@@ -163,7 +165,7 @@ if ( ! class_exists( 'SMG_VNext_Client' ) ) {
 			$single_pass = 'assistant' === $service && 'optimize' === $operation && function_exists( 'smg_assistant_single_pass_enabled' ) && smg_assistant_single_pass_enabled();
 			$max_budget = $single_pass ? 58 : 34;
 			$transport_budget = (int) $timeout_override > 0 ? max( 5, min( $max_budget, (int) $timeout_override ) ) : $max_budget;
-			if ( SMG_VNext_Commercial_Client::configured() && ! SMG_VNext_Commercial_Client::disconnected() && ! SMG_VNext_Commercial_Client::connected() && current_user_can( 'manage_options' ) && '' !== self::gemini_key() ) {
+			if ( SMG_VNext_Commercial_Client::configured() && ! SMG_VNext_Commercial_Client::disconnected() && ! SMG_VNext_Commercial_Client::connected() && current_user_can( 'manage_options' ) && SMG_VNext_Commercial_Client::has_configured_ai_key() ) {
 				$connection = SMG_VNext_Commercial_Client::connect();
 				if ( is_wp_error( $connection ) ) return $connection;
 			}

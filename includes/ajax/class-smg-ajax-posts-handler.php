@@ -357,6 +357,7 @@ class SMG_Ajax_Posts_Handler {
 			smg_save_metadata_for_post_id( $post_id, $result );
 			$new_coverage = smg_calculate_coverage_for_post_id( $post_id );
 			smg_increment_generation_count();
+			smg_ai_release_current_operation( 'success_response' );
 			wp_send_json_success( [
 				'status'       => 'ok',
 				'new_coverage' => $new_coverage,
@@ -480,6 +481,8 @@ class SMG_Ajax_Posts_Handler {
 		}
 
 		smg_increment_generation_count();
+
+		smg_ai_release_current_operation( 'success_response' );
 
 		wp_send_json_success( [
 			'status'       => 'ok',

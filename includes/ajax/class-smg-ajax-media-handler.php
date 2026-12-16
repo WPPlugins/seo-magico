@@ -193,6 +193,7 @@ class SMG_Ajax_Media_Handler {
 			}
 			if ( 'completed' === ( $receipt['state'] ?? '' ) ) {
 				$this->release_bulk_image_lock( $lock );
+				smg_ai_release_current_operation( 'success_response' );
 				wp_send_json_success( [ 'status' => 'already_processed', 'new_coverage' => (int) ( $receipt['coverage'] ?? 0 ), 'title' => get_the_title( $attachment_id ) ] );
 			}
 			if ( 'saving' === ( $receipt['state'] ?? '' ) && isset( $receipt['metadata'] ) ) {
@@ -202,6 +203,7 @@ class SMG_Ajax_Media_Handler {
 				}
 				$this->release_bulk_image_lock( $lock );
 				smg_increment_generation_count();
+				smg_ai_release_current_operation( 'success_response' );
 				wp_send_json_success( [ 'status' => 'already_processed', 'new_coverage' => $applied['coverage'], 'title' => $applied['title'] ] );
 			}
 			if ( in_array( $receipt['state'] ?? '', [ 'provider_started', 'provider_unknown' ], true ) ) {
@@ -328,6 +330,7 @@ class SMG_Ajax_Media_Handler {
 		}
 		$this->release_bulk_image_lock( $lock );
 		smg_increment_generation_count();
+		smg_ai_release_current_operation( 'success_response' );
 		wp_send_json_success(
 			[
 				'status'          => 'ok',
@@ -483,6 +486,7 @@ class SMG_Ajax_Media_Handler {
 			$new_coverage    = smg_save_metadata_for_image_id( $attachment_id, $result );
 			if ( is_wp_error( $new_coverage ) ) { smg_send_ajax_error( $new_coverage ); return; }
 			smg_increment_generation_count();
+			smg_ai_release_current_operation( 'success_response' );
 			wp_send_json_success(
 				[
 					'status'           => 'ok',

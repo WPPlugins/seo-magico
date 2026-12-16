@@ -48,6 +48,22 @@ function smg_create_admin_menu() {
 	smg_register_license_entry();
 }
 
+/** Keep Welcome first after Free and older Pro add-ons finish registering/reordering menus. */
+function smg_keep_welcome_first() {
+	global $submenu;
+	if ( empty( $submenu['seo-magico'] ) || ! is_array( $submenu['seo-magico'] ) ) {
+		return;
+	}
+	foreach ( $submenu['seo-magico'] as $index => $item ) {
+		if ( 'smg-welcome' === ( $item[2] ?? '' ) ) {
+			unset( $submenu['seo-magico'][ $index ] );
+			array_unshift( $submenu['seo-magico'], $item );
+			return;
+		}
+	}
+}
+add_action( 'admin_menu', 'smg_keep_welcome_first', PHP_INT_MAX );
+
 /** Register only a missing menu entry; the add-on owns all license mutations. */
 function smg_register_license_entry() {
     global $submenu;

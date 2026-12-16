@@ -813,7 +813,7 @@ function smg_render_assistant_page() {
 						<div class="smg-field-group smg-field-group-keyword">
 							<label for="smg_focus_keyword" class="smg-label-strong"><?php esc_html_e( 'Focus Keyword', 'seo-magico' ); ?></label>
 							<div class="smg-input-wrapper">
-								<input type="text" id="smg_focus_keyword" class="large-text" placeholder="<?php esc_attr_e( 'Write or generate a keyword...', 'seo-magico' ); ?>" <?php echo esc_attr( $disabled_attr ); ?>>
+								<input type="text" id="smg_focus_keyword" name="focus_keyword" class="large-text" maxlength="200" value="<?php echo esc_attr( $post_id > 0 ? (string) get_post_meta( $post_id, '_smg_assistant_focus_keyword', true ) : '' ); ?>" placeholder="<?php esc_attr_e( 'Write or generate a keyword...', 'seo-magico' ); ?>" <?php echo esc_attr( $disabled_attr ); ?>>
 								<button id="smg-suggest-keyword-btn" class="button" title="<?php esc_attr_e( 'Suggest Keyword with AI', 'seo-magico' ); ?>" <?php echo esc_attr( $disabled_attr ); ?>><span class="dashicons dashicons-superhero-alt"></span></button>
 							</div>
 							

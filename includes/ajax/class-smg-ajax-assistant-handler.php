@@ -2488,6 +2488,23 @@ return ''; // VNext Worker owns generation instructions; WordPress retains the i
 		return trim( $content );
 	}
 
+    /** Convert a simple semantic proposal to native core blocks without asking an AI
+     * to generate Gutenberg comments. Never runs for a stored block or builder map.
+     */
+    private function serialize_semantic_assistant_html( $html ) {
+        if ( ! function_exists( 'serialize_blocks' ) || ! is_string( $html ) || false === strpos( $html, '<h2>' ) ) return null;
+        if ( ! preg_match( '~\A\s*(?:<(p|h2)>[^<>]+</\1>\s*)+\z~u', $html ) ) return null;
+        preg_match_all( '~<(p|h2)>([^<>]+)</\1>~u', $html, $matches, PREG_SET_ORDER );
+        if ( count( $matches ) < 2 || count( $matches ) > 12 ) return null;
+        $blocks = [];
+        foreach ( $matches as $match ) {
+            $heading = 'h2' === $match[1];
+            $inner = $heading ? '<h2 class="wp-block-heading">'.$match[2].'</h2>' : $match[0];
+            $blocks[] = [ 'blockName' => $heading ? 'core/heading' : 'core/paragraph', 'attrs' => [], 'innerBlocks' => [], 'innerHTML' => $inner, 'innerContent' => [ $inner ] ];
+        }
+        return serialize_blocks( $blocks );
+    }
+
 	private function normalize_assistant_content_for_editor( $content ) {
 		$content = is_string( $content ) ? $content : '';
 
@@ -2531,6 +2548,7 @@ return ''; // VNext Worker owns generation instructions; WordPress retains the i
 		$assistant_state = $this->get_gutenberg_assistant_state( $post->post_content, $post_id );
 		wp_send_json_success([
 			'title'       => $post->post_title,
+			'focus_keyword' => (string) get_post_meta( $post_id, '_smg_assistant_focus_keyword', true ),
 			'content'     => $assistant_state['content'],
 			'block_mode'  => smg_elementor_is_builder_page( $post_id ) || $this->is_gutenberg_block_content( $post->post_content ),
 			'block_map'   => $assistant_state['block_map'],
@@ -2931,8 +2949,83 @@ return ''; // VNext Worker owns generation instructions; WordPress retains the i
         return ['all'=>$plan,'eligible'=>$eligible];
     }
 
+    /** Permit a lossless reflow only in standalone, unformatted plain prose.
+     * An extra standalone heading must be explicitly quoted by the editor.
+     * All original sentences, punctuation and facts remain in their original order.
+     */
+    private function is_single_classic_prose_paragraph(array $entry, $source) {
+        return empty($entry['plain_line']) && 'p'===($entry['tag']??'') && isset($entry['offset'])
+            && '<p>'===trim(substr($source,0,$entry['offset']))
+            && '</p>'===trim(substr($source,$entry['offset']+strlen($entry['text'])))
+            && substr($source,$entry['offset'],strlen($entry['text']))===$entry['text'];
+    }
+
+    private function safe_plain_paragraph_reflow(array $entry, $next, $source, $context) {
+        $old=(string)($entry['text']??'');
+        $classic=$this->is_single_classic_prose_paragraph($entry,$source);
+        if (''===trim($context) || (!$classic && empty($entry['plain_line'])) || 'p'!==($entry['tag']??'') || !isset($entry['offset']) || trim($old)!==$old || !preg_match('/^\p{L}/u',$old)) return false;
+        if ((!$classic && false!==strpos($source,'<')) || preg_match('~[\\\\`*_|\[\]{}<>]~u',$old) || substr($source,$entry['offset'],strlen($old))!==$old) return false;
+        $prefix=substr($source,0,$entry['offset']);
+        $suffix=substr($source,$entry['offset']+strlen($old));
+        $gap='(?>\r\n|\n|\r)[ \t]*(?>\r\n|\n|\r)';
+        if (!$classic && ''!==trim($prefix) && !preg_match('~'.$gap.'\z~D',$prefix)) return false;
+        if (!$classic && ''!==trim($suffix) && !preg_match('~\A'.$gap.'~',$suffix)) return false;
+        $next=str_replace(["\r\n","\r"],"\n",$next);
+        $decoded=html_entity_decode($next,ENT_QUOTES|ENT_HTML5,'UTF-8');
+        if (preg_match('~[\\\\`*_|\[\]{}<>]|\p{Cf}~u',$decoded)) return false;
+        $parts=explode("\n\n",$decoded);
+        if (count($parts)<2 || count($parts)>12) return false;
+        // Compare words AND punctuation, not a lossy bag of words. Only smart
+        // apostrophes and whitespace are equivalent for a formatting-only edit.
+        $normalize=static function($text) {
+            $text=str_replace("\u{2019}","'",html_entity_decode($text,ENT_QUOTES|ENT_HTML5,'UTF-8'));
+            return trim(preg_replace('/\s+/u',' ',$text));
+        };
+        $context=$normalize($context);
+        $body=[];$heading_count=0;
+        foreach ($parts as $i=>$part) {
+            if (trim($part)!==$part || false!==strpos($part,"\n") || !preg_match('/^\p{L}/u',$part)) return false;
+            if (preg_match('/[.!?…]$/u',$part)) { $body[]=$part; continue; }
+            // Not an invented or arbitrary heading: exact text must have been
+            // supplied in quotes in the editor's explicit custom instructions.
+            $heading=$normalize($part);
+            if ($i===0 || $i===count($parts)-1 || ++$heading_count>1 || !preg_match('/\A[\p{L}][\p{L}\p{M} \x{2019}\x27-]{1,79}\z/u',$part)) return false;
+            $quoted=false;
+            foreach ([['«','»'],['“','”'],['"','"'],['「','」'],['『','』']] as $q) {
+                if (preg_match('~'.preg_quote($q[0],'~').'\s*'.preg_quote($heading,'~').'\s*'.preg_quote($q[1],'~').'~u',$context)) { $quoted=true;break; }
+            }
+            if (!$quoted) return false;
+        }
+        if ($normalize(implode(' ',$body))!==$normalize($old)) return false;
+        // Keep the source's native line ending convention in the proposal.
+        $eol=false!==strpos($source,"\r\n")?"\r\n":(false!==strpos($source,"\r")?"\r":"\n");
+        return str_replace("\n",$eol,$next);
+    }
+
+    /** Render a verified lossless reflow as local HTML, never model-supplied markup.
+     * Only an isolated plain-prose document is promoted to semantic blocks.
+     * Existing structured markup, Markdown, Gutenberg and Elementor remain untouched.
+     */
+    private function render_plain_reflow_html($source, array $plan, array $accepted, $context) {
+        if (count($plan['all']) !== 1 || count($plan['eligible']) !== 1 || count($accepted) !== 1) return null;
+        $entry=reset($plan['eligible']);
+        $next=$accepted[$entry['id']]??'';
+        if ((trim($source)!==$entry['text'] && !$this->is_single_classic_prose_paragraph($entry,$source)) || !preg_match('/[\r\n]/',$next)) return null;
+        $verified=$this->safe_plain_paragraph_reflow($entry,$next,$source,$context);
+        if (false===$verified) return null;
+        $parts=explode("\n\n",str_replace(["\r\n","\r"],"\n",$verified));
+        $html=[];
+        foreach ($parts as $part) {
+            $visible=html_entity_decode($part,ENT_QUOTES|ENT_HTML5,'UTF-8');
+            // safe_plain_paragraph_reflow has already checked the explicitly quoted heading.
+            $tag=preg_match('/[.!?…]$/u',$visible)?'p':'h2';
+            $html[]='<'.$tag.'>'.htmlspecialchars($visible,ENT_NOQUOTES|ENT_SUBSTITUTE,'UTF-8').'</'.$tag.'>';
+        }
+        return implode("\n\n",$html);
+    }
+
     /** Accept only locally checked edits. Invalid/missing/duplicate IDs never replace source text. */
-    private function validate_safe_edit_segments( array $plan, $edits ) {
+    private function validate_safe_edit_segments( array $plan, $edits, $source = '', $context = '' ) {
         if ( ! is_array($edits) || count($edits)>200 ) return new WP_Error('provider_invalid_response',__('The AI did not return usable optimized content.','seo-magico'),['status'=>422,'retryable'=>false]);
         $seen=[];$duplicates=[];$accepted=[];
         foreach ($edits as $edit) {
@@ -2943,14 +3036,19 @@ return ''; // VNext Worker owns generation instructions; WordPress retains the i
             if (!is_string($edit['text']??null)) continue;
             $old=(string)$plan['eligible'][$id]['text'];
             $next=trim($edit['text']);
+            $reflow=false;
             if (''===$next || strlen($next)>12000 || !preg_match('//u',$next) || preg_match('~[<>\[\]{}]|%%SMG_|SMG_INLINE_LINK_|https?://|www\.|[\w.+-]+@[\w.-]+\.|[\x00-\x08\x0B\x0C\x0E-\x1F]~iu',html_entity_decode($next,ENT_QUOTES|ENT_HTML5,'UTF-8'))) continue;
-            // A plain-text line must not acquire new Markdown structure or line breaks.
-            if ( ! empty($plan['eligible'][$id]['plain_line']) && ( preg_match('~[\r\n`*_|]~u', $next) || preg_match('/^\s*(?:#{1,6}(?:\s|$)|[-+]\s|[0-9]+[.)]\s|[-=]{3,}\s*$)/u', $next) || preg_match('/\\\\$/', $next) ) ) continue;
+            // Only explicitly requested, lossless standalone prose reflow can add blank lines.
+            if ( (!empty($plan['eligible'][$id]['plain_line']) || $this->is_single_classic_prose_paragraph($plan['eligible'][$id],$source)) && preg_match('/[\r\n]/', $next) ) {
+                $reflow=$this->safe_plain_paragraph_reflow($plan['eligible'][$id],$next,$source,$context);
+                if (false===$reflow) continue;
+                $next=$reflow;
+            } elseif ( ! empty($plan['eligible'][$id]['plain_line']) && ( preg_match('~[`*_|]~u', $next) || preg_match('/^\s*(?:#{1,6}(?:\s|$)|[-+]\s|[0-9]+[.)]\s|[-=]{3,}\s*$)/u', $next) || preg_match('/\\\\$/', $next) ) ) continue;
             // Provider returns visible plain text, not HTML. Encode it once.
             $next=htmlspecialchars(html_entity_decode($next,ENT_QUOTES|ENT_HTML5,'UTF-8'),ENT_NOQUOTES|ENT_SUBSTITUTE,'UTF-8');
             if (!$this->optimize_numeric_fact_sets_match($old,$next) || !$this->rewrite_preserves_immutable_fragments($old,$next)) continue;
             $before=$this->extract_optimize_reference_text($old);$after=$this->extract_optimize_reference_text($next);
-            if ($before===$after) { $accepted[$id]=$old; continue; }
+            if ($before===$after && empty($reflow)) { $accepted[$id]=$old; continue; }
             $before_count=count($this->get_rewrite_words($before));$after_count=count($this->get_rewrite_words($after));
             if ($before_count>=12 && ($after_count < ceil($before_count*0.65) || $after_count > ceil($before_count*1.45))) continue;
             // Preserve observable qualifiers and negation. These checks are not semantic proof.
@@ -3018,7 +3116,7 @@ return ''; // VNext Worker owns generation instructions; WordPress retains the i
             if (count($versions)>1) {$i=$j;continue;}
             $keep=$versions[0]??$text;
             // A rewrite must still be an ordinary paragraph, not new markup.
-            if (!preg_match('/^\p{L}/u',$keep) || preg_match('#[\\\\`*_\[\]{}<>|~]#u',$keep)) {$i=$j;continue;}
+            if (!preg_match('/^\p{L}/u',$keep) || preg_match('#[\r\n\\\\`*_\[\]{}<>|~]#u',$keep)) {$i=$j;continue;}
             $accepted[$first['id']]=$keep;
             for ($k=$i+1;$k<=$j;$k++) {
                 $id=$entries[$k]['id'];$removed[$id]=true;unset($accepted[$id]);
@@ -3031,7 +3129,8 @@ return ''; // VNext Worker owns generation instructions; WordPress retains the i
 
     private function validate_segment_protocol_result(array $job,array $json_data) {
         $plan=$job['safe_edit_plan'];
-        $result=$this->validate_safe_edit_segments($plan,$json_data['edits']??null);
+        $allow_reflow=''===$job['gutenberg_content'] && empty($job['elementor_map']);
+        $result=$this->validate_safe_edit_segments($plan,$json_data['edits']??null,$allow_reflow?$job['content']:'',$allow_reflow?(string)($job['prompt_context']??''):'');
         if (is_wp_error($result)) return $result;
         // An explicit empty list is a legitimate editorial decision: the
         // source may already be well written. Do not confuse it with rejected
@@ -3075,6 +3174,10 @@ return ''; // VNext Worker owns generation instructions; WordPress retains the i
         }
         if (!$this->optimize_rewrite_keeps_numeric_facts($candidate['numeric_source'],$candidate['numeric_candidate'],$job['reference_context'],$candidate['candidate_references']))return new WP_Error('provider_numeric_fact_changed',__('The AI omitted, changed or invented a number. The original content was kept unchanged.','seo-magico'),['status'=>422,'retryable'=>false]);
         if (!$this->rewrite_preserves_immutable_fragments($candidate['numeric_source'],$candidate['numeric_candidate']))return new WP_Error('provider_protected_content_changed',__('The AI changed protected content. The original content was kept unchanged.','seo-magico'),['status'=>422,'retryable'=>false]);
+        if ($allow_reflow && !$metadata_only && !$dedup['removed']) {
+            $semantic=$this->render_plain_reflow_html($job['content'],$plan,$accepted,(string)($job['prompt_context']??''));
+            if (null!==$semantic) $candidate['improved_content']=$semantic;
+        }
         if(!empty($job['elementor_map'])){
             $candidate['improved_content']=smg_elementor_identify_proposal($candidate['improved_content'],$job['elementor_map']);
             if(is_wp_error($candidate['improved_content']))return $candidate['improved_content'];
@@ -4317,6 +4420,14 @@ return ''; // VNext Worker owns generation instructions; WordPress retains the i
 			}
 
 			$this->require_assistant_save_capabilities( $post_id, $post_type, $target_status );
+            $focus_keyword_to_save = null;
+            if ( $this->request_has( 'focus_keyword' ) ) {
+                if ( ! is_string( $_POST['focus_keyword'] ) ) $this->send_buffered_json_error( $buffer_level, [ 'message' => __( 'Invalid parameter.', 'seo-magico' ) ], 400 );
+                $focus_keyword_to_save = sanitize_text_field( wp_unslash( $_POST['focus_keyword'] ) );
+                if ( function_exists( 'mb_strlen' ) ? mb_strlen( $focus_keyword_to_save, 'UTF-8' ) > 200 : strlen( $focus_keyword_to_save ) > 800 ) {
+                    $this->send_buffered_json_error( $buffer_level, [ 'message' => __( 'Invalid parameter.', 'seo-magico' ) ], 400 );
+                }
+            }
 			$is_elementor = smg_elementor_is_builder_page( $post_id );
 			$save_map=$this->get_requested_gutenberg_block_map();
 			if ( ! $is_elementor && 'elementor' === ($save_map['kind'] ?? '') && $this->request_has('content') ) {
@@ -4370,7 +4481,10 @@ return ''; // VNext Worker owns generation instructions; WordPress retains the i
 				} else {
 					$normalized_content = $this->normalize_assistant_content_for_save( $submitted_content );
 					$content_to_save    = $normalized_content;
-					if ( function_exists( 'wp_html_to_blocks' ) && function_exists( 'serialize_blocks' ) ) {
+                    $semantic_blocks = $this->serialize_semantic_assistant_html( $normalized_content );
+                    if ( null !== $semantic_blocks ) {
+                        $content_to_save = $semantic_blocks;
+                    } elseif ( function_exists( 'wp_html_to_blocks' ) && function_exists( 'serialize_blocks' ) ) {
 						$blocks = wp_html_to_blocks( $normalized_content );
 						if ( ! empty( $blocks ) ) {
 							$serialized_blocks = serialize_blocks( $blocks );
@@ -4413,6 +4527,18 @@ return ''; // VNext Worker owns generation instructions; WordPress retains the i
 			}
 
 
+            // A deliberate editor save stores the focus keyword as private SEO Magic metadata.
+            // Do not alter an external SEO plugin's keyphrases or clear on omitted fields.
+            if ( null !== $focus_keyword_to_save ) {
+                if ( '' === $focus_keyword_to_save ) {
+                    delete_post_meta( $post_id, '_smg_assistant_focus_keyword' );
+                } else {
+                    update_post_meta( $post_id, '_smg_assistant_focus_keyword', wp_slash( $focus_keyword_to_save ) );
+                }
+                if ( (string) get_post_meta( $post_id, '_smg_assistant_focus_keyword', true ) !== $focus_keyword_to_save ) {
+                    $this->send_buffered_json_error( $buffer_level, [ 'message' => __( 'Unexpected error while saving. Please try again.', 'seo-magico' ) ], 500 );
+                }
+            }
 			$image_id = $this->request_has( 'image_id' ) ? intval( wp_unslash( $_POST['image_id'] ) ) : 0;
 			if ( $this->request_bool( 'remove_featured_image' ) ) {
 				delete_post_thumbnail( $post_id );

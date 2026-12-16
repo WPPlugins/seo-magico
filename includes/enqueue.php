@@ -602,7 +602,7 @@ function smg_enqueue_main_ui_scripts( $hook ) {
 			'apiTestGenericHint'            => __( 'Check the key and Google project, then review the error above before trying again.', 'seo-magico' ),
 			'apiTestSuccessNextStep'        => __( 'If this is a new key, save it to store it and enable AI tasks.', 'seo-magico' ),
 			'responseTime'                  => __( 'Response time', 'seo-magico' ),
-			'geminiRequiredForGeneration'   => __( 'Connect and validate a Gemini API key in SEO Magic Settings to use AI generation. Manual editing and saving remain available.', 'seo-magico' ),
+			'geminiRequiredForGeneration'   => ( class_exists( 'SMG_VNext_Client' ) && SMG_VNext_Client::openrouter_selected() ? __( 'OpenRouter generation is not enabled on this installation.', 'seo-magico' ) : __( 'Connect and validate a Gemini API key in SEO Magic Settings to use AI generation. Manual editing and saving remain available.', 'seo-magico' ) ),
 			'processingContent'            => __( 'Processing content... ({processed} of {total})', 'seo-magico' ),
 			'processingArchives'           => __( 'Processing taxonomies and archives... ({processed} of {total})', 'seo-magico' ),
 			'processingImages'             => __( 'Processing images... ({processed} of {total})', 'seo-magico' ),

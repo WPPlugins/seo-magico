@@ -224,6 +224,7 @@
 		this.randomUUID = options.randomUUID || function () {
 			return typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : '';
 		};
+		this.lockStatus = typeof options.lockStatus==='function'?options.lockStatus:null;
 		this.request = options.request || function () { return Promise.resolve( { success: false, status: 500, error_code: 'request_unavailable' } ); };
 		this.wait = options.wait || function ( milliseconds ) { return new Promise( function ( resolve ) { setTimeout( resolve, milliseconds ); } ); };
 		this.lock = options.lock || createBrowserLock( this.storage, this.storageKey, { now: this.now, randomUUID: this.randomUUID } );
@@ -433,14 +434,27 @@
 						item.http_status=failure.status; item.error_code=failure.code; item.cause_code=failure.cause_code; item.cause_http=failure.cause_http;
 						if (isDailyQuota(failure)) { item.status='failed'; self._finish('daily_quota',failure.code); break; }
 						var uncertain = [0,408,504].indexOf(failure.status)!==-1 || ['bulk_outcome_unknown','bulk_save_incomplete','bulk_receipt_incomplete','provider_timeout','vnext_transport_error'].indexOf(failure.code)!==-1;
-						item.status=uncertain?'uncertain':'failed';
+						// A known lock rejection happens before generation. It is not a failed AI result.
+						item.status=(isBusy(failure)&&!uncertain)?'skipped':(uncertain?'uncertain':'failed');
 						if (isBatchFatal(failure)) { self._finish('configuration_error',failure.code); break; }
 						self._save();
 						// Skip this image. Respect the provider cooldown before the next one.
 						if (current.items.some(function(x){return x.status==='pending';})) {
-							var delay = Math.max(self.minimumIntervalMs, failure.retry_after*1000, uncertain?120000:(failure.status===429?65000:((failure.retryable||isBusy(failure)||failure.code==='provider_unavailable')?5000:0)));
+							var delay = Math.max(self.minimumIntervalMs, failure.retry_after*1000, uncertain?5000:(failure.status===429 && !isBusy(failure)?65000:((failure.retryable||isBusy(failure)||failure.code==='provider_unavailable')?5000:0)));
 							current.resume_at=self.now()+delay; self._save();
-							await self._interruptibleWait(delay); current.resume_at=0; self._save();
+							await self._interruptibleWait(delay);
+                            if (self.lockStatus && (isBusy(failure)||uncertain)) {
+                                var deadline=self.now()+190000;
+                                while (!self.cancelRequested && self.now()<deadline) {
+                                    var seconds=await self.lockStatus();
+                                    if (self.cancelRequested || !(seconds>0)) break;
+                                    var pollDelay=Math.min(5000,seconds*1000,deadline-self.now());
+                                    if (pollDelay<=0) break;
+                                    current.resume_at=self.now()+pollDelay; self._save();
+                                    await self._interruptibleWait(pollDelay);
+                                }
+                            }
+                            current.resume_at=0; self._save();
 						}
 						continue;
 					}
@@ -449,7 +463,10 @@
 				}
 				if (['completed','completed_with_errors'].indexOf(current.status) === -1) self._finish(self.cancelRequested?'cancelled':'',self.cancelRequested?'batch_cancelled':'');
 				return {reason:current.status,state:current};
-			} finally { self.running=false; self._emit(); }
+			} catch (error) {
+                if (self.state && ['completed','completed_with_errors'].indexOf(self.state.status)===-1) self._finish('interrupted','bulk_outcome_unknown');
+                return {reason:'interrupted',state:self.state};
+            } finally { self.running=false; self._emit(); }
 		});
 		return locked && locked.acquired ? {acquired:true,...(locked.value||{})} : {acquired:false,reason:'busy',state:self.state};
 	};

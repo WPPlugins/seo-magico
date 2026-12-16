@@ -37,13 +37,21 @@
         if (query === lastQuery) $postsTableBody.find('input[type="checkbox"]:checked').each(function() { selected.add(String($(this).data('uid'))); });
         var version = ++tableRequestVersion;
         if (tableRequest && tableRequest.readyState !== 4) tableRequest.abort();
-        // FIX: Removed inline style, added class
-        $postsTableBody.html('<tr><td colspan="5" class="smg-table-loading">' + smg_main_ajax.i18n.loadingContent + '</td></tr>');
-        $('#smg-posts-pagination').empty();
+        var hasRows = $postsTableBody.find('tr[data-id]').length > 0;
+        if (!hasRows) $postsTableBody.html('<tr><td colspan="5" class="smg-table-loading">' + smg_main_ajax.i18n.loadingContent + '</td></tr>');
+        $('#smg-posts-reload-notice').remove();
+        function loadFailed() {
+            if (version !== tableRequestVersion) return;
+            if (!hasRows) $postsTableBody.empty();
+            var $notice=$('<div/>',{id:'smg-posts-reload-notice','class':'notice notice-info',role:'status'});
+            $notice.append($('<p/>').text(smg_main_ajax.i18n.errorLoadingContent+' '),$('<button/>',{type:'button','class':'button'}).text(smg_main_ajax.i18n.retry||'Retry').on('click',window.smgLoadPosts));
+            $notice.insertBefore('#smg-posts-table');
+        }
         
         tableRequest = $.ajax({
             url: smg_main_ajax.ajax_url, 
-            type: 'POST', 
+            type: 'POST',
+            timeout: 20000, 
             data: { 
                 action: 'smg_get_posts', 
                 nonce: smg_main_ajax.nonce, 
@@ -54,8 +62,9 @@
                 search_term: searchTerm
             },
             success: function(response) {
-                if (version !== tableRequestVersion) return;
-                if (response.success) {
+                if (version !== tableRequestVersion || queueBusy()) return;
+                if (response && response.success && response.data && Array.isArray(response.data.posts)) {
+                    $('#smg-posts-pagination').empty();
                     lastQuery = query;
                     $postsTableBody.empty();
                     $('#smg-posts-table').find('#cb-select-all-1').prop('checked', false);
@@ -108,14 +117,12 @@
                         $postsTableBody.append('<tr><td colspan="5" class="smg-table-no-results">' + noResultsText + '</td></tr>');
                     }
                 } else { 
-                    // FIX: Removed inline style, added class
-                    $postsTableBody.html('<tr><td colspan="5" class="smg-table-no-results smg-error-text">' + smg_main_ajax.i18n.errorLoadingContent + '</td></tr>'); 
+                    loadFailed();
                 }
             },
             error: function(xhr, status) {
                 if (status === "abort" || version !== tableRequestVersion) return; 
-                // FIX: Removed inline style, added class
-                $postsTableBody.html('<tr><td colspan="5" class="smg-table-no-results smg-error-text">' + smg_main_ajax.i18n.communicationError + '</td></tr>'); 
+                loadFailed();
             }
         });
     };

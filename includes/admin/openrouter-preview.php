@@ -50,7 +50,6 @@ function smg_or_render_model_select( $field, $label, $vision = false, $page = 's
     $settings           = (array) get_option( 'smg_or_model_settings', [] );
     $value              = $settings[ $field ] ?? ( 'assistant' === $field ? '' : 'openrouter/free' );
     $selectable_models  = smg_or_models( $vision, false, true );
-    $visible_models     = smg_or_models( $vision, false, false );
     $form_attr          = 'smg-settings' === $page ? ' form="smg-settings-form"' : '';
     $field_name         = 'smg-settings' === $page ? 'smg_or_model_settings' : 'smg_or_models';
     echo '<p><label for="smg-or-' . esc_attr( $field ) . '"><strong>' . esc_html( $label ) . '</strong></label><select class="smg-provider-select" id="smg-or-' . esc_attr( $field ) . '" name="' . esc_attr( $field_name ) . '[' . esc_attr( $field ) . ']"' . $form_attr . '>';
@@ -62,17 +61,6 @@ function smg_or_render_model_select( $field, $label, $vision = false, $page = 's
         echo '<option value="' . esc_attr( $id ) . '"' . selected( $value, $id, false ) . '>' . esc_html( smg_or_model_option_label( $id, $item ) ) . '</option>';
     }
     echo '</select></p>';
-    $free_count = max( 0, count( $selectable_models ) - 1 );
-    $paid_count = 0;
-    foreach ( $visible_models as $id => $item ) {
-        if ( 'openrouter/free' === $id ) {
-            continue;
-        }
-        if ( empty( $item['free'] ) ) {
-            $paid_count++;
-        }
-    }
-    echo '<p class="description">' . esc_html( sprintf( __( 'Selectable here: Automatic plus %1$d free OpenRouter models. %2$d paid models are listed below for reference and are not selectable in this build.', 'seo-magico' ), $free_count, $paid_count ) ) . '</p>';
 }
 
 function smg_openrouter_preview_messages() {
@@ -87,44 +75,6 @@ function smg_openrouter_preview_messages() {
         'models' => __( 'Settings saved.', 'seo-magico' ),
         'budget' => __( 'Your key needs a positive limit, for example USD 1. Free models still cost USD 0, but OpenRouter must authorize the key before SEO Magic can use it.', 'seo-magico' ),
     ];
-}
-
-function smg_or_render_catalog_reference() {
-    $models = smg_or_models( false, false, false );
-    if ( empty( $models ) || count( $models ) <= 1 ) {
-        return;
-    }
-    $free = [];
-    $paid = [];
-    foreach ( $models as $id => $item ) {
-        if ( 'openrouter/free' === $id ) {
-            continue;
-        }
-        if ( ! empty( $item['free'] ) ) {
-            $free[ $id ] = $item;
-        } else {
-            $paid[ $id ] = $item;
-        }
-    }
-    echo '<div class="smg-card">';
-    echo '<h3>' . esc_html__( 'OpenRouter model catalog', 'seo-magico' ) . '</h3>';
-    echo '<p>' . esc_html__( 'SEO Magic can currently generate content with Automatic and free OpenRouter models. Paid models are shown below so you can compare the catalog before a future paid-model release.', 'seo-magico' ) . '</p>';
-    echo '<p class="description">' . esc_html( sprintf( __( 'Catalog summary: %1$d free models and %2$d paid models detected.', 'seo-magico' ), count( $free ), count( $paid ) ) ) . '</p>';
-    if ( $free ) {
-        echo '<details open><summary><strong>' . esc_html__( 'Free models available for selection', 'seo-magico' ) . '</strong></summary><ul>';
-        foreach ( $free as $id => $item ) {
-            echo '<li><code>' . esc_html( $id ) . '</code> — ' . esc_html( $item['name'] ) . ( ! empty( $item['vision'] ) ? ' <em>(' . esc_html__( 'vision', 'seo-magico' ) . ')</em>' : '' ) . '</li>';
-        }
-        echo '</ul></details>';
-    }
-    if ( $paid ) {
-        echo '<details><summary><strong>' . esc_html__( 'Paid models shown for reference', 'seo-magico' ) . '</strong></summary><ul>';
-        foreach ( $paid as $id => $item ) {
-            echo '<li><code>' . esc_html( $id ) . '</code> — ' . esc_html( $item['name'] ) . ( ! empty( $item['vision'] ) ? ' <em>(' . esc_html__( 'vision', 'seo-magico' ) . ')</em>' : '' ) . '</li>';
-        }
-        echo '</ul></details>';
-    }
-    echo '</div>';
 }
 
 function smg_render_openrouter_preview( $page = 'smg-settings' ) {
@@ -147,7 +97,11 @@ function smg_render_openrouter_preview( $page = 'smg-settings' ) {
         echo '<div class="notice ' . esc_attr( $class ) . ' inline"><p>' . esc_html( $messages[ $notice ] ) . '</p></div>';
     }
     if ( ! $qa_ready ) {
-        echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'OpenRouter generation is not enabled on this installation.', 'seo-magico' ) . '</p></div>';
+        echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'OpenRouter generation is not enabled on this installation.', 'seo-magico' );
+        if ( class_exists( 'SMG_VNext_Commercial_Client' ) && SMG_VNext_Commercial_Client::configured() ) {
+            echo ' <a href="' . esc_url( admin_url( 'options-general.php?page=smg-vnext-commercial' ) ) . '">' . esc_html__( 'SEO Magic service connection', 'seo-magico' ) . '</a>';
+        }
+        echo '</p></div>';
     }
     echo '<form action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" method="post">';
     wp_nonce_field( 'smg_openrouter_preview' );
@@ -168,7 +122,6 @@ function smg_render_openrouter_preview( $page = 'smg-settings' ) {
     echo '<p><button type="submit" name="smg_or_action" value="test" class="button button-primary">' . esc_html__( 'Test and save key', 'seo-magico' ) . '</button> ';
     if ( $has_key ) echo '<button type="submit" name="smg_or_action" value="remove" class="button button-secondary">' . esc_html__( 'Remove OpenRouter key', 'seo-magico' ) . '</button>';
     echo '</p></form></div>';
-    smg_or_render_catalog_reference();
 }
 
 function smg_openrouter_preview_check_key( $candidate ) {
@@ -216,6 +169,9 @@ function smg_handle_openrouter_preview() {
                     $result = 'storage';
                 } else {
                     update_option( 'smg_ai_active_provider', 'openrouter', false );
+                    if ( class_exists( 'SMG_VNext_Commercial_Client' ) && SMG_VNext_Commercial_Client::configured() && ! SMG_VNext_Commercial_Client::disconnected() && ! SMG_VNext_Commercial_Client::connected() ) {
+                        SMG_VNext_Commercial_Client::connect();
+                    }
                 }
             }
         }
@@ -239,6 +195,11 @@ function smg_render_transport_history() {
     echo '</tr></thead><tbody>';
     foreach ( array_slice( $rows, 0, 20 ) as $row ) {
         if ( ! is_array( $row ) ) continue;
+        // A transport start without a final receipt is not proof of a running job.
+        if ( 'request_started' === ( $row['code'] ?? '' ) && ! empty( $row['time'] ) && time() - (int) $row['time'] > 180 ) {
+            $row['stage'] = 'transport.unconfirmed';
+            $row['code']  = 'request_outcome_unknown';
+        }
         $attempt = '';
         foreach ( (array) ( $row['attempts'] ?? [] ) as $item ) $attempt .= ' | ' . ( $item['model'] ?? '' ) . ': ' . ( $item['http'] ?? '' ) . ' ' . ( $item['classification'] ?? '' );
         echo '<tr><td>' . esc_html( $row['provider'] ?? '' ) . '</td><td>' . esc_html( ( $row['service'] ?? '' ) . '/' . ( $row['operation'] ?? '' ) . ( ! empty( $row['stage'] ) ? ' · ' . $row['stage'] : '' ) ) . '</td><td>' . esc_html( ( $row['requested'] ?? '' ) . ' → ' . ( $row['used'] ?? '' ) ) . '</td><td>' . esc_html( ( $row['http'] ?? '' ) . ' / ' . ( $row['ms'] ?? '' ) . ' · ' . ( $row['code'] ?? '' ) . $attempt ) . '</td><td><code>' . esc_html( $row['request_id'] ?? '' ) . '</code></td></tr>';

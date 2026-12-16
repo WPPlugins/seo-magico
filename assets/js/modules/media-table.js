@@ -18,6 +18,7 @@
      * Loads and renders images in the media table.
      * This function is global (window.smgLoadMedia) to be callable from other modules.
      */
+    var tableRequest = null, tableRequestVersion = 0;
     function queueBusy() {
         var q=window.SMG_Queue;
         return !!(q && (q.isBulkMode || q.isProcessing || q.isPaused || q.queue.length));
@@ -35,13 +36,22 @@
         var searchTerm = $('#smg-media-search-input').val() || '';
         // --- FIN MODIFICACIÓN ---
 
-        // FIX: Removed inline style, added class
-        $mediaTableBody.html('<tr><td colspan="5" class="smg-table-loading">' + smg_main_ajax.i18n.loadingImages + '</td></tr>');
-        $('#smg-media-pagination').empty();
-
-        $.ajax({
+        var version = ++tableRequestVersion;
+        if (tableRequest && tableRequest.readyState !== 4) tableRequest.abort();
+        var hasRows = $mediaTableBody.find('tr[data-id]').length > 0;
+        if (!hasRows) $mediaTableBody.html('<tr><td colspan="5" class="smg-table-loading">' + smg_main_ajax.i18n.loadingImages + '</td></tr>');
+        $('#smg-media-reload-notice').remove();
+        function loadFailed() {
+            if (version !== tableRequestVersion) return;
+            if (!hasRows) $mediaTableBody.empty();
+            var $notice=$('<div/>',{id:'smg-media-reload-notice','class':'notice notice-info',role:'status'});
+            $notice.append($('<p/>').text(smg_main_ajax.i18n.errorLoadingImages+' '),$('<button/>',{type:'button','class':'button'}).text(smg_main_ajax.i18n.retry||'Retry').on('click',window.smgLoadMedia));
+            $notice.insertBefore('#smg-media-table');
+        }
+        tableRequest = $.ajax({
             url: smg_main_ajax.ajax_url,
             type: 'POST',
+            timeout: 20000,
             data: {
                 action: 'smg_get_media',
                 nonce: smg_main_ajax.nonce,
@@ -53,7 +63,9 @@
                 // --- FIN MODIFICACIÓN ---
             },
             success: function(response) {
-                if (response.success) {
+                if (version !== tableRequestVersion || queueBusy()) return;
+                if (response && response.success && response.data && Array.isArray(response.data.images)) {
+                    $('#smg-media-pagination').empty();
                     $mediaTableBody.empty();
                     $('#smg-media-table').find('#cb-select-all-1').prop('checked', false);
                     if (response.data.images.length > 0) {
@@ -89,13 +101,11 @@
                     }
                     $(document).trigger('smg:media-loaded');
                 } else {
-                    // FIX: Removed inline style, added class
-                    $mediaTableBody.html('<tr><td colspan="5" class="smg-table-no-results smg-error-text">' + smg_main_ajax.i18n.errorLoadingImages + '</td></tr>');
+                    loadFailed();
                 }
             },
-            error: function() {
-                // FIX: Removed inline style, added class
-                $mediaTableBody.html('<tr><td colspan="5" class="smg-table-no-results smg-error-text">' + smg_main_ajax.i18n.communicationError + '</td></tr>');
+            error: function(xhr,status) {
+                if (status !== 'abort') loadFailed();
             }
         });
     };

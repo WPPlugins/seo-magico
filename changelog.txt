@@ -1,3 +1,14 @@
+= 1.8.8 =
+* Release completed AI request locks before returning success, recover queue controls on interruption, and keep temporary failures informational.
+* Start the authenticated commercial service connection after explicitly validating and saving an OpenRouter key.
+
+= 1.8.5 =
+* Allow safe paragraph reflow in standalone plain text when custom instructions are supplied, including a single explicitly quoted subheading. Preserve original wording, facts, protected markup and editor structure.
+
+= 1.8.4 =
+* Keep Welcome at the top of the SEO Magic menu, including when the Pro add-on reorders its pages.
+* Remove the duplicate OpenRouter reference catalog and keep the actual supported model selectors and documentation links.
+
 = 1.8.3 =
 * Improved Content Assistant: independently editable visible post title and SEO fields, protected segment editing, and safe previews when the original body requires no changes.
 * Preserve links, figures, factual qualifications and original formatting during content optimization.

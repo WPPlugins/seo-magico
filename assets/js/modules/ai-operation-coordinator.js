@@ -229,8 +229,10 @@
 
         $buttons.each(function () {
             var $button = $(this);
+            // Never enable a control that this coordinator did not disable.
+            if (typeof $button.attr('data-smg-ai-original-disabled') === 'undefined') return;
             var originallyDisabled = $button.attr('data-smg-ai-original-disabled') === '1';
-            $button.prop('disabled', originallyDisabled)
+            $button.prop('disabled', originallyDisabled || $button.attr('aria-disabled') === 'true')
                 .removeClass('smg-ai-coordinated-busy')
                 .removeAttr('aria-busy data-smg-ai-original-disabled');
             restoreButtonLabel($button);
@@ -589,12 +591,9 @@
         window.clearTimeout(pendingButtonTimer);
         pendingButtonTimer = window.setTimeout(function () {
             if (!activeState && pendingButton && pendingButton.length) {
-                var originallyDisabled = pendingButton.attr('data-smg-ai-original-disabled') === '1';
-                pendingButton.prop('disabled', originallyDisabled)
-                    .removeClass('smg-ai-coordinated-busy')
-                    .removeAttr('aria-busy data-smg-ai-original-disabled');
-                restoreButtonLabel(pendingButton);
                 pendingButton = null;
+                // Clear every captured snapshot after a rejected/no-op click.
+                if (!remoteState || !isValidState(remoteState)) setButtonsBusy(false);
             }
         }, 2500);
     }, true);
@@ -641,6 +640,9 @@
         } else if (!stored && remoteState) {
             clearRemoteState();
         }
+        if (jobState && window.SMG_Queue && !window.SMG_Queue.isBulkMode && !window.SMG_Queue.isProcessing && !window.SMG_Queue.isPaused && !window.SMG_Queue.queue.length) {
+            endJob(jobState.operationId);
+        }
         if (jobState) {
             jobState.expiresAt = Date.now() + Math.max(30000, Number(config.stateTtl || 190000));
             activeState = jobState;
@@ -676,7 +678,7 @@
         beginJob: beginJob,
         endJob: endJob,
         getActiveOperation: function () { return activeState; },
-        getRemoteOperation: function () { return remoteState; },
+        getRemoteOperation: function () { if (remoteState && !isValidState(remoteState)) clearRemoteState(); return remoteState; },
         finish: finishLocal,
         tabId: tabId
     };

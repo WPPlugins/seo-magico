@@ -1371,6 +1371,9 @@
                         $('#smg-assistant-save-button').text(saveButtonText);
 
                         $('#smg-assistant-title').val(response.data.title);
+                        $('#smg_focus_keyword').val(response.data.focus_keyword || '');
+                        $('#smg-secondary-keywords-container').hide();
+                        $('#smg-secondary-keywords-list').empty();
                         setLoadedAssistantContent(response.data.content, response.data.block_map);
 
                         if (response.data.image_id) {
@@ -2099,6 +2102,7 @@
                 data: {
                     action: 'smg_assistant_save_post',
                     nonce: smg_main_ajax.nonce,
+                    ...($('#smg_focus_keyword').is(':enabled') ? { focus_keyword: String($('#smg_focus_keyword').val() || '') } : {}),
                     post_id: currentId,
                     post_type: getSelectedAssistantPostType(),
                     post_title: reviewTitle,
@@ -2179,6 +2183,7 @@
                 data: {
                     action: 'smg_assistant_direct_save_post',
                     nonce: smg_main_ajax.nonce,
+                    ...($('#smg_focus_keyword').is(':enabled') ? { focus_keyword: String($('#smg_focus_keyword').val() || '') } : {}),
                     post_id: getCurrentPostId(),
                     post_type: getSelectedAssistantPostType(),
                     post_title: title,
@@ -2551,6 +2556,9 @@
                         $('#smg-assistant-save-button').text(saveButtonText);
 
                         $('#smg-assistant-title').val(response.data.title);
+                        $('#smg_focus_keyword').val(response.data.focus_keyword || '');
+                        $('#smg-secondary-keywords-container').hide();
+                        $('#smg-secondary-keywords-list').empty();
                         setLoadedAssistantContent(response.data.content, response.data.block_map);
 
                         if (response.data.image_id) {
