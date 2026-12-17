@@ -143,7 +143,7 @@ final class SMG_VNext_Commercial_Client {
         }]);
     }
     /** Explicit activation only on the administrator form; automatic connect/renew remain read-only. */
-    public static function connect($candidate=null,$activate=false) {
+    public static function connect($candidate=null,$activate=false,$manual=false) {
         if(!self::configured()||!current_user_can('manage_options'))return self::error('commercial_forbidden',403);
         if($candidate!==null&&(!defined('SMG_PRO_VNEXT_PACKAGE')||SMG_PRO_VNEXT_PACKAGE!==true))return self::error('commercial_forbidden',403);
         $license=$candidate===null?self::license():$candidate;
@@ -158,23 +158,44 @@ final class SMG_VNext_Commercial_Client {
             if(self::fresh($state,$license,90)){delete_option(self::DISCONNECTED);return $activate===true?self::persist_license($license):true;}
             if(!$state){$state=['id'=>'c-'.wp_generate_uuid4(),'origin'=>self::origin(),'endpoint'=>self::BASE,'status'=>'pending','services'=>[]];foreach(self::SERVICES as $service)$state['services'][$service]=['secret'=>bin2hex(random_bytes(32))];$state['fingerprint']=self::fingerprint($state);}
             if(!self::valid_state($state)||!in_array($state['status']??'',['pending','active'],true))return self::error('commercial_state_invalid',409);
-            if(($state['retry_after']??0)>time())return self::error('commercial_cooldown',429,true);
+            if($manual!==true&&($state['retry_after']??0)>time())return self::pending_error($state);
             $action=$state['status']==='active'?'renew':'register';
             $state['retry_after']=time()+60;if(!self::save($state,$lock))return self::error('commercial_state_persist_failed');
             $payload=array_merge(self::payload($state),['registration_fingerprint'=>$state['fingerprint']]);
-            if($action==='register'||$license!==''){$proof=self::prepare_proof($state,$license,$activate===true?'activate':null);if(!$proof)return self::error('commercial_proof_unavailable');$payload['proof']=$proof;}
-            $started=time();$data=self::call($action,$payload);if(is_wp_error($data))return $data;
+            if($action==='register'||$license!==''){$proof=self::prepare_proof($state,$license,$activate===true?'activate':null);if(!$proof)return self::remember_error($state,$lock,self::error('commercial_proof_unavailable'));$payload['proof']=$proof;}
+            $started=time();$data=self::call($action,$payload);if(is_wp_error($data))return self::remember_error($state,$lock,$data);
             $tier=$license===''?'free':'pro';
-            if('active'!==($data['status']??'')||$tier!==($data['tier']??'')||$state['id']!==($data['installation_id']??'')||$state['origin']!==($data['site_origin']??'')||$state['fingerprint']!==($data['registration_fingerprint']??'')||!is_array($data['services']??null)||count($data['services'])!==count(self::SERVICES))return self::error('commercial_batch_incomplete',502);
-            $next=[];foreach(self::SERVICES as $service){$item=self::token_item($data['services'][$service]??null,$state['services'][$service]['secret'],$started,$tier);if(!$item)return self::error('commercial_batch_incomplete',502);$next[$service]=$item;}
+            if('active'!==($data['status']??'')||$tier!==($data['tier']??'')||$state['id']!==($data['installation_id']??'')||$state['origin']!==($data['site_origin']??'')||$state['fingerprint']!==($data['registration_fingerprint']??'')||!is_array($data['services']??null)||count($data['services'])!==count(self::SERVICES))return self::remember_error($state,$lock,self::error('commercial_batch_incomplete',502));
+            $next=[];foreach(self::SERVICES as $service){$item=self::token_item($data['services'][$service]??null,$state['services'][$service]['secret'],$started,$tier);if(!$item)return self::remember_error($state,$lock,self::error('commercial_batch_incomplete',502));$next[$service]=$item;}
             $policy=$data['license_policy']??($tier==='pro'?'dated':'free');
-            if(!in_array($policy,$tier==='pro'?['dated','legacy_existing']:['free'],true))return self::error('commercial_batch_incomplete',502);
-            $state['services']=$next;$state['status']='active';$state['license_binding']=self::binding($license);$state['license_policy']=$policy;unset($state['retry_after']);
+            if(!in_array($policy,$tier==='pro'?['dated','legacy_existing']:['free'],true))return self::remember_error($state,$lock,self::error('commercial_batch_incomplete',502));
+            $state['services']=$next;$state['status']='active';$state['license_binding']=self::binding($license);$state['license_policy']=$policy;unset($state['retry_after'],$state['last_connection_error']);
             if(!self::save($state,$lock))return self::error('commercial_state_persist_failed');
             delete_option(self::DISCONNECTED);
             return $activate===true?self::persist_license($license):true;
         }finally{if(is_array($proof))delete_transient('smg_commercial_proof_'.$proof['challenge_id']);smg_ai_release_lock_record($lock);}
     }
+    /** Preserve the last sanitized failure inside the sealed installation record. */
+    private static function remember_error(array $state,array $lock,$error) {
+        $data=$error->get_error_data();$data=is_array($data)?$data:[];
+        $safe=['status'=>max(400,min(599,(int)($data['status']??503))),'retryable'=>!empty($data['retryable'])];
+        if(is_string($data['request_id']??null)&&preg_match('/^[a-f0-9-]{36}$/Di',$data['request_id']))$safe['request_id']=$data['request_id'];
+        if(is_int($data['registry_http_status']??null)&&$data['registry_http_status']>=100&&$data['registry_http_status']<=599)$safe['registry_http_status']=$data['registry_http_status'];
+        $state['last_connection_error']=['code'=>sanitize_key($error->get_error_code()),'data'=>$safe];
+        self::save($state,$lock);
+        return $error;
+    }
+    private static function pending_error(array $state) {
+        $last=$state['last_connection_error']??null;
+        $remaining=max(1,min(60,(int)($state['retry_after']??0)-time()));
+        if(is_array($last)&&is_string($last['code']??null)&&preg_match('/^[a-z0-9_]{3,80}$/D',$last['code'])&&is_array($last['data']??null)) {
+            $data=$last['data'];$data['local_retry_after']=$remaining;
+            return new WP_Error($last['code'],__('The last connection attempt failed. Retry from the license page.','seo-magico'),$data);
+        }
+        return self::error('commercial_connection_pending',429,true,['local_retry_after'=>$remaining]);
+    }
+    /** Actual signed access state; connected() retains its installation-record semantics. */
+    public static function session_ready() {return self::configured()&&!self::disconnected()&&self::fresh(self::read(),self::license());}
     private static function persist_license($license) {
         // Preserve the existing option format for compatibility with the commercial updater.
         if(get_option('smg_license_key','')!==$license)update_option('smg_license_key',$license,false);
@@ -187,11 +208,11 @@ final class SMG_VNext_Commercial_Client {
         return self::fresh($state,$license)?$state['services'][$service]['token']:self::error('commercial_session_incomplete',403);
     }
     /** Revoke only VNext installation access, not a customer's purchased seat. */
-    public static function revoke() {
+    public static function revoke($manual=false) {
         if(!self::configured()||!current_user_can('manage_options'))return self::error('commercial_forbidden',403);
         $lock=self::lock();if(!$lock)return self::error('commercial_busy',409);
         try{$state=self::read();if(!self::valid_state($state)||($state['status']??'')==='release_pending')return self::error('commercial_state_invalid',409);
-            if(($state['retry_after']??0)>time())return self::error('commercial_cooldown',429,true);
+            if($manual!==true&&($state['retry_after']??0)>time())return self::pending_error($state);
             $state['status']='revocation_pending';$state['retry_after']=time()+60;if(!self::save($state,$lock))return self::error('commercial_state_persist_failed');
             $data=self::call('revoke',array_merge(self::payload($state),['registration_fingerprint'=>$state['fingerprint']]));if(is_wp_error($data))return $data;
             if(true!==($data['revoked']??false)||$lock!==smg_ai_read_option_direct(self::LOCK)||$lock['expires_at']<=time())return self::error('commercial_revoke_incomplete',502);
@@ -199,14 +220,14 @@ final class SMG_VNext_Commercial_Client {
             update_option(self::DISCONNECTED,true,false);return true;
         }finally{smg_ai_release_lock_record($lock);}
     }
-    public static function release_license() {
+    public static function release_license($manual=false) {
         if(!self::configured()||!current_user_can('manage_options')||($license=self::license())===''||!self::license_valid_format($license))return self::error('commercial_forbidden',403);
         $lock=self::lock();if(!$lock)return self::error('commercial_busy',409);
         $proof=null;
         try{
             $state=self::read();
             if(!self::valid_state($state)||($state['license_policy']??'')==='legacy_existing'||!in_array($state['status']??'',['active','release_pending'],true)||!hash_equals(self::binding($license),(string)($state['license_binding']??'')))return self::error('commercial_state_invalid',409);
-            if(($state['retry_after']??0)>time())return self::error('commercial_cooldown',429,true);
+            if($manual!==true&&($state['retry_after']??0)>time())return self::pending_error($state);
             $state['status']='release_pending';$state['retry_after']=time()+60;
             if(!self::save($state,$lock))return self::error('commercial_state_persist_failed');
             $proof=self::prepare_proof($state,$license,'release');if(!$proof)return self::error('commercial_proof_unavailable');
@@ -252,14 +273,14 @@ final class SMG_VNext_Commercial_Client {
     }
     public static function render() {
         if(!self::configured()||!current_user_can('manage_options'))wp_die(esc_html__('Not available.','seo-magico'));
-        echo '<div class="wrap"><h1>'.esc_html__('SEO Magic service connection','seo-magico').'</h1><p>'.esc_html__('Connect sends your site address and installation proof to SEO Magic. If Pro is installed, it checks your existing license without creating another activation. AI requests use your Gemini key.','seo-magico').'</p><p>'.esc_html(self::connected()?__('Connected','seo-magico'):__('Not connected','seo-magico')).'</p>';
+        echo '<div class="wrap"><h1>'.esc_html__('SEO Magic service connection','seo-magico').'</h1><p>'.esc_html__('Connect sends your site address and installation proof to SEO Magic. If Pro is installed, it checks your existing license without creating another activation. AI requests use your Gemini key.','seo-magico').'</p><p>'.esc_html(self::session_ready()?__('Connected','seo-magico'):__('Not connected','seo-magico')).'</p>';
         if(isset($_GET['smg_commercial_result'])&&is_string($_GET['smg_commercial_result']))echo '<p>'.esc_html(sanitize_key(wp_unslash($_GET['smg_commercial_result']))).'</p>';
         foreach(['connect'=>__('Connect or renew','seo-magico'),'revoke'=>__('Disconnect service (keeps purchased license)','seo-magico')] as $action=>$label){if($action==='revoke'&&!self::valid_state(self::read()))continue;echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="smg_vnext_commercial_'.esc_attr($action).'">';wp_nonce_field('smg_vnext_commercial_'.$action);submit_button($label,$action==='connect'?'primary':'secondary');echo '</form>';}
         echo '</div>';
     }
     public static function handle_connect(){self::handle('connect');}
     public static function handle_revoke(){self::handle('revoke');}
-    private static function handle($action){if(!self::configured()||!current_user_can('manage_options')||($_SERVER['REQUEST_METHOD']??'')!=='POST')wp_die(esc_html__('Not available.','seo-magico'),'', ['response'=>403]);check_admin_referer('smg_vnext_commercial_'.$action);$r=$action==='connect'?self::connect():self::revoke();wp_safe_redirect(add_query_arg(['page'=>'smg-vnext-commercial','smg_commercial_result'=>is_wp_error($r)?$r->get_error_code():'success'],admin_url('options-general.php')));exit;}
+    private static function handle($action){if(!self::configured()||!current_user_can('manage_options')||($_SERVER['REQUEST_METHOD']??'')!=='POST')wp_die(esc_html__('Not available.','seo-magico'),'', ['response'=>403]);check_admin_referer('smg_vnext_commercial_'.$action);$r=$action==='connect'?self::connect(null,false,true):self::revoke(true);wp_safe_redirect(add_query_arg(['page'=>'smg-vnext-commercial','smg_commercial_result'=>is_wp_error($r)?$r->get_error_code():'success'],admin_url('options-general.php')));exit;}
 }
 if(function_exists('add_action')){
     add_action('rest_api_init',[SMG_VNext_Commercial_Client::class,'proof_route']);

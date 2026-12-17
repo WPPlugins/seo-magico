@@ -4,7 +4,7 @@ Tags: seo, artificial intelligence, meta description, image seo, woocommerce
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.9.1
+Stable tag: 1.9.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -194,6 +194,10 @@ Use the WordPress.org support forum for SEO Magic Free. Pro support is handled t
 8. Site Health Audit with content priorities and technical SEO information.
 
 == Changelog ==
+
+= 1.9.2 =
+* Preserve original connection errors during automatic retry cooldown; explicit connection actions retain signed authorization and request locks.
+* Display actual AI session readiness on the service screen.
 
 = 1.9.1 =
 * Display failed rows in red during processing only; restore real coverage and clear row errors at batch completion, cancellation or reload.

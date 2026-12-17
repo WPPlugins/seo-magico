@@ -1,3 +1,6 @@
+= 1.9.2 =
+* Connection lifecycle and diagnostics only.
+
 = 1.9.1 =
 * Display failed rows in red during processing only; restore real coverage and clear row errors at batch completion, cancellation or reload.
 * Remove the failed-item selection button and previous-batch cooldown cache.
