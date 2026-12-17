@@ -386,7 +386,7 @@
             var i18n = (window.smg_main_ajax && window.smg_main_ajax.i18n) || {};
             var retry = xhr.getResponseHeader && xhr.getResponseHeader('Retry-After');
             var seconds = /^\d{1,6}$/.test(String(retry || '')) ? Number(retry) : 0;
-            return (i18n.gatewayTimeout || 'The web server timed out (HTTP 504). Check whether the result was saved before trying again.') + (seconds > 0 ? ' ' + (i18n.retryAfterSeconds || 'Wait at least {seconds} seconds before trying again.').replace('{seconds}', String(seconds)) : '');
+            return (i18n.gatewayTimeout || 'The web server timed out (HTTP 504). Check whether the result was saved before trying again.');
         }
         if (data.message) return String(data.message);
         if (xhr && xhr.statusText === 'timeout') {

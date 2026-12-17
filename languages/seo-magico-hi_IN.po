@@ -167,7 +167,7 @@ msgstr "संचार त्रुटि।"
 #: includes/enqueue.php:139
 #, python-brace-format
 msgid "Processing {current} of {total}..."
-msgstr "प्रोसेसिंग {current} / {total}..."
+msgstr "{total} में से {current} संसाधित हो रहे हैं…"
 
 #: includes/enqueue.php:137
 msgid "Error"
@@ -292,7 +292,9 @@ msgstr "Gemini API कुंजी कॉन्फ़िगर नहीं ह�
 
 #: includes/api-calls.php:73
 msgid "Could not obtain a lock to check the rate limit. The system may be busy."
-msgstr "दर सीमा की जांच करने के लिए लॉक प्राप्त नहीं कर सका। सिस्टम व्यस्त हो सकता है।"
+msgstr ""
+"दर सीमा की जांच करने के लिए लॉक प्राप्त नहीं कर सका। सिस्टम व्यस्त हो "
+"सकता है।"
 
 #: includes/api-calls.php:63
 msgid "Requests per minute limit reached. Waiting to retry..."
@@ -334,13 +336,13 @@ msgstr "अमान्य अनुलग्नक (attachment)।"
 msgid "Image metadata generated successfully."
 msgstr "छवि मेटाडेटा सफलतापूर्वक उत्पन्न हुआ।"
 
-#: includes/ajax-handlers.php:432 includes/ajax-handlers.php:465 includes/ajax-handlers.php:494
-#: includes/ajax-handlers.php:518
+#: includes/ajax-handlers.php:432 includes/ajax-handlers.php:465
+#: includes/ajax-handlers.php:494 includes/ajax-handlers.php:518
 msgid "Permission denied or invalid attachment ID."
 msgstr "अनुमति अस्वीकृत या अमान्य अनुलग्नक ID।"
 
-#: includes/ajax-handlers.php:327 includes/ajax-handlers.php:343 includes/ajax-handlers.php:371
-#: includes/ajax-handlers.php:402
+#: includes/ajax-handlers.php:327 includes/ajax-handlers.php:343
+#: includes/ajax-handlers.php:371 includes/ajax-handlers.php:402
 msgid "Permission denied or invalid ID."
 msgstr "अनुमति अस्वीकृत या अमान्य ID।"
 
@@ -354,8 +356,12 @@ msgstr "आपके पास इस कार्रवाई को करन�
 
 #: includes/admin/settings-api.php:370
 #, python-format
-msgid "Read the <a href=\"%s\" target=\"_blank\" rel=\"noopener\">SEO Magic documentation</a>."
-msgstr "<a href=\"%s\" target=\"_blank\" rel=\"noopener\">SEO Magic दस्तावेज़ीकरण</a> पढ़ें।"
+msgid ""
+"Read the <a href=\"%s\" target=\"_blank\" rel=\"noopener\">SEO Magic "
+"documentation</a>."
+msgstr ""
+"<a href=\"%s\" target=\"_blank\" rel=\"noopener\">SEO Magic "
+"दस्तावेज़ीकरण</a> पढ़ें।"
 
 #: includes/admin/settings-api.php:254
 msgid "Description"
@@ -463,15 +469,19 @@ msgstr "स्पेनिश"
 
 #: includes/admin/settings-api.php:174
 msgid ""
-"Warning: More than one active SEO plugin detected. It is recommended to use only one to avoid "
-"conflicts."
+"Warning: More than one active SEO plugin detected. It is recommended to "
+"use only one to avoid conflicts."
 msgstr ""
-"चेतावनी: एक से अधिक सक्रिय SEO प्लगइन का पता चला है। संघर्ष से बचने के लिए केवल एक का उपयोग करने "
-"की सिफारिश की जाती है।"
+"चेतावनी: एक से अधिक सक्रिय SEO प्लगइन का पता चला है। संघर्ष से बचने के "
+"लिए केवल एक का उपयोग करने की सिफारिश की जाती है।"
 
 #: includes/admin/settings-api.php:171
-msgid "Choose the SEO plugin where the data will be saved. Only active plugins are selectable."
-msgstr "SEO प्लगइन चुनें जहां डेटा सहेजा जाएगा। केवल सक्रिय प्लगइन का चयन किया जा सकता है।"
+msgid ""
+"Choose the SEO plugin where the data will be saved. Only active plugins "
+"are selectable."
+msgstr ""
+"SEO प्लगइन चुनें जहां डेटा सहेजा जाएगा। केवल सक्रिय प्लगइन का चयन किया जा"
+" सकता है।"
 
 #: includes/admin/settings-api.php:168
 msgid "All in One SEO (AIOSEO)"
@@ -492,15 +502,21 @@ msgstr "Yoast SEO"
 
 #: includes/admin/settings-api.php:157
 msgid "We have detected and auto-selected the active SEO plugin."
-msgstr "हमने सक्रिय SEO प्लगइन का पता लगा लिया है और उसे स्वचालित रूप से चुन लिया है।"
+msgstr ""
+"हमने सक्रिय SEO प्लगइन का पता लगा लिया है और उसे स्वचालित रूप से चुन लिया"
+" है।"
 
 #: includes/admin/settings-api.php:152
 msgid "No plugin detected"
 msgstr "कोई प्लगइन नहीं मिला"
 
 #: includes/admin/settings-api.php:151
-msgid "Please install and activate a compatible plugin for SEO Magic to save the generated metadata."
-msgstr "उत्पन्न मेटाडेटा को सहेजने के लिए SEO Magic के लिए कृपया एक संगत प्लगइन स्थापित और सक्रिय करें।"
+msgid ""
+"Please install and activate a compatible plugin for SEO Magic to save the"
+" generated metadata."
+msgstr ""
+"उत्पन्न मेटाडेटा को सहेजने के लिए SEO Magic के लिए कृपया एक संगत प्लगइन "
+"स्थापित और सक्रिय करें।"
 
 #: includes/admin/settings-api.php:150
 msgid "No compatible SEO plugin detected (Yoast, Rank Math, or AIOSEO)."
@@ -512,7 +528,9 @@ msgstr "वे सामग्री प्रकार चुनें जि�
 
 #: includes/admin/settings-api.php:106
 msgid "This model will be used if none of the advanced rules match the content."
-msgstr "यदि कोई भी उन्नत नियम सामग्री से मेल नहीं खाता है तो इस मॉडल का उपयोग किया जाएगा।"
+msgstr ""
+"यदि कोई भी उन्नत नियम सामग्री से मेल नहीं खाता है तो इस मॉडल का उपयोग "
+"किया जाएगा।"
 
 #: includes/admin/settings-api.php:104
 msgid "Gemini Pro (Highest quality)"
@@ -524,27 +542,32 @@ msgstr "Gemini Flash (अनुशंसित)"
 
 #: includes/admin/settings-api.php:93
 msgid ""
-"Briefly describe your site's main topic. This will provide crucial context to the AI for "
-"generating more relevant and specialized metadata."
+"Briefly describe your site's main topic. This will provide crucial "
+"context to the AI for generating more relevant and specialized metadata."
 msgstr ""
-"अपनी साइट के मुख्य विषय का संक्षेप में वर्णन करें। यह अधिक प्रासंगिक और विशिष्ट मेटाडेटा उत्पन्न "
-"करने के लिए AI को महत्वपूर्ण संदर्भ प्रदान करेगा।"
+"अपनी साइट के मुख्य विषय का संक्षेप में वर्णन करें। यह अधिक प्रासंगिक और "
+"विशिष्ट मेटाडेटा उत्पन्न करने के लिए AI को महत्वपूर्ण संदर्भ प्रदान "
+"करेगा।"
 
 #: includes/admin/settings-api.php:91
-msgid "e.g., technology updates, medical research summaries, or small business marketing tips."
+msgid ""
+"e.g., technology updates, medical research summaries, or small business "
+"marketing tips."
 msgstr ""
-"जैसे, प्रौद्योगिकी के बारे में ताज़ा ख़बरें, चिकित्सा अनुसंधान सारांश, या शुरुआती लोगों के लिए "
-"क्रोशिया पैटर्न।"
+"जैसे, प्रौद्योगिकी के बारे में ताज़ा ख़बरें, चिकित्सा अनुसंधान सारांश, या"
+" शुरुआती लोगों के लिए क्रोशिया पैटर्न।"
 
 #. translators: %s is the URL to Google AI Studio.
 #: includes/admin/settings-api.php:75
 #, python-format
 msgid ""
-"Get your API key from <a href=\"%s\" target=\"_blank\">Google AI Studio</a>. The key is only "
-"fully displayed when you type it; otherwise, it remains hidden."
+"Get your API key from <a href=\"%s\" target=\"_blank\">Google AI "
+"Studio</a>. The key is only fully displayed when you type it; otherwise, "
+"it remains hidden."
 msgstr ""
-"<a href=\"%s\" target=\"_blank\">Google AI Studio</a> से अपनी API कुंजी प्राप्त करें। कुंजी केवल "
-"तभी पूरी तरह से प्रदर्शित होती है जब आप इसे टाइप करते हैं; अन्यथा, यह छिपी रहती है।"
+"<a href=\"%s\" target=\"_blank\">Google AI Studio</a> से अपनी API कुंजी "
+"प्राप्त करें। कुंजी केवल तभी पूरी तरह से प्रदर्शित होती है जब आप इसे टाइप"
+" करते हैं; अन्यथा, यह छिपी रहती है।"
 
 #. translators: %s: The last 4 characters of the API key.
 #: includes/admin/settings-api.php:67
@@ -562,11 +585,11 @@ msgstr "अपनी कुंजी यहां दर्ज करें"
 
 #: includes/admin/settings-api.php:50
 msgid ""
-"This action is irreversible. It will delete all settings and the coverage scores saved on your "
-"content and images."
+"This action is irreversible. It will delete all settings and the coverage"
+" scores saved on your content and images."
 msgstr ""
-"यह कार्रवाई अपरिवर्तनीय है। यह सभी सेटिंग्स और आपकी सामग्री और छवियों पर सहेजे गए कवरेज स्कोर को "
-"हटा देगा।"
+"यह कार्रवाई अपरिवर्तनीय है। यह सभी सेटिंग्स और आपकी सामग्री और छवियों पर "
+"सहेजे गए कवरेज स्कोर को हटा देगा।"
 
 #: includes/admin/settings-api.php:50
 msgid "Warning:"
@@ -634,7 +657,9 @@ msgstr "सेटिंग्स आयात करें"
 
 #: includes/admin/page-renderer.php:423
 msgid "Import settings from a .json file. Current settings will be overwritten."
-msgstr ".json फ़ाइल से सेटिंग्स आयात करें। वर्तमान सेटिंग्स को अधिलेखित कर दिया जाएगा।"
+msgstr ""
+".json फ़ाइल से सेटिंग्स आयात करें। वर्तमान सेटिंग्स को अधिलेखित कर दिया "
+"जाएगा।"
 
 #: includes/admin/page-renderer.php:422
 msgid "Import"
@@ -649,10 +674,12 @@ msgid "Export"
 msgstr "निर्यात"
 
 #: includes/admin/page-renderer.php:415
-msgid "Export your settings to a file for backup or to migrate them to another site."
+msgid ""
+"Export your settings to a file for backup or to migrate them to another "
+"site."
 msgstr ""
-"बैकअप के लिए या उन्हें किसी अन्य साइट पर माइग्रेट करने के लिए अपनी सेटिंग्स को फ़ाइल में निर्यात "
-"करें।"
+"बैकअप के लिए या उन्हें किसी अन्य साइट पर माइग्रेट करने के लिए अपनी "
+"सेटिंग्स को फ़ाइल में निर्यात करें।"
 
 #: includes/admin/page-renderer.php:414
 msgid "Import / Export Settings"
@@ -664,11 +691,12 @@ msgstr "AI मॉडल नियम (उन्नत)"
 
 #: includes/admin/page-renderer.php:401
 msgid ""
-"Use the main switch to enable or disable the feature. When active, select which specific fields "
-"you want the AI to generate automatically."
+"Use the main switch to enable or disable the feature. When active, select"
+" which specific fields you want the AI to generate automatically."
 msgstr ""
-"सुविधा को सक्षम या अक्षम करने के लिए मुख्य स्विच का उपयोग करें। सक्रिय होने पर, चुनें कि आप किन "
-"विशिष्ट फ़ील्ड को AI द्वारा स्वचालित रूप से उत्पन्न करना चाहते हैं।"
+"सुविधा को सक्षम या अक्षम करने के लिए मुख्य स्विच का उपयोग करें। सक्रिय "
+"होने पर, चुनें कि आप किन विशिष्ट फ़ील्ड को AI द्वारा स्वचालित रूप से "
+"उत्पन्न करना चाहते हैं।"
 
 #: includes/admin/page-renderer.php:400
 msgid "Autopilot"
@@ -702,7 +730,8 @@ msgstr "सेटिंग्स सफलतापूर्वक आयात 
 msgid "Settings saved."
 msgstr "सेटिंग सहेज ली गई हैं।"
 
-#: includes/admin/page-renderer.php:341 includes/admin/page-renderer.php:382 includes/enqueue.php:149
+#: includes/admin/page-renderer.php:341 includes/admin/page-renderer.php:382
+#: includes/enqueue.php:149
 msgid "Save Changes"
 msgstr "बदलाव सहेजें"
 
@@ -768,11 +797,13 @@ msgstr "सामूहिक कार्रवाई चुनें"
 
 #: includes/admin/page-renderer.php:188
 msgid ""
-"Recent communication errors with the Gemini API are shown here. If you see persistent errors, "
-"check your API key or quota. The log is cleared every 24 hours."
+"Recent communication errors with the Gemini API are shown here. If you "
+"see persistent errors, check your API key or quota. The log is cleared "
+"every 24 hours."
 msgstr ""
-"Gemini API के साथ हाल की संचार त्रुटियाँ यहाँ दिखाई गई हैं। यदि आप लगातार त्रुटियाँ देखते हैं, तो"
-" अपनी API कुंजी या कोटा की जाँच करें। लॉग हर 24 घंटे में साफ़ किया जाता है।"
+"Gemini API के साथ हाल की संचार त्रुटियाँ यहाँ दिखाई गई हैं। यदि आप लगातार"
+" त्रुटियाँ देखते हैं, तो अपनी API कुंजी या कोटा की जाँच करें। लॉग हर 24 "
+"घंटे में साफ़ किया जाता है।"
 
 #: includes/admin/page-renderer.php:187
 msgid "Recent AI Error Log"
@@ -801,10 +832,12 @@ msgstr "आइटम"
 #. translators: %d: The number of log entries shown.
 #: includes/admin/page-renderer.php:142
 #, python-format
-msgid "Showing the last %d generations performed by the AI. Expand each row to see the generated data."
+msgid ""
+"Showing the last %d generations performed by the AI. Expand each row to "
+"see the generated data."
 msgstr ""
-"AI द्वारा की गई पिछली %d पीढ़ियों को दिखा रहा है। उत्पन्न डेटा देखने के लिए प्रत्येक पंक्ति का "
-"विस्तार करें।"
+"AI द्वारा की गई पिछली %d पीढ़ियों को दिखा रहा है। उत्पन्न डेटा देखने के "
+"लिए प्रत्येक पंक्ति का विस्तार करें।"
 
 #: includes/admin/page-renderer.php:138
 msgid "Latest AI Generations"
@@ -816,11 +849,11 @@ msgstr "ऑटोपायलट कॉन्फ़िगर करें"
 
 #: includes/admin/page-renderer.php:128
 msgid ""
-"Autopilot has not been configured yet. Enable it in the settings to start optimizing content "
-"automatically."
+"Autopilot has not been configured yet. Enable it in the settings to start"
+" optimizing content automatically."
 msgstr ""
-"ऑटोपायलट अभी तक कॉन्फ़िगर नहीं किया गया है। सामग्री को स्वचालित रूप से अनुकूलित करना शुरू करने के"
-" लिए इसे सेटिंग्स में सक्षम करें।"
+"ऑटोपायलट अभी तक कॉन्फ़िगर नहीं किया गया है। सामग्री को स्वचालित रूप से "
+"अनुकूलित करना शुरू करने के लिए इसे सेटिंग्स में सक्षम करें।"
 
 #: includes/admin/page-renderer.php:127
 msgid "Disabled"
@@ -832,7 +865,9 @@ msgstr "सेटिंग्स प्रबंधित करें"
 
 #: includes/admin/page-renderer.php:124
 msgid "Autopilot is configured to manage specific fields automatically."
-msgstr "ऑटोपायलट को विशिष्ट फ़ील्ड को स्वचालित रूप से प्रबंधित करने के लिए कॉन्फ़िगर किया गया है।"
+msgstr ""
+"ऑटोपायलट को विशिष्ट फ़ील्ड को स्वचालित रूप से प्रबंधित करने के लिए "
+"कॉन्फ़िगर किया गया है।"
 
 #: includes/admin/page-renderer.php:123 includes/admin/settings-api.php:204
 msgid "Enabled"
@@ -883,8 +918,12 @@ msgid "Initializing..."
 msgstr "आरंभ किया जा रहा है..."
 
 #: includes/admin/page-renderer.php:46
-msgid "This process runs in the background. You can close this window and the job will continue."
-msgstr "यह प्रक्रिया पृष्ठभूमि में चलती है। आप इस विंडो को बंद कर सकते हैं और काम जारी रहेगा।"
+msgid ""
+"This process runs in the background. You can close this window and the "
+"job will continue."
+msgstr ""
+"यह प्रक्रिया पृष्ठभूमि में चलती है। आप इस विंडो को बंद कर सकते हैं और काम"
+" जारी रहेगा।"
 
 #: includes/admin/page-renderer.php:45
 msgid "Recalculating Coverage Scores"
@@ -933,7 +972,8 @@ msgstr "सेटिंग्स"
 msgid "Media"
 msgstr "मीडिया"
 
-#: includes/admin/menu.php:27 includes/admin/page-renderer.php:171 includes/admin/page-renderer.php:217
+#: includes/admin/menu.php:27 includes/admin/page-renderer.php:171
+#: includes/admin/page-renderer.php:217
 msgid "Content"
 msgstr "सामग्री"
 
@@ -945,13 +985,13 @@ msgstr "डैशबोर्ड"
 msgid "Add Rule"
 msgstr "नियम जोड़ें"
 
-#: includes/admin/admin-granular-controls-ui.php:52 includes/admin/page-renderer.php:96
-#: includes/enqueue.php:184
+#: includes/admin/admin-granular-controls-ui.php:52
+#: includes/admin/page-renderer.php:96 includes/enqueue.php:184
 msgid "Gemini Pro"
 msgstr "Gemini Pro"
 
-#: includes/admin/admin-granular-controls-ui.php:51 includes/admin/page-renderer.php:81
-#: includes/enqueue.php:183
+#: includes/admin/admin-granular-controls-ui.php:51
+#: includes/admin/page-renderer.php:81 includes/enqueue.php:183
 msgid "Gemini Flash"
 msgstr "Gemini Flash"
 
@@ -985,13 +1025,15 @@ msgstr "शर्त (Condition)"
 
 #: includes/admin/admin-granular-controls-ui.php:14
 msgid ""
-"Define rules to use a specific AI model based on the content type or its category. Rules are "
-"applied in order of priority (the first one that matches will be used). If no rule matches, the "
-"default model will be used."
+"Define rules to use a specific AI model based on the content type or its "
+"category. Rules are applied in order of priority (the first one that "
+"matches will be used). If no rule matches, the default model will be "
+"used."
 msgstr ""
-"सामग्री प्रकार या उसकी श्रेणी के आधार पर एक विशिष्ट AI मॉडल का उपयोग करने के लिए नियम परिभाषित "
-"करें। नियम प्राथमिकता के क्रम में लागू होते हैं (मेल खाने वाले पहले नियम का उपयोग किया जाएगा)। "
-"यदि कोई नियम मेल नहीं खाता है, तो डिफ़ॉल्ट मॉडल का उपयोग किया जाएगा।"
+"सामग्री प्रकार या उसकी श्रेणी के आधार पर एक विशिष्ट AI मॉडल का उपयोग करने"
+" के लिए नियम परिभाषित करें। नियम प्राथमिकता के क्रम में लागू होते हैं "
+"(मेल खाने वाले पहले नियम का उपयोग किया जाएगा)। यदि कोई नियम मेल नहीं खाता"
+" है, तो डिफ़ॉल्ट मॉडल का उपयोग किया जाएगा।"
 
 #: includes/admin-notices.php:172
 msgid "I already did :)"
@@ -1007,11 +1049,12 @@ msgstr "हाँ, मुझे एक अच्छी समीक्षा द
 
 #: includes/admin-notices.php:150
 msgid ""
-"If you are enjoying the plugin, could you please take a moment to leave a 5-star review? It would"
-" mean a lot to us and be very motivating!"
+"If you are enjoying the plugin, could you please take a moment to leave a"
+" 5-star review? It would mean a lot to us and be very motivating!"
 msgstr ""
-"यदि आप प्लगइन का आनंद ले रहे हैं, तो क्या आप कृपया 5-स्टार समीक्षा छोड़ने के लिए कुछ समय निकाल "
-"सकते हैं? यह हमारे लिए बहुत मायने रखेगा और बहुत प्रेरक होगा!"
+"यदि आप प्लगइन का आनंद ले रहे हैं, तो क्या आप कृपया 5-स्टार समीक्षा छोड़ने"
+" के लिए कुछ समय निकाल सकते हैं? यह हमारे लिए बहुत मायने रखेगा और बहुत "
+"प्रेरक होगा!"
 
 #: includes/admin-notices.php:146
 msgid "¡Lo estás haciendo muy bien con SEO Magic!"
@@ -1029,8 +1072,12 @@ msgstr "Maira Foresto"
 
 #. Description of the plugin
 #: seo-magic.php
-msgid "Generate SEO metadata using the Gemini API through an advanced management interface."
-msgstr "एक उन्नत प्रबंधन इंटरफ़ेस के माध्यम से Gemini API का उपयोग करके SEO मेटाडेटा उत्पन्न करें।"
+msgid ""
+"Generate SEO metadata using the Gemini API through an advanced management"
+" interface."
+msgstr ""
+"एक उन्नत प्रबंधन इंटरफ़ेस के माध्यम से Gemini API का उपयोग करके SEO "
+"मेटाडेटा उत्पन्न करें।"
 
 #. Plugin URI of the plugin
 #: seo-magic.php
@@ -1038,17 +1085,20 @@ msgid "https://calliope.com.ar/seo-magic-user-admin-guide/"
 msgstr "https://calliope.com.ar/seo-magic-user-admin-guide/"
 
 #. Plugin Name of the plugin
-#: includes/admin/menu.php:17 includes/admin/menu.php:18 includes/admin/menu.php:57 seo-magic.php
+#: includes/admin/menu.php:17 includes/admin/menu.php:18
+#: includes/admin/menu.php:57 seo-magic.php
 msgid "SEO Magic"
 msgstr "SEO Magic"
 
 msgid "Set up your Gemini API key first"
 msgstr "पहले अपनी Gemini API key सेट करें"
 
-msgid "Before using SEO Magic, add your Google Gemini API key. This activates the plugin features."
+msgid ""
+"Before using SEO Magic, add your Google Gemini API key. This activates "
+"the plugin features."
 msgstr ""
-"SEO Magic का उपयोग करने से पहले अपनी Google Gemini API key जोड़ें। इससे प्लगइन की सुविधाएं सक्रिय"
-" हो जाती हैं।"
+"SEO Magic का उपयोग करने से पहले अपनी Google Gemini API key जोड़ें। इससे "
+"प्लगइन की सुविधाएं सक्रिय हो जाती हैं।"
 
 msgid "This Gemini API key is not valid yet"
 msgstr "यह Gemini API key अभी मान्य नहीं है"
@@ -1057,11 +1107,13 @@ msgid "We could not validate your Gemini API key yet"
 msgstr "हम अभी आपकी Gemini API key सत्यापित नहीं कर सके"
 
 msgid ""
-"Gemini API key = key for AI features. SEO Magic license = commercial license. They are not the "
-"same, and pasting the license here does not activate Gemini."
+"Gemini API key = key for AI features. SEO Magic license = commercial "
+"license. They are not the same, and pasting the license here does not "
+"activate Gemini."
 msgstr ""
-"Gemini API key = AI फीचर्स के लिए key। SEO Magic license = व्यावसायिक license। ये एक ही चीज़ नहीं"
-" हैं, और यहां license पेस्ट करने से Gemini सक्रिय नहीं होता।"
+"Gemini API key = AI फीचर्स के लिए key। SEO Magic license = व्यावसायिक "
+"license। ये एक ही चीज़ नहीं हैं, और यहां license पेस्ट करने से Gemini "
+"सक्रिय नहीं होता।"
 
 msgid "How to get your Gemini API"
 msgstr "अपनी Gemini API key कैसे प्राप्त करें"
@@ -1081,11 +1133,11 @@ msgstr "प्लगइन निष्क्रिय किया गया"
 #: includes/enqueue.php:1
 #, python-brace-format
 msgid ""
-"Images: {completed} optimized, {failed} failed, {skipped} not processed, {uncertain} unconfirmed,"
-" {pending} pending, of {total}."
+"Images: {completed} optimized, {failed} failed, {skipped} not processed, "
+"{uncertain} unconfirmed, {pending} pending, of {total}."
 msgstr ""
-"छवियाँ: कुल {total} में {completed} अनुकूलित, {failed} विफल, {skipped} संसाधित नहीं, {uncertain} "
-"अपुष्ट, {pending} लंबित।"
+"छवियाँ: कुल {total} में {completed} अनुकूलित, {failed} विफल, {skipped} "
+"संसाधित नहीं, {uncertain} अपुष्ट, {pending} लंबित।"
 
 #: includes/enqueue.php:1
 msgid "Processing images sequentially."
@@ -1101,17 +1153,20 @@ msgstr "अगली छवि को संसाधित करने से 
 
 #: includes/enqueue.php:1
 msgid ""
-"The selected Gemini model has exhausted its quota. The batch ended automatically. Choose a model "
-"with available quota in Settings before starting a new batch."
+"The selected Gemini model has exhausted its quota. The batch ended "
+"automatically. Choose a model with available quota in Settings before "
+"starting a new batch."
 msgstr ""
-"चुने गए Gemini मॉडल का कोटा समाप्त हो गया है। बैच अपने आप समाप्त हो गया। नया बैच शुरू करने से "
-"पहले सेटिंग में उपलब्ध कोटा वाला मॉडल चुनें।"
+"चुने गए Gemini मॉडल का कोटा समाप्त हो गया है। बैच अपने आप समाप्त हो गया। "
+"नया बैच शुरू करने से पहले सेटिंग में उपलब्ध कोटा वाला मॉडल चुनें।"
 
 #: includes/enqueue.php:1
 msgid ""
-"The batch ended because a configuration or permission error prevents further processing. Review "
-"Settings before starting again."
-msgstr "कॉन्फ़िगरेशन या अनुमति की त्रुटि के कारण बैच समाप्त हुआ। फिर से शुरू करने से पहले सेटिंग जाँचें।"
+"The batch ended because a configuration or permission error prevents "
+"further processing. Review Settings before starting again."
+msgstr ""
+"कॉन्फ़िगरेशन या अनुमति की त्रुटि के कारण बैच समाप्त हुआ। फिर से शुरू करने"
+" से पहले सेटिंग जाँचें।"
 
 #: includes/enqueue.php:1
 msgid "Batch cancelled. Confirm any unconfirmed image before trying again."
@@ -1138,8 +1193,12 @@ msgid "The image could not be processed."
 msgstr "छवि संसाधित नहीं हो सकी।"
 
 #: includes/enqueue.php:1
-msgid "WordPress could not confirm the saved result. Review the image before retrying."
-msgstr "WordPress सहेजे गए परिणाम की पुष्टि नहीं कर सका। दोबारा प्रयास करने से पहले छवि जाँचें।"
+msgid ""
+"WordPress could not confirm the saved result. Review the image before "
+"retrying."
+msgstr ""
+"WordPress सहेजे गए परिणाम की पुष्टि नहीं कर सका। दोबारा प्रयास करने से "
+"पहले छवि जाँचें।"
 
 #: includes/enqueue.php:1
 msgid "The selected Gemini model has exhausted its quota."
@@ -1162,32 +1221,44 @@ msgid "This image changed during processing. Its manual edits were kept."
 msgstr "संसाधन के दौरान यह छवि बदल गई। मैनुअल संपादन सुरक्षित रखे गए।"
 
 #: includes/enqueue.php:1
-msgid "Only supported static Elementor text is shown here. Widgets, links and design stay unchanged."
-msgstr "यहाँ केवल समर्थित स्थिर Elementor टेक्स्ट दिखता है। विजेट, लिंक और डिज़ाइन अपरिवर्तित रहते हैं।"
+msgid ""
+"Only supported static Elementor text is shown here. Widgets, links and "
+"design stay unchanged."
+msgstr ""
+"यहाँ केवल समर्थित स्थिर Elementor टेक्स्ट दिखता है। विजेट, लिंक और "
+"डिज़ाइन अपरिवर्तित रहते हैं।"
 
 #: includes/enqueue.php:1
-msgid "This Elementor page has no supported static text to optimize. You can still edit its SEO metadata."
+msgid ""
+"This Elementor page has no supported static text to optimize. You can "
+"still edit its SEO metadata."
 msgstr ""
-"इस Elementor पृष्ठ में अनुकूलन योग्य समर्थित स्थिर टेक्स्ट नहीं है। आप SEO मेटाडेटा संपादित कर "
-"सकते हैं।"
+"इस Elementor पृष्ठ में अनुकूलन योग्य समर्थित स्थिर टेक्स्ट नहीं है। आप "
+"SEO मेटाडेटा संपादित कर सकते हैं।"
 
 #: includes/integrations/elementor-sync.php:1
 msgid ""
-"The Elementor page or its text map changed. Reload the page in Content Assistant before "
-"continuing."
+"The Elementor page or its text map changed. Reload the page in Content "
+"Assistant before continuing."
 msgstr ""
-"Elementor पृष्ठ या उसका टेक्स्ट मैप बदल गया है। जारी रखने से पहले कंटेंट असिस्टेंट में पृष्ठ पुनः"
-" लोड करें।"
+"Elementor पृष्ठ या उसका टेक्स्ट मैप बदल गया है। जारी रखने से पहले कंटेंट "
+"असिस्टेंट में पृष्ठ पुनः लोड करें।"
 
 #: includes/integrations/elementor-sync.php:1
-msgid "The proposal changed a protected Elementor text segment. No content was saved."
-msgstr "प्रस्ताव ने संरक्षित Elementor टेक्स्ट खंड बदल दिया। कोई सामग्री सहेजी नहीं गई।"
+msgid ""
+"The proposal changed a protected Elementor text segment. No content was "
+"saved."
+msgstr ""
+"प्रस्ताव ने संरक्षित Elementor टेक्स्ट खंड बदल दिया। कोई सामग्री सहेजी "
+"नहीं गई।"
 
 #: includes/integrations/elementor-sync.php:1
-msgid "WordPress could not confirm the Elementor text update. Reload the page before trying again."
+msgid ""
+"WordPress could not confirm the Elementor text update. Reload the page "
+"before trying again."
 msgstr ""
-"WordPress Elementor टेक्स्ट अपडेट की पुष्टि नहीं कर सका। फिर प्रयास करने से पहले पृष्ठ पुनः लोड "
-"करें।"
+"WordPress Elementor टेक्स्ट अपडेट की पुष्टि नहीं कर सका। फिर प्रयास करने "
+"से पहले पृष्ठ पुनः लोड करें।"
 
 #: includes/integrations/elementor-sync.php:1
 msgid "Search..."
@@ -1207,37 +1278,51 @@ msgstr "दूसरे टैब में यह बैच संसाधि�
 
 #: includes/integrations/elementor-sync.php:1
 msgid ""
-"Browser storage is unavailable. This batch can run, but its progress may not survive closing this"
-" tab."
-msgstr "ब्राउज़र स्टोरेज उपलब्ध नहीं है। बैच चल सकता है, लेकिन टैब बंद करने पर प्रगति खो सकती है।"
+"Browser storage is unavailable. This batch can run, but its progress may "
+"not survive closing this tab."
+msgstr ""
+"ब्राउज़र स्टोरेज उपलब्ध नहीं है। बैच चल सकता है, लेकिन टैब बंद करने पर "
+"प्रगति खो सकती है।"
 
 #: includes/enqueue.php:1
 msgid "Edit Manually"
 msgstr "मैनुअल संपादन"
 
 #: includes/integrations/elementor-sync.php:1
-msgid "The provider connection ended without a confirmed result. Review this image before retrying."
-msgstr "प्रदाता का कनेक्शन पुष्टि किए गए परिणाम के बिना समाप्त हुआ। दोबारा प्रयास करने से पहले छवि जाँचें।"
+msgid ""
+"The provider connection ended without a confirmed result. Review this "
+"image before retrying."
+msgstr ""
+"प्रदाता का कनेक्शन पुष्टि किए गए परिणाम के बिना समाप्त हुआ। दोबारा प्रयास"
+" करने से पहले छवि जाँचें।"
 
 #: includes/admin/openrouter-preview.php:1
 msgid "AI provider setup"
 msgstr "AI प्रदाता की सेटिंग"
 
 #: includes/admin/openrouter-preview.php:1
-msgid "OpenRouter API access verified and key saved securely. No content was generated."
+msgid ""
+"OpenRouter API access verified and key saved securely. No content was "
+"generated."
 msgstr ""
-"OpenRouter API का एक्सेस सत्यापित हुआ और कुंजी सुरक्षित रूप से सहेजी गई। कोई सामग्री जनरेट नहीं "
-"की गई।"
+"OpenRouter API का एक्सेस सत्यापित हुआ और कुंजी सुरक्षित रूप से सहेजी गई। "
+"कोई सामग्री जनरेट नहीं की गई।"
 
 #: includes/admin/openrouter-preview.php:1
-msgid "OpenRouter rejected the key. Check it and try again. Your saved key was not replaced."
+msgid ""
+"OpenRouter rejected the key. Check it and try again. Your saved key was "
+"not replaced."
 msgstr ""
-"OpenRouter ने कुंजी अस्वीकार कर दी। इसकी जाँच करके फिर से प्रयास करें। आपकी सहेजी गई कुंजी नहीं "
+"OpenRouter ने कुंजी अस्वीकार कर दी। इसकी जाँच करके फिर से प्रयास करें। "
+"आपकी सहेजी गई कुंजी नहीं बदली गई।"
+
+#: includes/admin/openrouter-preview.php:1
+msgid ""
+"OpenRouter API access could not be verified. Your saved key was not "
+"replaced."
+msgstr ""
+"OpenRouter API का एक्सेस सत्यापित नहीं हो सका। आपकी सहेजी गई कुंजी नहीं "
 "बदली गई।"
-
-#: includes/admin/openrouter-preview.php:1
-msgid "OpenRouter API access could not be verified. Your saved key was not replaced."
-msgstr "OpenRouter API का एक्सेस सत्यापित नहीं हो सका। आपकी सहेजी गई कुंजी नहीं बदली गई।"
 
 #: includes/admin/openrouter-preview.php:1
 msgid "The key could not be saved securely. Your saved key was not replaced."
@@ -1249,17 +1334,19 @@ msgstr "OpenRouter कुंजी हटा दी गई।"
 
 #: includes/admin/openrouter-preview.php:1
 msgid ""
-"Connection test only. SEO generation still uses your existing Gemini settings until the "
-"OpenRouter service is ready."
+"Connection test only. SEO generation still uses your existing Gemini "
+"settings until the OpenRouter service is ready."
 msgstr ""
-"केवल कनेक्शन की जाँच। OpenRouter सेवा तैयार होने तक SEO जनरेशन आपकी मौजूदा Gemini सेटिंग्स का "
-"उपयोग करेगा।"
+"केवल कनेक्शन की जाँच। OpenRouter सेवा तैयार होने तक SEO जनरेशन आपकी "
+"मौजूदा Gemini सेटिंग्स का उपयोग करेगा।"
 
 #: includes/admin/openrouter-preview.php:1
-msgid "Use your own OpenRouter API key. Model usage is billed by OpenRouter, not SEO Magic."
+msgid ""
+"Use your own OpenRouter API key. Model usage is billed by OpenRouter, not"
+" SEO Magic."
 msgstr ""
-"अपनी OpenRouter API कुंजी का उपयोग करें। मॉडल के उपयोग का शुल्क OpenRouter लेता है, SEO Magic "
-"नहीं।"
+"अपनी OpenRouter API कुंजी का उपयोग करें। मॉडल के उपयोग का शुल्क "
+"OpenRouter लेता है, SEO Magic नहीं।"
 
 #: includes/admin/openrouter-preview.php:1
 msgid "Create an OpenRouter API key"
@@ -1275,21 +1362,23 @@ msgstr "समाप्ति की तारीख चुनें या ब�
 
 #: includes/admin/openrouter-preview.php:1
 msgid ""
-"For free testing, use a zero-dollar credit limit if available. Do not purchase credits. Free "
-"models have request limits."
+"For free testing, use a zero-dollar credit limit if available. Do not "
+"purchase credits. Free models have request limits."
 msgstr ""
-"मुफ़्त परीक्षण के लिए, उपलब्ध होने पर क्रेडिट सीमा शून्य डॉलर रखें। क्रेडिट न खरीदें। मुफ़्त "
-"मॉडलों की अनुरोध सीमाएँ होती हैं।"
+"मुफ़्त परीक्षण के लिए, उपलब्ध होने पर क्रेडिट सीमा शून्य डॉलर रखें। "
+"क्रेडिट न खरीदें। मुफ़्त मॉडलों की अनुरोध सीमाएँ होती हैं।"
 
 #: includes/admin/openrouter-preview.php:1
 msgid "Copy your key and paste it below. Keep it private."
 msgstr "अपनी कुंजी कॉपी करके नीचे पेस्ट करें। इसे गोपनीय रखें।"
 
 #: includes/admin/openrouter-preview.php:1
-msgid "Free requests share an account-wide daily limit. Changing free models does not reset this limit."
+msgid ""
+"Free requests share an account-wide daily limit. Changing free models "
+"does not reset this limit."
 msgstr ""
-"मुफ़्त अनुरोधों की पूरे खाते के लिए साझा दैनिक सीमा होती है। मुफ़्त मॉडल बदलने से यह सीमा रीसेट "
-"नहीं होती।"
+"मुफ़्त अनुरोधों की पूरे खाते के लिए साझा दैनिक सीमा होती है। मुफ़्त मॉडल "
+"बदलने से यह सीमा रीसेट नहीं होती।"
 
 #: includes/admin/openrouter-preview.php:1
 msgid "Free models and limits"
@@ -1309,11 +1398,11 @@ msgstr "कुंजी सहेजी गई है; दोबारा जा
 
 #: includes/admin/openrouter-preview.php:1
 msgid ""
-"Testing sends only your API key to OpenRouter to check access. It does not send your content or "
-"generate a response."
+"Testing sends only your API key to OpenRouter to check access. It does "
+"not send your content or generate a response."
 msgstr ""
-"परीक्षण एक्सेस जाँचने के लिए केवल आपकी API कुंजी OpenRouter को भेजता है। यह आपकी सामग्री नहीं "
-"भेजता और कोई उत्तर जनरेट नहीं करता।"
+"परीक्षण एक्सेस जाँचने के लिए केवल आपकी API कुंजी OpenRouter को भेजता है। "
+"यह आपकी सामग्री नहीं भेजता और कोई उत्तर जनरेट नहीं करता।"
 
 #: includes/admin/openrouter-preview.php:1
 msgid "Test and save key"
@@ -1331,11 +1420,11 @@ msgid "AI Provider"
 msgstr "AI प्रदाता"
 
 msgid ""
-"Choose your AI provider, then tell SEO Magic what you want to optimize. You can also start with "
-"manual tools."
+"Choose your AI provider, then tell SEO Magic what you want to optimize. "
+"You can also start with manual tools."
 msgstr ""
-"अपना AI प्रदाता चुनें और SEO Magic को बताएं कि क्या ऑप्टिमाइज़ करना है। मैन्युअल टूल से भी शुरू "
-"कर सकते हैं।"
+"अपना AI प्रदाता चुनें और SEO Magic को बताएं कि क्या ऑप्टिमाइज़ करना है। "
+"मैन्युअल टूल से भी शुरू कर सकते हैं।"
 
 msgid "Can I finish the guide without an AI key?"
 msgstr "क्या मैं AI कुंजी के बिना गाइड पूरी कर सकता हूँ?"
@@ -1349,10 +1438,12 @@ msgstr "इस परीक्षण इंस्टॉलेशन में AI
 msgid "Google Gemini is selected for AI generation."
 msgstr "AI जनरेशन के लिए Google Gemini चुना गया है।"
 
-msgid "QA generation uses only the automatic free-model router (openrouter/free). No paid fallback."
+msgid ""
+"QA generation uses only the automatic free-model router "
+"(openrouter/free). No paid fallback."
 msgstr ""
-"परीक्षण जनरेशन केवल स्वचालित मुफ़्त मॉडल राउटर (openrouter/free) का उपयोग करता है। कोई सशुल्क "
-"विकल्प नहीं।"
+"परीक्षण जनरेशन केवल स्वचालित मुफ़्त मॉडल राउटर (openrouter/free) का उपयोग"
+" करता है। कोई सशुल्क विकल्प नहीं।"
 
 msgid "Use OpenRouter for AI generation"
 msgstr "AI जनरेशन के लिए OpenRouter इस्तेमाल करें"
@@ -1364,30 +1455,36 @@ msgid "OpenRouter generation is not enabled on this installation."
 msgstr "इस इंस्टॉलेशन में OpenRouter जनरेशन सक्षम नहीं है।"
 
 msgid ""
-"OpenRouter daily free quota is exhausted. Wait for the reset or choose another AI provider in "
-"Settings."
+"OpenRouter daily free quota is exhausted. Wait for the reset or choose "
+"another AI provider in Settings."
 msgstr ""
-"OpenRouter का दैनिक मुफ़्त कोटा समाप्त है। रीसेट की प्रतीक्षा करें या सेटिंग में अन्य AI प्रदाता "
-"चुनें।"
+"OpenRouter का दैनिक मुफ़्त कोटा समाप्त है। रीसेट की प्रतीक्षा करें या "
+"सेटिंग में अन्य AI प्रदाता चुनें।"
 
 msgid "OpenRouter is temporarily unavailable. Try again later."
 msgstr "OpenRouter अस्थायी रूप से उपलब्ध नहीं है। बाद में पुनः प्रयास करें।"
 
 msgid "OpenRouter is rate limiting requests. Wait before starting a new request."
-msgstr "OpenRouter अनुरोधों की दर सीमित कर रहा है। नया अनुरोध शुरू करने से पहले प्रतीक्षा करें।"
+msgstr ""
+"OpenRouter अनुरोधों की दर सीमित कर रहा है। नया अनुरोध शुरू करने से पहले "
+"प्रतीक्षा करें।"
 
 msgid "The AI response was incomplete. No draft was saved."
 msgstr "AI का जवाब अधूरा था। कोई ड्राफ़्ट सहेजा नहीं गया।"
 
-msgid "OpenRouter rejected the request because of your credit limit. Check your OpenRouter account."
+msgid ""
+"OpenRouter rejected the request because of your credit limit. Check your "
+"OpenRouter account."
 msgstr "क्रेडिट सीमा के कारण OpenRouter ने अनुरोध अस्वीकार किया। अपना खाता जांचें।"
 
 msgid ""
-"AI generation sends selected content or images through SEO Magic Workers to OpenRouter and its "
-"model providers. Review their privacy policies before enabling generation."
+"AI generation sends selected content or images through SEO Magic Workers "
+"to OpenRouter and its model providers. Review their privacy policies "
+"before enabling generation."
 msgstr ""
-"AI जनरेशन चुनी हुई सामग्री या चित्र SEO Magic Workers के ज़रिए OpenRouter और उसके मॉडल प्रदाताओं "
-"को भेजता है। सक्षम करने से पहले गोपनीयता नीतियाँ पढ़ें।"
+"AI जनरेशन चुनी हुई सामग्री या चित्र SEO Magic Workers के ज़रिए OpenRouter"
+" और उसके मॉडल प्रदाताओं को भेजता है। सक्षम करने से पहले गोपनीयता नीतियाँ "
+"पढ़ें।"
 
 msgid "Automatic — free models"
 msgstr "स्वचालित — मुफ़्त मॉडल"
@@ -1405,13 +1502,15 @@ msgid "OpenRouter rate-limited this image request."
 msgstr "OpenRouter ने इस चित्र के अनुरोध की दर सीमित की।"
 
 msgid ""
-"Personal costs USD 39 for one production website; Agency costs USD 69 for up to ten. Both include"
-" the same Pro tools for 365 days, manual renewal and a 7-day refund guarantee. AI provider "
-"charges are separate. Check the final price at checkout."
+"Personal costs USD 39 for one production website; Agency costs USD 69 for"
+" up to ten. Both include the same Pro tools for 365 days, manual renewal "
+"and a 7-day refund guarantee. AI provider charges are separate. Check the"
+" final price at checkout."
 msgstr ""
-"Personal एक प्रोडक्शन वेबसाइट के लिए USD 39 है; Agency अधिकतम दस के लिए USD 69 है। दोनों में 365 "
-"दिनों के समान Pro टूल, मैन्युअल नवीनीकरण और 7 दिन की रिफ़ंड गारंटी है। AI प्रदाता के शुल्क अलग "
-"हैं। चेकआउट पर अंतिम कीमत देखें।"
+"Personal एक प्रोडक्शन वेबसाइट के लिए USD 39 है; Agency अधिकतम दस के लिए "
+"USD 69 है। दोनों में 365 दिनों के समान Pro टूल, मैन्युअल नवीनीकरण और 7 "
+"दिन की रिफ़ंड गारंटी है। AI प्रदाता के शुल्क अलग हैं। चेकआउट पर अंतिम "
+"कीमत देखें।"
 
 msgid "Activity"
 msgstr "गतिविधि"
@@ -1419,13 +1518,19 @@ msgstr "गतिविधि"
 msgid "Refresh models"
 msgstr "मॉडल रीफ़्रेश करें"
 
-msgid "Set a positive API key limit, for example USD 1, without adding credits. Select free models only."
+msgid ""
+"Set a positive API key limit, for example USD 1, without adding credits. "
+"Select free models only."
 msgstr ""
-"क्रेडिट जोड़े बिना API कुंजी की सीमा शून्य से अधिक रखें, जैसे 1 अमेरिकी डॉलर। केवल मुफ़्त मॉडल "
-"चुनें।"
+"क्रेडिट जोड़े बिना API कुंजी की सीमा शून्य से अधिक रखें, जैसे 1 अमेरिकी "
+"डॉलर। केवल मुफ़्त मॉडल चुनें।"
 
-msgid "The model list is unavailable. Refresh the models or use the automatic free router."
-msgstr "मॉडल सूची उपलब्ध नहीं है। मॉडल रीफ़्रेश करें या मुफ़्त मॉडलों का स्वचालित चयन इस्तेमाल करें।"
+msgid ""
+"The model list is unavailable. Refresh the models or use the automatic "
+"free router."
+msgstr ""
+"मॉडल सूची उपलब्ध नहीं है। मॉडल रीफ़्रेश करें या मुफ़्त मॉडलों का स्वचालित"
+" चयन इस्तेमाल करें।"
 
 msgid "Use default model"
 msgstr "डिफ़ॉल्ट मॉडल इस्तेमाल करें"
@@ -1445,16 +1550,20 @@ msgstr "AI प्रदाता बदल गया है। नया अन�
 msgid "Choose a free OpenRouter model in Settings."
 msgstr "सेटिंग में मुफ़्त OpenRouter मॉडल चुनें।"
 
-msgid "The selected OpenRouter model is unavailable. Choose another free model in Settings."
-msgstr "चुना गया OpenRouter मॉडल उपलब्ध नहीं है। सेटिंग में दूसरा मुफ़्त मॉडल चुनें।"
+msgid ""
+"The selected OpenRouter model is unavailable. Choose another free model "
+"in Settings."
+msgstr ""
+"चुना गया OpenRouter मॉडल उपलब्ध नहीं है। सेटिंग में दूसरा मुफ़्त मॉडल "
+"चुनें।"
 
 #, python-brace-format
 msgid ""
-"Items: {completed} optimized, {failed} failed, {skipped} not processed, {uncertain} unconfirmed, "
-"of {total}."
+"Items: {completed} optimized, {failed} failed, {skipped} not processed, "
+"{uncertain} unconfirmed, of {total}."
 msgstr ""
-"आइटम: {total} में से {completed} अनुकूलित, {failed} विफल, {skipped} संसाधित नहीं हुए, {uncertain}"
-" अपुष्ट।"
+"आइटम: {total} में से {completed} अनुकूलित, {failed} विफल, {skipped} "
+"संसाधित नहीं हुए, {uncertain} अपुष्ट।"
 
 msgid "Waiting before processing the next item."
 msgstr "अगले आइटम को संसाधित करने से पहले प्रतीक्षा की जा रही है।"
@@ -1472,63 +1581,80 @@ msgid "Select an available model"
 msgstr "उपलब्ध मॉडल चुनें"
 
 msgid ""
-"Paid models and any billable Gemini usage are charged directly by Google, independently of SEO "
-"Magic Pro. Buying Pro does not require a paid Gemini plan."
+"Paid models and any billable Gemini usage are charged directly by Google,"
+" independently of SEO Magic Pro. Buying Pro does not require a paid "
+"Gemini plan."
 msgstr ""
-"सशुल्क मॉडलों और Gemini के किसी भी शुल्क योग्य उपयोग का बिल Google सीधे लेता है, SEO Magic Pro से"
-" अलग। Pro खरीदने के लिए सशुल्क Gemini योजना आवश्यक नहीं है।"
+"सशुल्क मॉडलों और Gemini के किसी भी शुल्क योग्य उपयोग का बिल Google सीधे "
+"लेता है, SEO Magic Pro से अलग। Pro खरीदने के लिए सशुल्क Gemini योजना "
+"आवश्यक नहीं है।"
 
 msgid ""
-"Start with 3.8 Flash. Use 3.6 Flash as an alternative or 3.5 Flash-Lite for many short tasks. "
-"Actual access and token limits depend on your Google project."
+"Start with 3.8 Flash. Use 3.6 Flash as an alternative or 3.5 Flash-Lite "
+"for many short tasks. Actual access and token limits depend on your "
+"Google project."
 msgstr ""
-"3.8 Flash से शुरू करें। विकल्प के रूप में 3.6 Flash या कई छोटे कार्यों के लिए 3.5 Flash-Lite का "
-"उपयोग करें। वास्तविक पहुँच और टोकन सीमाएँ आपके Google प्रोजेक्ट पर निर्भर हैं।"
+"3.8 Flash से शुरू करें। विकल्प के रूप में 3.6 Flash या कई छोटे कार्यों के"
+" लिए 3.5 Flash-Lite का उपयोग करें। वास्तविक पहुँच और टोकन सीमाएँ आपके "
+"Google प्रोजेक्ट पर निर्भर हैं।"
 
 msgid "Enable paid Gemini models"
 msgstr "सशुल्क Gemini मॉडल सक्षम करें"
 
 msgid ""
-"Save changes to enable paid model selection. Google may charge for every request, including "
-"automatic tasks. Paid models are never selected as automatic fallbacks."
+"Save changes to enable paid model selection. Google may charge for every "
+"request, including automatic tasks. Paid models are never selected as "
+"automatic fallbacks."
 msgstr ""
-"सशुल्क मॉडल चुनने के लिए बदलाव सहेजें। Google स्वचालित कार्यों सहित हर अनुरोध का शुल्क ले सकता "
-"है। सशुल्क मॉडल कभी भी अपने आप वैकल्पिक मॉडल के रूप में नहीं चुने जाते।"
+"सशुल्क मॉडल चुनने के लिए बदलाव सहेजें। Google स्वचालित कार्यों सहित हर "
+"अनुरोध का शुल्क ले सकता है। सशुल्क मॉडल कभी भी अपने आप वैकल्पिक मॉडल के "
+"रूप में नहीं चुने जाते।"
 
 msgid "Google API paid only"
 msgstr "केवल Google की सशुल्क API"
 
 msgid ""
-"Choose your AI provider and then select the model you want to use. Providers offer free and paid "
-"models with different token and request limits. Usage depends on your own API account."
+"Choose your AI provider and then select the model you want to use. "
+"Providers offer free and paid models with different token and request "
+"limits. Usage depends on your own API account."
 msgstr ""
-"अपना AI प्रदाता चुनें और फिर वह मॉडल चुनें जिसका आप उपयोग करना चाहते हैं। अलग-अलग टोकन और अनुरोध "
-"सीमाओं वाले मुफ़्त और सशुल्क मॉडल उपलब्ध हैं। उपयोग आपके अपने API खाते पर निर्भर करता है।"
+"अपना AI प्रदाता चुनें और फिर वह मॉडल चुनें जिसका आप उपयोग करना चाहते हैं।"
+" अलग-अलग टोकन और अनुरोध सीमाओं वाले मुफ़्त और सशुल्क मॉडल उपलब्ध हैं। "
+"उपयोग आपके अपने API खाते पर निर्भर करता है।"
 
 msgid ""
-"Choose a model based on the tokens and requests available in your API project. Free access is "
-"subject to Google quotas; paid-only models require billing."
+"Choose a model based on the tokens and requests available in your API "
+"project. Free access is subject to Google quotas; paid-only models "
+"require billing."
 msgstr ""
-"अपने API प्रोजेक्ट में उपलब्ध टोकन और अनुरोधों के अनुसार मॉडल चुनें। मुफ़्त एक्सेस Google के कोटा"
-" के अधीन है; केवल सशुल्क मॉडलों के लिए बिलिंग आवश्यक है।"
+"अपने API प्रोजेक्ट में उपलब्ध टोकन और अनुरोधों के अनुसार मॉडल चुनें। "
+"मुफ़्त एक्सेस Google के कोटा के अधीन है; केवल सशुल्क मॉडलों के लिए बिलिंग"
+" आवश्यक है।"
 
-msgid "No editable text segments could be safely prepared. Your original content was kept unchanged."
-msgstr "संपादन योग्य पाठ खंड सुरक्षित रूप से तैयार नहीं किए जा सके। मूल सामग्री अपरिवर्तित रखी गई है।"
-
-msgid "The AI did not produce any safe text changes. Your original content was kept unchanged."
+msgid ""
+"No editable text segments could be safely prepared. Your original content"
+" was kept unchanged."
 msgstr ""
-"AI ने ऐसा कोई पाठ परिवर्तन नहीं दिया जिसे सुरक्षित रूप से सत्यापित किया जा सके। मूल सामग्री "
+"संपादन योग्य पाठ खंड सुरक्षित रूप से तैयार नहीं किए जा सके। मूल सामग्री "
 "अपरिवर्तित रखी गई है।"
+
+msgid ""
+"The AI did not produce any safe text changes. Your original content was "
+"kept unchanged."
+msgstr ""
+"AI ने ऐसा कोई पाठ परिवर्तन नहीं दिया जिसे सुरक्षित रूप से सत्यापित किया "
+"जा सके। मूल सामग्री अपरिवर्तित रखी गई है।"
 
 msgid "The protected text map could not be reconstructed."
 msgstr "सुरक्षित पाठ का मानचित्र फिर से नहीं बनाया जा सका।"
 
 msgid ""
-"Text segments changed: %1$d. Editable segments kept unchanged: %2$d. Other segments kept "
-"unchanged in the edit map: %3$d. Review the proposal before saving."
+"Text segments changed: %1$d. Editable segments kept unchanged: %2$d. "
+"Other segments kept unchanged in the edit map: %3$d. Review the proposal "
+"before saving."
 msgstr ""
-"बदले गए पाठ खंड: %1$d। अपरिवर्तित संपादन योग्य खंड: %2$d। संपादन मानचित्र के अन्य अपरिवर्तित खंड:"
-" %3$d। सहेजने से पहले प्रस्ताव की समीक्षा करें।"
+"बदले गए पाठ खंड: %1$d। अपरिवर्तित संपादन योग्य खंड: %2$d। संपादन मानचित्र"
+" के अन्य अपरिवर्तित खंड: %3$d। सहेजने से पहले प्रस्ताव की समीक्षा करें।"
 
 msgid "Change AI model"
 msgstr "AI मॉडल बदलें"
@@ -1558,14 +1684,89 @@ msgstr "चुनी गई छवि अब उपलब्ध नहीं ह
 
 #: includes/core/metadata.php:129
 msgid ""
-"WordPress could not verify that the image metadata was saved. Review the image before trying "
-"again."
+"WordPress could not verify that the image metadata was saved. Review the "
+"image before trying again."
 msgstr ""
-"वर्डप्रेस यह सत्यापित नहीं कर सका कि छवि का मेटाडेटा सहेजा गया है। दोबारा कोशिश करने से पहले छवि "
-"की जाँच करें।"
-
+"वर्डप्रेस यह सत्यापित नहीं कर सका कि छवि का मेटाडेटा सहेजा गया है। दोबारा"
+" कोशिश करने से पहले छवि की जाँच करें।"
 
 #: includes/ajax/class-smg-ajax-assistant-handler.php
-#, php-format
+#, php-format, python-format
 msgid "Identical consecutive paragraphs removed: %d."
 msgstr "हटाए गए लगातार समान अनुच्छेद: %d."
+
+msgid "free"
+msgstr "मुफ़्त"
+
+msgid "paid"
+msgstr "सशुल्क"
+
+msgid "vision"
+msgstr "दृष्टि"
+
+msgid ""
+"Automatic uses free models only. Selecting and saving a paid model "
+"authorizes charges to your OpenRouter account."
+msgstr ""
+"स्वचालित मोड केवल मुफ़्त मॉडल का उपयोग करता है। सशुल्क मॉडल चुनकर सहेजने "
+"से आपके OpenRouter खाते पर शुल्क लगाने की अनुमति मिलती है।"
+
+msgid ""
+"OpenRouter per-action model selection is managed in the OpenRouter "
+"section below."
+msgstr ""
+"हर फ़ंक्शन के लिए OpenRouter मॉडल का चयन नीचे दिए गए OpenRouter अनुभाग "
+"में किया जाता है।"
+
+#: includes/enqueue.php:515
+msgid "Select failed items on this page"
+msgstr "इस पृष्ठ पर विफल आइटम चुनें"
+
+#: includes/enqueue.php:515
+msgid "The AI response did not meet the required format. Try another model."
+msgstr "AI उत्तर आवश्यक प्रारूप में नहीं है। दूसरा मॉडल आज़माएँ।"
+
+#: includes/enqueue.php:515
+msgid "The AI response was incomplete. Try another model."
+msgstr "AI उत्तर अधूरा था। दूसरा मॉडल आज़माएँ।"
+
+#: includes/enqueue.php:515
+msgid "The model is unavailable or incompatible. Choose another model."
+msgstr "मॉडल अनुपलब्ध या असंगत है। दूसरा मॉडल चुनें।"
+
+#: includes/enqueue.php:515
+msgid ""
+"The AI provider is temporarily unavailable. Try again or choose another "
+"model."
+msgstr ""
+"AI प्रदाता अस्थायी रूप से अनुपलब्ध है। फिर प्रयास करें या दूसरा मॉडल "
+"चुनें।"
+
+#: includes/enqueue.php:515
+msgid ""
+"The provider temporarily limited requests. Try again later or change "
+"model."
+msgstr ""
+"प्रदाता ने अनुरोधों को अस्थायी रूप से सीमित किया है। बाद में फिर प्रयास "
+"करें या मॉडल बदलें।"
+
+#: includes/enqueue.php:515
+msgid ""
+"Daily quota exhausted. Choose another model or provider with available "
+"quota."
+msgstr "दैनिक कोटा समाप्त हो गया है। उपलब्ध कोटा वाला दूसरा मॉडल या प्रदाता चुनें।"
+
+#: includes/enqueue.php:515
+msgid "The request timed out. Check the saved result before trying again."
+msgstr ""
+"अनुरोध का समय समाप्त हो गया। फिर प्रयास करने से पहले सहेजा गया परिणाम "
+"जाँचें।"
+
+#: includes/enqueue.php:515
+msgid ""
+"The provider credit limit was reached. Check your account or choose "
+"another model."
+msgstr ""
+"प्रदाता की क्रेडिट सीमा पूरी हो गई है। अपना खाता जाँचें या दूसरा मॉडल "
+"चुनें।"
+

@@ -79,9 +79,9 @@
     function mediaErrorText(code) {
         var messages = window.smgAiOps && window.smgAiOps.i18n ? (window.smgAiOps.i18n.errors || {}) : {};
         var localMessages = {
-            provider_daily_quota_exhausted: mediaText('mediaBatchQuotaReason','The selected Gemini model has exhausted its quota.'),
+            provider_daily_quota_exhausted: mediaText('rowQuota','Daily quota exhausted.'),
             gemini_quota_exceeded: mediaText('mediaBatchRateLimited','Gemini rate-limited this image request.'),
-            daily_quota_exceeded: mediaText('mediaBatchQuotaReason','The selected Gemini model has exhausted its quota.'),
+            daily_quota_exceeded: mediaText('rowQuota','Daily quota exhausted.'),
             quota_exceeded: mediaText('mediaBatchRateLimited','Gemini rate-limited this image request.'),
             provider_unavailable: mediaText('mediaBatchUnavailable','Gemini is temporarily unavailable. This image was skipped.'),
             provider_response_truncated: mediaText('mediaBatchTruncated','Gemini returned an incomplete response. This image was skipped.'),
@@ -103,6 +103,78 @@
         return messages[String(code || '')] || mediaText('mediaBatchGenericError','The image could not be processed.');
     }
 
+
+    var outcomeMemory = Object.create(null);
+    function outcomeKey(item) {
+        var uid = String(item.uid || (item.type === 'archive' ? 'archive-'+item.archiveType+'-'+item.id : item.type+'-'+item.id));
+        return 'smg-outcome-v1:' + String(smg_main_ajax.site_url || '') + ':' + String(smg_main_ajax.current_user_id || 0) + ':' + uid;
+    }
+    function readOutcome(item) {
+        var key=outcomeKey(item);
+        return outcomeMemory[key]||null;
+    }
+    function writeOutcome(item,status,code,stamp,message,diagnostic) {
+        var key=outcomeKey(item), prior=readOutcome(item), at=Number(stamp)||Date.now();
+        if(prior && (Number(prior.at)>=at || (status==='pending'&&['failed','uncertain'].indexOf(prior.status)!==-1))) return;
+        var safeCode=/^[a-z0-9_-]{2,64}$/.test(String(code||''))?String(code):'request_failed';
+        diagnostic=diagnostic||{};
+        var model=String(diagnostic.model_used||diagnostic.model_requested||'');
+        var provider=model.indexOf('/')!==-1?'OpenRouter':(/^gemini-/i.test(model)?'Gemini':'');
+        var data={status:status,code:safeCode,at:at,message:String(message||'').slice(0,500),model:/^[a-zA-Z0-9._:/-]{1,180}$/.test(model)?model:'',provider:provider,issue:/^[a-z0-9_]{1,100}$/.test(String(diagnostic.validation_issue||''))?String(diagnostic.validation_issue):''};
+        outcomeMemory[key]=data;
+
+    }
+    function clearRowOutcomes() {
+        outcomeMemory=Object.create(null);
+        $('#smg-posts-table tr[data-id], #smg-media-table tr[data-id]').each(function(){
+            var $row=$(this),$bar=$row.find('.smg-progress-bar');
+            if($row.attr('data-smg-outcome')) restoreMediaBar($bar);
+            $row.removeAttr('data-smg-outcome').find('.smg-row-outcome').remove();
+        });
+    }
+    function clearOldBrowserOutcomes() {
+        try {
+            var prefix='smg-outcome-v1:'+String(smg_main_ajax.site_url||'')+':'+String(smg_main_ajax.current_user_id||0)+':';
+            for(var i=window.localStorage.length-1;i>=0;i--){var key=window.localStorage.key(i);if(key&&key.indexOf(prefix)===0)window.localStorage.removeItem(key);}
+        }catch(ignore){}
+    }
+    function rowItem($row,media) { return {id:$row.data('id'),type:media?'image':($row.data('itemType')||'post'),uid:$row.data('uid')||'',archiveType:$row.data('archiveType')||''}; }
+    function outcomeReason(code,message) {
+        var keys={provider_contract_violation:'rowInvalidResponse',provider_invalid_json:'rowInvalidResponse',provider_invalid_response:'rowInvalidResponse',provider_response_incomplete:'rowIncomplete',provider_response_truncated:'rowIncomplete',provider_model_unavailable:'rowModelUnavailable',provider_model_not_allowed:'rowModelUnavailable',unsupported_model:'rowModelUnavailable',provider_unavailable:'rowUnavailable',provider_rate_limited:'rowRateLimit',gemini_quota_exceeded:'rowRateLimit',quota_exceeded:'rowRateLimit',rate_limit_exceeded:'rowRateLimit',provider_daily_quota_exhausted:'rowQuota',daily_quota_exceeded:'rowQuota',service_daily_quota_exhausted:'rowQuota',rate_limited:'rowRateLimit',provider_timeout:'rowTimeout',ai_timeout:'rowTimeout',bulk_outcome_unknown:'mediaBatchUnconfirmed',network_error:'communicationErrorGenerating',vnext_transport_error:'rowTimeout',batch_cancelled:'mediaBatchSkippedCancel',missing_content:'needsMoreContent',no_content:'needsMoreContent',provider_insufficient_credits:'rowCredits'};
+        var key=keys[code];
+        if(key) return mediaText(key,message||code);
+        return message || mediaErrorText(code);
+    }
+    function renderOutcome($row,item) {
+        var state=readOutcome(item),$container=$row.find('.smg-progress-bar-container');
+        $row.find('.smg-row-outcome').remove();
+        if($row.attr('data-smg-outcome')) restoreMediaBar($row.find('.smg-progress-bar'));
+        $row.removeAttr('data-smg-outcome');
+        if(!$container.length||!state||state.status==='completed'||$row.hasClass('smg-processing'))return;
+        var label=state.status==='failed'?mediaText('error','Error'):state.status==='uncertain'?mediaText('mediaBatchUnconfirmedLabel','Unconfirmed'):mediaText('mediaBatchNotProcessed','Not processed');
+        var reason=outcomeReason(state.code,state.message);
+        var $status=$('<div/>',{'class':'smg-row-outcome smg-row-outcome-'+state.status,role:'status'}).append($('<strong/>').text(label+': '),$('<span/>').text(reason));
+        if(['provider_contract_violation','provider_invalid_json','provider_invalid_response','provider_response_incomplete','provider_response_truncated','provider_model_unavailable','provider_model_not_allowed','unsupported_model','provider_unavailable','provider_rate_limited','provider_timeout','provider_daily_quota_exhausted','daily_quota_exceeded','provider_insufficient_credits'].indexOf(state.code)!==-1){
+            var url=item.type==='image'?smg_main_ajax.settings_url:smg_main_ajax.metadata_settings_url;
+            if(url)$status.append(' ', $('<a/>',{href:url}).text(mediaText('assistantChangeModel','Change AI model')));
+        }
+        if(state.issue)$status.append($('<small/>',{'class':'smg-row-outcome-model'}).text(state.issue));
+        if(state.model && state.status!=='pending')$status.append($('<small/>',{'class':'smg-row-outcome-model'}).text((state.provider?state.provider+' · ':'')+state.model));
+        if(state.status==='failed'||state.status==='uncertain'){
+            var $bar=$row.find('.smg-progress-bar');
+            if($bar.length){
+                if(!$bar.data('smgBulkOriginal'))$bar.data('smgBulkOriginal',{width:$bar[0].style.width,label:$bar.find('span').text()});
+                $bar.removeClass('is-generating is-on-hold').addClass('is-error').css('width','100%').attr('title',reason).find('span').text(label);
+            }
+        }
+        $container.after($status);$row.attr('data-smg-outcome',state.status);
+    }
+    function renderAllOutcomes() {
+        $('#smg-posts-table tr[data-id], #smg-media-table tr[data-id]').each(function(){var $row=$(this);renderOutcome($row,rowItem($row,$row.closest('#smg-media-table').length>0));});
+
+    }
+    function markPending(items,code){items.forEach(function(item){writeOutcome(item,'pending',code);});}
+
     function mediaPanel() {
         var $panel = $('#smg-media-bulk-recovery');
         if ($panel.length) return $panel;
@@ -122,6 +194,8 @@
 
     function renderMediaRecovery(state, summary, storageAvailable) {
         if (!state || state.job_id === mediaDismissedJob) return;
+        var terminal = ['completed','completed_with_errors'].indexOf(state.status) !== -1;
+        if(terminal && mediaActiveJob!==state.job_id){$('#smg-media-bulk-recovery').remove();clearRowOutcomes();return;}
         var $panel = mediaPanel();
         if (mediaLastJob!==state.job_id) {
             mediaNotified={}; mediaLastJob=state.job_id;
@@ -130,22 +204,23 @@
                 if(previous) { $bar.removeClass('is-error is-generating').removeAttr('title').css('width',previous.width).find('span').text(previous.label); $bar.removeData('smgBulkOriginal'); }
             });
         }
-        var terminal = ['completed','completed_with_errors'].indexOf(state.status) !== -1;
         var active = !terminal && mediaRecovery && mediaRecovery.running;
         if (active) mediaActiveJob = state.job_id;
+        if(terminal)clearRowOutcomes();
         summary = summary || window.SMGMediaBulkRecovery.summarize(state);
         var template = mediaText('mediaBatchTotals', 'Images: {completed} optimized, {failed} failed, {skipped} not processed, {uncertain} unconfirmed, {pending} pending, of {total}.');
         Object.keys(summary).forEach(function(key){template=template.replace('{'+key+'}',String(summary[key]));});
         $panel.find('.smg-media-bulk-summary').text(template);
         var detail = terminal ? mediaText('mediaBulkComplete','Image processing finished.') : (active ? mediaText('mediaBatchRunning','Processing images sequentially.') : mediaText('mediaBatchInterrupted','An unfinished batch was found. Cancel it before starting a new selection.'));
-        if (state.resume_at > Date.now() && active) detail=mediaText('mediaBatchCooling','Waiting before processing the next image.')+' '+mediaText('retryAfterSeconds','Wait at least {seconds} seconds before trying again.').replace('{seconds}',Math.ceil((state.resume_at-Date.now())/1000));
-        if (state.pause_reason === 'daily_quota') detail=mediaText('mediaBatchQuota','The selected Gemini model has exhausted its quota. The batch ended automatically. Choose a model with available quota in Settings before starting a new batch.');
+        if (active) detail=mediaText('processingOf','Processing {current} of {total}...').replace('{current}',Math.min(summary.total,Math.max(1,summary.completed+summary.failed+summary.skipped+summary.uncertain+1))).replace('{total}',summary.total);
+        if (state.pause_reason === 'daily_quota') detail=mediaText('rowQuota','Daily quota exhausted. Choose another model or provider with available quota.');
+        if (state.pause_reason === 'rate_limited') detail=mediaText('rowRateLimit','The provider temporarily limited requests. Try again later or change model.');
         if (state.pause_reason === 'configuration_error') detail=mediaText('mediaBatchConfig','The batch ended because a configuration or permission error prevents further processing. Review Settings before starting again.');
         if (state.pause_reason === 'cancelled') detail=mediaText('mediaBatchCancelled','Batch cancelled. Confirm any unconfirmed image before trying again.');
         if (storageAvailable === false) detail += ' ' + mediaText('mediaBulkStorageWarning','Browser storage is unavailable. This batch can run, but its progress may not survive closing this tab.');
         var $detail=$panel.find('.smg-media-bulk-detail').text(detail);
-        if (['daily_quota','configuration_error'].indexOf(state.pause_reason)!==-1 && smg_main_ajax.settings_url) $detail.append(' ', $('<a/>',{href:smg_main_ajax.settings_url}).text(mediaText('mediaBatchSettings','Open Settings')));
-        var fatal = ['daily_quota','configuration_error'].indexOf(state.pause_reason)!==-1;
+        if (['daily_quota','configuration_error','rate_limited'].indexOf(state.pause_reason)!==-1 && smg_main_ajax.settings_url) $detail.append(' ', $('<a/>',{href:smg_main_ajax.settings_url}).text(mediaText('mediaBatchSettings','Open Settings')));
+        var fatal = ['daily_quota','configuration_error','rate_limited'].indexOf(state.pause_reason)!==-1;
         // Temporary provider/network failures are information, not a fatal UI state.
         $panel.removeClass('notice-error notice-warning notice-info').addClass(fatal?'notice-warning':'notice-info');
         var $errors=$panel.find('.smg-media-bulk-errors');
@@ -153,26 +228,29 @@
         $errors.empty();
         state.items.forEach(function(item){
             var $row=$('tr[data-id="'+item.id+'"]'), $bar=$row.find('.smg-progress-bar');
-            var reason=mediaErrorText(item.error_code);
+            var reason=outcomeReason(item.error_code,mediaErrorText(item.error_code));
+            if (active && ['completed','failed','uncertain','skipped'].indexOf(item.status)!==-1) writeOutcome({type:'image',id:item.id},item.status==='skipped'?'pending':item.status,item.error_code,item.finished_at||state.created_at,reason,item);
             // Raw HTTP codes and diagnostics remain in the request history, not the batch notice.
-            if ($bar.length && ['processing','failed','uncertain'].indexOf(item.status)!==-1 && !$bar.data('smgBulkOriginal')) $bar.data('smgBulkOriginal',{width:$bar[0].style.width,label:$bar.find('span').text()});
+            if ($bar.length && active && ['processing','failed','uncertain'].indexOf(item.status)!==-1 && !$bar.data('smgBulkOriginal')) $bar.data('smgBulkOriginal',{width:$bar[0].style.width,label:$bar.find('span').text()});
+            if (!active) { if($bar.data('smgBulkOriginal'))restoreMediaBar($bar); $row.removeClass('smg-processing'); return; }
             if (item.status==='uncertain' && state.pause_reason==='cancelled') {
                 restoreMediaBar($bar); $bar.attr('title',reason);
             } else if (item.status==='failed'||item.status==='uncertain') {
                 var name=$row.find('.smg-title-cell small').text();
                 var key=state.job_id+':'+item.id;
                 // One quiet summary, no repeated red toasts and no fabricated 100% coverage.
-                $errors.append($('<li/>').text('#'+item.id+' — '+reason));
+                // Per-row live diagnostic only; no old error list in the final summary.
                 restoreMediaBar($bar); $bar.attr('title',reason);
             } else if (item.status==='skipped') {
                 restoreMediaBar($bar);
-                if (['ai_resource_busy','ai_user_busy','ai_global_limit','async_job_busy'].indexOf(item.error_code)!==-1) $errors.append($('<li/>').text('#'+item.id+' — '+reason));
-            } else if (item.status==='completed' && (!terminal || mediaRefreshedJob!==state.job_id)) {
+
+            } else if (item.status==='completed' && active) {
                 $bar.removeData('smgBulkOriginal').removeClass('is-generating is-error is-on-hold').removeAttr('title').css('width',item.coverage+'%').find('span').text(item.coverage+'%');
             } else if (item.status==='processing') {
                 $bar.removeClass('is-error is-on-hold').addClass('is-generating').css('width','100%').find('span').text(smg_main_ajax.i18n.generating||'Generating...');
             }
             $row.toggleClass('smg-processing',!!active&&item.status==='processing');
+            renderOutcome($row,{type:'image',id:item.id});
         });
         var $cancel=$panel.find('#smg-media-bulk-cancel');
         if (terminal) {
@@ -199,6 +277,7 @@
         window.SMG_Queue.activeBulkType=active?'image':'';
         window.SMG_Queue.bulkJobId=active?state.job_id:'';
         mediaLastStatus=state.status;
+        if(active)renderAllOutcomes();else clearRowOutcomes();
         if (terminal && mediaActiveJob===state.job_id && mediaRefreshedJob!==state.job_id && mediaRecovery && !mediaRecovery.running) {
             mediaRefreshedJob=state.job_id;
             refreshCompletedTable('image');
@@ -244,10 +323,10 @@
                     return;
                 }
                 var details = errorData(null, response);
-                resolve(orMediaResult({ success: false, status: Number(details.status || 400), error_code: details.error_code || details.code || 'request_failed', retryable: !!details.retryable, retry_after: details.retry_after, message: details.message || '', cause_code: details.cause_code || '', cause_http: details.cause_http || 0 }));
+                resolve(orMediaResult({ success: false, status: Number(details.status || 400), error_code: details.error_code || details.code || 'request_failed', retryable: !!details.retryable, retry_after: details.retry_after, message: details.message || '', cause_code: details.cause_code || '', cause_http: details.cause_http || 0, model_requested:details.model_requested||'',model_used:details.model_used||'',validation_issue:details.validation_issue||'' }));
             }).fail(function (xhr, textStatus) {
                 var details = errorData(xhr);
-                resolve(orMediaResult({ success: false, status: Number(xhr && xhr.status || 0), error_code: details.error_code || details.code || ((xhr && xhr.status === 504) || textStatus === 'timeout' ? 'bulk_outcome_unknown' : (xhr && xhr.status === 503 ? 'provider_unavailable' : (xhr && xhr.status === 429 ? 'provider_rate_limited' : 'network_error'))), retryable: !!details.retryable, retry_after: Math.max(Number(details.retry_after||0),mediaRetryAfter(xhr)), message: details.message || '', cause_code: details.cause_code || '', cause_http: details.cause_http || 0 }));
+                resolve(orMediaResult({ success: false, status: Number(xhr && xhr.status || 0), error_code: details.error_code || details.code || ((xhr && xhr.status === 504) || textStatus === 'timeout' ? 'bulk_outcome_unknown' : (xhr && xhr.status === 503 ? 'provider_unavailable' : (xhr && xhr.status === 429 ? 'provider_rate_limited' : 'network_error'))), retryable: !!details.retryable, retry_after: Math.max(Number(details.retry_after||0),mediaRetryAfter(xhr)), message: details.message || '', cause_code: details.cause_code || '', cause_http: details.cause_http || 0, model_requested:details.model_requested||'',model_used:details.model_used||'',validation_issue:details.validation_issue||'' }));
             }).always(function () {
                 if (window.SMG_Queue.activeRequest === request) window.SMG_Queue.activeRequest = null;
                 window.SMG_Queue.activeOperationId = '';
@@ -255,49 +334,14 @@
         });
     }
 
-    // OpenRouter free models share account limits. Preserve a local cooldown
-    // across metadata/media tabs without retaining any credentials.
-    var orMemory = {until:0, streak:0, last:0};
-    function isOpenRouter() { return smg_main_ajax.ai_provider === 'openrouter'; }
-    function orKey() { return 'smg-or-cooldown:' + String(smg_main_ajax.site_url || ''); }
-    function orRead() {
-        try {
-            var saved = JSON.parse(window.localStorage.getItem(orKey()) || 'null');
-            if (saved && Number.isFinite(saved.until) && Number.isFinite(saved.last) && Number.isFinite(saved.streak)) return saved;
-        } catch (ignore) {}
-        return orMemory;
-    }
-    function orWrite(state) {
-        orMemory = state;
-        try { window.localStorage.setItem(orKey(), JSON.stringify(state)); } catch (ignore) {}
-    }
-    function orRemaining() { return isOpenRouter() ? Math.max(0, orRead().until - Date.now()) : 0; }
-    function orRecord(status, code, waitSeconds, success) {
-        if (!isOpenRouter()) return 0;
-        var now=Date.now(), prev=orRead();
-        if (success) { orWrite({until:Math.max(prev.until,now+15000),streak:0,last:now}); return orRemaining(); }
-        if (Number(status)!==429 || ['provider_daily_quota_exhausted','daily_quota_exceeded','ai_global_limit','ai_user_busy','ai_resource_busy'].indexOf(code)!==-1) return 0;
-        var streak=now-prev.last<=900000 ? Math.min(3, Math.max(0,prev.streak)+1) : 1;
-        var delay=Math.max([0,90000,180000,300000][streak], Math.min(86400,Math.max(0,Number(waitSeconds)||0))*1000);
-        orWrite({until:Math.max(prev.until,now+delay),streak:streak,last:now});
-        return orRemaining();
-    }
-    function orGuard() {
-        var remaining=orRemaining();
-        if (!remaining) return false;
-        notify(mediaText('retryAfterSeconds','Wait at least {seconds} seconds before trying again.').replace('{seconds}',Math.ceil(remaining/1000)), 'warn');
-        return true;
-    }
-    function orMediaResult(result) {
-        var delay=orRecord(result.status,result.error_code,result.retry_after,result.success===true);
-        if (!result.success && delay) result.retry_after=Math.ceil(delay/1000);
-        return result;
-    }
+    // The current request's real Retry-After is handled by the active queue only.
+    // Never carry a previous model's cooldown into a new selection.
+    function orRemaining(){return 0;}
+    function orRecord(){return 0;}
+    function orGuard(){return false;}
+    function orMediaResult(result){return result;}
     function mediaInterval() {
-        if (isOpenRouter()) return 15000;
-        var model = smg_main_ajax.current_models && smg_main_ajax.current_models.image ? smg_main_ajax.current_models.image : smg_main_ajax.current_model;
-        var rpm = Number((smg_main_ajax.rpm_limits && smg_main_ajax.rpm_limits[model]) || 5);
-        return Math.max(500, Math.round((60 / Math.max(1, rpm)) * 1000 + 300));
+        return 0; // sequential processing; only actual provider Retry-After is authoritative
     }
 
     function initializeMediaRecovery() {
@@ -316,13 +360,6 @@
         $('body').on('click', '#smg-media-bulk-cancel', cancelMediaBatch);
         $(document).on('smg:media-loaded',function(){ if(mediaRecovery.state) renderMediaRecovery(mediaRecovery.state,mediaRecovery.summary(),mediaRecovery.storageAvailable); });
         window.addEventListener('storage',function(event){ if(event.key===key && !mediaRecovery.running) { mediaRecovery.cancelRequested=false; mediaRecovery.load(); } });
-        window.setInterval(function(){
-            var state=mediaRecovery && mediaRecovery.state;
-            if (mediaRecovery && mediaRecovery.running && state && state.resume_at>Date.now()) {
-                var text=mediaText('mediaBatchCooling','Waiting before processing the next image.')+' '+mediaText('retryAfterSeconds','Wait at least {seconds} seconds before trying again.').replace('{seconds}',Math.ceil((state.resume_at-Date.now())/1000));
-                $('#smg-media-bulk-recovery .smg-media-bulk-detail').text(text);
-            }
-        },1000);
     }
 
     async function cancelMediaBatch() {
@@ -344,7 +381,7 @@
         // Send the server cancellation marker before aborting the local HTTP request.
         if (window.SMGAIOperations && typeof window.SMGAIOperations.cancel === 'function') window.SMGAIOperations.cancel(operationId, jobId);
         if (wasRunning && request && request.readyState !== 4 && typeof request.abort === 'function') request.abort('abort');
-        notify(mediaText('mediaBatchCancelled','Batch cancelled. Confirm any unconfirmed image before trying again.'),'info');
+        clearRowOutcomes();
         
     }
 
@@ -364,6 +401,7 @@
 
     function startMediaBatch(ids) {
         if (!mediaRecovery) return;
+        clearRowOutcomes();$('#smg-media-bulk-recovery').remove();
         mediaRecovery.create(ids).then(function (result) {
             if (!result || !result.ok) {
                 if (result && result.state) renderMediaRecovery(result.state, mediaRecovery.summary(), mediaRecovery.storageAvailable);
@@ -383,19 +421,16 @@
         data = data || {};
         var code = String(data.error_code || data.code || '');
         var status = Number((xhr && xhr.status) || data.status || 0);
-        var daily = [502,503,504].indexOf(status) === -1 && ['provider_daily_quota_exhausted','daily_quota_exceeded'].indexOf(code) !== -1;
+        var daily = [502,503,504].indexOf(status) === -1 && ['provider_daily_quota_exhausted','daily_quota_exceeded','service_daily_quota_exhausted'].indexOf(code) !== -1;
         var config = ['missing_api_key','invalid_api_key','provider_key_rejected','provider_api_key_invalid','provider_permission_denied','provider_credential_required','installation_unauthorized','installation_origin_mismatch','provider_openrouter_not_enabled','provider_model_not_allowed','provider_insufficient_credits'].indexOf(code) !== -1;
         var uncertain = (xhr && (status === 0 || status === 504 || textStatus === 'timeout') && !code) || ['bulk_outcome_unknown','vnext_transport_error','ai_timeout','provider_timeout'].indexOf(code) !== -1;
         var header = xhr && xhr.getResponseHeader && xhr.getResponseHeader('Retry-After');
         var headerSeconds = /^\d+$/.test(String(header || '')) ? Number(header) : Math.max(0, Math.ceil((Date.parse(header || '') - Date.now())/1000)) || 0;
         var retryAfter = Math.max(0, Math.min(86400, Math.max(Number(data.retry_after || 0) || 0, headerSeconds)));
-        var wait = Math.max(5000, retryAfter * 1000);
-        if ((status === 429 && code !== 'ai_global_limit') || ['provider_rate_limited','gemini_quota_exceeded','quota_exceeded'].indexOf(code) !== -1) wait = Math.max(wait, 65000);
-        // The previous write may have succeeded. Never resend it automatically.
-        if (uncertain) wait = Math.max(wait, 5000);
+        var wait = retryAfter * 1000; // only the provider/lock's real wait
         var busy=['ai_resource_busy','ai_user_busy','ai_global_limit','async_job_busy'].indexOf(code)!==-1;
         var temporary=busy || uncertain || [0,408,425,429,502,503,504].indexOf(status)!==-1;
-        return {stop:daily || config, reason:daily ? 'quota' : (config ? 'config' : ''), uncertain:!!uncertain, busy:busy, temporary:temporary, delay:wait, rateLimited:!busy && (status === 429 || code === 'provider_rate_limited')};
+        return {code:code||'request_failed',model_requested:data.model_requested||'',model_used:data.model_used||'',validation_issue:data.validation_issue||'',stop:daily || config || (status===429 && !busy && retryAfter===0), reason:daily ? 'quota' : (config ? 'config' : (status===429&&!busy&&retryAfter===0?'rate':'')), uncertain:!!uncertain, busy:busy, temporary:temporary, delay:wait, rateLimited:!busy && (status === 429 || code === 'provider_rate_limited')};
     }
 
     window.SMG_Queue = {
@@ -423,13 +458,9 @@
             var skipped = Math.max(0,this.bulkTotal-r.completed-r.failed-r.uncertain);
             $panel.empty().removeClass('notice-info notice-error notice-warning notice-success').addClass(reason === 'quota' || reason === 'config' ? 'notice-warning' : 'notice-info');
             $panel.append($('<p/>').text(totals.replace('{completed}',r.completed).replace('{failed}',r.failed).replace('{skipped}',skipped).replace('{uncertain}',r.uncertain).replace('{total}',this.bulkTotal)));
-            if (r.errors.length) {
-                var $list = $('<ul/>');
-                r.errors.forEach(function(e) { $list.append($('<li/>').text(e)); });
-                $panel.append($list);
-            }
-            if (reason === 'quota' || reason === 'config') {
-                var message = reason === 'quota' ? mediaText('mediaBatchQuota','The daily quota is exhausted. Choose another model or provider in Settings.') : mediaText('mediaBatchConfig','The batch stopped due to a configuration error.');
+
+            if (reason === 'quota' || reason === 'config' || reason === 'rate') {
+                var message = reason === 'quota' ? mediaText('rowQuota','Daily quota exhausted. Choose another model or provider with available quota.') : reason==='rate'?mediaText('rowRateLimit','The provider temporarily limited requests. Try again later or change model.'):mediaText('mediaBatchConfig','The batch stopped due to a configuration error.');
                 var $message = $('<p/>').text(message+' ');
                 if (smg_main_ajax.metadata_settings_url) $message.append($('<a/>',{href:smg_main_ajax.metadata_settings_url}).text(mediaText('mediaBatchSettings','Open Settings')));
                 $panel.append($message);
@@ -474,10 +505,11 @@
             this.updateBulkStatus();
             try { this.generateSeo(currentItem, this.activeRunToken); } catch (error) {
                 this.queue.shift();
+                writeOutcome(currentItem,'uncertain','network_error');
                 if (this.bulkResults) { this.bulkResults.uncertain++; this.bulkResults.errors.push('#'+currentItem.id+' — '+mediaText('communicationErrorGenerating','Communication error while generating.')); }
                 this.isProcessing=false; this.activeRequest=null; this.activeOperationId='';
                 this.restoreRows();
-                if (this.queue.length) { var self=this; this.isPaused=true; this.nextTimer=window.setTimeout(function(){self.nextTimer=null;self.isPaused=false;self.processNext();},5000); }
+                if (this.queue.length) { var self=this; this.isPaused=true; this.nextTimer=window.setTimeout(function(){self.nextTimer=null;self.isPaused=false;self.processNext();},0); }
                 else this.finishQueue();
             }
         },
@@ -507,8 +539,10 @@
             var ignored = false;
             var originalCoverage={width:$progressBar.length?$progressBar[0].style.width:'',label:$progressBar.find('span').text()};
             function showFailure(failure,message) {
-                $progressBar.removeClass('is-generating is-on-hold is-error').css('width',originalCoverage.width).find('span').text(originalCoverage.label);
+                $progressBar.removeData('smgBulkOriginal').removeClass('is-generating is-on-hold is-error').css('width',originalCoverage.width).find('span').text(originalCoverage.label);
                 $progressBar.attr('title',message);
+                writeOutcome(currentItem,failure&&failure.uncertain?'uncertain':failure&&failure.busy?'pending':'failed',failure&&failure.code||'no_content',0,message,failure);
+                $row.removeClass('smg-processing');renderOutcome($row,currentItem);
                 // No technical toast for individual failures inside a batch.
                 if (!self.isBulkMode) notify(message,failure && (failure.temporary||failure.stop)?'info':'warn');
             }
@@ -523,8 +557,8 @@
             }
 
             $buttons.prop('disabled', true);
-            $row.addClass('smg-processing').removeClass('smg-in-queue');
-            $progressBar.removeClass('is-on-hold is-error').addClass('is-generating').css('width', '100%').find('span').text(smg_main_ajax.i18n.generating);
+            $row.addClass('smg-processing').removeClass('smg-in-queue').find('.smg-row-outcome').remove();
+            $progressBar.data('smgBulkOriginal',originalCoverage).removeClass('is-on-hold is-error').addClass('is-generating').css('width', '100%').find('span').text(smg_main_ajax.i18n.generating);
 
             this.activeOperationId = currentItem.operationId;
             this.activeRequest = $.ajax({
@@ -549,10 +583,11 @@
                     }
                     if (data.status === 'ok') {
                         requestSucceeded = true;
+                        writeOutcome(currentItem,'completed','success');$row.find('.smg-row-outcome').remove();$row.removeAttr('data-smg-outcome');
                         if (itemType === 'image' && data.title) {
                             $row.find('.smg-title-cell strong').text(data.title);
                         }
-                        $progressBar.removeClass('is-generating is-on-hold is-error').css('width', Number(data.new_coverage || 0) + '%').find('span').text(Number(data.new_coverage || 0) + '%');
+                        $progressBar.removeData('smgBulkOriginal').removeAttr('title').removeClass('is-generating is-on-hold is-error').css('width', Number(data.new_coverage || 0) + '%').find('span').text(Number(data.new_coverage || 0) + '%');
                         if (data.same_suggestion && data.message) {
                             notify(data.message, 'info');
                         }
@@ -580,9 +615,7 @@
                 showFailure(failure,failureMessage);
             }).always(function () {
                 var delay;
-                var queueModelKey;
-                var queueModel;
-                var rpm;
+                
 
                 if (runToken !== self.activeRunToken) {
                     return;
@@ -616,22 +649,19 @@
                     self.stopBulkAfterControlledError(failure && failure.reason);
                     return;
                 }
-                if (!self.queue.length) { self.finishQueue(); return; }
+                if (!self.queue.length) { self.finishQueue(); renderAllOutcomes(); return; }
 
-                queueModelKey = itemType === 'image' ? 'image' : 'meta';
-                queueModel = smg_main_ajax.current_models && smg_main_ajax.current_models[queueModelKey] ? smg_main_ajax.current_models[queueModelKey] : smg_main_ajax.current_model;
-                rpm = Number((smg_main_ajax.rpm_limits && smg_main_ajax.rpm_limits[queueModel]) || 5);
-                delay = isOpenRouter() ? 15000 : Math.max(500, Math.round((60 / Math.max(1, rpm)) * 1000 + 300));
+                delay = 0; // requests are sequential; no artificial post-success interval
 
                 // Continue to a different item, never retry a failed one automatically.
                 self.isPaused = true;
-                var until=Date.now()+Math.max(delay,requestFailed ? (failure ? failure.delay : 5000) : 0,orRemaining());
+                var until=Date.now()+Math.max(delay,requestFailed && failure ? failure.delay : 0,orRemaining());
                 function nextTick() {
                     self.nextTimer=null;
                     if (self.isCancelled || runToken!==self.activeRunToken) return;
                     var remaining=Math.max(until-Date.now(),orRemaining());
                     if (remaining>0) {
-                        $('.smg-bulk-status').text(mediaText('metadataBatchCooling','Waiting before processing the next item.')+' '+mediaText('retryAfterSeconds','Wait at least {seconds} seconds before trying again.').replace('{seconds}',Math.ceil(remaining/1000)));
+                        self.updateBulkStatus();
                         self.nextTimer=window.setTimeout(nextTick,Math.min(remaining,1000));
                         return;
                     }
@@ -654,6 +684,7 @@
         },
         
         stopBulkAfterControlledError: function (reason) {
+            markPending(this.queue,reason==='quota'?'provider_daily_quota_exhausted':'request_failed');
             try { this.showMetadataSummary(reason); }
             finally { this.queue=[]; this.resetCancelledUI(); refreshCompletedTable('post'); }
         },
@@ -670,12 +701,15 @@
                 return;
             }
             
-            notify(smg_main_ajax.i18n.bulkProcessCancelled, 'warn');
+            $('#smg-metadata-batch-summary').remove();
             this.isCancelled = true;
             if (this.bulkResults && request && this.isProcessing) {
                 this.bulkResults.uncertain++;
             }
-            try { this.showMetadataSummary('cancelled'); } catch (ignore) {}
+            var activeItem=request&&this.isProcessing?this.queue[0]:null;
+            if(activeItem)writeOutcome(activeItem,'uncertain','bulk_outcome_unknown');
+            markPending(activeItem?this.queue.slice(1):this.queue,'batch_cancelled');
+            this.bulkResults=null;
             this.queue = [];
             if (this.nextTimer !== null) { window.clearTimeout(this.nextTimer); this.nextTimer = null; }
             this.activeRunToken = ++this.runToken;
@@ -691,7 +725,7 @@
             this.activeRequest = null;
             this.activeOperationId = '';
             this.isProcessing = false;
-            $('.smg-processing .smg-progress-bar').removeClass('is-generating is-error').addClass('is-on-hold').find('span').text(mediaText('mediaBatchUnconfirmedLabel','Unconfirmed'));
+            $('.smg-processing .smg-progress-bar').each(function(){restoreMediaBar($(this));});
             this.resetCancelledUI();
             refreshCompletedTable('post');
         },
@@ -700,6 +734,7 @@
             $('.smg-in-queue, .smg-processing').each(function () {
                 var $row = $(this);
                 $row.removeClass('smg-in-queue smg-processing');
+                var $bar=$row.find('.smg-progress-bar');if($bar.data('smgBulkOriginal'))restoreMediaBar($bar);
                 $row.find('button').each(function () { if ($(this).attr('aria-disabled') !== 'true' && !$(this).hasClass('smg-ai-coordinated-busy')) $(this).prop('disabled', false); });
                 // Keep every row action icon unchanged; only restore button availability.
             });
@@ -712,7 +747,7 @@
             this.bulkJobId=''; this.activeBulkType=''; this.activeRequest=null; this.activeOperationId='';
             this.isProcessing=false; this.isCancelled=false; this.isPaused=false;
             this.disableBulkUI(false);
-            this.restoreRows();
+            this.restoreRows();clearRowOutcomes();
         },
 
         finishQueue: function () {
@@ -745,7 +780,9 @@
     };
 
     $(function () {
-        initializeMediaRecovery();
+        clearOldBrowserOutcomes();clearRowOutcomes();initializeMediaRecovery();
+        $(document).on('smg:posts-loaded smg:media-loaded',renderAllOutcomes);
+        renderAllOutcomes();
 
         $('body').on('click', '.smg-generate-button, .smg-generate-image-seo-button', function (event) {
             var $button = $(this);
@@ -762,6 +799,7 @@
                 return;
             }
             if (orGuard()) { event.preventDefault(); return; }
+            clearRowOutcomes();$('#smg-metadata-batch-summary,#smg-media-bulk-recovery').remove();
             $button.prop('disabled', true);
             window.SMG_Queue.add({
                 id: itemId,
@@ -816,6 +854,7 @@
                 return;
             }
 
+            clearRowOutcomes();
             window.SMG_Queue.isCancelled = false;
             window.SMG_Queue.isBulkMode = true;
             window.SMG_Queue.bulkJobId = newId('bulk');

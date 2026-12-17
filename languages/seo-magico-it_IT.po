@@ -167,7 +167,7 @@ msgstr "Errore di comunicazione."
 #: includes/enqueue.php:139
 #, python-brace-format
 msgid "Processing {current} of {total}..."
-msgstr "Elaborazione {current} di {total}..."
+msgstr "Elaborazione di {current} di {total}…"
 
 #: includes/enqueue.php:137
 msgid "Error"
@@ -293,8 +293,8 @@ msgstr "La chiave API Gemini non è configurata."
 #: includes/api-calls.php:73
 msgid "Could not obtain a lock to check the rate limit. The system may be busy."
 msgstr ""
-"Impossibile ottenere il blocco per verificare il limite di frequenza. Il sistema potrebbe essere "
-"occupato."
+"Impossibile ottenere il blocco per verificare il limite di frequenza. Il "
+"sistema potrebbe essere occupato."
 
 #: includes/api-calls.php:63
 msgid "Requests per minute limit reached. Waiting to retry..."
@@ -336,13 +336,13 @@ msgstr "Allegato non valido."
 msgid "Image metadata generated successfully."
 msgstr "Metadati dell’immagine generati con successo."
 
-#: includes/ajax-handlers.php:432 includes/ajax-handlers.php:465 includes/ajax-handlers.php:494
-#: includes/ajax-handlers.php:518
+#: includes/ajax-handlers.php:432 includes/ajax-handlers.php:465
+#: includes/ajax-handlers.php:494 includes/ajax-handlers.php:518
 msgid "Permission denied or invalid attachment ID."
 msgstr "Permesso negato o ID allegato non valido."
 
-#: includes/ajax-handlers.php:327 includes/ajax-handlers.php:343 includes/ajax-handlers.php:371
-#: includes/ajax-handlers.php:402
+#: includes/ajax-handlers.php:327 includes/ajax-handlers.php:343
+#: includes/ajax-handlers.php:371 includes/ajax-handlers.php:402
 msgid "Permission denied or invalid ID."
 msgstr "Permesso negato o ID non valido."
 
@@ -356,8 +356,12 @@ msgstr "Non hai i permessi per eseguire questa azione."
 
 #: includes/admin/settings-api.php:370
 #, python-format
-msgid "Read the <a href=\"%s\" target=\"_blank\" rel=\"noopener\">SEO Magic documentation</a>."
-msgstr "Leggi la <a href=\"%s\" target=\"_blank\" rel=\"noopener\">documentazione di SEO Magic</a>."
+msgid ""
+"Read the <a href=\"%s\" target=\"_blank\" rel=\"noopener\">SEO Magic "
+"documentation</a>."
+msgstr ""
+"Leggi la <a href=\"%s\" target=\"_blank\" rel=\"noopener\">documentazione"
+" di SEO Magic</a>."
 
 #: includes/admin/settings-api.php:254
 msgid "Description"
@@ -465,15 +469,19 @@ msgstr "Spagnolo"
 
 #: includes/admin/settings-api.php:174
 msgid ""
-"Warning: More than one active SEO plugin detected. It is recommended to use only one to avoid "
-"conflicts."
+"Warning: More than one active SEO plugin detected. It is recommended to "
+"use only one to avoid conflicts."
 msgstr ""
-"Attenzione: sono stati rilevati più plugin SEO attivi. Si consiglia di utilizzarne uno solo per "
-"evitare conflitti."
+"Attenzione: sono stati rilevati più plugin SEO attivi. Si consiglia di "
+"utilizzarne uno solo per evitare conflitti."
 
 #: includes/admin/settings-api.php:171
-msgid "Choose the SEO plugin where the data will be saved. Only active plugins are selectable."
-msgstr "Scegli il plugin SEO in cui salvare i dati. È possibile selezionare solo plugin attivi."
+msgid ""
+"Choose the SEO plugin where the data will be saved. Only active plugins "
+"are selectable."
+msgstr ""
+"Scegli il plugin SEO in cui salvare i dati. È possibile selezionare solo "
+"plugin attivi."
 
 #: includes/admin/settings-api.php:168
 msgid "All in One SEO (AIOSEO)"
@@ -501,8 +509,12 @@ msgid "No plugin detected"
 msgstr "Nessun plugin rilevato"
 
 #: includes/admin/settings-api.php:151
-msgid "Please install and activate a compatible plugin for SEO Magic to save the generated metadata."
-msgstr "Installa e attiva un plugin compatibile per consentire a SEO Magic di salvare i metadati generati."
+msgid ""
+"Please install and activate a compatible plugin for SEO Magic to save the"
+" generated metadata."
+msgstr ""
+"Installa e attiva un plugin compatibile per consentire a SEO Magic di "
+"salvare i metadati generati."
 
 #: includes/admin/settings-api.php:150
 msgid "No compatible SEO plugin detected (Yoast, Rank Math, or AIOSEO)."
@@ -514,7 +526,9 @@ msgstr "Seleziona i tipi di contenuto che vuoi gestire con il plugin."
 
 #: includes/admin/settings-api.php:106
 msgid "This model will be used if none of the advanced rules match the content."
-msgstr "Questo modello verrà utilizzato se nessuna delle regole avanzate corrisponde al contenuto."
+msgstr ""
+"Questo modello verrà utilizzato se nessuna delle regole avanzate "
+"corrisponde al contenuto."
 
 #: includes/admin/settings-api.php:104
 msgid "Gemini Pro (Highest quality)"
@@ -526,27 +540,32 @@ msgstr "Gemini Flash (Consigliato)"
 
 #: includes/admin/settings-api.php:93
 msgid ""
-"Briefly describe your site's main topic. This will provide crucial context to the AI for "
-"generating more relevant and specialized metadata."
+"Briefly describe your site's main topic. This will provide crucial "
+"context to the AI for generating more relevant and specialized metadata."
 msgstr ""
-"Descrivi brevemente l’argomento principale del tuo sito. Questo fornirà all’IA il contesto "
-"necessario per generare metadati più pertinenti e specializzati."
+"Descrivi brevemente l’argomento principale del tuo sito. Questo fornirà "
+"all’IA il contesto necessario per generare metadati più pertinenti e "
+"specializzati."
 
 #: includes/admin/settings-api.php:91
-msgid "e.g., technology updates, medical research summaries, or small business marketing tips."
+msgid ""
+"e.g., technology updates, medical research summaries, or small business "
+"marketing tips."
 msgstr ""
-"Ad esempio: notizie di tecnologia, sintesi di ricerche mediche o consigli di marketing per "
-"piccole imprese."
+"Ad esempio: notizie di tecnologia, sintesi di ricerche mediche o consigli"
+" di marketing per piccole imprese."
 
 #. translators: %s is the URL to Google AI Studio.
 #: includes/admin/settings-api.php:75
 #, python-format
 msgid ""
-"Get your API key from <a href=\"%s\" target=\"_blank\">Google AI Studio</a>. The key is only "
-"fully displayed when you type it; otherwise, it remains hidden."
+"Get your API key from <a href=\"%s\" target=\"_blank\">Google AI "
+"Studio</a>. The key is only fully displayed when you type it; otherwise, "
+"it remains hidden."
 msgstr ""
-"Ottieni la tua chiave API da <a href=\"%s\" target=\"_blank\">Google AI Studio</a>. La chiave è "
-"visibile per intero solo quando la digiti; altrimenti rimane nascosta."
+"Ottieni la tua chiave API da <a href=\"%s\" target=\"_blank\">Google AI "
+"Studio</a>. La chiave è visibile per intero solo quando la digiti; "
+"altrimenti rimane nascosta."
 
 #. translators: %s: The last 4 characters of the API key.
 #: includes/admin/settings-api.php:67
@@ -564,11 +583,11 @@ msgstr "Inserisci qui la tua chiave"
 
 #: includes/admin/settings-api.php:50
 msgid ""
-"This action is irreversible. It will delete all settings and the coverage scores saved on your "
-"content and images."
+"This action is irreversible. It will delete all settings and the coverage"
+" scores saved on your content and images."
 msgstr ""
-"Questa azione è irreversibile. Eliminerà tutte le impostazioni e i punteggi di copertura salvati "
-"per i contenuti e le immagini."
+"Questa azione è irreversibile. Eliminerà tutte le impostazioni e i "
+"punteggi di copertura salvati per i contenuti e le immagini."
 
 #: includes/admin/settings-api.php:50
 msgid "Warning:"
@@ -636,7 +655,9 @@ msgstr "Importa impostazioni"
 
 #: includes/admin/page-renderer.php:423
 msgid "Import settings from a .json file. Current settings will be overwritten."
-msgstr "Importa le impostazioni da un file .json. Le impostazioni attuali saranno sovrascritte."
+msgstr ""
+"Importa le impostazioni da un file .json. Le impostazioni attuali saranno"
+" sovrascritte."
 
 #: includes/admin/page-renderer.php:422
 msgid "Import"
@@ -651,8 +672,12 @@ msgid "Export"
 msgstr "Esporta"
 
 #: includes/admin/page-renderer.php:415
-msgid "Export your settings to a file for backup or to migrate them to another site."
-msgstr "Esporta le impostazioni in un file per farne una copia di sicurezza o migrarle su un altro sito."
+msgid ""
+"Export your settings to a file for backup or to migrate them to another "
+"site."
+msgstr ""
+"Esporta le impostazioni in un file per farne una copia di sicurezza o "
+"migrarle su un altro sito."
 
 #: includes/admin/page-renderer.php:414
 msgid "Import / Export Settings"
@@ -664,11 +689,12 @@ msgstr "Regole per i modelli IA (Avanzate)"
 
 #: includes/admin/page-renderer.php:401
 msgid ""
-"Use the main switch to enable or disable the feature. When active, select which specific fields "
-"you want the AI to generate automatically."
+"Use the main switch to enable or disable the feature. When active, select"
+" which specific fields you want the AI to generate automatically."
 msgstr ""
-"Usa l’interruttore principale per attivare o disattivare la funzione. Quando è attiva, seleziona "
-"i campi specifici che vuoi far generare automaticamente all’IA."
+"Usa l’interruttore principale per attivare o disattivare la funzione. "
+"Quando è attiva, seleziona i campi specifici che vuoi far generare "
+"automaticamente all’IA."
 
 #: includes/admin/page-renderer.php:400
 msgid "Autopilot"
@@ -702,7 +728,8 @@ msgstr "Impostazioni importate con successo."
 msgid "Settings saved."
 msgstr "Impostazioni salvate."
 
-#: includes/admin/page-renderer.php:341 includes/admin/page-renderer.php:382 includes/enqueue.php:149
+#: includes/admin/page-renderer.php:341 includes/admin/page-renderer.php:382
+#: includes/enqueue.php:149
 msgid "Save Changes"
 msgstr "Salva modifiche"
 
@@ -768,11 +795,13 @@ msgstr "Seleziona un’azione di gruppo"
 
 #: includes/admin/page-renderer.php:188
 msgid ""
-"Recent communication errors with the Gemini API are shown here. If you see persistent errors, "
-"check your API key or quota. The log is cleared every 24 hours."
+"Recent communication errors with the Gemini API are shown here. If you "
+"see persistent errors, check your API key or quota. The log is cleared "
+"every 24 hours."
 msgstr ""
-"Qui vengono mostrati gli errori di comunicazione recenti con l’API Gemini. Se gli errori "
-"persistono, controlla la chiave API o la quota. Il registro viene svuotato ogni 24 ore."
+"Qui vengono mostrati gli errori di comunicazione recenti con l’API "
+"Gemini. Se gli errori persistono, controlla la chiave API o la quota. Il "
+"registro viene svuotato ogni 24 ore."
 
 #: includes/admin/page-renderer.php:187
 msgid "Recent AI Error Log"
@@ -801,10 +830,12 @@ msgstr "Elemento"
 #. translators: %d: The number of log entries shown.
 #: includes/admin/page-renderer.php:142
 #, python-format
-msgid "Showing the last %d generations performed by the AI. Expand each row to see the generated data."
+msgid ""
+"Showing the last %d generations performed by the AI. Expand each row to "
+"see the generated data."
 msgstr ""
-"Sono mostrate le ultime %d generazioni eseguite dall’IA. Espandi ogni riga per visualizzare i "
-"dati generati."
+"Sono mostrate le ultime %d generazioni eseguite dall’IA. Espandi ogni "
+"riga per visualizzare i dati generati."
 
 #: includes/admin/page-renderer.php:138
 msgid "Latest AI Generations"
@@ -816,11 +847,11 @@ msgstr "Configura Autopilot"
 
 #: includes/admin/page-renderer.php:128
 msgid ""
-"Autopilot has not been configured yet. Enable it in the settings to start optimizing content "
-"automatically."
+"Autopilot has not been configured yet. Enable it in the settings to start"
+" optimizing content automatically."
 msgstr ""
-"Autopilot non è ancora configurato. Attivalo nelle impostazioni per iniziare a ottimizzare "
-"automaticamente i contenuti."
+"Autopilot non è ancora configurato. Attivalo nelle impostazioni per "
+"iniziare a ottimizzare automaticamente i contenuti."
 
 #: includes/admin/page-renderer.php:127
 msgid "Disabled"
@@ -883,8 +914,12 @@ msgid "Initializing..."
 msgstr "Inizializzazione..."
 
 #: includes/admin/page-renderer.php:46
-msgid "This process runs in the background. You can close this window and the job will continue."
-msgstr "Questo processo viene eseguito in background. Puoi chiudere questa finestra: il lavoro continuerà."
+msgid ""
+"This process runs in the background. You can close this window and the "
+"job will continue."
+msgstr ""
+"Questo processo viene eseguito in background. Puoi chiudere questa "
+"finestra: il lavoro continuerà."
 
 #: includes/admin/page-renderer.php:45
 msgid "Recalculating Coverage Scores"
@@ -933,7 +968,8 @@ msgstr "Impostazioni"
 msgid "Media"
 msgstr "Multimedia"
 
-#: includes/admin/menu.php:27 includes/admin/page-renderer.php:171 includes/admin/page-renderer.php:217
+#: includes/admin/menu.php:27 includes/admin/page-renderer.php:171
+#: includes/admin/page-renderer.php:217
 msgid "Content"
 msgstr "Contenuti"
 
@@ -945,13 +981,13 @@ msgstr "Bacheca"
 msgid "Add Rule"
 msgstr "Aggiungi regola"
 
-#: includes/admin/admin-granular-controls-ui.php:52 includes/admin/page-renderer.php:96
-#: includes/enqueue.php:184
+#: includes/admin/admin-granular-controls-ui.php:52
+#: includes/admin/page-renderer.php:96 includes/enqueue.php:184
 msgid "Gemini Pro"
 msgstr "Gemini Pro"
 
-#: includes/admin/admin-granular-controls-ui.php:51 includes/admin/page-renderer.php:81
-#: includes/enqueue.php:183
+#: includes/admin/admin-granular-controls-ui.php:51
+#: includes/admin/page-renderer.php:81 includes/enqueue.php:183
 msgid "Gemini Flash"
 msgstr "Gemini Flash"
 
@@ -985,13 +1021,15 @@ msgstr "Condizione"
 
 #: includes/admin/admin-granular-controls-ui.php:14
 msgid ""
-"Define rules to use a specific AI model based on the content type or its category. Rules are "
-"applied in order of priority (the first one that matches will be used). If no rule matches, the "
-"default model will be used."
+"Define rules to use a specific AI model based on the content type or its "
+"category. Rules are applied in order of priority (the first one that "
+"matches will be used). If no rule matches, the default model will be "
+"used."
 msgstr ""
-"Definisci regole per usare un modello IA specifico in base al tipo di contenuto o alla categoria."
-" Le regole vengono applicate in ordine di priorità (si usa la prima corrispondente). Se nessuna "
-"regola corrisponde, si usa il modello predefinito."
+"Definisci regole per usare un modello IA specifico in base al tipo di "
+"contenuto o alla categoria. Le regole vengono applicate in ordine di "
+"priorità (si usa la prima corrispondente). Se nessuna regola corrisponde,"
+" si usa il modello predefinito."
 
 #: includes/admin-notices.php:172
 msgid "I already did :)"
@@ -1007,11 +1045,12 @@ msgstr "Sì, voglio lasciare una bella recensione"
 
 #: includes/admin-notices.php:150
 msgid ""
-"If you are enjoying the plugin, could you please take a moment to leave a 5-star review? It would"
-" mean a lot to us and be very motivating!"
+"If you are enjoying the plugin, could you please take a moment to leave a"
+" 5-star review? It would mean a lot to us and be very motivating!"
 msgstr ""
-"Se ti piace il plugin, potresti dedicarci un momento per lasciare una recensione a 5 stelle? "
-"Sarebbe molto importante per noi e un grande incoraggiamento!"
+"Se ti piace il plugin, potresti dedicarci un momento per lasciare una "
+"recensione a 5 stelle? Sarebbe molto importante per noi e un grande "
+"incoraggiamento!"
 
 #: includes/admin-notices.php:146
 msgid "¡Lo estás haciendo muy bien con SEO Magic!"
@@ -1029,8 +1068,12 @@ msgstr "Maira Foresto"
 
 #. Description of the plugin
 #: seo-magic.php
-msgid "Generate SEO metadata using the Gemini API through an advanced management interface."
-msgstr "Genera metadati SEO con l’API Gemini tramite un’interfaccia di gestione avanzata."
+msgid ""
+"Generate SEO metadata using the Gemini API through an advanced management"
+" interface."
+msgstr ""
+"Genera metadati SEO con l’API Gemini tramite un’interfaccia di gestione "
+"avanzata."
 
 #. Plugin URI of the plugin
 #: seo-magic.php
@@ -1038,17 +1081,20 @@ msgid "https://calliope.com.ar/seo-magic-user-admin-guide/"
 msgstr "https://calliope.com.ar/seo-magic-user-admin-guide/"
 
 #. Plugin Name of the plugin
-#: includes/admin/menu.php:17 includes/admin/menu.php:18 includes/admin/menu.php:57 seo-magic.php
+#: includes/admin/menu.php:17 includes/admin/menu.php:18
+#: includes/admin/menu.php:57 seo-magic.php
 msgid "SEO Magic"
 msgstr "SEO Magic"
 
 msgid "Set up your Gemini API key first"
 msgstr "Configura prima la tua chiave API Gemini"
 
-msgid "Before using SEO Magic, add your Google Gemini API key. This activates the plugin features."
+msgid ""
+"Before using SEO Magic, add your Google Gemini API key. This activates "
+"the plugin features."
 msgstr ""
-"Prima di usare SEO Magic, aggiungi la tua chiave API Google Gemini. Questo attiverà le "
-"funzionalità del plugin."
+"Prima di usare SEO Magic, aggiungi la tua chiave API Google Gemini. "
+"Questo attiverà le funzionalità del plugin."
 
 msgid "This Gemini API key is not valid yet"
 msgstr "Questa chiave API Gemini non è ancora valida"
@@ -1057,11 +1103,13 @@ msgid "We could not validate your Gemini API key yet"
 msgstr "Non siamo ancora riusciti a convalidare la tua chiave API Gemini"
 
 msgid ""
-"Gemini API key = key for AI features. SEO Magic license = commercial license. They are not the "
-"same, and pasting the license here does not activate Gemini."
+"Gemini API key = key for AI features. SEO Magic license = commercial "
+"license. They are not the same, and pasting the license here does not "
+"activate Gemini."
 msgstr ""
-"Chiave API Gemini = chiave per le funzionalità IA. Licenza SEO Magic = licenza commerciale. Non "
-"sono la stessa cosa e incollare qui la licenza non attiva Gemini."
+"Chiave API Gemini = chiave per le funzionalità IA. Licenza SEO Magic = "
+"licenza commerciale. Non sono la stessa cosa e incollare qui la licenza "
+"non attiva Gemini."
 
 msgid "How to get your Gemini API"
 msgstr "Come ottenere la tua chiave API Gemini"
@@ -1081,11 +1129,11 @@ msgstr "plugin disattivato"
 #: includes/enqueue.php:1
 #, python-brace-format
 msgid ""
-"Images: {completed} optimized, {failed} failed, {skipped} not processed, {uncertain} unconfirmed,"
-" {pending} pending, of {total}."
+"Images: {completed} optimized, {failed} failed, {skipped} not processed, "
+"{uncertain} unconfirmed, {pending} pending, of {total}."
 msgstr ""
-"Immagini: {completed} ottimizzate, {failed} non riuscite, {skipped} non elaborate, {uncertain} "
-"non confermate, {pending} in attesa, su {total}."
+"Immagini: {completed} ottimizzate, {failed} non riuscite, {skipped} non "
+"elaborate, {uncertain} non confermate, {pending} in attesa, su {total}."
 
 #: includes/enqueue.php:1
 msgid "Processing images sequentially."
@@ -1093,7 +1141,9 @@ msgstr "Elaborazione delle immagini in sequenza."
 
 #: includes/enqueue.php:1
 msgid "An unfinished batch was found. Cancel it before starting a new selection."
-msgstr "È stato trovato un lotto incompleto. Annullalo prima di avviare una nuova selezione."
+msgstr ""
+"È stato trovato un lotto incompleto. Annullalo prima di avviare una nuova"
+" selezione."
 
 #: includes/enqueue.php:1
 msgid "Waiting before processing the next image."
@@ -1101,19 +1151,21 @@ msgstr "Attesa prima di elaborare l’immagine successiva."
 
 #: includes/enqueue.php:1
 msgid ""
-"The selected Gemini model has exhausted its quota. The batch ended automatically. Choose a model "
-"with available quota in Settings before starting a new batch."
+"The selected Gemini model has exhausted its quota. The batch ended "
+"automatically. Choose a model with available quota in Settings before "
+"starting a new batch."
 msgstr ""
-"Il modello Gemini selezionato ha esaurito la quota. Il lotto è terminato automaticamente. Scegli "
-"un modello con quota disponibile nelle Impostazioni prima di iniziare un nuovo lotto."
+"Il modello Gemini selezionato ha esaurito la quota. Il lotto è terminato "
+"automaticamente. Scegli un modello con quota disponibile nelle "
+"Impostazioni prima di iniziare un nuovo lotto."
 
 #: includes/enqueue.php:1
 msgid ""
-"The batch ended because a configuration or permission error prevents further processing. Review "
-"Settings before starting again."
+"The batch ended because a configuration or permission error prevents "
+"further processing. Review Settings before starting again."
 msgstr ""
-"Il lotto è terminato perché un errore di configurazione o autorizzazione impedisce di continuare."
-" Controlla le Impostazioni prima di riprovare."
+"Il lotto è terminato perché un errore di configurazione o autorizzazione "
+"impedisce di continuare. Controlla le Impostazioni prima di riprovare."
 
 #: includes/enqueue.php:1
 msgid "Batch cancelled. Confirm any unconfirmed image before trying again."
@@ -1140,8 +1192,12 @@ msgid "The image could not be processed."
 msgstr "Impossibile elaborare l’immagine."
 
 #: includes/enqueue.php:1
-msgid "WordPress could not confirm the saved result. Review the image before retrying."
-msgstr "WordPress non ha potuto confermare il risultato salvato. Controlla l’immagine prima di riprovare."
+msgid ""
+"WordPress could not confirm the saved result. Review the image before "
+"retrying."
+msgstr ""
+"WordPress non ha potuto confermare il risultato salvato. Controlla "
+"l’immagine prima di riprovare."
 
 #: includes/enqueue.php:1
 msgid "The selected Gemini model has exhausted its quota."
@@ -1153,7 +1209,9 @@ msgstr "Gemini è temporaneamente non disponibile. Questa immagine è stata salt
 
 #: includes/enqueue.php:1
 msgid "Gemini returned an incomplete response. This image was skipped."
-msgstr "Gemini ha restituito una risposta incompleta. Questa immagine è stata saltata."
+msgstr ""
+"Gemini ha restituito una risposta incompleta. Questa immagine è stata "
+"saltata."
 
 #: includes/enqueue.php:1
 msgid "Gemini rate-limited this image request."
@@ -1161,39 +1219,49 @@ msgstr "Gemini ha limitato temporaneamente la richiesta per questa immagine."
 
 #: includes/enqueue.php:1
 msgid "This image changed during processing. Its manual edits were kept."
-msgstr "Questa immagine è cambiata durante l’elaborazione. Le modifiche manuali sono state mantenute."
+msgstr ""
+"Questa immagine è cambiata durante l’elaborazione. Le modifiche manuali "
+"sono state mantenute."
 
 #: includes/enqueue.php:1
-msgid "Only supported static Elementor text is shown here. Widgets, links and design stay unchanged."
+msgid ""
+"Only supported static Elementor text is shown here. Widgets, links and "
+"design stay unchanged."
 msgstr ""
-"Qui vengono mostrati solo i testi statici compatibili di Elementor. Widget, link e design restano"
-" invariati."
+"Qui vengono mostrati solo i testi statici compatibili di Elementor. "
+"Widget, link e design restano invariati."
 
 #: includes/enqueue.php:1
-msgid "This Elementor page has no supported static text to optimize. You can still edit its SEO metadata."
+msgid ""
+"This Elementor page has no supported static text to optimize. You can "
+"still edit its SEO metadata."
 msgstr ""
-"Questa pagina Elementor non contiene testo statico compatibile da ottimizzare. Puoi comunque "
-"modificare i metadati SEO."
+"Questa pagina Elementor non contiene testo statico compatibile da "
+"ottimizzare. Puoi comunque modificare i metadati SEO."
 
 #: includes/integrations/elementor-sync.php:1
 msgid ""
-"The Elementor page or its text map changed. Reload the page in Content Assistant before "
-"continuing."
+"The Elementor page or its text map changed. Reload the page in Content "
+"Assistant before continuing."
 msgstr ""
-"La pagina Elementor o la sua mappa dei testi è cambiata. Ricaricala nell’Assistente contenuti "
-"prima di continuare."
+"La pagina Elementor o la sua mappa dei testi è cambiata. Ricaricala "
+"nell’Assistente contenuti prima di continuare."
 
 #: includes/integrations/elementor-sync.php:1
-msgid "The proposal changed a protected Elementor text segment. No content was saved."
+msgid ""
+"The proposal changed a protected Elementor text segment. No content was "
+"saved."
 msgstr ""
-"La proposta ha modificato un segmento di testo protetto di Elementor. Nessun contenuto è stato "
-"salvato."
+"La proposta ha modificato un segmento di testo protetto di Elementor. "
+"Nessun contenuto è stato salvato."
 
 #: includes/integrations/elementor-sync.php:1
-msgid "WordPress could not confirm the Elementor text update. Reload the page before trying again."
+msgid ""
+"WordPress could not confirm the Elementor text update. Reload the page "
+"before trying again."
 msgstr ""
-"WordPress non ha potuto confermare l’aggiornamento del testo Elementor. Ricarica la pagina prima "
-"di riprovare."
+"WordPress non ha potuto confermare l’aggiornamento del testo Elementor. "
+"Ricarica la pagina prima di riprovare."
 
 #: includes/integrations/elementor-sync.php:1
 msgid "Search..."
@@ -1213,45 +1281,57 @@ msgstr "Un’altra scheda sta elaborando questo lotto. Annullalo da quella sched
 
 #: includes/integrations/elementor-sync.php:1
 msgid ""
-"Browser storage is unavailable. This batch can run, but its progress may not survive closing this"
-" tab."
+"Browser storage is unavailable. This batch can run, but its progress may "
+"not survive closing this tab."
 msgstr ""
-"La memoria del browser non è disponibile. Il lotto può essere eseguito, ma i progressi potrebbero"
-" andare persi chiudendo la scheda."
+"La memoria del browser non è disponibile. Il lotto può essere eseguito, "
+"ma i progressi potrebbero andare persi chiudendo la scheda."
 
 #: includes/enqueue.php:1
 msgid "Edit Manually"
 msgstr "Modifica manualmente"
 
 #: includes/integrations/elementor-sync.php:1
-msgid "The provider connection ended without a confirmed result. Review this image before retrying."
+msgid ""
+"The provider connection ended without a confirmed result. Review this "
+"image before retrying."
 msgstr ""
-"La connessione con il provider è terminata senza un risultato confermato. Controlla l’immagine "
-"prima di riprovare."
+"La connessione con il provider è terminata senza un risultato confermato."
+" Controlla l’immagine prima di riprovare."
 
 #: includes/admin/openrouter-preview.php:1
 msgid "AI provider setup"
 msgstr "Configurazione del provider IA"
 
 #: includes/admin/openrouter-preview.php:1
-msgid "OpenRouter API access verified and key saved securely. No content was generated."
+msgid ""
+"OpenRouter API access verified and key saved securely. No content was "
+"generated."
 msgstr ""
-"Accesso all’API di OpenRouter verificato e chiave salvata in modo sicuro. Non è stato generato "
-"alcun contenuto."
+"Accesso all’API di OpenRouter verificato e chiave salvata in modo sicuro."
+" Non è stato generato alcun contenuto."
 
 #: includes/admin/openrouter-preview.php:1
-msgid "OpenRouter rejected the key. Check it and try again. Your saved key was not replaced."
+msgid ""
+"OpenRouter rejected the key. Check it and try again. Your saved key was "
+"not replaced."
 msgstr ""
-"OpenRouter ha rifiutato la chiave. Controllala e riprova. La chiave salvata non è stata "
-"sostituita."
+"OpenRouter ha rifiutato la chiave. Controllala e riprova. La chiave "
+"salvata non è stata sostituita."
 
 #: includes/admin/openrouter-preview.php:1
-msgid "OpenRouter API access could not be verified. Your saved key was not replaced."
-msgstr "Impossibile verificare l’accesso all’API di OpenRouter. La chiave salvata non è stata sostituita."
+msgid ""
+"OpenRouter API access could not be verified. Your saved key was not "
+"replaced."
+msgstr ""
+"Impossibile verificare l’accesso all’API di OpenRouter. La chiave salvata"
+" non è stata sostituita."
 
 #: includes/admin/openrouter-preview.php:1
 msgid "The key could not be saved securely. Your saved key was not replaced."
-msgstr "Impossibile salvare la chiave in modo sicuro. La chiave salvata non è stata sostituita."
+msgstr ""
+"Impossibile salvare la chiave in modo sicuro. La chiave salvata non è "
+"stata sostituita."
 
 #: includes/admin/openrouter-preview.php:1
 msgid "OpenRouter key removed."
@@ -1259,17 +1339,20 @@ msgstr "Chiave OpenRouter rimossa."
 
 #: includes/admin/openrouter-preview.php:1
 msgid ""
-"Connection test only. SEO generation still uses your existing Gemini settings until the "
-"OpenRouter service is ready."
+"Connection test only. SEO generation still uses your existing Gemini "
+"settings until the OpenRouter service is ready."
 msgstr ""
-"Solo test di connessione. La generazione SEO continua a usare le impostazioni Gemini attuali "
-"finché il servizio OpenRouter non sarà pronto."
+"Solo test di connessione. La generazione SEO continua a usare le "
+"impostazioni Gemini attuali finché il servizio OpenRouter non sarà "
+"pronto."
 
 #: includes/admin/openrouter-preview.php:1
-msgid "Use your own OpenRouter API key. Model usage is billed by OpenRouter, not SEO Magic."
+msgid ""
+"Use your own OpenRouter API key. Model usage is billed by OpenRouter, not"
+" SEO Magic."
 msgstr ""
-"Usa la tua chiave API di OpenRouter. L’uso dei modelli è fatturato da OpenRouter, non da SEO "
-"Magic."
+"Usa la tua chiave API di OpenRouter. L’uso dei modelli è fatturato da "
+"OpenRouter, non da SEO Magic."
 
 #: includes/admin/openrouter-preview.php:1
 msgid "Create an OpenRouter API key"
@@ -1285,21 +1368,24 @@ msgstr "Scegli una data di scadenza oppure nessuna scadenza."
 
 #: includes/admin/openrouter-preview.php:1
 msgid ""
-"For free testing, use a zero-dollar credit limit if available. Do not purchase credits. Free "
-"models have request limits."
+"For free testing, use a zero-dollar credit limit if available. Do not "
+"purchase credits. Free models have request limits."
 msgstr ""
-"Per i test gratuiti, usa un limite di credito di zero dollari, se disponibile. Non acquistare "
-"crediti. I modelli gratuiti hanno limiti di richieste."
+"Per i test gratuiti, usa un limite di credito di zero dollari, se "
+"disponibile. Non acquistare crediti. I modelli gratuiti hanno limiti di "
+"richieste."
 
 #: includes/admin/openrouter-preview.php:1
 msgid "Copy your key and paste it below. Keep it private."
 msgstr "Copia la chiave e incollala qui sotto. Mantienila riservata."
 
 #: includes/admin/openrouter-preview.php:1
-msgid "Free requests share an account-wide daily limit. Changing free models does not reset this limit."
+msgid ""
+"Free requests share an account-wide daily limit. Changing free models "
+"does not reset this limit."
 msgstr ""
-"Le richieste gratuite condividono un limite giornaliero per account. Cambiare modello gratuito "
-"non azzera il limite."
+"Le richieste gratuite condividono un limite giornaliero per account. "
+"Cambiare modello gratuito non azzera il limite."
 
 #: includes/admin/openrouter-preview.php:1
 msgid "Free models and limits"
@@ -1319,11 +1405,11 @@ msgstr "Chiave salvata; lascia vuoto per ripetere il test."
 
 #: includes/admin/openrouter-preview.php:1
 msgid ""
-"Testing sends only your API key to OpenRouter to check access. It does not send your content or "
-"generate a response."
+"Testing sends only your API key to OpenRouter to check access. It does "
+"not send your content or generate a response."
 msgstr ""
-"Il test invia a OpenRouter soltanto la tua chiave API per verificare l’accesso. Non invia i tuoi "
-"contenuti né genera una risposta."
+"Il test invia a OpenRouter soltanto la tua chiave API per verificare "
+"l’accesso. Non invia i tuoi contenuti né genera una risposta."
 
 #: includes/admin/openrouter-preview.php:1
 msgid "Test and save key"
@@ -1341,11 +1427,11 @@ msgid "AI Provider"
 msgstr "Fornitore IA"
 
 msgid ""
-"Choose your AI provider, then tell SEO Magic what you want to optimize. You can also start with "
-"manual tools."
+"Choose your AI provider, then tell SEO Magic what you want to optimize. "
+"You can also start with manual tools."
 msgstr ""
-"Scegli il fornitore IA e indica a SEO Magic cosa ottimizzare. Puoi anche iniziare con gli "
-"strumenti manuali."
+"Scegli il fornitore IA e indica a SEO Magic cosa ottimizzare. Puoi anche "
+"iniziare con gli strumenti manuali."
 
 msgid "Can I finish the guide without an AI key?"
 msgstr "Posso completare la guida senza una chiave IA?"
@@ -1354,15 +1440,19 @@ msgid "Who pays for API usage?"
 msgstr "Chi paga l'utilizzo dell'API?"
 
 msgid "OpenRouter is selected for AI generation on this QA installation."
-msgstr "OpenRouter è selezionato per la generazione IA in questa installazione di test."
+msgstr ""
+"OpenRouter è selezionato per la generazione IA in questa installazione di"
+" test."
 
 msgid "Google Gemini is selected for AI generation."
 msgstr "Google Gemini è selezionato per la generazione IA."
 
-msgid "QA generation uses only the automatic free-model router (openrouter/free). No paid fallback."
+msgid ""
+"QA generation uses only the automatic free-model router "
+"(openrouter/free). No paid fallback."
 msgstr ""
-"La generazione di test usa solo il router automatico di modelli gratuiti (openrouter/free). "
-"Nessun passaggio a modelli a pagamento."
+"La generazione di test usa solo il router automatico di modelli gratuiti "
+"(openrouter/free). Nessun passaggio a modelli a pagamento."
 
 msgid "Use OpenRouter for AI generation"
 msgstr "Usa OpenRouter per la generazione IA"
@@ -1374,11 +1464,11 @@ msgid "OpenRouter generation is not enabled on this installation."
 msgstr "La generazione con OpenRouter non è abilitata in questa installazione."
 
 msgid ""
-"OpenRouter daily free quota is exhausted. Wait for the reset or choose another AI provider in "
-"Settings."
+"OpenRouter daily free quota is exhausted. Wait for the reset or choose "
+"another AI provider in Settings."
 msgstr ""
-"La quota giornaliera gratuita di OpenRouter è esaurita. Attendi il ripristino o scegli un altro "
-"fornitore IA nelle Impostazioni."
+"La quota giornaliera gratuita di OpenRouter è esaurita. Attendi il "
+"ripristino o scegli un altro fornitore IA nelle Impostazioni."
 
 msgid "OpenRouter is temporarily unavailable. Try again later."
 msgstr "OpenRouter è temporaneamente non disponibile. Riprova più tardi."
@@ -1389,16 +1479,21 @@ msgstr "OpenRouter limita le richieste. Attendi prima di avviarne un'altra."
 msgid "The AI response was incomplete. No draft was saved."
 msgstr "La risposta IA era incompleta. Nessuna bozza salvata."
 
-msgid "OpenRouter rejected the request because of your credit limit. Check your OpenRouter account."
-msgstr "OpenRouter ha rifiutato la richiesta per il limite di credito. Controlla il tuo account."
+msgid ""
+"OpenRouter rejected the request because of your credit limit. Check your "
+"OpenRouter account."
+msgstr ""
+"OpenRouter ha rifiutato la richiesta per il limite di credito. Controlla "
+"il tuo account."
 
 msgid ""
-"AI generation sends selected content or images through SEO Magic Workers to OpenRouter and its "
-"model providers. Review their privacy policies before enabling generation."
+"AI generation sends selected content or images through SEO Magic Workers "
+"to OpenRouter and its model providers. Review their privacy policies "
+"before enabling generation."
 msgstr ""
-"La generazione IA invia contenuti o immagini selezionati tramite i Worker di SEO Magic a "
-"OpenRouter e ai suoi fornitori di modelli. Leggi le informative sulla privacy prima di "
-"abilitarla."
+"La generazione IA invia contenuti o immagini selezionati tramite i Worker"
+" di SEO Magic a OpenRouter e ai suoi fornitori di modelli. Leggi le "
+"informative sulla privacy prima di abilitarla."
 
 msgid "Automatic — free models"
 msgstr "Automatico — modelli gratuiti"
@@ -1407,7 +1502,9 @@ msgid "OpenRouter daily free quota is exhausted."
 msgstr "La quota giornaliera gratuita di OpenRouter è esaurita."
 
 msgid "OpenRouter is temporarily unavailable. This image was skipped."
-msgstr "OpenRouter è temporaneamente non disponibile. Questa immagine è stata saltata."
+msgstr ""
+"OpenRouter è temporaneamente non disponibile. Questa immagine è stata "
+"saltata."
 
 msgid "The AI response was incomplete. This image was skipped."
 msgstr "La risposta IA era incompleta. Questa immagine è stata saltata."
@@ -1416,13 +1513,15 @@ msgid "OpenRouter rate-limited this image request."
 msgstr "OpenRouter ha limitato la richiesta per questa immagine."
 
 msgid ""
-"Personal costs USD 39 for one production website; Agency costs USD 69 for up to ten. Both include"
-" the same Pro tools for 365 days, manual renewal and a 7-day refund guarantee. AI provider "
-"charges are separate. Check the final price at checkout."
+"Personal costs USD 39 for one production website; Agency costs USD 69 for"
+" up to ten. Both include the same Pro tools for 365 days, manual renewal "
+"and a 7-day refund guarantee. AI provider charges are separate. Check the"
+" final price at checkout."
 msgstr ""
-"Personal costa 39 USD per un sito in produzione; Agency costa 69 USD per un massimo di dieci. "
-"Entrambi includono gli stessi strumenti Pro per 365 giorni, rinnovo manuale e garanzia di "
-"rimborso di 7 giorni. I costi IA sono separati. Verifica il prezzo finale al pagamento."
+"Personal costa 39 USD per un sito in produzione; Agency costa 69 USD per "
+"un massimo di dieci. Entrambi includono gli stessi strumenti Pro per 365 "
+"giorni, rinnovo manuale e garanzia di rimborso di 7 giorni. I costi IA "
+"sono separati. Verifica il prezzo finale al pagamento."
 
 msgid "Activity"
 msgstr "Attività"
@@ -1430,15 +1529,19 @@ msgstr "Attività"
 msgid "Refresh models"
 msgstr "Aggiorna modelli"
 
-msgid "Set a positive API key limit, for example USD 1, without adding credits. Select free models only."
+msgid ""
+"Set a positive API key limit, for example USD 1, without adding credits. "
+"Select free models only."
 msgstr ""
-"Imposta un limite positivo per la chiave API, ad esempio 1 USD, senza aggiungere crediti. "
-"Seleziona solo modelli gratuiti."
+"Imposta un limite positivo per la chiave API, ad esempio 1 USD, senza "
+"aggiungere crediti. Seleziona solo modelli gratuiti."
 
-msgid "The model list is unavailable. Refresh the models or use the automatic free router."
+msgid ""
+"The model list is unavailable. Refresh the models or use the automatic "
+"free router."
 msgstr ""
-"L’elenco dei modelli non è disponibile. Aggiorna i modelli o usa la selezione automatica dei "
-"modelli gratuiti."
+"L’elenco dei modelli non è disponibile. Aggiorna i modelli o usa la "
+"selezione automatica dei modelli gratuiti."
 
 msgid "Use default model"
 msgstr "Usa il modello predefinito"
@@ -1458,24 +1561,28 @@ msgstr "Il fornitore IA è cambiato. Avvia una nuova richiesta."
 msgid "Choose a free OpenRouter model in Settings."
 msgstr "Scegli un modello OpenRouter gratuito nelle impostazioni."
 
-msgid "The selected OpenRouter model is unavailable. Choose another free model in Settings."
+msgid ""
+"The selected OpenRouter model is unavailable. Choose another free model "
+"in Settings."
 msgstr ""
-"Il modello OpenRouter selezionato non è disponibile. Scegli un altro modello gratuito nelle "
-"impostazioni."
+"Il modello OpenRouter selezionato non è disponibile. Scegli un altro "
+"modello gratuito nelle impostazioni."
 
 #, python-brace-format
 msgid ""
-"Items: {completed} optimized, {failed} failed, {skipped} not processed, {uncertain} unconfirmed, "
-"of {total}."
+"Items: {completed} optimized, {failed} failed, {skipped} not processed, "
+"{uncertain} unconfirmed, of {total}."
 msgstr ""
-"Elementi: {completed} ottimizzati, {failed} non riusciti, {skipped} non elaborati, {uncertain} "
-"non confermati, su {total}."
+"Elementi: {completed} ottimizzati, {failed} non riusciti, {skipped} non "
+"elaborati, {uncertain} non confermati, su {total}."
 
 msgid "Waiting before processing the next item."
 msgstr "Attesa prima di elaborare l’elemento successivo."
 
 msgid "Recent AI errors and request diagnostics are shown here."
-msgstr "Qui sono mostrati gli errori recenti dell’IA e la diagnostica delle richieste."
+msgstr ""
+"Qui sono mostrati gli errori recenti dell’IA e la diagnostica delle "
+"richieste."
 
 msgid "No recent errors logged."
 msgstr "Nessun errore recente registrato."
@@ -1487,69 +1594,82 @@ msgid "Select an available model"
 msgstr "Seleziona un modello disponibile"
 
 msgid ""
-"Paid models and any billable Gemini usage are charged directly by Google, independently of SEO "
-"Magic Pro. Buying Pro does not require a paid Gemini plan."
+"Paid models and any billable Gemini usage are charged directly by Google,"
+" independently of SEO Magic Pro. Buying Pro does not require a paid "
+"Gemini plan."
 msgstr ""
-"I modelli a pagamento e qualsiasi utilizzo fatturabile di Gemini sono addebitati direttamente da "
-"Google, indipendentemente da SEO Magic Pro. Acquistare Pro non richiede un piano Gemini a "
-"pagamento."
+"I modelli a pagamento e qualsiasi utilizzo fatturabile di Gemini sono "
+"addebitati direttamente da Google, indipendentemente da SEO Magic Pro. "
+"Acquistare Pro non richiede un piano Gemini a pagamento."
 
 msgid ""
-"Start with 3.8 Flash. Use 3.6 Flash as an alternative or 3.5 Flash-Lite for many short tasks. "
-"Actual access and token limits depend on your Google project."
+"Start with 3.8 Flash. Use 3.6 Flash as an alternative or 3.5 Flash-Lite "
+"for many short tasks. Actual access and token limits depend on your "
+"Google project."
 msgstr ""
-"Inizia con 3.8 Flash. Usa 3.6 Flash come alternativa o 3.5 Flash-Lite per molte attività brevi. "
-"L’accesso e i limiti di token dipendono dal tuo progetto Google."
+"Inizia con 3.8 Flash. Usa 3.6 Flash come alternativa o 3.5 Flash-Lite per"
+" molte attività brevi. L’accesso e i limiti di token dipendono dal tuo "
+"progetto Google."
 
 msgid "Enable paid Gemini models"
 msgstr "Abilita i modelli Gemini a pagamento"
 
 msgid ""
-"Save changes to enable paid model selection. Google may charge for every request, including "
-"automatic tasks. Paid models are never selected as automatic fallbacks."
+"Save changes to enable paid model selection. Google may charge for every "
+"request, including automatic tasks. Paid models are never selected as "
+"automatic fallbacks."
 msgstr ""
-"Salva le modifiche per abilitare la selezione dei modelli a pagamento. Google può addebitare ogni"
-" richiesta, incluse le attività automatiche. I modelli a pagamento non vengono mai selezionati "
-"automaticamente come alternativa."
+"Salva le modifiche per abilitare la selezione dei modelli a pagamento. "
+"Google può addebitare ogni richiesta, incluse le attività automatiche. I "
+"modelli a pagamento non vengono mai selezionati automaticamente come "
+"alternativa."
 
 msgid "Google API paid only"
 msgstr "Solo API Google a pagamento"
 
 msgid ""
-"Choose your AI provider and then select the model you want to use. Providers offer free and paid "
-"models with different token and request limits. Usage depends on your own API account."
+"Choose your AI provider and then select the model you want to use. "
+"Providers offer free and paid models with different token and request "
+"limits. Usage depends on your own API account."
 msgstr ""
-"Scegli il tuo provider di IA e poi il modello che desideri utilizzare. Sono disponibili modelli "
-"gratuiti e a pagamento, con diversi limiti di token e richieste. L’utilizzo dipende dal tuo "
-"account API."
+"Scegli il tuo provider di IA e poi il modello che desideri utilizzare. "
+"Sono disponibili modelli gratuiti e a pagamento, con diversi limiti di "
+"token e richieste. L’utilizzo dipende dal tuo account API."
 
 msgid ""
-"Choose a model based on the tokens and requests available in your API project. Free access is "
-"subject to Google quotas; paid-only models require billing."
+"Choose a model based on the tokens and requests available in your API "
+"project. Free access is subject to Google quotas; paid-only models "
+"require billing."
 msgstr ""
-"Scegli un modello in base ai token e alle richieste disponibili nel tuo progetto API. L’accesso "
-"gratuito è soggetto alle quote di Google; i modelli esclusivamente a pagamento richiedono la "
-"fatturazione."
+"Scegli un modello in base ai token e alle richieste disponibili nel tuo "
+"progetto API. L’accesso gratuito è soggetto alle quote di Google; i "
+"modelli esclusivamente a pagamento richiedono la fatturazione."
 
-msgid "No editable text segments could be safely prepared. Your original content was kept unchanged."
+msgid ""
+"No editable text segments could be safely prepared. Your original content"
+" was kept unchanged."
 msgstr ""
-"Non è stato possibile preparare in sicurezza segmenti di testo modificabili. Il contenuto "
-"originale è rimasto invariato."
+"Non è stato possibile preparare in sicurezza segmenti di testo "
+"modificabili. Il contenuto originale è rimasto invariato."
 
-msgid "The AI did not produce any safe text changes. Your original content was kept unchanged."
+msgid ""
+"The AI did not produce any safe text changes. Your original content was "
+"kept unchanged."
 msgstr ""
-"L’IA non ha prodotto modifiche testuali verificabili in sicurezza. Il contenuto originale è "
-"rimasto invariato."
+"L’IA non ha prodotto modifiche testuali verificabili in sicurezza. Il "
+"contenuto originale è rimasto invariato."
 
 msgid "The protected text map could not be reconstructed."
 msgstr "Non è stato possibile ricostruire la mappa del testo protetto."
 
 msgid ""
-"Text segments changed: %1$d. Editable segments kept unchanged: %2$d. Other segments kept "
-"unchanged in the edit map: %3$d. Review the proposal before saving."
+"Text segments changed: %1$d. Editable segments kept unchanged: %2$d. "
+"Other segments kept unchanged in the edit map: %3$d. Review the proposal "
+"before saving."
 msgstr ""
-"Segmenti modificati: %1$d. Segmenti modificabili rimasti invariati: %2$d. Altri segmenti "
-"invariati nella mappa di modifica: %3$d. Controlla la proposta prima di salvare."
+"Segmenti modificati: %1$d. Segmenti modificabili rimasti invariati: %2$d."
+" Altri segmenti invariati nella mappa di modifica: %3$d. Controlla la "
+"proposta prima di salvare."
 
 msgid "Change AI model"
 msgstr "Cambia modello IA"
@@ -1579,14 +1699,91 @@ msgstr "L’immagine selezionata non è più disponibile."
 
 #: includes/core/metadata.php:129
 msgid ""
-"WordPress could not verify that the image metadata was saved. Review the image before trying "
-"again."
+"WordPress could not verify that the image metadata was saved. Review the "
+"image before trying again."
 msgstr ""
-"WordPress non ha potuto verificare il salvataggio dei metadati dell’immagine. Controlla "
-"l’immagine prima di riprovare."
-
+"WordPress non ha potuto verificare il salvataggio dei metadati "
+"dell’immagine. Controlla l’immagine prima di riprovare."
 
 #: includes/ajax/class-smg-ajax-assistant-handler.php
-#, php-format
+#, php-format, python-format
 msgid "Identical consecutive paragraphs removed: %d."
 msgstr "Paragrafi consecutivi identici rimossi: %d."
+
+msgid "free"
+msgstr "gratuito"
+
+msgid "paid"
+msgstr "a pagamento"
+
+msgid "vision"
+msgstr "visione"
+
+msgid ""
+"Automatic uses free models only. Selecting and saving a paid model "
+"authorizes charges to your OpenRouter account."
+msgstr ""
+"La modalità automatica usa solo modelli gratuiti. Selezionare e salvare "
+"un modello a pagamento autorizza gli addebiti sul tuo account OpenRouter."
+
+msgid ""
+"OpenRouter per-action model selection is managed in the OpenRouter "
+"section below."
+msgstr ""
+"La selezione dei modelli OpenRouter per funzione si gestisce nella "
+"sezione OpenRouter sottostante."
+
+#: includes/enqueue.php:515
+msgid "Select failed items on this page"
+msgstr "Seleziona gli elementi non riusciti in questa pagina"
+
+#: includes/enqueue.php:515
+msgid "The AI response did not meet the required format. Try another model."
+msgstr "La risposta IA non rispetta il formato richiesto. Prova un altro modello."
+
+#: includes/enqueue.php:515
+msgid "The AI response was incomplete. Try another model."
+msgstr "La risposta IA era incompleta. Prova un altro modello."
+
+#: includes/enqueue.php:515
+msgid "The model is unavailable or incompatible. Choose another model."
+msgstr "Il modello non è disponibile o non è compatibile. Scegli un altro modello."
+
+#: includes/enqueue.php:515
+msgid ""
+"The AI provider is temporarily unavailable. Try again or choose another "
+"model."
+msgstr ""
+"Il fornitore IA è temporaneamente indisponibile. Riprova o scegli un "
+"altro modello."
+
+#: includes/enqueue.php:515
+msgid ""
+"The provider temporarily limited requests. Try again later or change "
+"model."
+msgstr ""
+"Il fornitore ha limitato temporaneamente le richieste. Riprova più tardi "
+"o cambia modello."
+
+#: includes/enqueue.php:515
+msgid ""
+"Daily quota exhausted. Choose another model or provider with available "
+"quota."
+msgstr ""
+"Quota giornaliera esaurita. Scegli un altro modello o fornitore con quota"
+" disponibile."
+
+#: includes/enqueue.php:515
+msgid "The request timed out. Check the saved result before trying again."
+msgstr ""
+"Tempo di risposta scaduto. Controlla il risultato salvato prima di "
+"riprovare."
+
+#: includes/enqueue.php:515
+msgid ""
+"The provider credit limit was reached. Check your account or choose "
+"another model."
+msgstr ""
+"Limite di credito del fornitore raggiunto. Controlla il tuo account o "
+"scegli un altro modello."
+

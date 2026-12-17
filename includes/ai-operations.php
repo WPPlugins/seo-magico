@@ -527,7 +527,7 @@ if ( ! function_exists( 'smg_ai_normalize_error' ) ) {
 
 		$status      = smg_ai_error_status( $code, $data );
 		$retryable   = isset( $data['retryable'] ) ? (bool) $data['retryable'] : in_array( $status, [ 409, 429, 502, 503, 504 ], true );
-		$retry_after = isset( $data['retry_after'] ) ? absint( $data['retry_after'] ) : ( in_array( $status, [ 409, 429 ], true ) ? 5 : 0 );
+		$retry_after = isset( $data['retry_after'] ) ? absint( $data['retry_after'] ) : ( 409 === $status ? 5 : 0 );
 		$request_id  = ! empty( $data['request_id'] ) ? sanitize_text_field( $data['request_id'] ) : smg_ai_get_request_id();
 
 		$payload = smg_ai_error_payload(
@@ -540,6 +540,12 @@ if ( ! function_exists( 'smg_ai_normalize_error' ) ) {
 			]
 		);
 
+		foreach ( [ 'model_requested', 'model_used' ] as $model_field ) {
+			if ( isset( $data[$model_field] ) && is_string( $data[$model_field] ) && preg_match( '/^[A-Za-z0-9._:\/-]{1,180}$/D', $data[$model_field] ) ) { $payload[$model_field] = $data[$model_field]; }
+		}
+		if ( isset( $data['validation_issue'] ) && is_string( $data['validation_issue'] ) && strlen( $data['validation_issue'] ) <= 100 && preg_match( '/^(?:field_[a-z0-9_]+|service_result_invalid|schema_requested_type_mismatch)$/D', $data['validation_issue'] ) ) {
+			$payload['validation_issue'] = $data['validation_issue'];
+		}
 		// Retain only bounded machine-readable causes of unconfirmed media operations.
 		if ( 'bulk_outcome_unknown' === $code && ! empty( $data['cause_code'] ) ) {
 			$payload['cause_code'] = substr( sanitize_key( $data['cause_code'] ), 0, 64 );

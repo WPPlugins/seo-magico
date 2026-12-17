@@ -570,3 +570,10 @@
 
 /* Assistant content type uses the full available editor column. */
 #smg-admin #smg-assistant-post-type, #smg-assistant-post-type { width: 100%; max-width: none; box-sizing: border-box; }
+
+/* Last AI result is independent from actual saved coverage. */
+.smg-row-outcome{margin-top:5px;font-size:12px;line-height:1.45;white-space:normal;overflow-wrap:anywhere;}
+.smg-row-outcome-failed{color:#b32d2e;}
+.smg-row-outcome-pending,.smg-row-outcome-uncertain{color:var(--smg-text-secondary,#76530e);}
+.smg-row-outcome a{white-space:normal;text-decoration:underline;}
+.smg-row-outcome-model{display:block;opacity:.85;font-size:11px;overflow-wrap:anywhere;}

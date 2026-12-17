@@ -305,7 +305,7 @@ class SMG_Ajax_Media_Handler {
 			$receipt['updated_at'] = time();
 			update_post_meta( $attachment_id, $receipt_key, $receipt );
 			if ( 'rate_limit_exceeded' === $result->get_error_code() ) {
-				$retry_after = isset( $data['retry_after'] ) ? max( 1, min( DAY_IN_SECONDS, absint( $data['retry_after'] ) ) ) : 60;
+				$retry_after = isset( $data['retry_after'] ) ? max( 0, min( DAY_IN_SECONDS, absint( $data['retry_after'] ) ) ) : 0;
 				$result      = new WP_Error( 'provider_rate_limited', $result->get_error_message(), [ 'status' => 429, 'retryable' => true, 'retry_after' => $retry_after ] );
 			}
 			$this->send_bulk_image_error( $result, $lock );
@@ -478,7 +478,7 @@ class SMG_Ajax_Media_Handler {
 
 		if ( is_wp_error( $result ) ) {
 			if ( 'rate_limit_exceeded' === $result->get_error_code() ) {
-				$result = new WP_Error( 'provider_rate_limited', $result->get_error_message(), [ 'status' => 429, 'retryable' => true, 'retry_after' => 60 ] );
+				$result = new WP_Error( 'provider_rate_limited', $result->get_error_message(), [ 'status' => 429, 'retryable' => true, 'retry_after' => max( 0, min( DAY_IN_SECONDS, (int) ( ( (array) $result->get_error_data() )['retry_after'] ?? 0 ) ) ) ] );
 			}
 			smg_send_ajax_error( $result );
 		} else {

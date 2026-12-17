@@ -200,8 +200,12 @@ if ( ! class_exists( 'SMG_VNext_Client' ) ) {
 			// Credentials are now cached; the bounded caller retry can start afresh.
 			$preparation_seconds = microtime( true ) - $request_started;
 			if ( $preparation_seconds > max( 1, $transport_budget - ( $single_pass ? 50 : 31 ) ) ) return self::error( 'vnext_credentials_ready_retry', 503, true, '', [ 'retry_after' => 1 ] );
-			$or_action = 'media' === $service ? 'image' : ( 'assistant' === $service ? 'content_assistant' : 'meta' );
-            $model_in_request = $openrouter ? ( function_exists( 'smg_or_free_model_id' ) && smg_or_free_model_id( $model ) ? $model : smg_or_selected_model( $or_action ) ) : self::safe_model( $model );
+			$or_action = 'media' === $service ? 'image' : ( 'assistant' === $service && 'faq' !== $operation ? 'content_assistant' : 'meta' );
+            if ( in_array( $service, [ 'metadata', 'media' ], true ) && function_exists( 'smg_get_action_ai_model' ) ) {
+                $model = smg_get_action_ai_model( 'media' === $service ? 'image' : 'meta' );
+            }
+            $model_in_request = $openrouter ? smg_or_request_model( $model, $or_action ) : self::safe_model( $model );
+            if ( $openrouter && '' === $model_in_request ) return self::error( 'provider_model_not_allowed', 400, false );
             $provider_name = $openrouter ? 'openrouter' : 'gemini';
             if ( ! $openrouter && ! array_key_exists( $model_in_request, smg_get_available_gemini_models() ) ) return new WP_Error( 'unsupported_model', __( 'Select an available model', 'seo-magico' ), [ 'status' => 400, 'retryable' => false ] );
 			if ( ! $openrouter && SMG_VNext_Preview_Client::configured() && ! in_array( $model_in_request, smg_get_allowed_gemini_models(), true ) ) return self::error( 'preview_model_not_allowed', 400, false );
@@ -222,7 +226,7 @@ if ( ! class_exists( 'SMG_VNext_Client' ) ) {
 					'X-SMG-Site-Origin' => self::site_origin(),
 					( $openrouter ? 'X-SMG-OpenRouter-Key' : 'X-SMG-Gemini-Key' ) => $key,
                     'X-SMG-AI-Provider' => $openrouter ? 'openrouter' : 'gemini',
-                    'X-SMG-Paid-Model-Consent' => ! $openrouter && smg_gemini_is_paid_model( $model_in_request ) ? $model_in_request : '',
+                    'X-SMG-Paid-Model-Consent' => ( $openrouter ? smg_or_paid_model_id( $model_in_request ) : smg_gemini_is_paid_model( $model_in_request ) ) ? $model_in_request : '',
 					'X-SMG-Request-Id' => $request_id,
 				] ),
 				'timeout' => max( 1, $transport_budget - $preparation_seconds ),
@@ -268,7 +272,7 @@ if ( ! class_exists( 'SMG_VNext_Client' ) ) {
 					$delay = ctype_digit( $header ) ? (int) $header : ( '' !== $header && false !== strtotime( $header ) ? max( 0, strtotime( $header ) - time() ) : 0 );
 					if ( $delay > 0 ) $diagnostics['retry_after'] = max( (int) ( $diagnostics['retry_after'] ?? 0 ), min( DAY_IN_SECONDS, $delay ) );
 				}
-                smg_ai_record_transport( $provider_name, $service, $operation, $model_in_request, $diagnostics['model_used'] ?? '', $request_id, $http_status, $code, $request_started, $diagnostics['attempts'] ?? [], $diagnostics['stage'] ?? '' );
+                smg_ai_record_transport( $provider_name, $service, $operation, $model_in_request, $diagnostics['model_used'] ?? '', $request_id, $http_status, $code, $request_started, $diagnostics['attempts'] ?? [], $diagnostics['stage'] ?? '', $diagnostics['validation_issue'] ?? '' );
 				return self::error( $code, $status >= 400 && $status <= 599 ? $status : 502, $retryable, isset( $json['request_id'] ) ? (string) $json['request_id'] : $request_id, $diagnostics );
 			}
             $safe = self::safe_diagnostics( $json );
@@ -1045,8 +1049,8 @@ if ( ! class_exists( 'SMG_VNext_Client' ) ) {
 					$out['attempts'][] = [ 'model' => $attempt['model'], 'http' => max( 0, min( 599, (int) ( $attempt['http'] ?? 0 ) ) ), 'classification' => preg_match( '/^[a-z_]{2,40}$/', (string) ( $attempt['classification'] ?? '' ) ) ? $attempt['classification'] : 'provider_error' ];
 				}
 			}
-			$validation_issues = [ 'rewrite_envelope_invalid', 'rewrite_blueprint_invalid', 'rewrite_coverage_count', 'rewrite_coverage_duplicate', 'rewrite_coverage_ids_or_order', 'rewrite_reference_evidence_nonempty', 'rewrite_evidence_empty', 'rewrite_evidence_too_long', 'rewrite_evidence_not_found', 'rewrite_inline_link_invalid', 'woo_transactional_cta', 'woo_description_too_long' ];
-			if ( isset( $json['validation_issue'] ) && is_string( $json['validation_issue'] ) && in_array( $json['validation_issue'], $validation_issues, true ) ) {
+			$validation_issues = [ 'rewrite_envelope_invalid', 'rewrite_blueprint_invalid', 'rewrite_coverage_count', 'rewrite_coverage_duplicate', 'rewrite_coverage_ids_or_order', 'rewrite_reference_evidence_nonempty', 'rewrite_evidence_empty', 'rewrite_evidence_too_long', 'rewrite_evidence_not_found', 'rewrite_inline_link_invalid', 'woo_transactional_cta', 'woo_description_too_long', 'schema_requested_type_mismatch', 'service_result_invalid', 'field_meta_description_length' ];
+			if ( isset( $json['validation_issue'] ) && is_string( $json['validation_issue'] ) && ( in_array( $json['validation_issue'], $validation_issues, true ) || preg_match( '/^field_result(?:_[a-z0-9_]+)?_(?:enum|type|length|missing|extra|count)$/D', $json['validation_issue'] ) && strlen( $json['validation_issue'] ) <= 100 ) ) {
 				$out['validation_issue'] = $json['validation_issue'];
 			}
 			// Strict second-layer schema filter: the provider's original message and
@@ -1078,6 +1082,10 @@ if ( ! class_exists( 'SMG_VNext_Client' ) ) {
 			$data = array_merge( [ 'status' => (int) $status, 'retryable' => (bool) $retryable, 'request_id' => preg_match( '/^[a-f0-9-]{36}$/i', (string) $request_id ) ? (string) $request_id : '' ], is_array( $diagnostics ) ? $diagnostics : [] );
 			$messages = [
                 'provider_model_not_allowed' => __( 'Select an available model', 'seo-magico' ),
+                'provider_model_unavailable' => __( 'The model is unavailable or incompatible. Choose another model.', 'seo-magico' ),
+                'provider_contract_violation' => __( 'The AI response did not meet the required format. Try another model.', 'seo-magico' ),
+                'provider_invalid_json' => __( 'The AI response did not meet the required format. Try another model.', 'seo-magico' ),
+                'provider_response_incomplete' => __( 'The AI response was incomplete. Try another model.', 'seo-magico' ),
 				'provider_daily_quota_exhausted' => __( 'The daily Gemini quota is exhausted. Cancel the batch and choose another available model, or wait until the quota resets.', 'seo-magico' ),
 				'gemini_quota_exceeded' => __( 'The Gemini quota has been reached. Check your quota or choose another available model.', 'seo-magico' ),
 				'provider_response_truncated' => __( 'Gemini returned an incomplete response. No draft was saved. Try a shorter text or another available model.', 'seo-magico' ),
@@ -1090,8 +1098,8 @@ if ( ! class_exists( 'SMG_VNext_Client' ) ) {
                 $messages = array_merge( $messages, [
                     'provider_daily_quota_exhausted' => __( 'OpenRouter daily free quota is exhausted. Wait for the reset or choose another AI provider in Settings.', 'seo-magico' ),
                     'provider_openrouter_not_enabled' => __( 'OpenRouter generation is not enabled on this installation.', 'seo-magico' ),
-                    'provider_model_not_allowed' => __( 'Choose a free OpenRouter model in Settings.', 'seo-magico' ),
-                    'provider_model_unavailable' => __( 'The selected OpenRouter model is unavailable. Choose another free model in Settings.', 'seo-magico' ),
+                    'provider_model_not_allowed' => __( 'Select an available model', 'seo-magico' ),
+                    'provider_model_unavailable' => __( 'The model is unavailable or incompatible. Choose another model.', 'seo-magico' ),
                     'provider_credential_required' => __( 'OpenRouter rejected the key. Check it and try again. Your saved key was not replaced.', 'seo-magico' ),
                     'provider_api_key_invalid' => __( 'OpenRouter rejected the key. Check it and try again. Your saved key was not replaced.', 'seo-magico' ),
                     'provider_unavailable' => __( 'OpenRouter is temporarily unavailable. Try again later.', 'seo-magico' ),

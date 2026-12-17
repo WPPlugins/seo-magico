@@ -1,3 +1,16 @@
+= 1.9.1 =
+* Display failed rows in red during processing only; restore real coverage and clear row errors at batch completion, cancellation or reload.
+* Remove the failed-item selection button and previous-batch cooldown cache.
+* Resolve metadata and multimedia models from current server settings and show only actual response model diagnostics.
+* Respect provider quota and Retry-After; avoid artificial local generation limits.
+* Keep final summaries concise and translate batch progress.
+
+= 1.9.0 =
+* Enable explicit paid OpenRouter selection while automatic routing remains free-only.
+* Keep last AI outcome and reason per item across table refreshes and browser reloads, separately from saved coverage.
+* Remove synthetic batch cooldowns and countdowns; respect provider Retry-After and existing request locks.
+* Allow selection of failed items on the current page.
+
 = 1.8.8 =
 * Release completed AI request locks before returning success, recover queue controls on interruption, and keep temporary failures informational.
 * Start the authenticated commercial service connection after explicitly validating and saving an OpenRouter key.

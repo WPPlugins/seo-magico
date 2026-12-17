@@ -21,13 +21,15 @@ msgstr "SEO Magicのご利用、順調ですね！"
 #. translators: %d: The number of AI generations.
 #: includes/admin-notices.php:44
 #, php-format, python-format
-msgid "You have successfully generated SEO metadata over %d times. That is amazing!"
+msgid ""
+"You have successfully generated SEO metadata over %d times. That is "
+"amazing!"
 msgstr "SEOメタデータの生成に%d回以上成功しました。素晴らしいです！"
 
 #: includes/admin-notices.php:49
 msgid ""
-"If you are enjoying the plugin, could you please take a moment to leave a review? It would mean a"
-" lot to us and be very motivating!"
+"If you are enjoying the plugin, could you please take a moment to leave a"
+" review? It would mean a lot to us and be very motivating!"
 msgstr "このプラグインを気に入っていただけましたら、レビューを書いていただけないでしょうか？私たちにとって大きな励みになります！"
 
 #: includes/admin-notices.php:52
@@ -44,9 +46,10 @@ msgstr "もう書きました :)"
 
 #: includes/admin/admin-granular-controls-ui.php:16
 msgid ""
-"Define rules to use a specific AI model based on content type or category. Rules are applied in "
-"order of priority (the first one that matches will be used). If no rule matches, the default "
-"model will be used."
+"Define rules to use a specific AI model based on content type or "
+"category. Rules are applied in order of priority (the first one that "
+"matches will be used). If no rule matches, the default model will be "
+"used."
 msgstr "コンテンツタイプやカテゴリーに基づいて、特定のAIモデルを使用するルールを定義します。ルールは優先順位順に適用されます（最初に一致したものが使用されます）。一致するルールがない場合は、デフォルトのモデルが使用されます。"
 
 #: includes/admin/admin-granular-controls-ui.php:23
@@ -114,7 +117,8 @@ msgstr "メディア SEO"
 msgid "Auto-Linking"
 msgstr "自動リンク"
 
-#: includes/admin/menu.php:51 includes/admin/page-renderer.php:916 includes/admin/page-renderer.php:931
+#: includes/admin/menu.php:51 includes/admin/page-renderer.php:916
+#: includes/admin/page-renderer.php:931
 msgid "Backlink Audit"
 msgstr "被リンク監査"
 
@@ -191,7 +195,9 @@ msgid "Recalculating Coverage Scores"
 msgstr "カバレッジスコアを再計算中"
 
 #: includes/admin/page-renderer.php:66
-msgid "This process runs in the background. You can close this window and the job will continue."
+msgid ""
+"This process runs in the background. You can close this window and the "
+"job will continue."
 msgstr "このプロセスはバックグラウンドで実行されます。このウィンドウを閉じても作業は継続されます。"
 
 #: includes/admin/page-renderer.php:69
@@ -227,7 +233,9 @@ msgid "Site SEO Score"
 msgstr "サイトSEOスコア"
 
 #: includes/admin/page-renderer.php:102
-msgid "Based on the scores calculated by your active SEO plugin (Yoast, Rank Math, or AIOSEO)."
+msgid ""
+"Based on the scores calculated by your active SEO plugin (Yoast, Rank "
+"Math, or AIOSEO)."
 msgstr "有効なSEOプラグイン（Yoast、Rank Math、またはAIOSEO）によって計算されたスコアに基づきます。"
 
 #: includes/admin/page-renderer.php:109 includes/admin/page-renderer.php:123
@@ -293,8 +301,8 @@ msgstr "無効"
 
 #: includes/admin/page-renderer.php:171
 msgid ""
-"Autopilot has not been configured yet. Enable it in the settings to start optimizing content "
-"automatically."
+"Autopilot has not been configured yet. Enable it in the settings to start"
+" optimizing content automatically."
 msgstr "オートパイロットはまだ設定されていません。設定で有効にして、コンテンツの自動最適化を開始してください。"
 
 #: includes/admin/page-renderer.php:172
@@ -420,7 +428,8 @@ msgstr "読み込み中..."
 msgid "Cancel"
 msgstr "キャンセル"
 
-#: includes/admin/page-renderer.php:417 includes/admin/page-renderer.php:788 includes/enqueue.php:306
+#: includes/admin/page-renderer.php:417 includes/admin/page-renderer.php:788
+#: includes/enqueue.php:306
 msgid "Save Changes"
 msgstr "変更を保存"
 
@@ -442,8 +451,8 @@ msgstr "コンテンツエディターと最適化"
 
 #: includes/admin/page-renderer.php:482
 msgid ""
-"Write new content or load an existing post. Use the panel on the right to analyze and optimize it"
-" in real-time."
+"Write new content or load an existing post. Use the panel on the right to"
+" analyze and optimize it in real-time."
 msgstr "新しいコンテンツを作成するか、既存の投稿を読み込みます。右側のパネルを使用して、リアルタイムで分析および最適化を行います。"
 
 #: includes/admin/page-renderer.php:489
@@ -615,7 +624,9 @@ msgid "Settings imported successfully."
 msgstr "設定が正常にインポートされました。"
 
 #: includes/admin/page-renderer.php:818
-msgid "Error importing settings. Please make sure you are uploading a valid JSON file from this plugin."
+msgid ""
+"Error importing settings. Please make sure you are uploading a valid JSON"
+" file from this plugin."
 msgstr "設定のインポート中にエラーが発生しました。このプラグインの有効なJSONファイルをアップロードしているか確認してください。"
 
 #: includes/admin/page-renderer.php:822
@@ -623,7 +634,9 @@ msgid "General Settings"
 msgstr "一般設定"
 
 #: includes/admin/page-renderer.php:823
-msgid "Configure the main behavior of the plugin, integrations, and content types."
+msgid ""
+"Configure the main behavior of the plugin, integrations, and content "
+"types."
 msgstr "プラグインの主な動作、統合、コンテンツタイプを設定します。"
 
 #: includes/admin/page-renderer.php:830
@@ -631,7 +644,9 @@ msgid "Google API Settings"
 msgstr "Google API設定"
 
 #: includes/admin/page-renderer.php:831
-msgid "Centralize Google API keys for advanced features like high-authority external linking."
+msgid ""
+"Centralize Google API keys for advanced features like high-authority "
+"external linking."
 msgstr "高権威の外部リンクなどの高度な機能のためにGoogle APIキーを一元管理します。"
 
 #: includes/admin/page-renderer.php:837
@@ -652,8 +667,8 @@ msgstr "オートパイロット"
 
 #: includes/admin/page-renderer.php:859
 msgid ""
-"Use the main switch to enable or disable the feature. When active, select which specific fields "
-"you want the AI to generate automatically."
+"Use the main switch to enable or disable the feature. When active, select"
+" which specific fields you want the AI to generate automatically."
 msgstr "メインスイッチを使用して機能を有効または無効にします。有効な場合、AIに自動生成させたい特定のフィールドを選択します。"
 
 #: includes/admin/page-renderer.php:869
@@ -665,7 +680,9 @@ msgid "Import / Export Settings"
 msgstr "設定のインポート / エクスポート"
 
 #: includes/admin/page-renderer.php:879
-msgid "Export your settings to a file for backup or to migrate them to another site."
+msgid ""
+"Export your settings to a file for backup or to migrate them to another "
+"site."
 msgstr "バックアップや他のサイトへの移行のために設定をファイルにエクスポートします。"
 
 #: includes/admin/page-renderer.php:880
@@ -698,8 +715,8 @@ msgstr "重要:"
 
 #: includes/admin/page-renderer.php:951
 msgid ""
-"For this tool to function correctly, please ensure the following APIs are enabled in your Google "
-"Cloud Project:"
+"For this tool to function correctly, please ensure the following APIs are"
+" enabled in your Google Cloud Project:"
 msgstr "このツールが正しく機能するために、Google Cloud Projectで以下のAPIが有効になっていることを確認してください:"
 
 #: includes/admin/page-renderer.php:954
@@ -712,8 +729,9 @@ msgstr "ドメインのセキュリティを確認するため（Google Search A
 
 #: includes/admin/page-renderer.php:957
 msgid ""
-"Note: Fetching linking sites via API might not return the exact same comprehensive list as the "
-"GSC web interface export due to API limitations."
+"Note: Fetching linking sites via API might not return the exact same "
+"comprehensive list as the GSC web interface export due to API "
+"limitations."
 msgstr "注：API経由でのリンクサイト取得は、APIの制限により、GSCウェブインターフェースのエクスポートと同じ包括的なリストを返さない場合があります。"
 
 #: includes/admin/page-renderer.php:966
@@ -722,8 +740,8 @@ msgstr "Google Search Consoleに接続"
 
 #: includes/admin/page-renderer.php:967
 msgid ""
-"To audit your backlinks automatically, you need to grant permission to read data from your Google"
-" Search Console account."
+"To audit your backlinks automatically, you need to grant permission to "
+"read data from your Google Search Console account."
 msgstr "被リンクを自動的に監査するには、Google Search Consoleアカウントからデータを読み取る権限を付与する必要があります。"
 
 #: includes/admin/page-renderer.php:970
@@ -736,8 +754,8 @@ msgstr "API経由でリンクドメインを取得"
 
 #: includes/admin/page-renderer.php:981
 msgid ""
-"Select your verified property from Google Search Console to attempt fetching linking domains "
-"automatically."
+"Select your verified property from Google Search Console to attempt "
+"fetching linking domains automatically."
 msgstr "Google Search Consoleから確認済みのプロパティを選択して、リンクドメインの自動取得を試みます。"
 
 #: includes/admin/page-renderer.php:983
@@ -754,8 +772,8 @@ msgstr "またはCSVファイルをアップロード（代替手段）"
 
 #: includes/admin/page-renderer.php:993
 msgid ""
-"If the API method fails or returns incomplete data, you can download the \"Top linking sites\" "
-"report from GSC as CSV and upload it here."
+"If the API method fails or returns incomplete data, you can download the "
+"\"Top linking sites\" report from GSC as CSV and upload it here."
 msgstr "APIメソッドが失敗するか不完全なデータを返す場合は、GSCから「上位のリンク元サイト」レポートをCSVとしてダウンロードし、ここにアップロードできます。"
 
 #: includes/admin/page-renderer.php:995
@@ -820,9 +838,11 @@ msgstr "APIキーが必要です:"
 
 #: includes/admin/page-renderer.php:1106
 msgid ""
-"This tool uses the Google PageSpeed Insights API, which requires the \"Google Search API Key\" "
-"configured in the plugin settings."
-msgstr "このツールはGoogle PageSpeed Insights APIを使用しており、プラグイン設定で「Google Search API Key」が設定されている必要があります。"
+"This tool uses the Google PageSpeed Insights API, which requires the "
+"\"Google Search API Key\" configured in the plugin settings."
+msgstr ""
+"このツールはGoogle PageSpeed Insights APIを使用しており、プラグイン設定で「Google Search API "
+"Key」が設定されている必要があります。"
 
 #: includes/admin/page-renderer.php:1106
 msgid "Go to Settings"
@@ -852,8 +872,8 @@ msgstr "これはPRO機能です"
 
 #: includes/admin/page-renderer.php:1198
 msgid ""
-"You need an active license to use this powerful feature. Please activate your license or get one "
-"from our site."
+"You need an active license to use this powerful feature. Please activate "
+"your license or get one from our site."
 msgstr "この強力な機能を使用するには有効なライセンスが必要です。ライセンスを有効化するか、当サイトから取得してください。"
 
 #: includes/admin/page-renderer.php:1203 includes/license-handler.php:254
@@ -944,9 +964,11 @@ msgstr "接続テスト"
 #: includes/admin/settings-api.php:62
 #, php-format, python-format
 msgid ""
-"This is the main key for all AI generations. You can get one for free from <a href=\"%s\" "
-"target=\"_blank\">Google AI Studio</a>."
-msgstr "これはすべてのAI生成のためのメインキーです。<a href=\"%s\" target=\"_blank\">Google AI Studio</a>から無料で入手できます。"
+"This is the main key for all AI generations. You can get one for free "
+"from <a href=\"%s\" target=\"_blank\">Google AI Studio</a>."
+msgstr ""
+"これはすべてのAI生成のためのメインキーです。<a href=\"%s\" target=\"_blank\">Google AI "
+"Studio</a>から無料で入手できます。"
 
 #: includes/admin/settings-api.php:72 includes/admin/settings-api.php:96
 #: includes/admin/settings-api.php:121 includes/admin/settings-api.php:152
@@ -961,14 +983,16 @@ msgstr "Google APIキーを入力"
 #: includes/admin/settings-api.php:82
 #, php-format, python-format
 msgid ""
-"Required for Auto-Linking, Backlink Audit (Safe Browsing), and Site Health Audit (PageSpeed). Get"
-" one from the <a href=\"%s\" target=\"_blank\">Google Cloud Console</a> and ensure you have "
-"enabled the <strong>Custom Search API</strong>, <strong>Safe Browsing API</strong>, and "
-"<strong>PageSpeed Insights API</strong>."
+"Required for Auto-Linking, Backlink Audit (Safe Browsing), and Site "
+"Health Audit (PageSpeed). Get one from the <a href=\"%s\" "
+"target=\"_blank\">Google Cloud Console</a> and ensure you have enabled "
+"the <strong>Custom Search API</strong>, <strong>Safe Browsing "
+"API</strong>, and <strong>PageSpeed Insights API</strong>."
 msgstr ""
-"自動リンク、被リンク監査（Safe Browsing）、サイトヘルス監査（PageSpeed）に必要です。<a href=\"%s\" target=\"_blank\">Google "
-"Cloud Console</a>から入手し、<strong>Custom Search API</strong>、<strong>Safe Browsing "
-"API</strong>、および<strong>PageSpeed Insights API</strong>が有効になっていることを確認してください。"
+"自動リンク、被リンク監査（Safe Browsing）、サイトヘルス監査（PageSpeed）に必要です。<a href=\"%s\" "
+"target=\"_blank\">Google Cloud Console</a>から入手し、<strong>Custom Search "
+"API</strong>、<strong>Safe Browsing API</strong>、および<strong>PageSpeed "
+"Insights API</strong>が有効になっていることを確認してください。"
 
 #: includes/admin/settings-api.php:101
 msgid "Enter your Programmable Search Engine ID"
@@ -978,11 +1002,11 @@ msgstr "Programmable Search Engine IDを入力"
 #: includes/admin/settings-api.php:106
 #, php-format, python-format
 msgid ""
-"Required for the Auto-Linking Assistant to find external links. Create one at <a href=\"%s\" "
-"target=\"_blank\">Programmable Search Engine</a>."
+"Required for the Auto-Linking Assistant to find external links. Create "
+"one at <a href=\"%s\" target=\"_blank\">Programmable Search Engine</a>."
 msgstr ""
-"自動リンクアシスタントが外部リンクを見つけるために必要です。<a href=\"%s\" target=\"_blank\">Programmable Search "
-"Engine</a>で作成してください。"
+"自動リンクアシスタントが外部リンクを見つけるために必要です。<a href=\"%s\" "
+"target=\"_blank\">Programmable Search Engine</a>で作成してください。"
 
 #: includes/admin/settings-api.php:126
 msgid "Enter your OAuth Client ID"
@@ -992,15 +1016,18 @@ msgstr "OAuthクライアントIDを入力"
 #: includes/admin/settings-api.php:131
 #, php-format, python-format
 msgid ""
-"Required for the Backlink Audit tool. Create credentials in the <a href=\"%s\" "
-"target=\"_blank\">Google Cloud Console</a> and ensure you have enabled the <strong>Google Search "
-"Console API</strong>."
+"Required for the Backlink Audit tool. Create credentials in the <a "
+"href=\"%s\" target=\"_blank\">Google Cloud Console</a> and ensure you "
+"have enabled the <strong>Google Search Console API</strong>."
 msgstr ""
-"被リンク監査ツールに必要です。<a href=\"%s\" target=\"_blank\">Google Cloud Console</a>で認証情報を作成し、<strong>Google "
-"Search Console API</strong>が有効になっていることを確認してください。"
+"被リンク監査ツールに必要です。<a href=\"%s\" target=\"_blank\">Google Cloud "
+"Console</a>で認証情報を作成し、<strong>Google Search Console "
+"API</strong>が有効になっていることを確認してください。"
 
 #: includes/admin/settings-api.php:142
-msgid "You MUST add the following URL as an \"Authorized redirect URI\" in your Google Cloud credentials:"
+msgid ""
+"You MUST add the following URL as an \"Authorized redirect URI\" in your "
+"Google Cloud credentials:"
 msgstr "Google Cloudの認証情報で、次のURLを「承認済みのリダイレクトURI」として追加する必要があります:"
 
 #: includes/admin/settings-api.php:157
@@ -1012,13 +1039,15 @@ msgid "The Client Secret for your OAuth 2.0 credentials."
 msgstr "OAuth 2.0認証情報のクライアントシークレット。"
 
 #: includes/admin/settings-api.php:173
-msgid "e.g., technology updates, medical research summaries, or small business marketing tips."
+msgid ""
+"e.g., technology updates, medical research summaries, or small business "
+"marketing tips."
 msgstr "例：テクノロジーに関する速報ニュース、医学研究の要約、初心者向けのかぎ針編みパターンなど。"
 
 #: includes/admin/settings-api.php:175
 msgid ""
-"Briefly describe your site's main topic. This will provide crucial context to the AI for "
-"generating more relevant and specialized metadata."
+"Briefly describe your site's main topic. This will provide crucial "
+"context to the AI for generating more relevant and specialized metadata."
 msgstr "サイトの主なトピックを簡単に説明してください。これにより、AIがより関連性が高く専門的なメタデータを生成するための重要なコンテキストが提供されます。"
 
 #: includes/admin/settings-api.php:185
@@ -1038,7 +1067,9 @@ msgid "Delete all plugin data upon deactivation."
 msgstr "無効化時にすべてのプラグインデータを削除する。"
 
 #: includes/admin/settings-api.php:200
-msgid "Warning: This action is irreversible and will remove all settings, logs, and scores."
+msgid ""
+"Warning: This action is irreversible and will remove all settings, logs, "
+"and scores."
 msgstr "警告：この操作は元に戻せません。すべての設定、ログ、スコアが削除されます。"
 
 #: includes/admin/settings-api.php:222
@@ -1051,18 +1082,20 @@ msgstr "この機能を使用するにはPROライセンスを有効化してく
 
 #: includes/admin/settings-api.php:235
 msgid ""
-"No content types selected for scanning. Please select content types in the \"Scan Content Types\""
-" setting above."
+"No content types selected for scanning. Please select content types in "
+"the \"Scan Content Types\" setting above."
 msgstr "スキャン対象のコンテンツタイプが選択されていません。上記の「スキャン対象のコンテンツタイプ」設定で選択してください。"
 
 #: includes/admin/settings-api.php:239
 msgid ""
-"Select which ACF fields should be read by the AI for each content type. Only simple text-based "
-"fields are shown."
+"Select which ACF fields should be read by the AI for each content type. "
+"Only simple text-based fields are shown."
 msgstr "各コンテンツタイプについて、AIが読み取るべきACFフィールドを選択してください。シンプルなテキストベースのフィールドのみが表示されます。"
 
 #: includes/admin/settings-api.php:290
-msgid "No compatible ACF fields (text, textarea, etc.) were found for the selected content types."
+msgid ""
+"No compatible ACF fields (text, textarea, etc.) were found for the "
+"selected content types."
 msgstr "選択されたコンテンツタイプに対して互換性のあるACFフィールド（テキスト、テキストエリアなど）が見つかりませんでした。"
 
 #: includes/admin/settings-api.php:318
@@ -1070,7 +1103,9 @@ msgid "No compatible SEO plugin detected (Yoast, Rank Math, or AIOSEO)."
 msgstr "互換性のあるSEOプラグイン（Yoast、Rank Math、またはAIOSEO）が検出されませんでした。"
 
 #: includes/admin/settings-api.php:319
-msgid "Please install and activate a compatible plugin for SEO Magic to save the generated metadata."
+msgid ""
+"Please install and activate a compatible plugin for SEO Magic to save the"
+" generated metadata."
 msgstr "SEO Magicが生成されたメタデータを保存できるように、互換性のあるプラグインをインストールして有効化してください。"
 
 #: includes/admin/settings-api.php:320
@@ -1099,13 +1134,15 @@ msgid "All in One SEO (AIOSEO)"
 msgstr "All in One SEO (AIOSEO)"
 
 #: includes/admin/settings-api.php:348
-msgid "Choose the SEO plugin where the data will be saved. Only active plugins are selectable."
+msgid ""
+"Choose the SEO plugin where the data will be saved. Only active plugins "
+"are selectable."
 msgstr "データを保存するSEOプラグインを選択してください。有効なプラグインのみ選択可能です。"
 
 #: includes/admin/settings-api.php:351
 msgid ""
-"Warning: More than one active SEO plugin detected. It is recommended to use only one to avoid "
-"conflicts."
+"Warning: More than one active SEO plugin detected. It is recommended to "
+"use only one to avoid conflicts."
 msgstr "警告：複数の有効なSEOプラグインが検出されました。競合を避けるため、1つだけ使用することを推奨します。"
 
 #: includes/admin/settings-api.php:360
@@ -1177,7 +1214,9 @@ msgid "How often Autopilot will scan for new content to optimize."
 msgstr "オートパイロットが最適化すべき新しいコンテンツをスキャンする頻度。"
 
 #: includes/admin/settings-api.php:415
-msgid "Generate metadata (Alt Text, Title, etc.) automatically when a new image is uploaded."
+msgid ""
+"Generate metadata (Alt Text, Title, etc.) automatically when a new image "
+"is uploaded."
 msgstr "新しい画像がアップロードされたときにメタデータ（代替テキスト、タイトルなど）を自動生成します。"
 
 #: includes/admin/settings-api.php:418
@@ -1270,7 +1309,9 @@ msgid "Content is required to generate FAQs."
 msgstr "FAQを生成するにはコンテンツが必要です。"
 
 #: includes/ajax/class-smg-ajax-assistant-handler.php:505
-msgid "The AI response was not in the expected FAQ format (missing title or faqs)."
+msgid ""
+"The AI response was not in the expected FAQ format (missing title or "
+"faqs)."
 msgstr "AIの応答が期待されるFAQ形式ではありませんでした（タイトルまたはFAQが欠落）。"
 
 #: includes/ajax/class-smg-ajax-assistant-handler.php:521
@@ -1331,14 +1372,18 @@ msgid "The target post does not have a valid link."
 msgstr "ターゲット投稿に有効なリンクがありません。"
 
 #: includes/ajax/class-smg-ajax-linking-handler.php:263
-msgid "Could not insert the link. The phrase might already be linked or was not found in the content."
+msgid ""
+"Could not insert the link. The phrase might already be linked or was not "
+"found in the content."
 msgstr "リンクを挿入できませんでした。フレーズが既にリンクされているか、コンテンツ内に見つかりませんでした。"
 
-#: includes/ajax/class-smg-ajax-linking-handler.php:286 includes/enqueue.php:394
+#: includes/ajax/class-smg-ajax-linking-handler.php:286
+#: includes/enqueue.php:394
 msgid "Link inserted successfully!"
 msgstr "リンクが正常に挿入されました！"
 
-#: includes/ajax/class-smg-ajax-media-handler.php:98 includes/ajax/class-smg-ajax-media-handler.php:135
+#: includes/ajax/class-smg-ajax-media-handler.php:98
+#: includes/ajax/class-smg-ajax-media-handler.php:135
 #: includes/ajax/class-smg-ajax-media-handler.php:156
 #: includes/ajax/class-smg-ajax-media-handler.php:176
 msgid "Permission denied or invalid attachment ID."
@@ -1404,17 +1449,20 @@ msgstr "アップロードされたファイルを読み込めませんでした
 #: includes/ajax/class-smg-google-auth-handler.php:550
 #, php-format, python-format
 msgid ""
-"The <strong>Google Search Console API</strong> is not enabled. Please <a href=\"%s\" "
-"target=\"_blank\">click here to enable it</a>, wait a few minutes, and then refresh this page."
+"The <strong>Google Search Console API</strong> is not enabled. Please <a "
+"href=\"%s\" target=\"_blank\">click here to enable it</a>, wait a few "
+"minutes, and then refresh this page."
 msgstr ""
 "<strong>Google Search Console API</strong>が無効です。<a href=\"%s\" "
 "target=\"_blank\">ここをクリックして有効化</a>し、数分待ってからページを更新してください。"
 
 #: includes/ajax/class-smg-google-auth-handler.php:558
 msgid ""
-"No sites found in your Google Search Console account. Make sure the connected account has access "
-"to at least one property."
-msgstr "Google Search Consoleアカウントにサイトが見つかりません。接続されたアカウントが少なくとも1つのプロパティにアクセスできることを確認してください。"
+"No sites found in your Google Search Console account. Make sure the "
+"connected account has access to at least one property."
+msgstr ""
+"Google Search "
+"Consoleアカウントにサイトが見つかりません。接続されたアカウントが少なくとも1つのプロパティにアクセスできることを確認してください。"
 
 #: includes/ajax/class-smg-google-auth-handler.php:575
 msgid "Google OAuth Client ID is not configured in the settings."
@@ -1444,13 +1492,17 @@ msgstr "Gemini APIとの接続に成功しました。"
 #. 2: The AI model name.
 #: includes/api-calls.php:66
 #, php-format
-msgid "Requests per minute limit (%1$d RPM) reached for model %2$s. Waiting to retry..."
+msgid ""
+"Requests per minute limit (%1$d RPM) reached for model %2$s. Waiting to "
+"retry..."
 msgstr "モデル%2$sの1分あたりのリクエスト制限（%1$d RPM）に達しました。再試行を待機中..."
 
 #. translators: %s: The AI model name.
 #: includes/api-calls.php:85
 #, php-format, python-format
-msgid "Could not obtain a lock for %s model to check the rate limit. The system may be busy."
+msgid ""
+"Could not obtain a lock for %s model to check the rate limit. The system "
+"may be busy."
 msgstr "レート制限を確認するための%sモデルのロックを取得できませんでした。システムが混雑している可能性があります。"
 
 #: includes/api-calls.php:110
@@ -1485,8 +1537,8 @@ msgstr "AIが空の応答を返しました。"
 msgid "The AI response was not valid JSON."
 msgstr "AIの応答は有効なJSONではありませんでした。"
 
-#: includes/api-calls.php:437 includes/api-calls.php:490 includes/api-calls.php:532
-#: includes/api-calls.php:710
+#: includes/api-calls.php:437 includes/api-calls.php:490
+#: includes/api-calls.php:532 includes/api-calls.php:710
 msgid "This feature requires the PRO version."
 msgstr "この機能にはPROバージョンが必要です。"
 
@@ -1582,7 +1634,9 @@ msgid "SEO Magic: Auto-Linking Assistant"
 msgstr "SEO Magic: 自動リンクアシスタント"
 
 #: includes/dashboard-widgets.php:43
-msgid "Analyze your content and get smart suggestions for internal and external links."
+msgid ""
+"Analyze your content and get smart suggestions for internal and external "
+"links."
 msgstr "コンテンツを分析し、内部および外部リンクのスマートな提案を取得します。"
 
 #: includes/dashboard-widgets.php:45 includes/dashboard-widgets.php:140
@@ -1685,7 +1739,7 @@ msgstr "保留中..."
 #: includes/enqueue.php:310
 #, python-brace-format
 msgid "Processing {current} of {total}..."
-msgstr "{total} 件中 {current} 件を処理中..."
+msgstr "{total} 件中 {current} 件を処理中…"
 
 #: includes/enqueue.php:311
 msgid "Communication error while generating."
@@ -1836,7 +1890,9 @@ msgstr "✅ 優れた品質：画像の幅が1200pxを超えています。"
 
 #: includes/enqueue.php:347
 #, python-brace-format
-msgid "⚠️ Recommendation: For high quality, use images at least 1200px wide. This one is {width}px."
+msgid ""
+"⚠️ Recommendation: For high quality, use images at least 1200px wide. "
+"This one is {width}px."
 msgstr "⚠️ 推奨：高品質のためには、幅1200px以上の画像を使用してください。現在の幅は{width}pxです。"
 
 #: includes/enqueue.php:348
@@ -2009,11 +2065,15 @@ msgid "Retry"
 msgstr "再試行"
 
 #: includes/enqueue.php:393
-msgid "No clear linking opportunities were found. The content may already be well optimized!"
+msgid ""
+"No clear linking opportunities were found. The content may already be "
+"well optimized!"
 msgstr "明確なリンク機会は見つかりませんでした。コンテンツはすでに十分に最適化されている可能性があります！"
 
 #: includes/enqueue.php:395
-msgid "Could not insert the link. The phrase might already be linked or was not found."
+msgid ""
+"Could not insert the link. The phrase might already be linked or was not "
+"found."
 msgstr "リンクを挿入できませんでした。フレーズが既にリンクされているか、見つかりませんでした。"
 
 #: includes/enqueue.php:426
@@ -2151,7 +2211,9 @@ msgid "https://calliope.com.ar/seo-magic-documentation/"
 msgstr "https://calliope.com.ar/seo-magic-documentation/"
 
 #. Description of the plugin/theme
-msgid "Generate SEO metadata using the Gemini API through an advanced management interface."
+msgid ""
+"Generate SEO metadata using the Gemini API through an advanced management"
+" interface."
 msgstr "高度な管理インターフェースを通じてGemini APIを使用し、SEOメタデータを生成します。"
 
 #. Author of the plugin/theme
@@ -2165,7 +2227,9 @@ msgstr "https://calliope.com.ar/"
 msgid "Set up your Gemini API key first"
 msgstr "最初にGemini APIキーを設定してください"
 
-msgid "Before using SEO Magic, add your Google Gemini API key. This activates the plugin features."
+msgid ""
+"Before using SEO Magic, add your Google Gemini API key. This activates "
+"the plugin features."
 msgstr "SEO Magic を使う前に、Google Gemini API キーを追加してください。これによりプラグインの機能が有効になります。"
 
 msgid "This Gemini API key is not valid yet"
@@ -2175,11 +2239,12 @@ msgid "We could not validate your Gemini API key yet"
 msgstr "Gemini API キーをまだ検証できませんでした"
 
 msgid ""
-"Gemini API key = key for AI features. SEO Magic license = commercial license. They are not the "
-"same, and pasting the license here does not activate Gemini."
+"Gemini API key = key for AI features. SEO Magic license = commercial "
+"license. They are not the same, and pasting the license here does not "
+"activate Gemini."
 msgstr ""
-"Gemini API キー = AI 機能を使うためのキー。SEO Magic ライセンス = 商用ライセンス。これらは同じものではなく、ここにライセンスを貼り付けても Gemini "
-"は有効になりません。"
+"Gemini API キー = AI 機能を使うためのキー。SEO Magic ライセンス = "
+"商用ライセンス。これらは同じものではなく、ここにライセンスを貼り付けても Gemini は有効になりません。"
 
 msgid "How to get your Gemini API"
 msgstr "Gemini API キーの取得方法"
@@ -2199,8 +2264,8 @@ msgstr "プラグインが無効化されました"
 #: includes/enqueue.php:1
 #, python-brace-format
 msgid ""
-"Images: {completed} optimized, {failed} failed, {skipped} not processed, {uncertain} unconfirmed,"
-" {pending} pending, of {total}."
+"Images: {completed} optimized, {failed} failed, {skipped} not processed, "
+"{uncertain} unconfirmed, {pending} pending, of {total}."
 msgstr "画像：全{total}件中、最適化済み{completed}件、失敗{failed}件、未処理{skipped}件、未確認{uncertain}件、待機中{pending}件。"
 
 #: includes/enqueue.php:1
@@ -2217,14 +2282,17 @@ msgstr "次の画像を処理するまで待機しています。"
 
 #: includes/enqueue.php:1
 msgid ""
-"The selected Gemini model has exhausted its quota. The batch ended automatically. Choose a model "
-"with available quota in Settings before starting a new batch."
-msgstr "選択した Gemini モデルの割り当てを使い切りました。バッチは自動終了しました。新しいバッチを開始する前に、設定で割り当てが残っているモデルを選択してください。"
+"The selected Gemini model has exhausted its quota. The batch ended "
+"automatically. Choose a model with available quota in Settings before "
+"starting a new batch."
+msgstr ""
+"選択した Gemini "
+"モデルの割り当てを使い切りました。バッチは自動終了しました。新しいバッチを開始する前に、設定で割り当てが残っているモデルを選択してください。"
 
 #: includes/enqueue.php:1
 msgid ""
-"The batch ended because a configuration or permission error prevents further processing. Review "
-"Settings before starting again."
+"The batch ended because a configuration or permission error prevents "
+"further processing. Review Settings before starting again."
 msgstr "設定または権限のエラーによりバッチが終了しました。再開前に設定を確認してください。"
 
 #: includes/enqueue.php:1
@@ -2252,7 +2320,9 @@ msgid "The image could not be processed."
 msgstr "画像を処理できませんでした。"
 
 #: includes/enqueue.php:1
-msgid "WordPress could not confirm the saved result. Review the image before retrying."
+msgid ""
+"WordPress could not confirm the saved result. Review the image before "
+"retrying."
 msgstr "WordPress は保存結果を確認できませんでした。再試行前に画像を確認してください。"
 
 #: includes/enqueue.php:1
@@ -2276,25 +2346,33 @@ msgid "This image changed during processing. Its manual edits were kept."
 msgstr "処理中に画像が変更されました。手動編集は保持されました。"
 
 #: includes/enqueue.php:1
-msgid "Only supported static Elementor text is shown here. Widgets, links and design stay unchanged."
+msgid ""
+"Only supported static Elementor text is shown here. Widgets, links and "
+"design stay unchanged."
 msgstr "ここには対応する静的な Elementor テキストのみ表示されます。ウィジェット、リンク、デザインは変更されません。"
 
 #: includes/enqueue.php:1
-msgid "This Elementor page has no supported static text to optimize. You can still edit its SEO metadata."
+msgid ""
+"This Elementor page has no supported static text to optimize. You can "
+"still edit its SEO metadata."
 msgstr "この Elementor ページには最適化できる対応静的テキストがありません。SEO メタデータは編集できます。"
 
 #: includes/integrations/elementor-sync.php:1
 msgid ""
-"The Elementor page or its text map changed. Reload the page in Content Assistant before "
-"continuing."
+"The Elementor page or its text map changed. Reload the page in Content "
+"Assistant before continuing."
 msgstr "Elementor ページまたはテキストマップが変更されました。続行前にコンテンツアシスタントで再読み込みしてください。"
 
 #: includes/integrations/elementor-sync.php:1
-msgid "The proposal changed a protected Elementor text segment. No content was saved."
+msgid ""
+"The proposal changed a protected Elementor text segment. No content was "
+"saved."
 msgstr "提案が保護された Elementor テキストを変更しました。コンテンツは保存されませんでした。"
 
 #: includes/integrations/elementor-sync.php:1
-msgid "WordPress could not confirm the Elementor text update. Reload the page before trying again."
+msgid ""
+"WordPress could not confirm the Elementor text update. Reload the page "
+"before trying again."
 msgstr "WordPress は Elementor テキストの更新を確認できませんでした。再試行前にページを再読み込みしてください。"
 
 #: includes/integrations/elementor-sync.php:1
@@ -2311,8 +2389,8 @@ msgstr "別のタブでバッチを処理中です。そのタブでキャンセ
 
 #: includes/integrations/elementor-sync.php:1
 msgid ""
-"Browser storage is unavailable. This batch can run, but its progress may not survive closing this"
-" tab."
+"Browser storage is unavailable. This batch can run, but its progress may "
+"not survive closing this tab."
 msgstr "ブラウザーのストレージを利用できません。処理は可能ですが、タブを閉じると進捗が失われる場合があります。"
 
 #: includes/enqueue.php:1
@@ -2320,7 +2398,9 @@ msgid "Edit Manually"
 msgstr "手動編集"
 
 #: includes/integrations/elementor-sync.php:1
-msgid "The provider connection ended without a confirmed result. Review this image before retrying."
+msgid ""
+"The provider connection ended without a confirmed result. Review this "
+"image before retrying."
 msgstr "プロバイダーとの接続が結果未確認のまま終了しました。再試行前に画像を確認してください。"
 
 #: includes/admin/openrouter-preview.php:1
@@ -2328,15 +2408,21 @@ msgid "AI provider setup"
 msgstr "AI プロバイダーの設定"
 
 #: includes/admin/openrouter-preview.php:1
-msgid "OpenRouter API access verified and key saved securely. No content was generated."
+msgid ""
+"OpenRouter API access verified and key saved securely. No content was "
+"generated."
 msgstr "OpenRouter API へのアクセスを確認し、キーを安全に保存しました。コンテンツは生成していません。"
 
 #: includes/admin/openrouter-preview.php:1
-msgid "OpenRouter rejected the key. Check it and try again. Your saved key was not replaced."
+msgid ""
+"OpenRouter rejected the key. Check it and try again. Your saved key was "
+"not replaced."
 msgstr "OpenRouter がキーを拒否しました。確認して再試行してください。保存済みのキーは置き換えていません。"
 
 #: includes/admin/openrouter-preview.php:1
-msgid "OpenRouter API access could not be verified. Your saved key was not replaced."
+msgid ""
+"OpenRouter API access could not be verified. Your saved key was not "
+"replaced."
 msgstr "OpenRouter API へのアクセスを確認できませんでした。保存済みのキーは置き換えていません。"
 
 #: includes/admin/openrouter-preview.php:1
@@ -2349,13 +2435,17 @@ msgstr "OpenRouter のキーを削除しました。"
 
 #: includes/admin/openrouter-preview.php:1
 msgid ""
-"Connection test only. SEO generation still uses your existing Gemini settings until the "
-"OpenRouter service is ready."
+"Connection test only. SEO generation still uses your existing Gemini "
+"settings until the OpenRouter service is ready."
 msgstr "接続テストのみです。OpenRouter サービスの準備が整うまで、SEO 生成には現在の Gemini 設定を使用します。"
 
 #: includes/admin/openrouter-preview.php:1
-msgid "Use your own OpenRouter API key. Model usage is billed by OpenRouter, not SEO Magic."
-msgstr "ご自身の OpenRouter API キーを使用してください。モデルの使用料金は SEO Magic ではなく OpenRouter から請求されます。"
+msgid ""
+"Use your own OpenRouter API key. Model usage is billed by OpenRouter, not"
+" SEO Magic."
+msgstr ""
+"ご自身の OpenRouter API キーを使用してください。モデルの使用料金は SEO Magic ではなく OpenRouter "
+"から請求されます。"
 
 #: includes/admin/openrouter-preview.php:1
 msgid "Create an OpenRouter API key"
@@ -2371,8 +2461,8 @@ msgstr "有効期限を設定するか、無期限を選択してください。
 
 #: includes/admin/openrouter-preview.php:1
 msgid ""
-"For free testing, use a zero-dollar credit limit if available. Do not purchase credits. Free "
-"models have request limits."
+"For free testing, use a zero-dollar credit limit if available. Do not "
+"purchase credits. Free models have request limits."
 msgstr "無料テストでは、可能であればクレジット上限を 0 ドルに設定してください。クレジットは購入しないでください。無料モデルにはリクエスト上限があります。"
 
 #: includes/admin/openrouter-preview.php:1
@@ -2380,7 +2470,9 @@ msgid "Copy your key and paste it below. Keep it private."
 msgstr "キーをコピーして下に貼り付けてください。第三者に共有しないでください。"
 
 #: includes/admin/openrouter-preview.php:1
-msgid "Free requests share an account-wide daily limit. Changing free models does not reset this limit."
+msgid ""
+"Free requests share an account-wide daily limit. Changing free models "
+"does not reset this limit."
 msgstr "無料リクエストにはアカウント全体で共通の日次上限があります。無料モデルを変更しても上限はリセットされません。"
 
 #: includes/admin/openrouter-preview.php:1
@@ -2401,8 +2493,8 @@ msgstr "キーは保存済みです。再テストする場合は空欄にして
 
 #: includes/admin/openrouter-preview.php:1
 msgid ""
-"Testing sends only your API key to OpenRouter to check access. It does not send your content or "
-"generate a response."
+"Testing sends only your API key to OpenRouter to check access. It does "
+"not send your content or generate a response."
 msgstr "テストではアクセス確認のため API キーのみを OpenRouter に送信します。コンテンツは送信せず、回答も生成しません。"
 
 #: includes/admin/openrouter-preview.php:1
@@ -2417,8 +2509,8 @@ msgid "AI Provider"
 msgstr "AIプロバイダー"
 
 msgid ""
-"Choose your AI provider, then tell SEO Magic what you want to optimize. You can also start with "
-"manual tools."
+"Choose your AI provider, then tell SEO Magic what you want to optimize. "
+"You can also start with manual tools."
 msgstr "AIプロバイダーを選択し、SEO Magicで最適化する対象を指定してください。手動ツールから始めることもできます。"
 
 msgid "Can I finish the guide without an AI key?"
@@ -2433,7 +2525,9 @@ msgstr "このテスト環境ではOpenRouterがAI生成用に選択されてい
 msgid "Google Gemini is selected for AI generation."
 msgstr "AI生成用にGoogle Geminiが選択されています。"
 
-msgid "QA generation uses only the automatic free-model router (openrouter/free). No paid fallback."
+msgid ""
+"QA generation uses only the automatic free-model router "
+"(openrouter/free). No paid fallback."
 msgstr "テスト生成は無料モデルの自動ルーター（openrouter/free）のみを使用します。有料モデルへの切り替えはありません。"
 
 msgid "Use OpenRouter for AI generation"
@@ -2446,8 +2540,8 @@ msgid "OpenRouter generation is not enabled on this installation."
 msgstr "この環境ではOpenRouterによる生成が有効になっていません。"
 
 msgid ""
-"OpenRouter daily free quota is exhausted. Wait for the reset or choose another AI provider in "
-"Settings."
+"OpenRouter daily free quota is exhausted. Wait for the reset or choose "
+"another AI provider in Settings."
 msgstr "OpenRouterの無料日次クォータを使い切りました。リセットを待つか、設定で別のAIプロバイダーを選択してください。"
 
 msgid "OpenRouter is temporarily unavailable. Try again later."
@@ -2459,13 +2553,18 @@ msgstr "OpenRouterはリクエスト数を制限しています。次のリク�
 msgid "The AI response was incomplete. No draft was saved."
 msgstr "AIの応答が不完全でした。下書きは保存されていません。"
 
-msgid "OpenRouter rejected the request because of your credit limit. Check your OpenRouter account."
+msgid ""
+"OpenRouter rejected the request because of your credit limit. Check your "
+"OpenRouter account."
 msgstr "クレジット上限によりOpenRouterがリクエストを拒否しました。アカウントを確認してください。"
 
 msgid ""
-"AI generation sends selected content or images through SEO Magic Workers to OpenRouter and its "
-"model providers. Review their privacy policies before enabling generation."
-msgstr "AI生成では選択したコンテンツや画像がSEO Magic Workers経由でOpenRouterとそのモデル提供者に送信されます。有効にする前にプライバシーポリシーをご確認ください。"
+"AI generation sends selected content or images through SEO Magic Workers "
+"to OpenRouter and its model providers. Review their privacy policies "
+"before enabling generation."
+msgstr ""
+"AI生成では選択したコンテンツや画像がSEO Magic "
+"Workers経由でOpenRouterとそのモデル提供者に送信されます。有効にする前にプライバシーポリシーをご確認ください。"
 
 msgid "Automatic — free models"
 msgstr "自動 — 無料モデル"
@@ -2483,9 +2582,10 @@ msgid "OpenRouter rate-limited this image request."
 msgstr "OpenRouterがこの画像のリクエストを制限しました。"
 
 msgid ""
-"Personal costs USD 39 for one production website; Agency costs USD 69 for up to ten. Both include"
-" the same Pro tools for 365 days, manual renewal and a 7-day refund guarantee. AI provider "
-"charges are separate. Check the final price at checkout."
+"Personal costs USD 39 for one production website; Agency costs USD 69 for"
+" up to ten. Both include the same Pro tools for 365 days, manual renewal "
+"and a 7-day refund guarantee. AI provider charges are separate. Check the"
+" final price at checkout."
 msgstr "Personalは本番サイト1件で39米ドル、Agencyは最大10件で69米ドルです。いずれも365日間の同じProツール、手動更新、7日間の返金保証が含まれます。AI利用料金は別です。決済時に最終価格を確認してください。"
 
 msgid "Activity"
@@ -2494,10 +2594,14 @@ msgstr "アクティビティ"
 msgid "Refresh models"
 msgstr "モデルを更新"
 
-msgid "Set a positive API key limit, for example USD 1, without adding credits. Select free models only."
+msgid ""
+"Set a positive API key limit, for example USD 1, without adding credits. "
+"Select free models only."
 msgstr "クレジットを追加せず、API キーの上限を 1 米ドルなどの正の金額に設定してください。無料モデルのみ選択してください。"
 
-msgid "The model list is unavailable. Refresh the models or use the automatic free router."
+msgid ""
+"The model list is unavailable. Refresh the models or use the automatic "
+"free router."
 msgstr "モデル一覧を取得できません。モデルを更新するか、無料モデルの自動選択を使用してください。"
 
 msgid "Use default model"
@@ -2512,14 +2616,18 @@ msgstr "AI プロバイダーが変更されました。新しいリクエスト
 msgid "Choose a free OpenRouter model in Settings."
 msgstr "設定で無料の OpenRouter モデルを選択してください。"
 
-msgid "The selected OpenRouter model is unavailable. Choose another free model in Settings."
+msgid ""
+"The selected OpenRouter model is unavailable. Choose another free model "
+"in Settings."
 msgstr "選択した OpenRouter モデルは利用できません。設定で別の無料モデルを選択してください。"
 
 #, python-brace-format
 msgid ""
-"Items: {completed} optimized, {failed} failed, {skipped} not processed, {uncertain} unconfirmed, "
-"of {total}."
-msgstr "項目：最適化済み {completed} 件、失敗 {failed} 件、未処理 {skipped} 件、未確認 {uncertain} 件、全 {total} 件。"
+"Items: {completed} optimized, {failed} failed, {skipped} not processed, "
+"{uncertain} unconfirmed, of {total}."
+msgstr ""
+"項目：最適化済み {completed} 件、失敗 {failed} 件、未処理 {skipped} 件、未確認 {uncertain} 件、全 "
+"{total} 件。"
 
 msgid "Waiting before processing the next item."
 msgstr "次の項目を処理する前に待機しています。"
@@ -2537,51 +2645,72 @@ msgid "Select an available model"
 msgstr "利用可能なモデルを選択"
 
 msgid ""
-"Paid models and any billable Gemini usage are charged directly by Google, independently of SEO "
-"Magic Pro. Buying Pro does not require a paid Gemini plan."
-msgstr "有料モデルおよび Gemini の課金対象の利用料金は、SEO Magic Pro とは別に Google から直接請求されます。Pro の購入に Gemini の有料プランは必要ありません。"
+"Paid models and any billable Gemini usage are charged directly by Google,"
+" independently of SEO Magic Pro. Buying Pro does not require a paid "
+"Gemini plan."
+msgstr ""
+"有料モデルおよび Gemini の課金対象の利用料金は、SEO Magic Pro とは別に Google から直接請求されます。Pro の購入に"
+" Gemini の有料プランは必要ありません。"
 
 msgid ""
-"Start with 3.8 Flash. Use 3.6 Flash as an alternative or 3.5 Flash-Lite for many short tasks. "
-"Actual access and token limits depend on your Google project."
+"Start with 3.8 Flash. Use 3.6 Flash as an alternative or 3.5 Flash-Lite "
+"for many short tasks. Actual access and token limits depend on your "
+"Google project."
 msgstr ""
-"まず 3.8 Flash を使用してください。代替として 3.6 Flash、多数の短いタスクには 3.5 Flash-Lite を使用できます。実際のアクセスとトークン上限は Google "
-"プロジェクトによって異なります。"
+"まず 3.8 Flash を使用してください。代替として 3.6 Flash、多数の短いタスクには 3.5 Flash-Lite "
+"を使用できます。実際のアクセスとトークン上限は Google プロジェクトによって異なります。"
 
 msgid "Enable paid Gemini models"
 msgstr "有料の Gemini モデルを有効にする"
 
 msgid ""
-"Save changes to enable paid model selection. Google may charge for every request, including "
-"automatic tasks. Paid models are never selected as automatic fallbacks."
-msgstr "変更を保存すると有料モデルを選択できます。自動タスクを含む各リクエストに Google が料金を請求する場合があります。有料モデルが代替モデルとして自動選択されることはありません。"
+"Save changes to enable paid model selection. Google may charge for every "
+"request, including automatic tasks. Paid models are never selected as "
+"automatic fallbacks."
+msgstr ""
+"変更を保存すると有料モデルを選択できます。自動タスクを含む各リクエストに Google "
+"が料金を請求する場合があります。有料モデルが代替モデルとして自動選択されることはありません。"
 
 msgid "Google API paid only"
 msgstr "Google API の有料プランのみ"
 
 msgid ""
-"Choose your AI provider and then select the model you want to use. Providers offer free and paid "
-"models with different token and request limits. Usage depends on your own API account."
-msgstr "AI プロバイダーを選択し、使用するモデルを選んでください。無料モデルと有料モデルがあり、トークン数やリクエスト数の上限が異なります。利用条件はご自身の API アカウントによって異なります。"
+"Choose your AI provider and then select the model you want to use. "
+"Providers offer free and paid models with different token and request "
+"limits. Usage depends on your own API account."
+msgstr ""
+"AI "
+"プロバイダーを選択し、使用するモデルを選んでください。無料モデルと有料モデルがあり、トークン数やリクエスト数の上限が異なります。利用条件はご自身の"
+" API アカウントによって異なります。"
 
 msgid ""
-"Choose a model based on the tokens and requests available in your API project. Free access is "
-"subject to Google quotas; paid-only models require billing."
-msgstr "API プロジェクトで利用可能なトークン数とリクエスト数に応じてモデルを選択してください。無料アクセスには Google の割り当てが適用され、有料専用モデルには課金設定が必要です。"
+"Choose a model based on the tokens and requests available in your API "
+"project. Free access is subject to Google quotas; paid-only models "
+"require billing."
+msgstr ""
+"API プロジェクトで利用可能なトークン数とリクエスト数に応じてモデルを選択してください。無料アクセスには Google "
+"の割り当てが適用され、有料専用モデルには課金設定が必要です。"
 
-msgid "No editable text segments could be safely prepared. Your original content was kept unchanged."
+msgid ""
+"No editable text segments could be safely prepared. Your original content"
+" was kept unchanged."
 msgstr "安全に編集できるテキスト部分を準備できませんでした。元のコンテンツは変更されていません。"
 
-msgid "The AI did not produce any safe text changes. Your original content was kept unchanged."
+msgid ""
+"The AI did not produce any safe text changes. Your original content was "
+"kept unchanged."
 msgstr "AI は安全に検証できるテキスト変更を生成しませんでした。元のコンテンツは変更されていません。"
 
 msgid "The protected text map could not be reconstructed."
 msgstr "保護されたテキストのマップを再構築できませんでした。"
 
 msgid ""
-"Text segments changed: %1$d. Editable segments kept unchanged: %2$d. Other segments kept "
-"unchanged in the edit map: %3$d. Review the proposal before saving."
-msgstr "変更したテキスト部分: %1$d。変更せずに保持した編集可能部分: %2$d。編集マップ内のその他の保持部分: %3$d。保存する前に提案を確認してください。"
+"Text segments changed: %1$d. Editable segments kept unchanged: %2$d. "
+"Other segments kept unchanged in the edit map: %3$d. Review the proposal "
+"before saving."
+msgstr ""
+"変更したテキスト部分: %1$d。変更せずに保持した編集可能部分: %2$d。編集マップ内のその他の保持部分: "
+"%3$d。保存する前に提案を確認してください。"
 
 msgid "Change AI model"
 msgstr "AI モデルを変更"
@@ -2605,12 +2734,75 @@ msgstr "選択した画像は利用できなくなりました。"
 
 #: includes/core/metadata.php:129
 msgid ""
-"WordPress could not verify that the image metadata was saved. Review the image before trying "
-"again."
+"WordPress could not verify that the image metadata was saved. Review the "
+"image before trying again."
 msgstr "WordPress は画像のメタデータが保存されたことを確認できませんでした。再試行する前に画像を確認してください。"
 
-
 #: includes/ajax/class-smg-ajax-assistant-handler.php
-#, php-format
+#, php-format, python-format
 msgid "Identical consecutive paragraphs removed: %d."
 msgstr "削除した連続する同一段落: %d 件。"
+
+msgid "free"
+msgstr "無料"
+
+msgid "paid"
+msgstr "有料"
+
+msgid "vision"
+msgstr "画像認識"
+
+msgid ""
+"Automatic uses free models only. Selecting and saving a paid model "
+"authorizes charges to your OpenRouter account."
+msgstr "自動モードでは無料モデルのみを使用します。有料モデルを選択して保存すると、OpenRouter アカウントへの課金が許可されます。"
+
+msgid ""
+"OpenRouter per-action model selection is managed in the OpenRouter "
+"section below."
+msgstr "機能ごとの OpenRouter モデルは下の OpenRouter セクションで設定します。"
+
+#: includes/enqueue.php:515
+msgid "Select failed items on this page"
+msgstr "このページの失敗した項目を選択"
+
+#: includes/enqueue.php:515
+msgid "The AI response did not meet the required format. Try another model."
+msgstr "AI の応答が必要な形式を満たしていません。別のモデルをお試しください。"
+
+#: includes/enqueue.php:515
+msgid "The AI response was incomplete. Try another model."
+msgstr "AI の応答が不完全でした。別のモデルをお試しください。"
+
+#: includes/enqueue.php:515
+msgid "The model is unavailable or incompatible. Choose another model."
+msgstr "モデルが利用できないか、互換性がありません。別のモデルを選択してください。"
+
+#: includes/enqueue.php:515
+msgid ""
+"The AI provider is temporarily unavailable. Try again or choose another "
+"model."
+msgstr "AI プロバイダーは一時的に利用できません。再試行するか別のモデルを選択してください。"
+
+#: includes/enqueue.php:515
+msgid ""
+"The provider temporarily limited requests. Try again later or change "
+"model."
+msgstr "プロバイダーが一時的にリクエストを制限しています。後で再試行するかモデルを変更してください。"
+
+#: includes/enqueue.php:515
+msgid ""
+"Daily quota exhausted. Choose another model or provider with available "
+"quota."
+msgstr "1 日の利用枠を使い切りました。利用枠のある別のモデルまたはプロバイダーを選択してください。"
+
+#: includes/enqueue.php:515
+msgid "The request timed out. Check the saved result before trying again."
+msgstr "リクエストがタイムアウトしました。再試行する前に保存結果を確認してください。"
+
+#: includes/enqueue.php:515
+msgid ""
+"The provider credit limit was reached. Check your account or choose "
+"another model."
+msgstr "プロバイダーのクレジット上限に達しました。アカウントを確認するか別のモデルを選択してください。"
+

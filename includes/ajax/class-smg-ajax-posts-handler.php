@@ -348,7 +348,7 @@ class SMG_Ajax_Posts_Handler {
 
 		if ( is_wp_error( $result ) ) {
 			if ( 'rate_limit_exceeded' === $result->get_error_code() ) {
-				$result = new WP_Error( 'provider_rate_limited', $result->get_error_message(), [ 'status' => 429, 'retryable' => true, 'retry_after' => 60 ] );
+				$result = new WP_Error( 'provider_rate_limited', $result->get_error_message(), [ 'status' => 429, 'retryable' => true, 'retry_after' => max( 0, min( DAY_IN_SECONDS, (int) ( ( (array) $result->get_error_data() )['retry_after'] ?? 0 ) ) ) ] );
 			} elseif ( 'no_content' === $result->get_error_code() ) {
 				$result = new WP_Error( 'no_content', $result->get_error_message(), [ 'status' => 422, 'retryable' => false ] );
 			}

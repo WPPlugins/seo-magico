@@ -54,11 +54,15 @@ function smg_or_render_model_select( $field, $label, $vision = false, $page = 's
     $field_name         = 'smg-settings' === $page ? 'smg_or_model_settings' : 'smg_or_models';
     echo '<p><label for="smg-or-' . esc_attr( $field ) . '"><strong>' . esc_html( $label ) . '</strong></label><select class="smg-provider-select" id="smg-or-' . esc_attr( $field ) . '" name="' . esc_attr( $field_name ) . '[' . esc_attr( $field ) . ']"' . $form_attr . '>';
     if ( 'assistant' === $field ) echo '<option value=""' . selected( $value, '', false ) . '>' . esc_html__( 'Use default model', 'seo-magico' ) . '</option>';
-    if ( smg_or_free_model_id( $value ) && ! isset( $selectable_models[ $value ] ) ) {
-        echo '<option value="' . esc_attr( $value ) . '" selected>' . esc_html( $value ) . '</option>';
+    if ( smg_or_selectable_id( $value ) && ! isset( $selectable_models[ $value ] ) ) {
+        echo '<option value="' . esc_attr( $value ) . '" selected>' . esc_html( smg_or_model_option_label( $value, [ 'name' => $value, 'free' => smg_or_free_model_id( $value ) ] ) ) . '</option>';
     }
-    foreach ( $selectable_models as $id => $item ) {
-        echo '<option value="' . esc_attr( $id ) . '"' . selected( $value, $id, false ) . '>' . esc_html( smg_or_model_option_label( $id, $item ) ) . '</option>';
+    foreach ( [ true, false ] as $free ) {
+        $group = array_filter( $selectable_models, static function ( $item ) use ( $free ) { return $free === ! empty( $item['free'] ); } );
+        if ( ! $group ) continue;
+        echo '<optgroup label="' . esc_attr( $free ? __( 'free', 'seo-magico' ) : __( 'paid', 'seo-magico' ) ) . '">';
+        foreach ( $group as $id => $item ) echo '<option value="' . esc_attr( $id ) . '"' . selected( $value, $id, false ) . '>' . esc_html( smg_or_model_option_label( $id, $item ) ) . '</option>';
+        echo '</optgroup>';
     }
     echo '</select></p>';
 }
@@ -112,6 +116,7 @@ function smg_render_openrouter_preview( $page = 'smg-settings' ) {
     if ( $has_key ) echo '<p class="description">' . esc_html__( 'Key saved; leave blank to test again.', 'seo-magico' ) . '</p>';
     echo '<p class="description">' . esc_html__( 'Testing sends only your API key to OpenRouter to check access. It does not send your content or generate a response.', 'seo-magico' ) . '</p>';
     echo '<p><a href="https://openrouter.ai/collections/free-models/" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Free models and limits', 'seo-magico' ) . '</a> · <a href="https://openrouter.ai/models" target="_blank" rel="noopener noreferrer">' . esc_html__( 'All models', 'seo-magico' ) . '</a> · <a href="https://openrouter.ai/activity" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Activity', 'seo-magico' ) . '</a> · <a href="https://openrouter.ai/privacy" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Privacy Policy', 'seo-magico' ) . '</a></p>';
+    echo '<p class="description">' . esc_html__( 'Automatic uses free models only. Selecting and saving a paid model authorizes charges to your OpenRouter account.', 'seo-magico' ) . '</p>';
     smg_or_render_model_select( 'default', __( 'Default AI Model', 'seo-magico' ), false, $page );
     smg_or_render_model_select( 'assistant', __( 'Content Assistant', 'seo-magico' ), false, $page );
     smg_or_render_model_select( 'image', __( 'Multimedia SEO', 'seo-magico' ), true, $page );
@@ -202,7 +207,7 @@ function smg_render_transport_history() {
         }
         $attempt = '';
         foreach ( (array) ( $row['attempts'] ?? [] ) as $item ) $attempt .= ' | ' . ( $item['model'] ?? '' ) . ': ' . ( $item['http'] ?? '' ) . ' ' . ( $item['classification'] ?? '' );
-        echo '<tr><td>' . esc_html( $row['provider'] ?? '' ) . '</td><td>' . esc_html( ( $row['service'] ?? '' ) . '/' . ( $row['operation'] ?? '' ) . ( ! empty( $row['stage'] ) ? ' · ' . $row['stage'] : '' ) ) . '</td><td>' . esc_html( ( $row['requested'] ?? '' ) . ' → ' . ( $row['used'] ?? '' ) ) . '</td><td>' . esc_html( ( $row['http'] ?? '' ) . ' / ' . ( $row['ms'] ?? '' ) . ' · ' . ( $row['code'] ?? '' ) . $attempt ) . '</td><td><code>' . esc_html( $row['request_id'] ?? '' ) . '</code></td></tr>';
+        echo '<tr><td>' . esc_html( $row['provider'] ?? '' ) . '</td><td>' . esc_html( ( $row['service'] ?? '' ) . '/' . ( $row['operation'] ?? '' ) . ( ! empty( $row['stage'] ) ? ' · ' . $row['stage'] : '' ) ) . '</td><td>' . esc_html( ( $row['requested'] ?? '' ) . ' → ' . ( $row['used'] ?? '' ) ) . '</td><td>' . esc_html( ( $row['http'] ?? '' ) . ' / ' . ( $row['ms'] ?? '' ) . ' · ' . ( $row['code'] ?? '' ) . ( ! empty( $row['validation_issue'] ) ? ' · ' . $row['validation_issue'] : '' ) . $attempt ) . '</td><td><code>' . esc_html( $row['request_id'] ?? '' ) . '</code></td></tr>';
     }
     echo '</tbody></table></div></details>';
 }

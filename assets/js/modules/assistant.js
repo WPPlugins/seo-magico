@@ -2289,11 +2289,6 @@
                         if (isRateLimitMessage(msg)) {
                             handleAssistantRateLimit($btn, $icon, 'dashicons-media-text', msg);
                             return;
-                            $icon.removeClass('smg-spin').addClass('dashicons-clock'); // Ícono de reloj
-                            $btn.prop('disabled', true); // Mantener deshabilitado
-                            setTimeout(function() {
-                                $btn.trigger('click'); // Reintentar
-                            }, 65000); // 65 segundos
                         } else {
                             // Otro error de API
                             window.smgShowNotification('Error: ' + msg, 'error');
@@ -2394,11 +2389,6 @@
                         if (isRateLimitMessage(msg)) {
                             handleAssistantRateLimit($btn, $icon, 'dashicons-format-chat', msg);
                             return;
-                            $icon.removeClass('smg-spin').addClass('dashicons-clock'); // Ícono de reloj
-                            $btn.prop('disabled', true); // Mantener deshabilitado
-                            setTimeout(function() {
-                                $btn.trigger('click'); // Reintentar
-                            }, 65000); // 65 segundos
                         } else {
                             // Otro error de API
                             var requestId = response.data && response.data.request_id ? response.data.request_id : '';
@@ -2510,11 +2500,6 @@
                         if (isRateLimitMessage(msg)) {
                             handleAssistantRateLimit($btn, $icon, 'dashicons-superhero-alt', msg);
                             return;
-                            $icon.removeClass('smg-spin').addClass('dashicons-clock');
-                            $btn.prop('disabled', true);
-                            setTimeout(function() {
-                                $btn.trigger('click'); // Reintentar
-                            }, 65000); // 65 segundos
                         } else {
                             window.smgShowNotification('Error: ' + msg, 'error');
                             $btn.prop('disabled', false);

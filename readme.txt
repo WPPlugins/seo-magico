@@ -4,7 +4,7 @@ Tags: seo, artificial intelligence, meta description, image seo, woocommerce
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.8.8
+Stable tag: 1.9.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -195,6 +195,22 @@ Use the WordPress.org support forum for SEO Magic Free. Pro support is handled t
 
 == Changelog ==
 
+= 1.9.1 =
+* Display failed rows in red during processing only; restore real coverage and clear row errors at batch completion, cancellation or reload.
+* Remove the failed-item selection button and previous-batch cooldown cache.
+* Resolve metadata and multimedia models from current server settings and show only actual response model diagnostics.
+* Respect provider quota and Retry-After; avoid artificial local generation limits.
+* Keep final summaries concise and translate batch progress.
+
+= 1.9.0 =
+* Enable explicit paid OpenRouter selection while automatic routing remains free-only.
+* Keep last AI outcome and reason per item across table refreshes and browser reloads, separately from saved coverage.
+* Remove synthetic batch cooldowns and countdowns; respect provider Retry-After and existing request locks.
+* Allow selection of failed items on the current page.
+
+= 1.8.9 =
+* Enable explicit paid OpenRouter model selection from the compatible model catalog, using the administrator’s own API account. Automatic routing remains free-only.
+
 = 1.8.8 =
 * Release completed AI request locks before returning success, recover queue controls on interruption, and keep temporary failures informational.
 * Start the authenticated commercial service connection after explicitly validating and saving an OpenRouter key.
@@ -376,7 +392,7 @@ Major stability and workflow update. Settings and generated metadata are preserv
 
 = OpenRouter connection and generation =
 
-When an administrator explicitly tests an OpenRouter API key in Settings, SEO Magic sends the key as a bearer token to https://openrouter.ai/api/v1/key to verify access. No site content, images or generation prompts are sent. A successfully verified key is encrypted at rest in a separate WordPress option; it can be removed in the same settings screen. OpenRouter generation requires an authorized VNext session and server-side activation. This release candidate supports isolated QA and the authorized commercial pilot. When enabled, selected content or images are sent via the authenticated VNext Workers to the OpenRouter free-model router and downstream model providers. No paid fallback is permitted. Existing Gemini settings remain unchanged unless an administrator explicitly selects OpenRouter.
+When an administrator explicitly tests an OpenRouter API key in Settings, SEO Magic sends the key as a bearer token to https://openrouter.ai/api/v1/key to verify access. No site content, images or generation prompts are sent. A successfully verified key is encrypted at rest in a separate WordPress option; it can be removed in the same settings screen. OpenRouter generation requires an authorized VNext session and server-side activation. When enabled, selected content or images are sent via the authenticated VNext Workers to OpenRouter and downstream model providers. Automatic routing uses free models only. Explicitly selecting and saving a paid model authorizes usage billed by OpenRouter to the configured API account; no automatic paid fallback is permitted. Existing Gemini settings remain unchanged unless an administrator explicitly selects OpenRouter.
 
 OpenRouter terms: https://openrouter.ai/terms
 OpenRouter privacy policy: https://openrouter.ai/privacy

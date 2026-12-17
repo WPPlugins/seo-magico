@@ -239,7 +239,7 @@ function smg_model_selection_callback() {
     if ( class_exists( 'SMG_VNext_Client' ) && SMG_VNext_Client::openrouter_selected() ) {
         $current = function_exists( 'smg_or_selected_model' ) ? smg_or_selected_model( 'meta' ) : 'openrouter/free';
         echo '<div class="smg-readonly-provider-model">' . esc_html( $current ) . '</div>';
-        echo '<p class="description">' . esc_html__( 'OpenRouter model selection is managed in the OpenRouter section below. Automatic and free models are selectable there; paid models are listed for reference.', 'seo-magico' ) . '</p>';
+        echo '<p class="description">' . esc_html__( 'OpenRouter per-action model selection is managed in the OpenRouter section below.', 'seo-magico' ) . '</p>';
         return;
     }
     $model_selection = smg_get_default_ai_model();

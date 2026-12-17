@@ -249,50 +249,8 @@ if ( ! function_exists( 'smg_validate_and_store_gemini_api_key' ) ) {
 }
 
 function smg_gemini_rate_limiter( $model ) {
-	$model = function_exists( 'smg_normalize_gemini_model' ) ? smg_normalize_gemini_model( $model ) : trim( (string) $model );
-	$limit = function_exists( 'smg_get_gemini_rpm_limit' ) ? smg_get_gemini_rpm_limit( $model ) : 5;
-
-	$transient_name = 'smg_gemini_rpm_' . md5( $model ) . '_count';
-	$lock_key       = 'smg_gemini_lock_' . md5( $model );
-
-	$max_attempts           = 5;
-	$wait_time_microseconds = 200000; // 0.2 seconds
-
-	for ( $attempt = 0; $attempt < $max_attempts; $attempt++ ) {
-		if ( add_option( $lock_key, time(), '', 'no' ) ) {
-			$current_count = get_transient( $transient_name );
-			$error         = null;
-
-			if ( false === $current_count ) {
-				set_transient( $transient_name, 1, 60 );
-			} elseif ( $current_count >= $limit ) {
-				$error = new WP_Error(
-					'rate_limit_exceeded',
-					sprintf(
-						/* translators: 1: The RPM limit. 2: The AI model name. */
-						__( 'Requests per minute limit (%1$d RPM) reached for model %2$s. Please wait a few seconds and try again.', 'seo-magico' ),
-						$limit,
-						$model
-					)
-				);
-			} else {
-				set_transient( $transient_name, $current_count + 1, 60 );
-			}
-
-			delete_option( $lock_key );
-			return $error ?: true;
-		}
-		usleep( $wait_time_microseconds );
-	}
-
-	return new WP_Error(
-		'rate_limit_lock_timeout',
-		sprintf(
-			/* translators: %s: The AI model name. */
-			__( 'Could not obtain a lock for %s model to check the rate limit. The system may be busy.', 'seo-magico' ),
-			$model
-		)
-	);
+	// BYOK: the provider enforces account/model quotas. Operation locks still protect WordPress.
+	return true;
 }
 
 /**

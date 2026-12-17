@@ -69,7 +69,10 @@
 			cause_code: item.cause_code ? shortCode(item.cause_code) : '',
 			cause_http: clampInteger(item.cause_http,0,599),
 			retry_at: clampInteger( item.retry_at, 0, Number.MAX_SAFE_INTEGER ),
-			coverage: clampInteger( item.coverage, 0, 100 )
+			model_requested: /^[A-Za-z0-9._:/-]{1,180}$/.test(String(item.model_requested||''))?String(item.model_requested):'',
+            model_used: /^[A-Za-z0-9._:/-]{1,180}$/.test(String(item.model_used||''))?String(item.model_used):'',
+            validation_issue: /^[a-z0-9_]{1,100}$/.test(String(item.validation_issue||''))?String(item.validation_issue):'',
+            coverage: clampInteger( item.coverage, 0, 100 ), finished_at: clampInteger(item.finished_at,0,Number.MAX_SAFE_INTEGER)
 		};
 	}
 
@@ -135,7 +138,7 @@
 	}
 
 	function isDailyQuota( failure ) {
-		return failure.status !== 503 && failure.status !== 502 && failure.status !== 504 && [ 'provider_daily_quota_exhausted', 'daily_quota_exceeded' ].indexOf( failure.code ) !== -1;
+		return failure.status !== 503 && failure.status !== 502 && failure.status !== 504 && [ 'provider_daily_quota_exhausted', 'daily_quota_exceeded', 'service_daily_quota_exhausted' ].indexOf( failure.code ) !== -1;
 	}
 
 	function isBatchFatal( failure ) {
@@ -368,9 +371,10 @@
 	};
 	Runner.prototype._finish = function ( reason, code ) {
 		if (!this.state) return;
+		var stamp=this.now();
 		this.state.items.forEach(function(item) {
-			if (item.status === 'processing') { item.status = 'uncertain'; item.error_code = 'bulk_outcome_unknown'; }
-			else if (item.status === 'pending') { item.status = 'skipped'; item.error_code = code || 'batch_cancelled'; }
+			if (item.status === 'processing') { item.status = 'uncertain'; item.error_code = 'bulk_outcome_unknown'; item.finished_at=stamp; }
+			else if (item.status === 'pending') { item.status = 'skipped'; item.error_code = code || 'batch_cancelled'; item.finished_at=stamp; }
 		});
 		var totals = summarize(this.state);
 		this.state.status = totals.failed || (totals.uncertain && reason !== 'cancelled') ? 'completed_with_errors' : 'completed';
@@ -425,6 +429,8 @@
 					item.status = 'processing'; item.attempts += 1; self._save();
 					var result;
 					try { result = await self.request(item); } catch (error) { result = {status:0,error_code:'network_error'}; }
+                    item.finished_at=self.now();
+                    if(result){item.model_requested=String(result.model_requested||'');item.model_used=String(result.model_used||'');item.validation_issue=String(result.validation_issue||'');}
 					if (result && (result.success === true || result.status === 'ok' || result.status === 'already_processed')) {
 						item.status='completed'; item.error_code=''; item.http_status=200; item.cause_code=''; item.cause_http=0; item.coverage=clampInteger(result.coverage,0,100);
 					} else if (self.cancelRequested) {
@@ -437,10 +443,11 @@
 						// A known lock rejection happens before generation. It is not a failed AI result.
 						item.status=(isBusy(failure)&&!uncertain)?'skipped':(uncertain?'uncertain':'failed');
 						if (isBatchFatal(failure)) { self._finish('configuration_error',failure.code); break; }
+                        if(failure.status===429&&!isBusy(failure)&&failure.retry_after===0){self._finish('rate_limited',failure.code);break;}
 						self._save();
 						// Skip this image. Respect the provider cooldown before the next one.
 						if (current.items.some(function(x){return x.status==='pending';})) {
-							var delay = Math.max(self.minimumIntervalMs, failure.retry_after*1000, uncertain?5000:(failure.status===429 && !isBusy(failure)?65000:((failure.retryable||isBusy(failure)||failure.code==='provider_unavailable')?5000:0)));
+							var delay = Math.max(self.minimumIntervalMs, failure.retry_after*1000);
 							current.resume_at=self.now()+delay; self._save();
 							await self._interruptibleWait(delay);
                             if (self.lockStatus && (isBusy(failure)||uncertain)) {

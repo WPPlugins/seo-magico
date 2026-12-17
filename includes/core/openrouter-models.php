@@ -10,15 +10,25 @@ function smg_or_model_id( $id ) {
 
 function smg_or_free_model_id( $id ) {
     return is_string( $id )
-        && strlen( $id ) <= 120
-        && ( 'openrouter/free' === $id || preg_match( '#^[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._:-]*:free$#iD', $id ) );
+        && strlen( $id ) <= 80
+        && ( 'openrouter/free' === $id || preg_match( '#^[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*:free$#iD', $id ) );
+}
+
+/** Only concrete model IDs may carry paid consent; never authorize an automatic router. */
+function smg_or_paid_model_id( $id ) {
+    return smg_or_model_id( $id ) && strlen( $id ) <= 80
+        && ! smg_or_free_model_id( $id ) && ! preg_match( '#^openrouter/|:free$#i', $id );
+}
+
+function smg_or_selectable_id( $id ) {
+    return smg_or_free_model_id( $id ) || smg_or_paid_model_id( $id );
 }
 
 function smg_or_parse_catalog( $data ) {
     $models = [];
     foreach ( (array) $data as $item ) {
         $id = $item['id'] ?? null;
-        if ( ! is_array( $item ) || ! smg_or_model_id( $id ) || 'openrouter/free' === $id ) {
+        if ( ! is_array( $item ) || ! smg_or_selectable_id( $id ) || 'openrouter/free' === $id ) {
             continue;
         }
         $pricing = $item['pricing'] ?? null;
@@ -44,7 +54,7 @@ function smg_or_parse_catalog( $data ) {
         $models[ $id ] = [
             'name'   => sanitize_text_field( $item['name'] ?? $id ),
             'vision' => in_array( 'image', $inputs, true ),
-            'free'   => $is_free,
+            'free'   => $is_free && smg_or_free_model_id( $id ),
         ];
     }
     uasort( $models, static function ( $a, $b ) {
@@ -73,7 +83,7 @@ function smg_or_catalog( $refresh = false ) {
             return $models;
         }
     }
-    // Stale choices remain visible. The Worker enforces the free-only transport independently.
+    // Stale choices remain visible. Paid requests still require explicit model consent at the Worker.
     $last = is_array( $cached ) ? $cached : (array) get_option( 'smg_or_catalog_last', [] );
     set_transient( 'smg_or_catalog_v3', $last, 120 );
     return $last;
@@ -87,9 +97,11 @@ function smg_or_models( $vision = false, $refresh = false, $selectable_only = tr
         } );
     }
     if ( $selectable_only ) {
-        $models = array_filter( $models, static function ( $item ) {
-            return ! empty( $item['free'] );
-        } );
+        $models = array_filter( $models, static function ( $item, $id ) {
+            return is_array( $item ) && ( smg_or_paid_model_id( $id ) || ( smg_or_free_model_id( $id ) && ! empty( $item['free'] ) ) );
+        }, ARRAY_FILTER_USE_BOTH );
+        foreach ( $models as $id => &$item ) $item['free'] = smg_or_free_model_id( $id );
+        unset( $item );
     }
     return [
         'openrouter/free' => [
@@ -105,7 +117,16 @@ function smg_or_selected_model( $action = '' ) {
     $model = 'image' === $action
         ? ( $settings['image'] ?? 'openrouter/free' )
         : ( 'content_assistant' === $action && ! empty( $settings['assistant'] ) ? $settings['assistant'] : ( $settings['default'] ?? 'openrouter/free' ) );
-    return smg_or_free_model_id( $model ) ? $model : 'openrouter/free';
+    return smg_or_selectable_id( $model ) ? $model : 'openrouter/free';
+}
+
+/** Resolve transport model without granting paid consent to stale or arbitrary requests. */
+function smg_or_request_model( $model, $action ) {
+    $selected = smg_or_selected_model( $action );
+    if ( smg_or_free_model_id( $model ) ) return $model;
+    if ( smg_or_paid_model_id( $model ) ) return $model === $selected ? $model : '';
+    // Legacy callers can supply a Gemini ID. Preserve the chosen OpenRouter model.
+    return $selected;
 }
 
 function smg_or_saved_key() {
@@ -121,8 +142,9 @@ function smg_active_ai_ready() {
 }
 
 /** Bounded, credential-free diagnostics for the administrator. */
-function smg_ai_record_transport( $provider, $service, $operation, $model, $used, $id, $status, $code, $started, $attempts = [], $stage = '' ) {
-    $row = [ 'time' => time(), 'provider' => $provider, 'service' => $service, 'operation' => $operation, 'stage' => $stage, 'requested' => $model, 'used' => $used, 'request_id' => $id, 'http' => (int) $status, 'code' => $code, 'ms' => (int) round( ( microtime( true ) - $started ) * 1000 ), 'attempts' => array_slice( (array) $attempts, 0, 2 ) ];
+function smg_ai_record_transport( $provider, $service, $operation, $model, $used, $id, $status, $code, $started, $attempts = [], $stage = '', $validation_issue = '' ) {
+    $validation_issue = is_string( $validation_issue ) && preg_match( '/^[a-z0-9_]{1,100}$/D', $validation_issue ) ? $validation_issue : '';
+    $row = [ 'time' => time(), 'provider' => $provider, 'service' => $service, 'operation' => $operation, 'stage' => $stage, 'validation_issue' => $validation_issue, 'requested' => $model, 'used' => $used, 'request_id' => $id, 'http' => (int) $status, 'code' => $code, 'ms' => (int) round( ( microtime( true ) - $started ) * 1000 ), 'attempts' => array_slice( (array) $attempts, 0, 2 ) ];
     $rows = (array) get_option( 'smg_ai_transport_history', [] );
     // Replace the preflight record instead of counting the same request twice.
     $rows = array_values( array_filter( $rows, static function( $previous ) use ( $id ) {
@@ -141,7 +163,7 @@ function smg_or_sanitize_model_settings( $input ) {
         $value = $input[ $field ] ?? null;
         if ( 'assistant' === $field && '' === $value ) {
             $saved[ $field ] = '';
-        } elseif ( smg_or_free_model_id( $value ) && isset( ( 'image' === $field ? $allowed_image : $allowed_default )[ $value ] ) ) {
+        } elseif ( smg_or_selectable_id( $value ) && isset( ( 'image' === $field ? $allowed_image : $allowed_default )[ $value ] ) ) {
             $saved[ $field ] = $value;
         }
     }

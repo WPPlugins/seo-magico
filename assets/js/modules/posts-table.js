@@ -116,6 +116,7 @@
                         // FIX: Removed inline style, added class
                         $postsTableBody.append('<tr><td colspan="5" class="smg-table-no-results">' + noResultsText + '</td></tr>');
                     }
+                    $(document).trigger('smg:posts-loaded');
                 } else { 
                     loadFailed();
                 }
